@@ -7,6 +7,30 @@
    1 · HELPERS
    ---------------------------------------------------------------------- */
 const T = THREE;
+/* A MATRIX IS WORKED OUT WHEN IT CHANGES, NOT EVERY FRAME. three rebuilds the matrix of every object that has
+   matrixAutoUpdate (most of them) from its position, rotation and scale every frame, and with it the world matrix of
+   it and of everything under it: ten thousand of them here, a sign, a chair and a door the same as a car at speed.
+   Here each keeps the position, quaternion and scale its matrix was last made from, and is made again only when one
+   of the ten numbers is not what it was. Anything that moves still moves (setting a position or a rotation changes
+   them); a parent that moves still carries its children (force). Nothing else is different. */
+{ const P=T.Object3D.prototype;
+  P.updateMatrixWorld=function(force){
+    if(this.matrixAutoUpdate){ const p=this.position, q=this.quaternion, s=this.scale; let c=this._trs;
+      if(c===undefined || c[0]!==p.x || c[1]!==p.y || c[2]!==p.z || c[3]!==q._x || c[4]!==q._y || c[5]!==q._z || c[6]!==q._w || c[7]!==s.x || c[8]!==s.y || c[9]!==s.z){
+        if(c===undefined) c=this._trs=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        c[0]=p.x; c[1]=p.y; c[2]=p.z; c[3]=q._x; c[4]=q._y; c[5]=q._z; c[6]=q._w; c[7]=s.x; c[8]=s.y; c[9]=s.z;
+        this.matrix.compose(p, q, s); this.matrixWorldNeedsUpdate=true; } }
+    if(this.matrixWorldNeedsUpdate || force){
+      if(this.parent===null) this.matrixWorld.copy(this.matrix); else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix);
+      this.matrixWorldNeedsUpdate=false; force=true; }
+    const ch=this.children; for(let i=0, l=ch.length;i<l;i++) ch[i].updateMatrixWorld(force);
+  };
+  // (and whatever makes the matrix by itself, updateMatrix() called by hand, leaves the record behind it out of date)
+  const um=P.updateMatrix; P.updateMatrix=function(){ um.call(this); this._trs=undefined; };
+  // (a thing handed to a new parent with the same place in it, a prop into a hand or a hull swapped, has a new world
+  //  matrix all the same: three does not say so, since it used to make every one again every frame anyway)
+  const add=P.add; P.add=function(o){ for(let i=0;i<arguments.length;i++){ const c=arguments[i]; if(c && c.isObject3D) c.matrixWorldNeedsUpdate=true; } return add.apply(this, arguments); };
+}
 const V3 = (x,y,z)=>new T.Vector3(x||0,y||0,z||0);
 const clamp = (v,a,b)=>v<a?a:v>b?b:v;
 const lerp  = (a,b,t)=>a+(b-a)*t;
@@ -538,7 +562,10 @@ function bakeBuckets(scene){
     // a handful of meshes the camera can cull, not one it never can
     const tiles=new Map();
     for(const e of b.entries){
-      _c.setFromMatrixPosition(e.matrix);
+      // (by the middle of what it is, not where its matrix stands: paving laid in world coordinates, sdPaveGeo's, has
+      //  its matrix at the origin, and every drive and lot in the world was one tile there, drawn from everywhere)
+      if(!e.geo.boundingBox) e.geo.computeBoundingBox();
+      e.geo.boundingBox.getCenter(_c).applyMatrix4(e.matrix);
       const k=Math.floor(_c.x/BAKE_TILE)+":"+Math.floor(_c.z/BAKE_TILE);
       let t=tiles.get(k); if(!t){ t={solid:[], flat:[]}; tiles.set(k,t); }
       if(noCast(m) || isFlat(e.geo)) t.flat.push(e); else t.solid.push(e);

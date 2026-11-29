@@ -639,6 +639,10 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   and without drawing, and fails any figure (0–60, top speed, braking,
   lateral g dry, wet and on grass, the lane change, the wall) outside its
   `LIMITS`. Run it after touching `CARC`, `GRIP` or 11's handling.
+- `tools/perf.js` prints, place by place (`SPOTS`, warp names), the draws in
+  the view and in the shadow passes, the triangles, and the script's time a
+  frame with the card's draws made no-ops. Compare its numbers before and
+  after a change; they are this machine's, not the Mac's.
 
 ## Round 28 notes
 
@@ -824,21 +828,22 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   set to swap, so nothing pops. Every card has a rank (`aLodC.w`, dealt
   evenly within each clump), and the vertex shader keeps as much of a
   crown as the tree's own distance from `uEye` allows (`lodKeep`: all of
-  it to `tree*0.45`, 28% at `tree*1.9`, a tenth far off), shrinking a card
-  to nothing as its turn comes and growing the rest to fill in. Limbs thin
-  away, a plain four-sided trunk stands in for the whole one, and the
-  leaf's alpha cut-off falls with distance so a far crown is soft masses.
-  The understory grows out of the ground over the last third of its own
+  it to `tree*0.45`, 28% at `tree*1.9`, a tenth far off), dissolving a
+  card as its turn comes (round 52: never shrinking it) while the rest
+  grow a little, all together and slowly. Limbs thin away, a plain
+  four-sided trunk crosses over with the whole one through the screen's
+  pattern, and the leaf's alpha cut-off falls with distance so a far crown
+  is soft masses. The understory dissolves over the last third of its own
   distance (`aGone`, the species' `gone`). The index list is in rank order
   and a group draws a prefix of it (`LEVELS`, `userData.levels`). Chunks
   are 48 m everywhere; groups of 2, 4 and 8 chunks a side (`TIERS`) hold
   the same trees and draw in place of their chunks further off, which is
   only ever fewer draws: it is the same model under the same shader. Only
   chunk meshes cast shadows. Never add a second look for a tree at a
-  distance, and never show or hide plants by chunk: thin or shrink them in
-  the shader by their own distance.
+  distance, and never show or hide plants by chunk: thin or dissolve them
+  in the shader by their own distance, never grow or shrink them.
 - The same goes for anything else spread over the ground: 08b's instanced
-  crops shrink away over the last third of their `far` (`CROP_U`), never
+  crops dissolve over the last third of their `far` (`CROP_U`), never
   appear by the tile.
 - Loose meshes (anything in the scene that is not baked, instanced, a
   sprite or a light) are culled by distance in 18c's `cullLoose`: past
@@ -846,7 +851,8 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   `cull`. It moves a mesh to layer 1 and back, and never touches
   `visible`. A thing that must be seen from any distance sets
   `userData.noCull` on its top-level object; glowing materials (`GLOW`,
-  `NEON`, emissive, `toneMapped:false`) are left alone already. Only what
+  `NEON`, emissive, `toneMapped:false`) have a longer reach (round 52).
+  Only what
   is in the scene at the first frame is on the list. No camera here may
   enable layer 1.
 - A parked car far off is its coarse shell with the plain wheels merged in
@@ -1565,3 +1571,71 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   magazine full and its reserve topped up, the roof gun's kit with a full
   belt and five pipe bombs, and does so at the start of every run while it
   is on. Like the others it marks the run `cheated`.
+
+## Round 52 notes
+
+- **A frame's cost here is mostly draws and walking the scene, not pixels.**
+  Every WebGL draw is script, then the browser's GPU process, then the
+  driver; at eighteen hundred draws a frame the Mac's processor ran hot
+  whatever the menu said. Keep a busy place's view under about a thousand
+  draws on MEDIUM, and check with `tools/perf.js` after adding a place or a
+  lot of loose things. Round 52 took its eight places from 9,779 view draws
+  to about 6,000, shadow draws from 2,080 to about 1,100, triangles from
+  17.4 to 11.3 million, and the script's time a frame to about half.
+- A matrix is made again only when it changes (01's `updateMatrixWorld`):
+  each object keeps the position, quaternion and scale its matrix was made
+  from and skips the compose and the world multiply when none of the ten
+  numbers changed; a parent that moves still carries its children, and
+  `add()` (so `attach()`) marks the child it moves. Calling
+  `updateMatrix()` by hand clears the record. Code that writes `matrix`
+  itself sets `matrixAutoUpdate=false`, as before. The renderer's own
+  `scene.updateMatrixWorld()` each frame (03) leaves out hidden top-level
+  objects; a forced one, `updateMatrixWorld(true)`, walks everything.
+- Never an `InstancedMesh` for something drawn hundreds of times a frame:
+  r128 sets every vertex attribute of one up again at every draw. The trees
+  (07) are a plain `Mesh` over an `InstancedBufferGeometry`: the matrix as
+  four vec4 columns `iM0`..`iM3` in one interleaved buffer and the leaves'
+  colour `iCol`, from which `INST_GLSL` makes the `instanceMatrix` and
+  `instanceColor` three's chunks read. A tool that skips instanced things
+  also skips `geometry.isInstancedBufferGeometry`.
+- **Nothing in the woods grows or shrinks with distance** (07's `FADE_GLSL`):
+  that was the bloom. A puff whose turn comes dissolves a cluster at a time in
+  cells of its own (`vFade`, `vPuff`); the understory dissolves over the last
+  third of its `gone`; the whole trunk and its plain stand-in cross over
+  through the screen's pattern (`vFade` 2 + f is the stand-in's side). The
+  depth material dissolves the same way, and whatever has nothing left to
+  show is folded to a point. 08b's crops dissolve the same way.
+- 18c's `cullLoose` covers what glows (a reach three times a plain thing's,
+  never under 200 m), sprites inside a group, whatever stands in a BURIED
+  room (not a graded stair, whose top is in the day; drawn only while you
+  are underground or within 25 m of it) and whatever stands wholly in
+  an indoor zone (its sphere half a metre in from the zone's walls, so a
+  door or a window in the wall never counts; drawn from outside only within
+  `LOOSE_IN`, half as far again for what glows). Each is placed where it
+  stands, and again when it moves 2 m. `FADED` is every transparent
+  mesh and sprite, looked at every frame: one under 0.004 opacity is not
+  drawn, so a halo by day or a lamp between blinks costs nothing. A mesh is
+  off while either says so (`_cd`, `_co`).
+- Down in a room under the ground (06's `SURFACE_HIDDEN`: a BURIED volume
+  with no grade, ten metres from any graded stair, three metres under the
+  ground) the woods, the ground's and the canopy's tiles and every loose
+  thing above ground more than 25 m off are not drawn.
+- The ground's tiles are at least 256 m across and the canopy's 512 m
+  (`tileSheet`). Neither is culled by distance: the haze never closes all
+  the way (03), so the far ridges are the horizon from anywhere high.
+- The bake (01's `bakeBuckets`) tiles an entry by the middle of its
+  geometry, not by where its matrix stands. Paving laid in world
+  coordinates (`sdPaveGeo`) has its matrix at the origin, and every drive
+  and lot in the world was one 384,000-triangle tile there, never culled.
+- A parked car is whole only within `PARKED_NEAR` (10: 32 m on MEDIUM).
+- The map's ground sampling (18y) keeps to its 3 ms a frame, looking at the
+  clock every 48 samples; a whole row was 8 ms.
+- AUTO resolution never goes past 1× on a chip built into the processor
+  (18c's `_autoResStep`). At the 60 FPS cap a frame nearly always makes its
+  time, so AUTO kept climbing to the Retina screen's 2× and ran the chip flat
+  out. It still comes down from 1× when frames run long.
+- A cabinet's attract screen behind you is not painted (18g).
+- The trees are most of what the card draws: in a software render they
+  were half to three quarters of the frame, four fifths of that by the pixel
+  (alpha-tested puffs, lit). Their shadow lookups are not what costs. More
+  foliage costs pixels; resolution is the lever there.

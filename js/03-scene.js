@@ -238,6 +238,16 @@ const MAXANISO=Math.min(8, renderer.capabilities.getMaxAnisotropy());
 for(const k in TEX){ if(TEX[k] && TEX[k].isTexture) TEX[k].anisotropy=MAXANISO; }
 
 const scene=new T.Scene();
+/* THE RENDERER'S OWN PASS OVER THE MATRICES (scene.updateMatrixWorld(), every frame) leaves out whatever hangs off the
+   scene hidden: two thirds of what is in it at any time (the woods' chunks out of reach, the people off stage, the
+   cars past their distance), fifteen thousand objects walked every frame for nothing. Their parent is the scene,
+   which never moves, so the first frame one is shown again its own matrices are made as they are (01's check finds
+   whatever moved while it was hidden). A forced pass, updateMatrixWorld(true), still goes over everything. */
+scene.updateMatrixWorld=function(force){
+  if(force) return T.Object3D.prototype.updateMatrixWorld.call(this, true);
+  if(this.matrixWorldNeedsUpdate || this.matrixAutoUpdate) T.Object3D.prototype.updateMatrix.call(this), this.matrixWorld.copy(this.matrix), this.matrixWorldNeedsUpdate=false;
+  const ch=this.children; for(let i=0, l=ch.length;i<l;i++){ const c=ch[i]; if(c.visible) c.updateMatrixWorld(false); }
+};
 /* A field of view that does not stretch: about 88 degrees across on any
    screen, held between 50 and 66 vertically; the wheel only offsets it. */
 const FOV_ACROSS=88, FOV_MIN=50, FOV_MAX=66;

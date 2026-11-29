@@ -250,6 +250,17 @@ const FOREST=(function(){
      stands in for it far off. aGone is how far off the whole plant has shrunk away to nothing (trees: never). */
   const LOD_U={uEye:{value:new T.Vector3()}, uLod:{value:new T.Vector4(32, 133, 0, 1)}};
   const LOD_KEEP="float lodKeep( float d ){ return 1.0 - 0.72*smoothstep( uLod.x, uLod.y, d ) - 0.11*smoothstep( uLod.y, uLod.y*1.6, d ) - 0.07*smoothstep( uLod.y*1.6, uLod.y*3.0, d ); }";
+  /* NOTHING GROWS OR SHRINKS AS IT COMES AND GOES. A puff whose turn has come used to shrink away to nothing over a
+     dozen metres while the rest grew to fill in, and a shrub or a sapling grew up out of the ground at the far end of
+     its distance: walking toward the woods, crowns and undergrowth swelled up out of nothing, a bloom wherever you
+     looked. Now nothing changes size as it comes or goes. A puff DISSOLVES: its leaves drop out a clump at a time,
+     in a pattern fixed to the puff (vFade, and its own noise across vPuff), so it thins like a crown seen through
+     haze and is gone with no size of its own left to shrink. An understory plant dissolves the same way at its
+     distance, and the whole trunk and the plain one that stands in for it far off cross over through one screen
+     pattern, each taking the pixels the other gives up (vFade 2+f: the plain trunk's side). Geometry with nothing
+     left to show is folded to a point, so the shadow pass, which dissolves the same way, throws nothing for it.
+     The puffs still left grow a little with distance, all of a tree's together and slowly (pow(keep, -0.34)), so a
+     far crown keeps its mass. */
   const WIND_GLSL=["#include <begin_vertex>",
     "#ifdef USE_INSTANCING",
     "  vec3 ip = vec3( instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2] );",
@@ -257,16 +268,17 @@ const FOREST=(function(){
     "#else",
     "  vec3 ip = vec3( 0.0 ); float isc = 1.0;",
     "#endif",
-    "  float puffS = 1.0;",
-    "  { float ld = distance( ip, uEye ), keep = lodKeep( ld ), code = aLodC.w, sc;",
-    "    if( code < -0.5 ) sc = step( keep, 0.72 );",
-    "    else if( code > 2.5 ) sc = 1.0 - step( keep, 0.72 );",
+    "  float puffS = 1.0; vFade = 1.0;",
+    "  { float ld = distance( ip, uEye ), keep = lodKeep( ld ), code = aLodC.w, sc = 1.0;",
+    "    float tf = smoothstep( 0.69, 0.75, keep );",
+    "    if( code < -0.5 ){ vFade = 2.0 + tf; sc = step( tf, 0.999 ); }",
+    "    else if( code > 2.5 ){ vFade = tf; sc = step( 0.001, tf ); }",
     "    else if( code > 1.5 ) sc = smoothstep( 0.70, 0.90, keep );",
-    "    else sc = smoothstep( 0.0, min( 0.08, 0.45*keep ), keep*1.08 - code ) * pow( keep, -0.34 );",
+    "    else { vFade = smoothstep( 0.0, min( 0.12, 0.6*keep ), keep*1.08 - code ); sc = step( 0.001, vFade ) * pow( keep, -0.34 ); }",
     // (a puff's corners are all at its middle here and are put out to its edge once it is in view space, below)
     "    if( aPuff.z > 0.0 ) puffS = sc; else transformed = aLodC.xyz + ( transformed - aLodC.xyz ) * sc;",
-    "    float gf = 1.0 - smoothstep( aGone*0.66, aGone, ld*uLod.w );",
-    "    transformed *= gf; puffS *= gf * isc; }",
+    "    float gf = 1.0 - smoothstep( aGone*0.66, aGone, ld*uLod.w ), gs = step( 0.001, gf );",
+    "    vFade = vFade < 1.5 ? vFade * gf : vFade; transformed *= gs; puffS *= gs * isc; }",
     "  vPuff = vec3( aPuff.xy, aPuff.z > 0.0 ? 1.0 : 0.0 );",
     "  float ph = ip.x*0.071 + ip.z*0.093;",
     "  float sw = aSway * ( 0.55 + uGust ) * ( sin( uTime*1.15 + ph ) * 0.6 + sin( uTime*2.9 + ph*2.3 + position.y*0.4 ) * 0.28 );",
@@ -292,12 +304,29 @@ const FOREST=(function(){
     "#endif",
     "}",
     "gl_Position = projectionMatrix * mvPosition;"].join("\n");
+  /* EACH CHUNK'S TREES ARE ONE PLAIN MESH OVER AN InstancedBufferGeometry, not an InstancedMesh: r128 sets every
+     vertex attribute of an InstancedMesh up again at every draw (its binding states take `isInstancedMesh` as always
+     out of date), fourteen of them for a tree, at four or five hundred draws a frame. A plain mesh keeps its vertex
+     array as it was. Its instances are four columns of the matrix (iM0..iM3) and the leaves' colour (iCol), which
+     the shader puts back as the instanceMatrix and instanceColor three's own chunks read. */
+  const INST_GLSL="#define USE_INSTANCING\n#define USE_INSTANCING_COLOR\nattribute vec4 iM0;\nattribute vec4 iM1;\nattribute vec4 iM2;\nattribute vec4 iM3;\nattribute vec3 iCol;\nmat4 instanceMatrix;\nvec3 instanceColor;\n";
+  // (the dissolve: a puff's pattern is its own, a smooth noise a dozen blots across it, so its holes open round and in
+  //  clumps the way leaves thin, never as squares; anything else takes the screen's pattern, so the two trunks cross
+  //  over pixel for pixel)
+  const FADE_GLSL=["float fadeH( vec2 p ){ return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }",
+    "float fadeN( vec2 p ){ vec2 i = floor( p ), f = fract( p ); f = f*f*( 3.0 - 2.0*f );",
+    "  return mix( mix( fadeH( i ), fadeH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( fadeH( i + vec2( 0.0, 1.0 ) ), fadeH( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }",
+    "bool fadeOut(){ if( vFade > 0.999 && vFade < 1.5 ) return false;",
+    "  float h = vPuff.z > 0.5 ? fadeN( vPuff.xy * 6.0 + vec2( 17.0 ) ) : fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );",
+    "  return vFade > 1.5 ? h < vFade - 2.0 : h >= vFade; }"].join("\n");
   function patchWind(shader){
     shader.uniforms.uTime=WIND_U.uTime; shader.uniforms.uGust=WIND_U.uGust;
     shader.uniforms.uEye=LOD_U.uEye; shader.uniforms.uLod=LOD_U.uLod;
     if(shader.vertexShader.indexOf("#include <project_vertex>")<0) console.warn("trees: project_vertex chunk not found");
-    shader.vertexShader="attribute float aSway;\nattribute vec4 aLodC;\nattribute float aGone;\nattribute vec3 aPuff;\nvarying vec3 vPuff;\nuniform float uTime;\nuniform float uGust;\nuniform vec3 uEye;\nuniform vec4 uLod;\n"+LOD_KEEP+"\n"+
-      shader.vertexShader.replace("#include <begin_vertex>", WIND_GLSL).replace("#include <project_vertex>", PUFF_GLSL);
+    if(shader.vertexShader.indexOf("void main() {")<0) console.warn("trees: vertex main not found");
+    shader.vertexShader=INST_GLSL+"attribute float aSway;\nattribute vec4 aLodC;\nattribute float aGone;\nattribute vec3 aPuff;\nvarying vec3 vPuff;\nvarying float vFade;\nuniform float uTime;\nuniform float uGust;\nuniform vec3 uEye;\nuniform vec4 uLod;\n"+LOD_KEEP+"\n"+
+      shader.vertexShader.replace("void main() {", "void main() {\n  instanceMatrix = mat4( iM0, iM1, iM2, iM3 ); instanceColor = iCol;")
+        .replace("#include <begin_vertex>", WIND_GLSL).replace("#include <project_vertex>", PUFF_GLSL);
   }
   // the crown shades as one volume: keep the radial normal on both faces
   const NOFLIP=T.ShaderChunk.normal_fragment_begin.replace("normal = normal * faceDirection;", "");
@@ -309,7 +338,7 @@ const FOREST=(function(){
     if(sh.fragmentShader.indexOf("#include <alphatest_fragment>")<0) console.warn("trees: alpha test chunk not found");
     // (a puff is lit as a ball: its normal leans out from its own middle too, toward you in the middle and away at its
     //  rim; and it is a little darker underneath than on top, the shade a mass of leaves keeps under itself)
-    sh.fragmentShader="uniform vec4 uLod;\nvarying vec3 vPuff;\n"+sh.fragmentShader.replace("#include <normal_fragment_begin>",
+    sh.fragmentShader="uniform vec4 uLod;\nvarying vec3 vPuff;\nvarying float vFade;\n"+FADE_GLSL+"\n"+sh.fragmentShader.replace("#include <normal_fragment_begin>",
         NOFLIP+"\n  if( vPuff.z > 0.5 ) normal = normalize( normal * 0.72 + vec3( vPuff.xy * 0.62, 0.36 ) );")
       .replace("#include <color_fragment>", "#include <color_fragment>\n  if( vPuff.z > 0.5 ) diffuseColor.rgb *= 0.80 + 0.20 * smoothstep( -0.9, 0.6, vPuff.y );")
       /* (and a puff takes only a part of the shade the sun's map says falls on it. Looked up whole, nearly every puff
@@ -322,11 +351,13 @@ const FOREST=(function(){
            seen from the lawn beneath it, is not black: it is lit from behind, yellower, the green of a leaf held up
            to the light: most of all when you look up through it toward the sun, a little from any side.) */
         +"\n#if NUM_DIR_LIGHTS > 0\n  if( vPuff.z > 0.5 ) reflectedLight.directDiffuse += 0.95 * ( 0.22 + 0.78 * max( 0.0, -dot( geometry.viewDir, directionalLights[ 0 ].direction ) ) ) * max( 0.0, -dot( geometry.normal, directionalLights[ 0 ].direction ) ) * directionalLights[ 0 ].color * material.diffuseColor * vec3( 1.10, 1.14, 0.60 );\n#endif\n")
-      .replace("#include <alphatest_fragment>", "if ( diffuseColor.a < ALPHATEST * mix( 1.0, 0.30, smoothstep( uLod.x*0.8, uLod.y, length( vViewPosition ) ) ) ) discard;"); };
+      .replace("#include <alphatest_fragment>", "if ( diffuseColor.a < ALPHATEST * mix( 1.0, 0.30, smoothstep( uLod.x*0.8, uLod.y, length( vViewPosition ) ) ) ) discard;\n  if( fadeOut() ) discard;"); };
   const DEPTH_MAT=new T.MeshDepthMaterial({map:ATLAS, alphaTest:0.42, depthPacking:T.RGBADepthPacking,
     side:T.DoubleSide});
   DEPTH_MAT.defines={PUFF_DEPTH:1};
-  DEPTH_MAT.onBeforeCompile=(sh)=>{ patchWind(sh); };
+  DEPTH_MAT.onBeforeCompile=(sh)=>{ patchWind(sh);
+    if(sh.fragmentShader.indexOf("#include <alphatest_fragment>")<0) console.warn("trees: depth alpha test chunk not found");
+    sh.fragmentShader="varying vec3 vPuff;\nvarying float vFade;\n"+FADE_GLSL+"\n"+sh.fragmentShader.replace("#include <alphatest_fragment>", "#include <alphatest_fragment>\n  if( fadeOut() ) discard;"); };
 
   /* ---- a tree, built by hand: limbs and cards ----------------------------
      Its index list is laid out for the thinning: the plain trunk, then the cards in the order of their ranks, with
@@ -989,7 +1020,7 @@ vec4 canCrown(vec2 p, out float id){
       g.setAttribute("color", colAttr);
       g.setIndex(IDX); g.computeVertexNormals();
       // (in tiles, 01's tileSheet, so only the woods in view are drawn; they share the one colour buffer the season repaints)
-      const tiles=tileSheet(g, cell*48, (tg)=>{ const mesh=new T.Mesh(tg, mat2); mesh.receiveShadow=true; mesh.name="canopy"; mesh.matrixAutoUpdate=false; scene.add(mesh); return mesh; });
+      const tiles=tileSheet(g, Math.max(cell*48, 512), (tg)=>{ const mesh=new T.Mesh(tg, mat2); mesh.receiveShadow=true; mesh.name="canopy"; mesh.matrixAutoUpdate=false; scene.add(mesh); return mesh; });
       if(tiles.length){ CAN.meshes.push(tiles[0]); CAN.colS.push(new Float32Array(CS)); CAN.colA.push(new Float32Array(CA)); }
     }
     shell(RING_MID, 8, [Z], true);
@@ -1182,20 +1213,25 @@ vec4 canCrown(vec2 p, out float id){
       G.sphere=new T.Sphere(new T.Vector3((G.x0+G.x1)/2, (G.ymin+G.ymax)/2, (G.z0+G.z1)/2),
                             Math.hypot(G.x1-G.x0, G.z1-G.z0, G.ymax-G.ymin)/2+14);       // (and room for a crown thinned and grown)
       for(const [vi, list] of G.lists){
-        const V=VARIANTS[vi], base=V.near, g=new T.BufferGeometry();
+        const V=VARIANTS[vi], base=V.near, g=new T.InstancedBufferGeometry();
         for(const k2 in base.attributes) g.setAttribute(k2, base.attributes[k2]);
         g.setIndex(base.index);
         g.boundingSphere=G.sphere;
-        const im=new T.InstancedMesh(g, NEAR_MAT, list.length);
+        // (each instance's matrix as four columns in one buffer, and its leaves' colour: see INST_GLSL)
+        const mtx=new Float32Array(list.length*16), col=new Float32Array(list.length*3);
         for(let i=0;i<list.length;i++){
           const it=list[i];
           e.set(it.rx, it.ry, it.rz, "YXZ"); q.setFromEuler(e);
           p.set(it.x, it.y, it.z); s.set(it.s, it.s, it.s);
-          m4.compose(p,q,s); im.setMatrixAt(i, m4);
-          im.setColorAt(i, autumn ? it.ca : it.cs);
+          m4.compose(p,q,s); m4.toArray(mtx, i*16);
+          (autumn ? it.ca : it.cs).toArray(col, i*3);
         }
-        im.instanceMatrix.needsUpdate=true;
-        if(im.instanceColor) im.instanceColor.needsUpdate=true;
+        const ib=new T.InstancedInterleavedBuffer(mtx, 16, 1);
+        for(let c=0;c<4;c++) g.setAttribute("iM"+c, new T.InterleavedBufferAttribute(ib, 4, c*4));
+        g.setAttribute("iCol", new T.InstancedBufferAttribute(col, 3));
+        g.instanceCount=list.length;
+        const im=new T.Mesh(g, NEAR_MAT);
+        im.userData.noCull=true;
         // (a bigger group's trees stand past the reach of the sun's map: they neither cast into it nor look anything up in it)
         im.castShadow=cast; im.receiveShadow=cast;
         im.customDepthMaterial=DEPTH_MAT;
@@ -1243,15 +1279,15 @@ vec4 canCrown(vec2 p, out float id){
       const d=Math.hypot(Math.max(G.x0-cam.x, 0, cam.x-G.x1), Math.max(G.z0-cam.z, 0, cam.z-G.z1), alt*0.6);
       G.cov=!!G.up && (G.up.far || G.up.cov);
       G.far=!G.cov && (t===0 || (G.meshes.length>0 && d>PAST[t]));
-      show(G, G.far && d<=D.cull && !(hideDeep && G.x0>=DEEP_X && G.key[0]==="z"), d, A, B, k);
+      show(G, G.far && d<=D.cull && !SURFACE_HIDDEN && !(hideDeep && G.x0>=DEEP_X && G.key[0]==="z"), d, A, B, k);
     }
   }
   function setSeason(a){
     autumn=!!a;
     for(const T2 of TIERS) for(const G of T2) for(const m of G.meshes){
-      const list=m.userData.list;
-      for(let i=0;i<list.length;i++) m.setColorAt(i, autumn ? list[i].ca : list[i].cs);
-      m.instanceColor.needsUpdate=true;
+      const list=m.userData.list, a=m.geometry.attributes.iCol;
+      for(let i=0;i<list.length;i++) (autumn ? list[i].ca : list[i].cs).toArray(a.array, i*3);
+      a.needsUpdate=true;
     }
     for(let i=0;i<CAN.meshes.length;i++){
       const a2=CAN.meshes[i].geometry.attributes.color;

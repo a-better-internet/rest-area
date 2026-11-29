@@ -839,8 +839,9 @@ let TERRAIN_MAT=null, TERRAIN_TINT=null;      // (the ground's colour at a point
       TERRAIN_MAT.extensions={derivatives:true};
       TERRAIN_MAT.customProgramCacheKey=()=>"terrain-lawn";
     }
-    // (cut into tiles sixty-four cells across, 01's tileSheet: only the ground in view is drawn)
-    return tileSheet(g, cell*64, (tg)=>{ const mesh=new T.Mesh(tg, TERRAIN_MAT); mesh.receiveShadow=true; mesh.name=name; mesh.matrixAutoUpdate=false;
+    // (cut into tiles sixty-four cells across and never under 256 m, 01's tileSheet: only the ground in view is drawn.
+    //  Smaller, the 2 m ground along the interstate was thirty-odd draws from the car lot for very little culled)
+    return tileSheet(g, Math.max(cell*64, 256), (tg)=>{ const mesh=new T.Mesh(tg, TERRAIN_MAT); mesh.receiveShadow=true; mesh.name=name; mesh.matrixAutoUpdate=false;
       scene.add(mesh); return mesh; });
   }
   TERRAIN_TINT=tint;

@@ -30,7 +30,7 @@ const boxes=Array.isArray(arg) ? arg : [arg];
     const T=THREE, srcs=[];
     for(const e of (window.ZDBG||[])) srcs.push({name:"bk:"+e.bucket, geo:e.geo, m:e.matrix, col:e.color===undefined||e.color===null ? null : new T.Color(e.color).getHexString()});
     REST.scene.traverse(o=>{
-      if(!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.visible) return;
+      if(!o.isMesh || o.isInstancedMesh || (o.geometry && o.geometry.isInstancedBufferGeometry) || o.isSkinnedMesh || !o.visible) return;
       if(o.name && o.name.startsWith("bucket:")) return;
       if(o.userData && o.userData.zdbg) return;                     // (a detail mesh whose pieces ZDBG holds one by one)
       for(let q=o.parent; q; q=q.parent) if(!q.visible) return;
@@ -68,7 +68,7 @@ const boxes=Array.isArray(arg) ? arg : [arg];
     const overlap=(A,B)=>{ const poly=overlapPoly(A,B); return poly.length>2?area(poly):0; };
     // can the shared patch be seen? From its middle, a hair off the face, look out along the face's normal: anything solid
     // within a couple of centimetres (a wall it is buried in, the floor it lies on) hides it. ALL=1 lists the buried ones too
-    const vm=[]; REST.scene.traverse(o=>{ if(!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh) return;   // (shown or not: the draw distance hides far tiles)
+    const vm=[]; REST.scene.traverse(o=>{ if(!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || (o.geometry && o.geometry.isInstancedBufferGeometry)) return;   // (shown or not: the draw distance hides far tiles)
       if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const sp=o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld);
       if(sp.center.x+sp.radius<box.x0-1 || sp.center.x-sp.radius>box.x1+1 || sp.center.z+sp.radius<box.z0-1 || sp.center.z-sp.radius>box.z1+1) return; vm.push(o); });
     const rc=new T.Raycaster(); rc.far=3; rc.layers.enableAll(); const nm=new T.Matrix3(), wn=new T.Vector3();

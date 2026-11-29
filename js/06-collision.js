@@ -209,6 +209,19 @@ function buriedVolAt(x,z,y){
   return null;
 }
 function buriedAt(x,z,y){ return !!buriedVolAt(x,z,y); }
+/* DOWN IN A ROOM UNDER THE GROUND THE SURFACE CANNOT BE SEEN, so it is not drawn: the woods (07), the ground's and
+   the canopy's tiles and anything loose more than 25 m off that is not underground itself (18c). From the arcade
+   that was three hundred draws of trees, hills and traffic overhead. Only in a volume that is all underground (not
+   a stair graded down from daylight), ten metres and more from any such stair, and three metres and more under the
+   ground over the camera: wherever a stair might show a piece of the day, it is all still there. Set each frame by
+   19 before anything is shown or hidden. */
+let SURFACE_HIDDEN=false;
+function surfaceHiddenAt(x, z, y){
+  const q=buriedVolAt(x, z, y); if(!q || q.grad) return false;
+  for(let i=0;i<BURIED.length;i++){ const g=BURIED[i]; if(!g.grad) continue;
+    if(Math.hypot(Math.max(g.x0-x, 0, x-g.x1), Math.max(g.z0-z, 0, z-g.z1))<10) return false; }
+  return y<Terrain.heightAt(x, z)-3;
+}
 
 /* ---- the paving ----------------------------------------------------------
    Asphalt is a surface a few centimetres over the graded ground, drawn with

@@ -423,6 +423,7 @@ CABS.key=function(e){
 // the mouse, where a game takes it (the bat)
 CABS.mouse=function(dx, dy){ const G=_CBG[CABS.i], S=CABS.state[CABS.i]; if(G && S && G.mouse) G.mouse(S, dx, dy); };
 addEventListener("keyup", e=>{ CABS.keys[e.code]=false; });
+const _cabFw=new T.Vector3();
 function updateCabs(dt){
   if(!ARCADE.cabs) return;
   CABS.t+=dt;
@@ -440,7 +441,7 @@ function updateCabs(dt){
       CABS.zf=R.fov || clamp(2*Math.atan(half/R.zfov[2])*180/Math.PI*1.16, 18, fov); }
     CABS.zk=was+(want-was)*Math.min(1, dt*5); if(want===0 && CABS.zk<0.003) CABS.zk=0;
     if(CABS.zk>0 || was>0){ camera.fov=fov+((CABS.zf||fov)-fov)*CABS.zk; camera.updateProjectionMatrix(); } }
-  const cam=camera.position;
+  const cam=camera.position; camera.getWorldDirection(_cabFw);
   for(const i of Object.keys(_CBG).map(Number)){                 // (every cabinet with a game: 18m adds two, and the new breakout)
     const R=ARCADE.cabs[i], G=_CBG[i]; if(!R || !G) continue;
     if(CABS.on && CABS.i===i){
@@ -458,6 +459,8 @@ function updateCabs(dt){
     }
     // its attract mode, a dozen frames a second while anyone is near enough to see it
     if(Math.hypot(cam.x-R.screen.x, cam.z-R.screen.z)>14 || Math.abs(cam.y-R.screenY)>4) continue;
+    // (nor behind you: its picture is painted and sent to the card for nothing)
+    if((R.screen.x-cam.x)*_cabFw.x+(R.screen.z-cam.z)*_cabFw.z < -1.2) continue;
     CABS.acc[i]=(CABS.acc[i]||0)+dt; if(CABS.acc[i]<1/12) continue; CABS.acc[i]=0;
     G.attract(R.x, CABS.t, i); R.tex.needsUpdate=true;
   }

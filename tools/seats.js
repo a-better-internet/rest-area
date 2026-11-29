@@ -16,7 +16,7 @@ const path=require("path"), { chromium } = require("playwright"); const ROOT=pat
   await p.route("**/three.min.js", r=>r.fulfill({path:path.join(ROOT,"tools","three.min.js")})); await p.route(/fonts\./, r=>r.fulfill({status:200, body:""}));
   await p.goto("file://"+path.join(ROOT,"index.html"), {timeout:240000}); await p.waitForFunction(()=>window.REST,null,{timeout:240000});
   const out=await p.evaluate(()=>{ const T=THREE, ms=[]; scene.updateMatrixWorld(true);
-    scene.traverse(o=>{ if(o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.geometry && !/terrain|ground|canopy|tree|forest/i.test(o.name||"")){ if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); ms.push(o); } });
+    scene.traverse(o=>{ if(o.isMesh && !o.isInstancedMesh && !(o.geometry && o.geometry.isInstancedBufferGeometry) && !o.isSkinnedMesh && o.geometry && !/terrain|ground|canopy|tree|forest/i.test(o.name||"")){ if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); ms.push(o); } });
     const rc=new T.Raycaster(); rc.far=0.8; const back=[], table=[];
     const hit=(o, d)=>{ rc.set(o, d); const h=rc.intersectObjects(ms, false); return h.length ? h[0].distance : 9; };
     for(const s of SEATS){ if(s.lie) continue; const f=new T.Vector3(-Math.sin(s.yaw), 0, -Math.cos(s.yaw)), bk=f.clone().negate();

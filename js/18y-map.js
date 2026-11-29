@@ -54,16 +54,17 @@ const MAP={open:false, layer:0, ready:false, prog:0, zoom:1, cx:0, cz:0, el:null
   const G=6, GW=Math.ceil((B.x1-B.x0)/G)+1, GH=Math.ceil((B.z1-B.z0)/G)+1;
   // the ground's height, how far into the woods (the clearings' signed distance) and how far out over the lake, every 6 m
   const hgt=new Float32Array(GW*GH), wd=new Float32Array(GW*GH), lk=new Float32Array(GW*GH);
-  let row=0, step=0, S=null, sx_=null, lo=null, img=null, sRow=0, cells=null, ci=0, cols=null, ki=0;
-  const jobs=[], slice=()=>{ const t0=performance.now(); return ()=>performance.now()-t0<4; };
+  let row=0, col=0, step=0, S=null, sx_=null, lo=null, img=null, sRow=0, cells=null, ci=0, cols=null, ki=0;
+  // (three milliseconds a frame, and looked at often enough to keep to it: a whole row of the ground is eight)
+  const jobs=[], slice=()=>{ const t0=performance.now(); return ()=>performance.now()-t0<3; };
   const lerp=(a, b, t)=>a+(b-a)*t;
   const sm=(a, b, v)=>{ const t=Math.max(0, Math.min(1, (v-a)/(b-a))); return t*t*(3-2*t); };
   // 1. sample the ground
   jobs.push(()=>{ const go=slice();
-    while(row<GH && go()){ const z=B.z0+row*G;
-      for(let i=0;i<GW;i++){ const x=B.x0+i*G, k=row*GW+i; hgt[k]=Terrain.groundAt(x, z); wd[k]=Terrain.clearDist(x, z);
+    while(row<GH && go()){ const z=B.z0+row*G, i1=Math.min(GW, col+48);
+      for(let i=col;i<i1;i++){ const x=B.x0+i*G, k=row*GW+i; hgt[k]=Terrain.groundAt(x, z); wd[k]=Terrain.clearDist(x, z);
         lk[k]=(typeof EAST!=="undefined" && Terrain.lakeSD) ? Terrain.lakeSD(x, z) : 99; }
-      row++; }
+      col=i1; if(col>=GW){ col=0; row++; } }
     MAP.prog=0.6*row/GH; return row>=GH; });
   // 2. shade it into a picture a sample to a pixel: grass, woods eased in over their edge, water by its depth; light from the north-west
   jobs.push(()=>{ if(!lo){ lo=document.createElement("canvas"); lo.width=GW; lo.height=GH; img=lo.getContext("2d").createImageData(GW, GH); }

@@ -26,8 +26,8 @@
    ---------------------------------------------------------------------- */
 const EDIN_RT={};
 // the west farms' crops, a mesh a 64 m tile; a tile further off than its kind's `far` is not drawn (from 19's frame)
-// (and nothing in a tile is there one frame and not the last: each plant shrinks away into the ground over the last
-//  third of its kind's distance, in the vertex shader, from where you are, CROP_U)
+// (and nothing in a tile is there one frame and not the last: each plant dissolves over the last third of its kind's
+//  distance, from where you are, CROP_U: in the vertex shader how far it has gone, in the fragment the screen's pattern)
 const CROP_TILES=[], CROP_U={uCropEye:{value:new T.Vector3()}, uCropK:{value:1}};
 function updateCrops(p){ const k=p.y-Terrain.heightAt(p.x, p.z)>40 ? 1.5 : 1;        // (further from the air)
   CROP_U.uCropEye.value.copy(p); CROP_U.uCropK.value=k;
@@ -429,12 +429,16 @@ function updateCrops(p){ const k=p.y-Terrain.heightAt(p.x, p.z)>40 ? 1.5 : 1;   
        drawn at all (updateCrops, from 19). Uncut, the five kinds were 1.4 million triangles every frame wherever you
        stood. */
     const inst=(geo, mat, list, far)=>{ if(!list.length) return; const tiles=new Map(), M=new T.Matrix4(), q=new T.Quaternion(), e=new T.Euler();
+      // (dissolving through the screen's pattern, not shrinking into the ground: grown up out of it as you came, a
+      //  field of them bloomed at the far end of its distance, as the woods' undergrowth did (07))
       mat.onBeforeCompile=(sh)=>{ sh.uniforms.uCropEye=CROP_U.uCropEye; sh.uniforms.uCropK=CROP_U.uCropK; sh.uniforms.uCropFar={value:far};
-        sh.vertexShader="uniform vec3 uCropEye;\nuniform float uCropK;\nuniform float uCropFar;\n"+sh.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+        sh.vertexShader="uniform vec3 uCropEye;\nuniform float uCropK;\nuniform float uCropFar;\nvarying float vCropF;\n"+sh.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+  vCropF=1.0;
   #ifdef USE_INSTANCING
   { float cd=distance(vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]), uCropEye)/uCropK;
-    transformed*=1.0-smoothstep(uCropFar*0.66, uCropFar, cd); }
-  #endif`); };
+    vCropF=1.0-smoothstep(uCropFar*0.66, uCropFar, cd); transformed*=step(0.001, vCropF); }
+  #endif`);
+        sh.fragmentShader="varying float vCropF;\n"+sh.fragmentShader.replace("void main() {", "void main() {\n  if( vCropF < 0.999 && fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) >= vCropF ) discard;"); };
       mat.customProgramCacheKey=()=>"crop-inst";
       for(const o of list){ const k=Math.floor(o.x/64)+","+Math.floor(o.z/64); let L=tiles.get(k); if(!L){ L=[]; tiles.set(k, L); } L.push(o); }
       for(const L of tiles.values()){ let x0=1e9, x1=-1e9, z0=1e9, z1=-1e9, y0=1e9, y1=-1e9;

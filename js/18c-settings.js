@@ -12,13 +12,14 @@
 /* --- the baked tiles past the draw distance are not drawn ----------------
    Four times a second is plenty: the haze has already closed over a tile by
    the time it goes. The back woods' tiles also answer to updateDeep. */
-let _cullT=1e9;
+let _cullT=1e9, _cullSH=false;
 const _cullAt=new T.Vector3(1e9, 0, 0);
 function cullBaked(cam, dt, force){
   _cullT+=dt||0;
+  if(_looseBuilt) cullFaded();
   // (at once after a jump, a warp or a seat in the drone: nothing near you waits a quarter second to be drawn)
-  if(!force && _cullT<0.25 && Math.abs(cam.x-_cullAt.x)+Math.abs(cam.z-_cullAt.z)<30) return;
-  _cullT=0; _cullAt.copy(cam);
+  if(!force && _cullT<0.25 && Math.abs(cam.x-_cullAt.x)+Math.abs(cam.z-_cullAt.z)<30 && SURFACE_HIDDEN===_cullSH) return;
+  _cullT=0; _cullAt.copy(cam); _cullSH=SURFACE_HIDDEN;
   const lim=DRAW_LEVELS[GFX.draw].cull;
   for(const m of BAKED){
     const g=m.geometry;
@@ -33,7 +34,14 @@ function cullBaked(cam, dt, force){
     m.visible = Math.hypot(bs.center.x-cam.x, bs.center.y-cam.y, bs.center.z-cam.z)-bs.radius<dl;
   }
   cullLoose(cam, lim, cam.y-Terrain.heightAt(cam.x, cam.z)>40 ? 1.4 : 1);
+  /* and the ground's and the canopy's own tiles (04, 07) while you are down in a room under the ground (06's
+     SURFACE_HIDDEN). Never by distance: the haze never closes all the way (03 keeps a third of a far hill's own light
+     and shade), so the far ridges are the horizon from anywhere high. Layer 1, as the loose things are. */
+  if(!_sheets){ _sheets=[]; for(const o of scene.children) if(o.isMesh && /^(ground-|canopy)/.test(o.name||"")) _sheets.push(o); }
+  for(const m of _sheets){ const off=SURFACE_HIDDEN;
+    if(off!==!!m._cd){ m._cd=off; m.layers.set(off ? 1 : 0); } }
 }
+let _sheets=null;
 
 /* --- and the loose things: doors, cars, signs, people, props ---------------
    Whatever is not baked into a tile is a mesh of its own in the scene, several thousand of them, and the camera's
@@ -44,47 +52,94 @@ function cullBaked(cam, dt, force){
    (twenty meshes of its own) at eighty.
    Not by `visible`, which a hundred other things switch for their own reasons: a culled mesh is moved to layer 1,
    which no camera here looks at, and back to 0. Neither the view nor the shadow maps draw it, and whatever else
-   shows and hides it goes on doing so undisturbed. Sprites are left alone (a lamp's glow is meant to be seen from a
-   long way off), and so is anything that glows (a lamp's lens, a lit sign: a point of light across a valley),
-   anything instanced, anything bigger than 45 m (the lake, the sky, a run of wire) and anything with
-   userData.noCull. Things that move are measured where they are now. Only what is in the scene when
+   shows and hides it goes on doing so undisturbed. A sprite on its own is left alone (a lamp's glow is meant to be
+   seen from a long way off) but for its fading (below), and so is anything instanced, anything bigger than 45 m (the
+   lake, the sky, a run of wire) and anything with userData.noCull. What glows has a longer reach (below). Things
+   that move are measured where they are now. Only what is in the scene when
    the world is first drawn is on the list: what a mode builds later is its own affair. */
 const LOOSE=[], LOOSE_K=[200, 260, 340, 480];
+/* WHAT CANNOT BE SEEN IS NOT DRAWN, glowing or not. A glowing part (a lamp's lens, a lit screen, an LED) used to be
+   left out of the list altogether, so every one in the world was drawn from everywhere: from the car lot, two hundred
+   lenses and screens in the office park two kilometres off, and the arcade's machines, lit up under the hill. Now:
+   * a glowing part has a reach of its own, three times a plain one's and never under 200 m (a lamp across a valley
+     is still seen; its halo is a sprite, and sprites go on as they were, but for the next);
+   * a sprite or a mesh whose material has faded to nothing (a halo by day, a brake light off, a lamp between blinks)
+     is not drawn while it is nothing: that one is looked at every frame (FADED), so nothing blinks late;
+   * whatever stands in a buried volume (06's BURIED: the hangout, the arcade, the Pine Knot) is drawn only while you
+     are underground yourself or within 25 m of that volume (where a stair down may look into it);
+   * whatever stands in an indoor zone is drawn from outside it only within LOOSE_IN of the zone (half as far again
+     for what glows): through a window at that distance it is a few pixels, and walls hide it from anywhere else.
+   Each thing is placed in its zone where it stands, and placed again if it moves more than two metres. */
+const LOOSE_IN=[45, 60, 90, 140], FADED=[];
 let _looseBuilt=false;
 const _lv=new T.Vector3();
+function _indoorZone(x, z, y){
+  const ix=_rgAt(_ZONE_G, x, z);
+  for(let k=0;k<ix.length;k++){ const q=ZONES[ix[k]];
+    if(q.indoor && x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1&&y>=q.y0&&y<q.y1 && (!q.ob || obIn(q.ob,x,z))) return q; }
+  return null;
+}
+const _rectD=(q, x, z)=>Math.hypot(Math.max(q.x0-x, 0, x-q.x1), Math.max(q.z0-z, 0, z-q.z1));
+// (only what is wholly inside: a door leaf or a window hung in a wall has its middle on the zone's very edge, and
+//  dropped from across the car park it would leave a hole in the front of the building. So a thing counts as indoors
+//  only with its whole sphere half a metre inside the zone's walls, and as underground only in a room, never in a
+//  stair graded up to the day, whose top is above the ground)
+function _place(L){ _lv.copy(L.c).applyMatrix4(L.o.matrixWorld); const x=_lv.x, y=_lv.y, z=_lv.z, m=L.r+0.5; L.px=x; L.pz=z; L.py=y;
+  let b=buriedVolAt(x, z, y); if(b && b.grad) b=null;
+  let q=b ? null : _indoorZone(x, z, y); if(q && (q.ob || x<q.x0+m || x>q.x1-m || z<q.z0+m || z>q.z1-m)) q=null;
+  L.bur=b; L.zone=q; }
+// (a mesh is off while either says so: too far or hidden away, or faded to nothing)
+const _setL=(m)=>{ const off=!!(m._cd || m._co); if(off!==!!m._cl){ m._cl=off; m.layers.set(off ? 1 : 0); } };
 function _looseBuild(){
   _looseBuilt=true;
   const skip=new Set(BAKED); for(const m of DETAIL) skip.add(m);
   const glow=new Set(); for(const g of GLOW) glow.add(g.m); for(const n of NEON) if(n.material) glow.add(n.material);
   const lit=(mt)=>glow.has(mt) || mt.toneMapped===false || (mt.emissive && mt.emissiveIntensity>0 && mt.emissive.r+mt.emissive.g+mt.emissive.b>0.05);
+  const fades=(mt)=>!Array.isArray(mt) && mt.transparent && !mt.isShaderMaterial && !mt.isRawShaderMaterial;
   const box=new T.Box3(), sp=new T.Sphere(), inv=new T.Matrix4();
   for(const o of scene.children){
-    if(skip.has(o) || o.isLight || o.isInstancedMesh || o.isSprite || o.isPoints || o.isLine || o.userData.noCull) continue;
-    const list=[]; box.makeEmpty();
+    if(skip.has(o) || o.isLight || o.isInstancedMesh || o.isPoints || o.isLine || o.userData.noCull) continue;
+    if(o.isSprite){ if(o.material && fades(o.material)) FADED.push(o); continue; }        // (a sprite alone: only its fading)
+    const list=[], glist=[]; box.makeEmpty();
     o.traverse(m=>{
-      if(!m.isMesh || m.isInstancedMesh || m.frustumCulled===false || !m.geometry || !m.geometry.attributes.position || !m.material) return;
-      if(Array.isArray(m.material) ? m.material.some(lit) : lit(m.material)) return;
+      if(!(m.isMesh || m.isSprite) || m.isInstancedMesh || m.frustumCulled===false || !m.geometry || !m.geometry.attributes.position || !m.material) return;
+      if(m.geometry.isInstancedBufferGeometry) return;
       const g=m.geometry; if(!g.boundingSphere) g.computeBoundingSphere();
       sp.copy(g.boundingSphere).applyMatrix4(m.matrixWorld);
       if(!(sp.radius>=0) || !isFinite(sp.center.x+sp.center.y+sp.center.z)) return;
       box.expandByPoint(_lv.copy(sp.center).addScalar(sp.radius)); box.expandByPoint(_lv.copy(sp.center).addScalar(-sp.radius));
-      list.push(m); });
-    if(!list.length) continue;
+      if(fades(m.material)) FADED.push(m);
+      ((m.isSprite || (Array.isArray(m.material) ? m.material.some(lit) : lit(m.material))) ? glist : list).push(m); });
+    if(!list.length && !glist.length) continue;
     const r=box.min.distanceTo(box.max)/2/Math.sqrt(3)*1.2;            // (the box of spheres is roomy: about the things' own reach)
     if(r>45) continue;
     const c=box.getCenter(new T.Vector3()).applyMatrix4(inv.copy(o.matrixWorld).invert());
-    LOOSE.push({o:o, list:list, c:c, r:r, off:false});
+    const L={o:o, list:list, glist:glist, c:c, r:r, off:false, goff:false};
+    _place(L); LOOSE.push(L);
   }
 }
 function cullLoose(cam, lim, air){
   if(!_looseBuilt) _looseBuild();
-  const K=LOOSE_K[GFX.draw]*air;
+  const K=LOOSE_K[GFX.draw]*air, IN=LOOSE_IN[GFX.draw]*air;
+  const cb=buriedVolAt(cam.x, cam.z, cam.y), cz=cb ? null : _indoorZone(cam.x, cam.z, cam.y);
   for(let i=0;i<LOOSE.length;i++){
     const L=LOOSE[i];
     _lv.copy(L.c).applyMatrix4(L.o.matrixWorld);
-    const off=Math.hypot(_lv.x-cam.x, _lv.y-cam.y, _lv.z-cam.z)-L.r > Math.min(lim, Math.max(70, L.r*K));
-    if(off!==L.off){ L.off=off; const n=off ? 1 : 0; for(let k=0;k<L.list.length;k++) L.list[k].layers.set(n); }
+    if(Math.abs(_lv.x-L.px)+Math.abs(_lv.z-L.pz)+Math.abs(_lv.y-L.py)>2) _place(L);
+    const d=Math.hypot(_lv.x-cam.x, _lv.y-cam.y, _lv.z-cam.z)-L.r;
+    let reach=Math.min(lim, Math.max(70, L.r*K)), greach=Math.min(lim, Math.max(200, L.r*K*3));
+    if(L.bur){ if(!cb && _rectD(L.bur, cam.x, cam.z)>25) reach=greach=-1; }
+    else if(SURFACE_HIDDEN && d>25) reach=greach=-1;
+    else if(L.zone && L.zone!==cz){ const zd=_rectD(L.zone, cam.x, cam.z); if(zd>IN) reach=-1; if(zd>IN*1.5) greach=-1; }
+    const off=d>reach, goff=d>greach;
+    if(off!==L.off){ L.off=off; for(let k=0;k<L.list.length;k++){ const m=L.list[k]; m._cd=off; _setL(m); } }
+    if(goff!==L.goff){ L.goff=goff; for(let k=0;k<L.glist.length;k++){ const m=L.glist[k]; m._cd=goff; _setL(m); } }
   }
+}
+// every frame (cullBaked, from 19): a material faded to nothing is not drawn
+function cullFaded(){
+  for(let i=0;i<FADED.length;i++){ const m=FADED[i], o=m.material.opacity<0.004;
+    if(o!==!!m._co){ m._co=o; _setL(m); } }
 }
 
 const GFX_PRESETS=[
@@ -118,7 +173,7 @@ const GFX_ROWS=[
    show:i=>_resName(_RES[i]),
    set:i=>{ GFX.res=_RES[i]; },
    note:()=>{ const pr=gfxPixelRatio(), w=Math.round(innerWidth*pr), h=Math.round(innerHeight*pr);
-     return (GFX.res<0 ? "AUTO lowers the resolution when frames run long and raises it again when there is room. " : "")+
+     return (GFX.res<0 ? "AUTO lowers the resolution when frames run long and raises it again when there is room"+(GFX.tier==="integrated" ? ", never past 1× on this chip, so it is not run flat out. " : ". ") : "")+
        "Pixels drawn: "+w+"×"+h+" now. On a Retina Mac 1× draws a quarter of the pixels that 2× does, and is the single biggest saving."+
        (GFX.gpu ? " Drawing on: "+GFX.gpu.replace(/^ANGLE \(|\)$/g, "").slice(0, 90)+"." : ""); }},
   {k:"fps", label:"FRAME-RATE CAP",
@@ -258,7 +313,11 @@ _fpsEl.style.display=GFX.meter ? "block" : "none";
 const _autoRes={bad:0, good:0, ceil:9, since:0};
 function _autoResStep(ms, cpu){
   if(GFX.res!==-1 || document.hidden || ms>400) return;              // (a stall, or the tab away: not the picture's fault)
-  const A=_autoRes, want=GFX.fps>0 ? 1000/GFX.fps : 1000/60, nat=Math.min(devicePixelRatio||1, 2);
+  /* (and on a chip built into the processor it never goes past 1x. Raised whenever a frame makes its time, it would
+     otherwise climb until the card could not keep up: at the 60 FPS cap that is always, so AUTO ran an Intel chip
+     flat out at the Retina screen's 2x, hot and loud, for a picture hardly sharper. It still comes down from 1x
+     when frames run long. NATIVE in the menu is there for whoever wants the pixels.) */
+  const A=_autoRes, want=GFX.fps>0 ? 1000/GFX.fps : 1000/60, nat=Math.min(devicePixelRatio||1, 2, GFX.tier==="integrated" ? 1 : 2);
   A.since+=0.5;
   if(ms>want*1.22){ if(cpu<ms*0.7){ A.bad++; } else A.bad=0; A.good=0; } else if(ms<want*1.06){ A.good++; A.bad=0; } else { A.bad=0; A.good=0; }
   let to=GFX.auto;

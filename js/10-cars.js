@@ -82,13 +82,16 @@ function parkCar(x, z, yaw, kind, paint, y0){
   CARS.push(car);
   return car;
 }
-// the lot's cars past fifty metres are drawn coarse, wheels and all; and a car too far off to make out is not drawn
+// the lot's cars past PARKED_NEAR are drawn coarse, wheels and all; and a car too far off to make out is not drawn
 // (half a mile and more, or the draw distance's own limit if that is nearer)
+// (the whole car, its glass, cabin and four wheels, is six draws and more, and a lot full of them was a hundred draws:
+//  the coarse shell takes over by the draw distance's setting, 32 m on MEDIUM, where a car is a hand's width on the screen)
+const PARKED_NEAR=[26, 32, 42, 54];
 function updateParkedLOD(cam){
-  const lim=Math.min(900, DRAW_LEVELS[GFX.draw].cull);
+  const lim=Math.min(900, DRAW_LEVELS[GFX.draw].cull), nd=PARKED_NEAR[GFX.draw];
   for(const c of CARS){
     const L=c.lod, dx=c.g.position.x-cam.x, dz=c.g.position.z-cam.z, d2=dx*dx+dz*dz;
-    const nr = c===driving || d2 < (L.isNear?56*56:50*50), shown = nr || d2<lim*lim;
+    const nr = c===driving || d2 < (L.isNear?(nd+6)*(nd+6):nd*nd), shown = nr || d2<lim*lim;
     if(nr===L.isNear && shown===L.shown) continue;
     L.isNear=nr; L.shown=shown; L.near.visible=nr; L.far.visible=!nr && shown;
     for(const w of c.wheels) w.visible=nr;
