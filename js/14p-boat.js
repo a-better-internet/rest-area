@@ -77,7 +77,7 @@ const BOAT={on:false, g:null, x:0, z:0, yaw:0, u:0, v:0, r:0, thr:0, steer:0, rp
     prop.add(new T.Mesh(mergeEntries(PE), new T.MeshStandardMaterial({vertexColors:true, roughness:0.3, metalness:0.7}))); }
   BOAT.motor=OB; BOAT.prop=prop; BOAT.motorP=OB; BOAT.propP=prop;
   // you, at the helm when you have the boat: hands on the wheel
-  const cap=buildPerson({h:1.0, skin:SKINS[0], hair:HAIRS[2], shirt:"#3a6a8a", pants:"#c8b890", shoes:"#f2f0ea", shorts:true, cap:"#1f3b6e", shades:true});
+  const cap=buildYou();                                         // (14b's YOU_LOOK: the same body the third-person view shows on foot, 17b)
   scene.remove(cap.g); cap.g.position.set(0.72, 0.51, 0.60); G.add(cap.g); cap.g.visible=false; cap.seed=0.3; BOAT.cap=cap;
   // (the wake is the water's own (14n): the boat drops a point behind its stern as it goes, below, and the lake's
   // surface spreads a ring of waves from each)

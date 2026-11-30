@@ -22,7 +22,9 @@ const OK=new Set(["js/21-zombies.js:pick","js/21-zombies.js:look","js/21-zombies
                   // (14n's COL is its houses' colour table: nothing after it in that file wants the colliders)
                   "js/14n-lakeside.js:grill","js/14n-lakeside.js:COL","js/14mc-pretzel.js:CREAM","js/14mc-pretzel.js:CEIL","js/14mc-pretzel.js:mat",
                   // (US 6N's headings for its traffic, a lot's picked stall, and the map's own lerp, the same as 01's)
-                  "js/08b-edinboro.js:EAST","js/08b-edinboro.js:WEST","js/10-cars.js:pick","js/18y-map.js:lerp"]);
+                  "js/08b-edinboro.js:EAST","js/08b-edinboro.js:WEST","js/10-cars.js:pick","js/18y-map.js:lerp",
+                  // (a person's own builders: the head's skin colour, the limbs' cylinders, the random look's pick, the guitar's bar)
+                  "js/14b-people.js:skin","js/14b-people.js:cyl","js/14b-people.js:pick","js/14q-townsfolk.js:bar"]);
 const globals=new Map();                                  // name -> file that made it global
 const declRe=/\b(?:const|let|var|function)\s+([A-Za-z_$][\w$]*)/g;
 const topRe=/^(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)/;

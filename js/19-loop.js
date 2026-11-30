@@ -149,12 +149,18 @@ function frame(){
     _carLook.set(0,0,0);
     if(typeof _boatLook!=="undefined") _boatLook.set(0,0,0);
     const eyeY=player.feetY+EYE+player.bob-player.sit*sitDrop;
+    // (behind you, over your shoulder, 17b's YOU: K. Eased there, as to your eyes, from a chase view)
+    if(typeof YOU!=="undefined" && YOU.camOn()){
+      YOU.place(camera, eyeY, delta);
+      if(_handT>0){ _handT=Math.max(0, _handT-delta); const k=smoothstep(0, 1, 1-_handT/0.5); camera.position.lerpVectors(_handFrom, camera.position, k); }
+    }else{
     camera.position.set(player.pos.x, eyeY, player.pos.z);
     if(_handT>0){ _handT=Math.max(0, _handT-delta); const k=smoothstep(0, 1, 1-_handT/0.5); camera.position.lerpVectors(_handFrom, camera.position, k); }
     const cp=Math.cos(player.pitch);
     camera.lookAt(player.pos.x - Math.sin(player.yaw)*cp,
                   eyeY + Math.sin(player.pitch),
                   player.pos.z - Math.cos(player.yaw)*cp);
+    }
     // a disc in the air (18i): the view goes after it, and comes back
     if(typeof DGOLF!=="undefined" && DGOLF.cam.k>0) DGOLF.applyCam(delta);
     // shoving a vending machine shakes you as much as it
@@ -170,10 +176,12 @@ function frame(){
     const lit=torchLvl>0.003;
     if(!lit){ torch.intensity=0; torchSpill.intensity=0; }                // (never hidden: see 03's torch)
     else {
-      torch.position.copy(camera.position);
+      // (from your chest when the view is behind you, 17b: from the camera it would throw your own shadow ahead of you)
+      const tp=typeof YOU!=="undefined" && YOU.shown && YOU.camOn();
+      if(tp) YOU.torchAt(torch.position); else torch.position.copy(camera.position);
       camera.getWorldDirection(_torchDir);
-      torchSpill.position.copy(camera.position).addScaledVector(_torchDir, 0.5);
-      torchTarget.position.copy(camera.position).addScaledVector(_torchDir, 12);
+      torchSpill.position.copy(torch.position).addScaledVector(_torchDir, 0.5);
+      torchTarget.position.copy(torch.position).addScaledVector(_torchDir, 12);
       torch.intensity      = 2.45*torchLvl;
       torchSpill.intensity = 0.26*torchLvl;
     }
@@ -425,6 +433,7 @@ function frame(){
   if(typeof AUDIO!=="undefined") AUDIO.update(delta, dark);
   if(ANIM.length) tickAnim(now);
 
+  if(typeof YOU!=="undefined") YOU.update(delta, now);                               // (your body, where the view shows it, 17b)
   if(typeof ZOMBIE!=="undefined" && ZOMBIE.on) ZOMBIE.frame(delta, now, dark);   // (the dead, the guns, the blood, 21)
   if(driving && (droneMode || view==="plan")) showCar(driving);
   updateCarLights(dark, delta);

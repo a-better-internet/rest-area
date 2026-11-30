@@ -577,7 +577,10 @@ const ZOMBIE=(function(){
     const lt=new T.Mesh(_bombGeo.lt, _bombLight); lt.position.set(0.04, 0.02, 0); g.add(lt);
     scene.add(g);
     camera.getWorldDirection(_v1);
-    const b={g:g, lt:lt, x:camera.position.x+_v1.x*0.5, y:camera.position.y+_v1.y*0.5-0.1, z:camera.position.z+_v1.z*0.5,
+    // (from behind you: out of your right hand, up over your shoulder)
+    if(tpOn()){ const r=player.yaw; _v2.set(player.pos.x+Math.cos(r)*0.22+_v1.x*0.3, player.feetY+1.85, player.pos.z-Math.sin(r)*0.22+_v1.z*0.3); }
+    else _v2.set(camera.position.x+_v1.x*0.5, camera.position.y+_v1.y*0.5-0.1, camera.position.z+_v1.z*0.5);
+    const b={g:g, lt:lt, x:_v2.x, y:_v2.y, z:_v2.z,
              vx:_v1.x*13, vy:_v1.y*13+3.2, vz:_v1.z*13, t:0, fuse:3.5, beepT:0, live:true, rest:false, spin:6};
     BOMBS.push(b); snd.swish();
   }
@@ -658,14 +661,15 @@ const ZOMBIE=(function(){
   function launchRocket(g){
     rocketBuild();
     const slot=RKT.pool.find(q=>!q.busy); if(!slot) return;
-    camera.getWorldDirection(_v1); _o.copy(camera.position);
+    aimRay(_o, _v1);
     // where the crosshair is (with the gun's spread), and the rocket from the tube on your shoulder straight at it
     const sp=spreadNow(), ph=Math.random()*Math.PI*2, th=sp*Math.sqrt(Math.random());
     _v2.set(0,1,0).cross(_v1).normalize(); _v3.copy(_v1).cross(_v2).normalize();
     _d.copy(_v1).addScaledVector(_v2, Math.tan(th)*Math.cos(ph)).addScaledVector(_v3, Math.tan(th)*Math.sin(ph)).normalize();
     const aimT=Math.max(4, rayWorld(_o, _d, g.range).t);
     const tx=_o.x+_d.x*aimT, ty=_o.y+_d.y*aimT, tz=_o.z+_d.z*aimT;
-    const sx=_o.x+_v1.x*0.7-_v2.x*0.13, sy=_o.y+_v1.y*0.7-0.08, sz=_o.z+_v1.z*0.7-_v2.z*0.13;
+    let sx=_o.x+_v1.x*0.7-_v2.x*0.13, sy=_o.y+_v1.y*0.7-0.08, sz=_o.z+_v1.z*0.7-_v2.z*0.13;
+    if(TPG.on){ sx=TPG.mw.x+_v1.x*0.2; sy=TPG.mw.y+_v1.y*0.2; sz=TPG.mw.z+_v1.z*0.2; }        // (from behind you: out of the tube on your shoulder)
     let dx=tx-sx, dy=ty-sy, dz=tz-sz; const L=Math.hypot(dx, dy, dz)||1; dx/=L; dy/=L; dz/=L;
     slot.busy=true; slot.g.visible=true;
     ROCKETS.push({q:slot, x:sx, y:sy, z:sz, dx:dx, dy:dy, dz:dz, v:60, t:0, puff:0});
@@ -822,12 +826,13 @@ const ZOMBIE=(function(){
   function hurtPlayer(n, fx, fz){
     if(droneMode && Z.t-DG.warned>4){ DG.warned=Z.t; feed("THEY'RE AT YOU · I BRINGS THE DRONE DOWN", "#e0402a"); }
     if(Z.dead) return;
-    if(Z.god){ S.dmgFlash=Math.min(0.3, S.dmgFlash+n/90); S.shake=Math.min(0.35, S.shake+n/70); return; }     // (NINELIVES: you feel it, it takes nothing)
+    if(Z.god){ S.dmgFlash=Math.min(0.3, S.dmgFlash+n/90); S.shake=Math.min(0.35, S.shake+n/70); if(typeof YOU!=="undefined") YOU.hit(fx, fz, n*0.5); return; }     // (NINELIVES: you feel it, it takes nothing)
     Z.hp=Math.max(0, Z.hp-n); S.dmgFlash=Math.min(0.75, S.dmgFlash+n/40); S.shake=Math.min(1, S.shake+n/25);
     // from which side, on the screen
     const a=Math.atan2(fx-player.pos.x, fz-player.pos.z), view=Math.atan2(-Math.sin(player.yaw), -Math.cos(player.yaw));
     S.dmgDir=-wrapA(a-view); S.dmgDirT=1.4;
     _v3.set(player.pos.x, player.feetY+1.2, player.pos.z); _v2.set(player.pos.x-fx, 0, player.pos.z-fz).normalize(); blood.burst(_v3, _v2, 6, 0.6);
+    if(typeof YOU!=="undefined") YOU.hit(fx, fz, n);                          // (seen from behind you, the body takes it: 17b)
     snd.hurt();
     if(Z.hp<=0) die();
   }
@@ -981,7 +986,7 @@ const ZOMBIE=(function(){
   function ignite(zb, dmg, dir){ _v3.set(zb.x, zb.y+1.0, zb.z); zb.burn=Math.max(zb.burn||0, 3.5); hurtZombie(zb, dmg, false, _v3, dir, true); }
   function flameOut(g){
     flameBuild();
-    camera.getWorldDirection(_v1); _o.copy(camera.position);
+    aimRay(_o, _v1);
     let reach=rayWorld(_o, _v1, g.range).t;
     // glass: it holds the fire back, and the heat cracks it and then breaks it
     const GH=glassRay(_o, _v1, reach+0.3);
@@ -992,10 +997,11 @@ const ZOMBIE=(function(){
        goes where you point. */
     const gm=vm.guns && vm.guns[g.id];
     let od=0.62;
-    if(gm && gm.visible){ gm.updateMatrixWorld(true); gm.userData.muzzle.getWorldPosition(_fn); od=Math.max(0.3, _fn.length());
+    if(TPG.on) _fa.copy(TPG.mw);                                                    // (from behind you: the nozzle in your hands)
+    else { if(gm && gm.visible){ gm.updateMatrixWorld(true); gm.userData.muzzle.getWorldPosition(_fn); od=Math.max(0.3, _fn.length());
       _fn.project(vm.cam); _fw.set(_fn.x, _fn.y, 0.5).unproject(camera).sub(camera.position).normalize(); }
     else _fw.copy(_v1).addScaledVector(_v2.set(0, 1, 0).cross(_v1).normalize(), -0.16).add(_v3.set(0, -0.2, 0)).normalize();
-    _fa.copy(_o).addScaledVector(_fw, od);                                           // the nozzle, in the world
+    _fa.copy(_o).addScaledVector(_fw, od); }                                         // the nozzle, in the world
     _fb.copy(_o).addScaledVector(_v1, reach);                                        // where the crosshair is on what it meets
     _v2.subVectors(_fb, _fa); const jl=Math.max(0.5, _v2.length()); _v2.divideScalar(jl);
     for(let k=0;k<3;k++){ const sp=12+Math.random()*3;
@@ -1066,7 +1072,7 @@ const ZOMBIE=(function(){
     player.pitch=clamp(player.pitch+g.climb*(0.7+Math.random()*0.6)*(1-S.ads*0.4), -1.15, 1.15);
     player.yaw+=(Math.random()-0.5)*g.climb*0.5;
     snd.gun(g.snd);
-    camera.getWorldDirection(_v1); _o.copy(camera.position);
+    aimRay(_o, _v1); _aimD.copy(_v1);
     const hits=new Map(), sp=spreadNow();
     // a pair of axes across the view, for the spread
     _v2.set(0,1,0).cross(_v1).normalize(); _v3.copy(_v1).cross(_v2).normalize();
@@ -1091,7 +1097,7 @@ const ZOMBIE=(function(){
         hits.set(h.zb, e); n++; if(n>=(g.pierce||1)) endT=h.t; }
       if(n<(g.pierce||1) && W.what && W.what!=="glass"){ _v1.copy(_o).addScaledVector(_d, W.t-0.04); dust.puff(_v1, W.what==="ground"); }
       if(p===0) tracerEnd=_o.clone().addScaledVector(_d, Math.min(endT, g.range));
-      camera.getWorldDirection(_v1);
+      _v1.copy(_aimD);
     }
     for(const [zb, e] of hits) hurtZombie(zb, e.dmg, e.head, e.at, e.dir);
     if(hits.size){ S.hitT=0.14; }
@@ -1099,7 +1105,7 @@ const ZOMBIE=(function(){
     // and every one of them for a long way round hears it
     const ear=g.id==="pistol" ? 55 : 85;
     for(const zb of ZS) if(zb.live && zb.state!=="dead" && Math.hypot(zb.x-player.pos.x, zb.z-player.pos.z)<ear) zb.alert=true;
-    vm.eject(g.id);
+    vm.eject(g.id); if(TPG.on) TPG.eject(g.id);
   }
   function startReload(){
     const g=G(); if(S.reloading || S.switchT>0 || Z.dead || Z.infAmmo) return;
@@ -1341,8 +1347,113 @@ const ZOMBIE=(function(){
     vm.dir.intensity=Math.max(0.7, key.intensity*0.6)+torchLvl*0.6+lampI*0.4; vm.dir.color.copy(key.color).lerp(_c3.setHex(0xffffff), 0.6);
     vm.cam.aspect=camera.aspect; vm.cam.updateProjectionMatrix();
   }
+  /* ======================================================================
+     THE GUN IN YOUR HANDS, SEEN FROM BEHIND (17b's YOU, the third-person view)
+     With the view behind you, the gun in your hands is in the world: each one a copy of the one in your view (makeGun,
+     no hands of its own), carried on the spine and laid along the line from where it is held to the point under the
+     crosshair, and the body's two hands brought to it (14q's _armTo): the right on the grip, the left on the fore-end,
+     as the hands in your view hold it. (buildPerson's shL is the body's own right arm, at its -x: the gun is on the
+     right, past the shoulder the view looks over.) From the hip it is held at the chest, down the sights it comes up
+     to the cheek and the view closes in over the shoulder; the pistol out in both hands; the tube on the shoulder.
+     It kicks when it fires, the shotgun's fore-end works, a reload tips it and the left hand goes to the magazine, a
+     change of gun drops it out of the way, a shove drives it forward, a pipe bomb is thrown overhand with the right
+     arm while the left holds the gun, and at a sprint it is carried across the chest. The flash, its light, the brass
+     and the tracer are at its muzzle; a shot goes where the crosshair is (aimRay), the jet and the rocket leave its
+     muzzle for that point, a bomb leaves the right hand. Down the rifle's scope the view is your own eyes again. ---- */
+  const tpOn=()=>typeof YOU!=="undefined" && YOU.camOn();
+  const TPV=()=>tpOn() && YOU.shown;
+  Z.scoped=()=>!!G().zoom && S.ads>0.5;
+  Z.tpAim=()=>S.ads;
+  Z.tpGun=()=>!Z.dead && !atGame() && !droneMode && !driving && !seated && S.sprint<0.5;
+  // the shot's line: from the camera along the crosshair, but begun level with you, so nothing between the view behind
+  // you and yourself is hit (or stands in the way)
+  const _ch=new T.Vector3(), _aimD=new T.Vector3();
+  function aimRay(o, d){
+    camera.getWorldDirection(d); o.copy(camera.position);
+    if(tpOn()){ _ch.set(player.pos.x, player.feetY+1.35, player.pos.z).sub(o); o.addScaledVector(d, Math.max(0, _ch.dot(d))); }
+  }
+  // where each gun's hands go (its own frame, as makeGun's arms hold it), and where its grip rides on the body (the body's
+  // frame from its feet: -x its right, z forward), from the hip and down the sights; mag: where the left hand goes to reload
+  const TPH={pistol: {r:[0.004,-0.055,0.034], l:[-0.022,-0.064,0.03], hip:[-0.15,1.36,0.40], ads:[-0.12,1.52,0.44], mag:[0,-0.13,0.03]},
+             shotgun:{r:[0.004,-0.055,0.075], l:[-0.006,-0.040,-0.25], hip:[-0.13,1.34,0.20], ads:[-0.10,1.50,0.20], mag:[0,-0.04,-0.03]},
+             carbine:{r:[0.004,-0.075,0.075], l:[0,-0.035,-0.22], hip:[-0.13,1.34,0.20], ads:[-0.10,1.50,0.20], mag:[0,-0.17,-0.06]},
+             rifle:  {r:[0.004,-0.055,0.10], l:[0,-0.05,-0.26], hip:[-0.13,1.34,0.20], ads:[-0.10,1.50,0.20], mag:[0.03,0.04,0.0]},
+             flamer: {r:[0.004,-0.075,0.12], l:[0,-0.075,-0.30], hip:[-0.15,1.22,0.26], ads:[-0.15,1.22,0.26], mag:[0,-0.13,0.03]},
+             rocket: {r:[0.004,-0.13,0.075], l:[0,-0.12,-0.20], hip:[-0.19,1.53,0.05], ads:[-0.17,1.54,0.03], mag:[0,0,-0.58]}};
+  const TPG={guns:null, flash:null, shells:[], si:0, mw:new T.Vector3(), aim:new T.Vector3(), on:false, M:new T.Matrix4(), Mi:new T.Matrix4()};
+  const _ta=new T.Vector3(), _tb=new T.Vector3(), _tc=new T.Vector3(), _tq=new T.Quaternion(), _tUp=new T.Vector3(0, 1, 0),
+        _tPoleR=new T.Vector3(-1, -0.9, -0.25).normalize(), _tPoleL=new T.Vector3(0.7, -1, -0.15).normalize(), _tE=new T.Euler(), _tR=new T.Matrix4();
+  function tpBuild(){
+    if(TPG.guns || typeof YOU==="undefined") return;
+    TPG.guns={}; const sp=YOU.P.B[YOU.P.j.spine];
+    for(const g of GUNS){ const m=makeGun(g.id, false); m.matrixAutoUpdate=false; m.visible=false; m.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); sp.add(m); TPG.guns[g.id]=m; }
+    // (the flash is drawn over your own arm: from behind you the muzzle is just past it, and hidden by it the shot had no flash)
+    const fm=vm.flash.material.clone(); fm.depthTest=false; TPG.flash=new T.Sprite(fm); TPG.flash.renderOrder=999; TPG.flash.visible=false; scene.add(TPG.flash);
+    for(let k=0;k<8;k++){ const m=new T.Mesh(new T.CylinderGeometry(0.0045, 0.0045, 0.02, 8), MAT.brass); m.visible=false; scene.add(m); TPG.shells.push({m:m, v:new T.Vector3(), t:0}); }
+  }
+  TPG.eject=function(id){ if(id==="shotgun" || id==="rifle" || id==="rocket" || id==="flamer") return; const gm=TPG.guns && TPG.guns[id]; if(!gm) return;
+    const s=TPG.shells[TPG.si++%TPG.shells.length]; gm.userData.port.getWorldPosition(s.m.position);
+    _tb.set(1, 0, 0).transformDirection(gm.matrixWorld); s.v.copy(_tb).multiplyScalar(1.6+Math.random()*0.6); s.v.y+=1.4+Math.random()*0.8; s.t=0.9; s.m.visible=true; };
+  function tpPass(dt){
+    tpBuild(); if(!TPG.guns) return;
+    for(const s of TPG.shells){ if(s.t<=0) continue; s.t-=dt; s.v.y-=9.8*dt; s.m.position.addScaledVector(s.v, dt); s.m.rotation.x+=dt*16; s.m.rotation.z+=dt*9;
+      const fy=surfaceY(s.m.position.x, s.m.position.z, s.m.position.y+0.3)+0.005; if(s.m.position.y<fy){ s.m.position.y=fy; s.v.set(s.v.x*0.3, Math.abs(s.v.y)*0.25, s.v.z*0.3); } if(s.t<=0) s.m.visible=false; }
+    const g=G(), show=TPV() && !Z.dead && !atGame() && !droneMode && !driving && !seated && !(typeof BOAT!=="undefined" && BOAT.on);
+    TPG.on=show;
+    for(const k in TPG.guns){ const v=show && k===S.cur; if(TPG.guns[k].visible!==v) TPG.guns[k].visible=v; }
+    TPG.flash.visible=false;
+    if(!show) return;
+    const P=YOU.P, Bn=P.B, J=P.j, H=TPH[g.id]||TPH.carbine, gm=TPG.guns[S.cur];
+    // the point under the crosshair: what the shot would meet (a wall, the ground, one of them), no further than 40 m
+    aimRay(_o, _d); let at=rayWorld(_o, _d, 40, false).t;
+    for(const zb of ZS){ if(!zb.live || zb.state==="dead" || Math.abs(zb.x-_o.x)>at+2 || Math.abs(zb.z-_o.z)>at+2) continue; const h=rayZombie(_o, _d, zb, at); if(h) at=h.t; }
+    TPG.aim.copy(_o).addScaledVector(_d, at);
+    // the stance: turned a little side-on behind a long gun, leaning into the aim, the head down to the sights
+    const a=S.ads, long=g.id!=="pistol", sprint=S.sprint, pitch=player.pitch;
+    const sw=S.switchT>0 ? Math.sin(clamp(1-S.switchT/0.45, 0, 1)*Math.PI) : 0, ml=S.melee>0 ? Math.sin((1-S.melee/0.55)*Math.PI) : 0;
+    const th=S.throwT>0 ? 1-S.throwT/0.45 : -1, rl=S.rl, one=!!player.ladder;
+    if(!one){ Bn[J.spine].rotation.y+=(long ? -0.22 : -0.08)*(1-sprint); Bn[J.spine].rotation.x+=-pitch*0.32*(1-sprint)-S.kickR*0.035+ml*0.12;
+      Bn[J.head].rotation.y+=(long ? 0.18 : 0.06)*(1-sprint); Bn[J.head].rotation.x=-pitch*0.55+a*0.12; Bn[J.head].rotation.z=-a*0.12*(long ? 1 : 0.3); }
+    P.g.updateMatrixWorld(true);
+    const sp=Bn[J.spine];
+    // where it is held, in the body's frame: hip to sights, lower and back at a sprint, down out of the way changing guns
+    _ta.set(lerp(H.hip[0], H.ads[0], a), lerp(H.hip[1], H.ads[1], a)+Math.sin(pitch)*0.14, lerp(H.hip[2], H.ads[2], a)+ml*0.22);
+    if(sprint>0) _ta.lerp(_tc.set(-0.06, 1.12, 0.22), sprint);
+    _ta.y-=sw*0.32; if(th>=0) _ta.lerp(_tc.set(0.12, 1.12, 0.22), Math.sin(th*Math.PI));
+    if(one) _ta.set(-0.26, 1.38, 0.30);
+    P.g.localToWorld(_ta);
+    // the way it points: at the crosshair's point (never closer than two metres, or a wall at your nose would turn it
+    // side on), or across the chest at a sprint, or down while it is changed or held through a throw
+    _tb.copy(TPG.aim); if(_tb.distanceTo(_ta)<2){ _tb.copy(_ta).addScaledVector(_d, 2); }
+    if(sprint>0 || sw>0 || th>=0){ const k=Math.max(sprint, sw, th>=0 ? Math.sin(th*Math.PI) : 0);
+      _tc.set(0.55, -0.7, 1).normalize(); _tc.applyQuaternion(P.g.quaternion); _tc.multiplyScalar(2).add(_ta); _tb.lerp(_tc, k); }
+    TPG.M.lookAt(_ta, _tb, _tUp); TPG.M.setPosition(_ta);
+    // and what moves it in the hands: the kick back and up, a reload's tip and turn, the shove up
+    _tE.set(S.kickR*0.11+ml*0.3-rl*0.28, 0, -rl*0.55); _tR.makeRotationFromEuler(_tE); TPG.M.multiply(_tR);
+    _tR.makeTranslation(0, 0, S.kick*0.05); TPG.M.multiply(_tR);
+    // into the spine's frame, as its child
+    TPG.Mi.copy(sp.matrixWorld).invert(); gm.matrix.multiplyMatrices(TPG.Mi, TPG.M); gm.matrixWorldNeedsUpdate=true;
+    // the pump, the warhead, as in your view
+    if(gm.userData.warhead) gm.userData.warhead.visible=S.reloading ? S.reloadT<=g.reload*0.45 : S.mag[g.id]>0;
+    if(gm.userData.pump){ const c=g.rate>0 && S.cycle>0 ? Math.sin(clamp((g.rate-S.cycle-0.2)/0.45, 0, 1)*Math.PI) : 0; gm.userData.pump.position.z=-0.25+c*0.075; gm.userData.pump.updateMatrix(); }
+    gm.updateMatrixWorld(true);
+    // the hands: the right on the grip, the left on the fore-end (or at the magazine through a reload); a throw is the
+    // right arm's alone, over the top; on a ladder the left stays on the rungs
+    const lp=_tc.set(H.l[0], H.l[1], H.l[2]); if(gm.userData.pump && H===TPH.shotgun) lp.z=-0.25+gm.userData.pump.position.z+0.25;
+    if(rl>0){ const u=Math.sin(clamp(1-S.reloadT/g.reload, 0, 1)*Math.PI); lp.lerp(_ta.set(H.mag[0], H.mag[1], H.mag[2]), Math.min(1, rl*1.4)); lp.y-=u*0.18*rl; }
+    lp.applyMatrix4(gm.matrix);                                              // (the gun's frame into the spine's)
+    if(!one) _armTo(P, J.shR, J.elR, lp, _tPoleL);
+    if(th>=0){ const u=th, wind=smoothstep(0, 0.35, u), go=smoothstep(0.35, 0.75, u);
+      Bn[J.shL].rotation.set(-3.5*wind+2.5*go, 0, -0.25); Bn[J.elL].rotation.set(-1.7*wind+1.45*go, 0, 0); }      // (up and back behind the head, then over)
+    else { _tb.set(H.r[0], H.r[1], H.r[2]).applyMatrix4(gm.matrix); _armTo(P, J.shL, J.elL, _tb, _tPoleR); }
+    // the muzzle, in the world: the flash there, and its light (Z.frame)
+    gm.userData.muzzle.getWorldPosition(TPG.mw);
+    if(S.flashT>0){ const f=TPG.flash; f.visible=true; f.position.copy(TPG.mw);
+      const s=(g.id==="rocket" ? 0.75 : g.id==="shotgun" ? 0.6 : g.id==="pistol" ? 0.38 : 0.5)*(0.8+Math.random()*0.4); f.scale.set(s, s, s); f.material.rotation=Math.random()*6.28; }
+  }
   Z.render=function(){
     if(!vm.scene || Z.dead || atGame() || droneMode || driving || (typeof BOAT!=="undefined" && BOAT.on) || seated) return;
+    if(TPV()) return;                                                     // (the view is behind you: the gun is in your hands in the world)
     const ac=renderer.autoClear; renderer.autoClear=false; renderer.clearDepth(); renderer.render(vm.scene, vm.cam); renderer.autoClear=ac;
   };
 
@@ -1424,7 +1535,8 @@ const ZOMBIE=(function(){
     blood.scs=[]; blood.si=0; for(let k=0;k<10;k++){ const m=new T.Mesh(new T.PlaneGeometry(1,1), blood.scMat); m.rotation.x=-Math.PI/2; m.visible=false; scene.add(m); blood.scs.push(m); }
     blood.scorch=(x, z, y)=>{ const m=blood.scs[blood.si++%blood.scs.length]; m.position.set(x, y+0.012, z); m.rotation.z=Math.random()*6.28; m.scale.set(4.2, 4.2, 1); m.visible=true; };
     fx.tracer=(end)=>{ const a=fx.line.geometry.attributes.position; camera.getWorldDirection(_v1); _v2.set(0,1,0).cross(_v1).normalize();
-      const sx=camera.position.x+_v1.x*0.8-_v2.x*0.12, sy=camera.position.y+_v1.y*0.8-0.1, sz=camera.position.z+_v1.z*0.8-_v2.z*0.12;
+      let sx=camera.position.x+_v1.x*0.8-_v2.x*0.12, sy=camera.position.y+_v1.y*0.8-0.1, sz=camera.position.z+_v1.z*0.8-_v2.z*0.12;
+      if(TPG.on){ sx=TPG.mw.x; sy=TPG.mw.y; sz=TPG.mw.z; }                    // (from behind you: out of the muzzle you can see)
       a.setXYZ(0, sx, sy, sz); a.setXYZ(1, end.x, end.y, end.z); a.needsUpdate=true; fx.line.visible=true; fx.lt=0.05; };
   }
   function updateFX(dt, light){
@@ -1834,6 +1946,7 @@ const ZOMBIE=(function(){
      ====================================================================== */
   let HIDDEN=[];
   function hideLiving(on){
+    LIVING_AWAY=on;                                                // (and nobody living goes on unseen: 14b, 14q)
     if(on){ scene.traverse(o=>{ if(o.isSkinnedMesh && o.material===PEOPLE_MAT && o.visible){ o.visible=false; HIDDEN.push(o); } }); }
     else { for(const o of HIDDEN) o.visible=true; HIDDEN=[]; }
   }
@@ -2160,12 +2273,14 @@ const ZOMBIE=(function(){
     S.streakT=Math.max(0, S.streakT-dt); if(S.streakT<=0) S.streak=0;
     updateGun(dt); updateRoofGun(dt); updateDroneGun(dt);
     updateVM(dt);
+    tpPass(dt);                                                             // (the gun in your hands from behind you, 17b)
     updatePickups(dt);
     updateFX(dt, light);
     updateHUD(dt);
     // the flash lamp at the gun
     camera.getWorldDirection(_v1);
     FLASH.x=camera.position.x+_v1.x*0.7; FLASH.y=camera.position.y+_v1.y*0.7; FLASH.z=camera.position.z+_v1.z*0.7;
+    if(TPG.on){ FLASH.x=TPG.mw.x; FLASH.y=TPG.mw.y; FLASH.z=TPG.mw.z; }                 // (from behind you: at the gun in your hands)
     FLASH.under=buriedAt(camera.position.x, camera.position.z, camera.position.y); FLASH.mod.v=S.flashT>0 ? 1 : 0;
     if(S.dgFlash>0 && DG.muzzle){ DG.muzzle.getWorldPosition(_v2); FLASH.x=_v2.x; FLASH.y=_v2.y; FLASH.z=_v2.z; FLASH.mod.v=0.7; }     // (the drone's, under it)
     if(S.rgFlash>0){ RG.muzzle.getWorldPosition(_v2); FLASH.x=_v2.x; FLASH.y=_v2.y; FLASH.z=_v2.z; FLASH.mod.v=1; }     // (the roof gun's, at its muzzle)
@@ -2175,7 +2290,7 @@ const ZOMBIE=(function(){
     S.splat=Math.max(0, S.splat-dt*0.9); hud.splat(S.splat);
     // hit: the view jolts; down: the view goes to the ground
     if(S.shake>0){ S.shake=Math.max(0, S.shake-dt*2.5); const k=S.shake*S.shake*0.06; camera.position.x+=(Math.random()-0.5)*k; camera.position.y+=(Math.random()-0.5)*k; camera.position.z+=(Math.random()-0.5)*k; }
-    if(Z.dead){ const k=Math.min(1, S.deadT/0.9); camera.position.y-=k*1.35; camera.rotateZ(k*0.9); camera.rotateX(-k*0.25); }
+    if(Z.dead && !tpOn()){ const k=Math.min(1, S.deadT/0.9); camera.position.y-=k*1.35; camera.rotateZ(k*0.9); camera.rotateX(-k*0.25); }   // (from behind you, 17b looks down on where you fell)
     // no birds in it, nobody walking (anyone new hidden too)
     for(const b of BIRDS) b.s.visible=false; if(VULTURE) VULTURE.s.visible=false;
     S.rehideT-=dt; if(S.rehideT<=0){ S.rehideT=3; hideLiving(true); }
@@ -2226,7 +2341,7 @@ const ZOMBIE=(function(){
   // for tools and testing: put one down, and see what there is
   Z.debug={ZS:ZS, PK:PK, S:S, RG:RG, roofGun:updateRoofGun, take:take, place:(kind, x, z)=>{ const y=surfaceY(x, z, groundY(x,z)+0.6); return placePickup(kind, x, z, y, {dyn:true, life:600}); }, clear:()=>{ for(const zb of ZS) recycle(zb); if(blood.decals) for(const m of blood.decals) m.visible=false; }, spawnAt:(x, z, kind, yaw, alert)=>{ const y=surfaceY(x, z, groundY(x,z)+0.6), zb=spawnZombie(x, z, y, kind||"walker", yaw); if(zb && alert) zb.alert=true; return zb; },
            give:(id)=>{ const g=GUN(id); S.have[id]=true; S.mag[id]=g.mag; S.ammo[g.ammo]=AMMO_MAX[g.ammo]; select(g.slot); }, fire:fire, hurt:hurtPlayer, rayWorld:rayWorld, boom:BOOM, BOMBS:BOMBS, cops:COPS, copRun:copRun, glassRay:glassRay, broken:BROKEN,
-           code:enterCode, rockets:ROCKETS, zoomStep:zoomStep, bomb:(x, z, fuse)=>{ S.bombs++; S.throwT=0; throwBomb(); const b=BOMBS[BOMBS.length-1]; if(!b) return null; b.x=x; b.z=z; b.y=surfaceY(x, z, groundY(x,z)+0.6)+0.05;
+           code:enterCode, rockets:ROCKETS, TPG:TPG, zoomStep:zoomStep, bomb:(x, z, fuse)=>{ S.bombs++; S.throwT=0; throwBomb(); const b=BOMBS[BOMBS.length-1]; if(!b) return null; b.x=x; b.z=z; b.y=surfaceY(x, z, groundY(x,z)+0.6)+0.05;
              b.vx=b.vy=b.vz=0; b.fuse=fuse||3.5; return b; }, kill:(zb, head)=>{ _v2.set(0,0,-1); killZombie(zb, !!head, _v2); }};
   return Z;
 })();

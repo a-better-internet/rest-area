@@ -65,6 +65,7 @@ addEventListener("keydown",e=>{
     toast(FOREST.isAutumn()?"OCTOBER":"JULY", FOREST.isAutumn()?"#f0a040":"#9fd36a"); }
   if(e.code==="KeyU" && typeof AUDIO!=="undefined"){ AUDIO.toggle(); toast(AUDIO.on()?"SOUND ON":"SOUND OFF","#cfe0d4"); }
   if(e.code==="KeyO"){ view=(view==="fp"?"plan":"fp"); }
+  if(e.code==="KeyK" && !held && typeof YOU!=="undefined") YOU.toggle();          // (the view behind you, or your own eyes, 17b)
   if(e.code==="KeyN"){ DayNight.setHour(22.4); toast("NIGHTFALL","#8fb4ff"); }
   if(e.code==="KeyM"){ DayNight.setHour(12.5); toast("MIDDAY","#f4c430"); }
   if(e.code==="BracketLeft")  DayNight.nudge(-0.02);

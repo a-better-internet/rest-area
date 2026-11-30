@@ -234,6 +234,9 @@ function updateCrowd(dt, now, dark){
   CROWD.t+=dt; const c=camera.position;
   for(const G of CROWD.groups){
     const d=Math.hypot(c.x-G.cx, c.z-G.cz), show=d<G.r;
+    // (zombie mode, 14b's LIVING_AWAY: the whole group put away as if out of reach, its props and their colliders with
+    //  it (onShow), and nothing it does goes on; it comes back as any group does when you come in reach of it)
+    if(LIVING_AWAY){ if(G.shown){ G.shown=false; for(const p of G.people){ p.P.g.visible=false; if(p.D) p.D.g.visible=false; if(p.onShow) p.onShow(p, false); } } continue; }
     if(show!==G.shown){ G.shown=show; for(const p of G.people){ p.P.g.visible=show && (!p.dayOnly || dark<0.6) && (!p.when || p.when(p)); if(p.D) p.D.g.visible=p.P.g.visible; if(p.onShow) p.onShow(p, p.P.g.visible); } }
     if(!show) continue;
     for(const p of G.people){

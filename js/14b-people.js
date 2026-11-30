@@ -17,6 +17,12 @@
    go in, are a while, come out and walk back, and the car waits for them.
    ---------------------------------------------------------------------- */
 const PEOPLE=[];
+/* ZOMBIE MODE'S WORLD HAS NOBODY LIVING IN IT (21 sets this while the mode is on). Hiding their bodies was not enough:
+   everyone went on with their day unseen, so the smoker's smoke still curled up from nobody by the post, Terry's cart
+   went round the building pushed by nobody and his mower cut the lawn by itself, and doors opened for no one. So while
+   it is set, 14b's people (updatePeople) and 14q's crowds (updateCrowd) are put away whole, body, dog, lead and
+   whatever they carry or ride, and stand where they were, doing nothing, until it is over; npcNearDoor answers no. */
+let LIVING_AWAY=false;
 const PEOPLE_MAT=new T.MeshStandardMaterial({vertexColors:true, roughness:0.84, skinning:true});
 // a merged geometry from parts {geo, matrix, color, bone}, each vertex bound to one bone
 function rigidSkin(parts){
@@ -217,6 +223,12 @@ function buildPerson(o){
   const g=new T.Group(); g.add(mesh); scene.add(g);
   return {g:g, mesh:mesh, B:B, j:{root:root,spine:spine,head:head,shL:shL,elL:elL,shR:shR,elR:elR,hpL:hpL,knL:knL,hpR:hpR,knR:knR}, HIP:HIP, h:h, female:!!o.female};
 }
+/* YOU: the one body you have, wherever it is seen. At the boat's helm (14p) and on foot from the third-person view
+   (17b) it is this look, built on its own material, not PEOPLE_MAT, so zombie mode, which hides the living by theirs,
+   never hides you. */
+const YOU_LOOK={h:1.0, skin:SKINS[0], hair:HAIRS[2], shirt:"#3a6a8a", pants:"#c8b890", shoes:"#e2ddd0", shorts:true, cap:"#1f3b6e", shades:true};
+const YOU_MAT=new T.MeshStandardMaterial({vertexColors:true, roughness:0.84, skinning:true});
+function buildYou(){ return buildPerson(Object.assign({mat:YOU_MAT}, YOU_LOOK)); }
 function randomPerson(r){
   const pick=a=>a[(r()*a.length)|0], female=r()<0.45;
   return buildPerson({female:female, h:female?0.95+r()*0.06:1.0+r()*0.07, skin:pick(SKINS), hair:pick(HAIRS),
@@ -503,6 +515,7 @@ function _stepWalker(p, dt, speed){
 // A stall's door opens only for whoever is going in or coming out of it,
 // and only as they reach it; with them sat inside it stays shut.
 function npcNearDoor(d){
+  if(LIVING_AWAY) return false;
   const reach=d.stall ? 0.95 : 2.4;
   for(const p of PEOPLE){
     if(p.cust){ if(p.holdDoor===d) return true;
@@ -837,7 +850,15 @@ const PEOPLE_API=(function(){
   for(const p of PEOPLE) if(p.kind==="stand"){ const c=_clearSpot(p.x, p.z, p.y, p); p.x=c.x; p.z=c.z; }
 })();
 const _hand=new T.Vector3(), _col=new T.Vector3();
+let _peopleAway=false;
 function updatePeople(dt, now, dark){
+  // (zombie mode: everyone put away whole and left as they were; and back as they were after)
+  if(LIVING_AWAY!==_peopleAway){ _peopleAway=LIVING_AWAY;
+    for(const p of PEOPLE){
+      if(LIVING_AWAY){ p._away={g:p.P.g.visible, d:p.dog ? p.dog.g.visible : false, l:p.leash ? p.leash.visible : false};
+        p.P.g.visible=false; if(p.dog) p.dog.g.visible=false; if(p.leash) p.leash.visible=false; }
+      else if(p._away){ const a=p._away; p._away=null; p.P.g.visible=a.g; if(p.dog) p.dog.g.visible=a.d; if(p.leash) p.leash.visible=a.l; } } }
+  if(LIVING_AWAY) return;
   for(let i=PEOPLE.length-1;i>=0;i--){
     const p=PEOPLE[i], P=p.P;
     if(P.seed===undefined) P.seed=p.seed||0;

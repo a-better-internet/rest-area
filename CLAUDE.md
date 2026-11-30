@@ -1639,3 +1639,40 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   were half to three quarters of the frame, four fifths of that by the pixel
   (alpha-tested puffs, lit). Their shadow lookups are not what costs. More
   foliage costs pixels; resolution is the lever there.
+
+## Round 53 notes
+
+- **K is the third-person view** (17b's `YOU`, kept in `localStorage`
+  `restarea.view3p`). `YOU.camOn()` says whether the view is behind you: on
+  foot only, and never at a game, in a car, at the boat's helm, from the
+  drone or down the rifle's scope (21's `ZOMBIE.scoped`). 19 calls
+  `YOU.place` in place of your eyes and `YOU.update` just before
+  `ZOMBIE.frame`. The view is drawn in to anything solid between your head
+  and it (colliders, but not one under 0.7 m across: posts and trunks; the
+  floor), eased back out, and kept under the ceiling indoors and under any
+  `addRoof`. Too close in, the body is not drawn. The flashlight comes from
+  your chest (`YOU.torchAt`).
+- **You are one body:** 14b's `buildYou()` (`YOU_LOOK` on `YOU_MAT`), the same
+  at the boat's helm (14p) and on foot. It is not on `PEOPLE_MAT`, so zombie
+  mode never hides it. It walks and runs by how fast you actually go, faces
+  the way it goes (in zombie mode with the gun up, where you aim, the legs
+  strafing and back-pedalling under it), turns its head to where you look,
+  sits facing a seat's way (yaw + π, its top worked out from the seat's
+  `drop`), lies on a bed, climbs ladders, holds the drone's controller,
+  flinches from a hit (`YOU.hit`) and falls when you die.
+- In zombie mode the gun from behind (21's `tpPass`, after `updateVM`) is a
+  `makeGun` copy on the spine, laid along the line from where it is held
+  (`TPH`: hip, sights, where the left hand reloads, in the body's frame from
+  its feet, -x its right) to the point under the crosshair, and the hands
+  brought to it with 14q's `_armTo` (buildPerson's `shL` is the body's own
+  right arm). A shot is `aimRay`: the camera's line begun level with you, so
+  it lands under the crosshair and nothing behind you takes it. The flash,
+  its light, the brass, the tracer, the jet and the rocket start at the gun's
+  muzzle (`TPG.mw`), a bomb at the right hand. The view in your eyes (`vm`)
+  is not drawn while the view is behind you.
+- **Zombie mode puts the living away whole** (14b's `LIVING_AWAY`, set by
+  21's `hideLiving`): `updatePeople` and `updateCrowd` hide each person with
+  everything they carry, ride or lead, run their `onShow(false)`, and stop;
+  `npcNearDoor` answers no. Before, the smoker's smoke and Terry's cart and
+  mower went on with nobody there. Anything new that a person does or moves
+  in the world goes through those two, or checks `LIVING_AWAY` itself.
