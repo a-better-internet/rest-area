@@ -13,8 +13,8 @@
      trunk, or the woods would jolt it every few steps; the floor and the ground behind), and eased back out. Indoors,
      and under a porch or a canopy, it keeps under the ceiling. Too close in, the body is not drawn. At any game, in a
      car, at the boat's helm, from the drone and down a scope it is your own eyes as before.
-   * THE BODY walks and runs by how fast you actually go (pushing against a wall is standing still), turns to the way
-     it goes, and its head turns to where you look; standing, if you look right round, its feet follow. It sits in a
+   * THE BODY (14b's finer build: smooth surfaces bent at the joints, ankles) walks and runs by how fast you actually
+     go (pushing against a wall is standing still), turns to the way it goes, and its head turns to where you look; standing, if you look right round, its feet follow. It sits in a
      seat facing the way the seat does, lies on a bed, climbs a ladder hand over hand, stands holding the drone's
      controller while you fly it. In zombie mode, with the gun up, it faces where you aim and the legs strafe and
      back-pedal under it (21 puts the gun in its hands, YOU.P); a hit makes it flinch from the side it came from; down,
@@ -99,26 +99,61 @@ const YOU=(function(){
     cam.up.set(0,1,0); cam.lookAt(cam.position.x+_cd.x, cam.position.y+_cd.y, cam.position.z+_cd.z);
   };
 
-  /* ---- the body ---- */
-  // a stride: k 0 a walk, 1 a run (sprinting, further over and further apart); ph through the cycle; back: going backwards
+  /* ---- the body ----
+     Every pose is worked out whole each frame and then softened where it would jump: standing and striding are mixed
+     by how fast you go, and any change of what the body is doing (sitting down, getting up, the gun coming up, a
+     ladder, going down) is crossfaded over a quarter of a second from the pose it last had. A stride is each leg on
+     its own cycle: the thigh's swing, the knee folding early in the swing and taking the weight as the foot comes
+     down, the foot flat through the stance, the heel coming up to push off and the toe up to meet the ground (the
+     ankles, YOUR body's own); the pelvis turns and drops with it, sways over the foot it stands on, and the shoulders
+     turn against it; the arms swing a beat behind. The foot it stands on is kept on the ground (the body's height is
+     what puts it there), so nothing slides or floats; a run keeps its flight. It leans into a turn, forward as it
+     speeds up and back as it stops, and turning on the spot the feet step round. */
+  const TAU=Math.PI*2, NB=B.length, gs=(x, w)=>Math.exp(-x*x/(2*w*w));
+  const QS=[], QX=[], _q=new T.Quaternion(), PS=new T.Vector3(), PX=new T.Vector3(), XF=0.26;
+  for(let i=0;i<NB;i++){ QS.push(new T.Quaternion()); QX.push(new T.Quaternion()); }
+  const snap=(Q, pos)=>{ for(let i=0;i<NB;i++) Q[i].copy(B[i].quaternion); pos.copy(B[J.root].position); };
+  const mix=(Q, pos, w)=>{ for(let i=0;i<NB;i++){ _q.copy(B[i].quaternion); B[i].quaternion.copy(Q[i]).slerp(_q, w); }   // (from Q to the pose now, by w)
+    B[J.root].position.lerpVectors(pos, B[J.root].position, w); };
+  const LEGS=[[J.hpL, J.knL, J.anL, 0], [J.hpR, J.knR, J.anR, Math.PI]];
+  const H=P.h, LT=0.44*H, LS=0.38*H;
+  // a leg at q through its own cycle (sin q > 0 ahead of the body; q π/2 the heel coming down, 3π/2 the toe leaving)
+  function leg(hp, kn, an, q, k, sw){
+    const hip=-Math.sin(q)*sw;
+    const knee=lerp(0.05, 0.14, k)+lerp(0.86, 1.7, k)*Math.pow(Math.max(0, Math.cos(q+0.45)), 1.6)+lerp(0.13, 0.34, k)*gs(wrapA(q-Math.PI/2-0.5), 0.38);
+    const pf=lerp(0.5, 0.7, k)*gs(wrapA(q-1.5*Math.PI-0.05), 0.36)-lerp(0.22, 0.08, k)*gs(wrapA(q-Math.PI/2+0.15), 0.4);
+    B[hp].rotation.x=hip; B[kn].rotation.x=knee; B[an].rotation.x=pf-hip-knee; }
+  // the root's height that puts the lower foot's heel or toe on the ground
+  function plantY(){ let low=Infinity;
+    for(const [hp, kn, an] of LEGS){ const a=B[hp].rotation.x, b=a+B[kn].rotation.x, f=b+B[an].rotation.x;
+      const ya=-0.03*H-LT*Math.cos(a)*Math.cos(B[hp].rotation.z)-LS*Math.cos(b);
+      low=Math.min(low, ya+Math.min(-0.076*H*Math.cos(f)-0.195*H*Math.sin(f), -0.076*H*Math.cos(f)+0.075*H*Math.sin(f))); }
+    return -low+0.004*H; }
   function gait(ph, k, sprint){
-    const s=Math.sin(ph*Math.PI*2), c=Math.cos(ph*Math.PI*2), sw=lerp(0.42, 0.82, k)+sprint*0.12, fo=lerp(0.75, 1.5, k);
-    B[J.hpL].rotation.x=-s*sw; B[J.hpR].rotation.x=s*sw;
-    B[J.knL].rotation.x=0.08+Math.max(0, c)*fo+k*0.15; B[J.knR].rotation.x=0.08+Math.max(0, -c)*fo+k*0.15;
-    B[J.shL].rotation.x=s*lerp(0.34, 0.62, k); B[J.shR].rotation.x=-s*lerp(0.34, 0.62, k);
-    B[J.shL].rotation.z=-0.06-k*0.08; B[J.shR].rotation.z=0.06+k*0.08;
-    B[J.elL].rotation.x=-0.25-Math.max(0, -s)*0.25-k*1.15; B[J.elR].rotation.x=-0.25-Math.max(0, s)*0.25-k*1.15;
-    B[J.root].position.y=P.HIP+Math.abs(c)*lerp(0.025, 0.055, k)-lerp(0.012, 0.05, k);
-    B[J.spine].rotation.x=lerp(0.04, 0.2, k)+sprint*0.12; B[J.spine].rotation.y=s*lerp(0.06, 0.12, k);
+    const q=ph*TAU, s=Math.sin(q), c=Math.cos(q), sw=lerp(0.40, 0.78, k)+sprint*0.12;
+    for(const [hp, kn, an, o] of LEGS) leg(hp, kn, an, q+o, k, sw);
+    // the pelvis turns with the leg going forward and drops on the side swinging; the chest turns back against it
+    const turn=s*lerp(0.07, 0.10, k), roll=c*lerp(0.04, 0.025, k), sway=c*0.016*(1-k);
+    B[J.root].rotation.set(0, turn, roll); B[J.root].position.set(sway, P.HIP, 0);
+    for(const [hp] of LEGS) B[hp].rotation.z=-roll-sway/(LT+LS);
+    B[J.spine].rotation.set(lerp(0.05, 0.18, k)+sprint*0.1, -s*lerp(0.15, 0.21, k), -roll*0.9);
+    // the arms a beat behind the legs, the elbow folding as each comes forward
+    const sa=Math.sin(q-0.35), amp=lerp(0.30, 0.62, k);
+    B[J.shL].rotation.set(sa*amp, 0, -0.07-k*0.07); B[J.shR].rotation.set(-sa*amp, 0, 0.07+k*0.07);
+    B[J.elL].rotation.x=-lerp(0.22, 1.3, k)-lerp(0.32, 0.25, k)*Math.max(0, -sa); B[J.elR].rotation.x=-lerp(0.22, 1.3, k)-lerp(0.32, 0.25, k)*Math.max(0, sa);
     B[J.head].rotation.x=-B[J.spine].rotation.x*0.6;
+    // its height: a walk on the foot it stands on, a run bounding off it
+    const run=P.HIP+Math.abs(c)*0.05-0.045;
+    B[J.root].position.y=lerp(plantY(), run, k*0.75);
   }
   function headLook(maxY){                                                    // (the head turned to where you look)
     const rel=clamp(wrapA(player.yaw+Math.PI-Y.yaw), -maxY, maxY);
-    B[J.head].rotation.y=rel*0.75-B[J.spine].rotation.y; B[J.head].rotation.x=-player.pitch*0.55+(B[J.head].rotation.x*0.3);
+    B[J.head].rotation.y=rel*0.75-B[J.spine].rotation.y-B[J.root].rotation.y; B[J.head].rotation.x=-player.pitch*0.55+(B[J.head].rotation.x*0.3);
     B[J.spine].rotation.y+=rel*0.25; }
   Y.hit=function(fx, fz, n){ Y.hurt=0.38; const a=Math.atan2(fx-player.pos.x, fz-player.pos.z)-Y.yaw; Y.hx=Math.sin(a); Y.hz=Math.cos(a); Y.hurtN=clamp(n/20, 0.4, 1.2); };
   // where your light comes from in this view: at your chest, not behind your head
   Y.torchAt=function(out){ return out.set(player.pos.x+Math.sin(Y.yaw)*0.25, player.feetY+1.35, player.pos.z+Math.cos(Y.yaw)*0.25); };
+  Y.yr=0; Y.acc=0; Y.tph=0; Y.mode=""; Y.xf=0; Y.lean=0;
   Y.update=function(dt, now){
     const camOn=Y.camOn(), dr=droneMode && !driving && started;
     // (the view gone to your eyes for something of its own, a scope or a game: eased down to them, as from a chase view)
@@ -130,12 +165,15 @@ const YOU=(function(){
     const dx=player.pos.x-Y.lx, dz=player.pos.z-Y.lz; Y.lx=player.pos.x; Y.lz=player.pos.z;
     const jump=Math.hypot(dx, dz)>2.5 || seated || player.ladder, idt=1/Math.max(dt, 1e-3);
     Y.vx+=((jump ? 0 : dx*idt)-Y.vx)*Math.min(1, dt*10); Y.vz+=((jump ? 0 : dz*idt)-Y.vz)*Math.min(1, dt*10);
-    Y.spd=Math.hypot(Y.vx, Y.vz);
+    const sp0=Y.spd; Y.spd=Math.hypot(Y.vx, Y.vz);
+    Y.acc+=(clamp((Y.spd-sp0)*idt, -12, 12)-Y.acc)*Math.min(1, dt*6);              // (speeding up, slowing down)
     Y.hurt=Math.max(0, Y.hurt-dt);
     const dead=zon() && ZOMBIE.dead; Y.deadK=dead ? Math.min(1, Y.deadK+dt*1.25) : 0;
     if(!show){ Y.was=false; return; }
-    if(!Y.was){ Y.was=true; Y.yaw=player.yaw+Math.PI; Y.legYaw=0; }               // (shown again: facing the way you look)
-    // which way the body faces: the gun's way while it is up (zombie mode), else the way it goes, else as it was
+    const fresh=!Y.was;
+    if(fresh){ Y.was=true; Y.yaw=player.yaw+Math.PI; Y.legYaw=0; Y.mode=""; Y.xf=0; Y.yr=0; Y.lean=0; }   // (shown again: facing the way you look)
+    // which way the body faces: the gun's way while it is up (zombie mode), else the way it goes, else as it was; eased
+    // into a turn and out of it, never quicker than the rate
     Y.gun=zon() && ZOMBIE.tpGun();
     const aimYaw=player.yaw+Math.PI; let want=Y.yaw, rate=9;
     if(seated){ want=seated.yaw+Math.PI; rate=99; }
@@ -145,61 +183,82 @@ const YOU=(function(){
     else if(Y.gun){ want=aimYaw; rate=16; }                                          // (with the gun up the body keeps square to it)
     else if(Y.spd>0.45) want=Math.atan2(Y.vx, Y.vz);
     else if(Math.abs(wrapA(aimYaw-Y.yaw))>1.9){ want=aimYaw; rate=5; }               // (looked right round: the feet come round)
-    Y.yaw+=clamp(wrapA(want-Y.yaw), -dt*rate, dt*rate);
+    const d=wrapA(want-Y.yaw), step=rate>=99 ? d : clamp(d*(1-Math.exp(-dt*rate*0.9)), -dt*rate, dt*rate);
+    Y.yaw+=step; Y.yr+=((rate>=99 ? 0 : step*idt)-Y.yr)*Math.min(1, dt*8);
     const g=P.g; g.rotation.set(0, Y.yaw, 0); g.position.set(player.pos.x, player.feetY, player.pos.z);
-    // the pose
-    if(seated){
-      const s=seated;
-      if(s.lie){ poseP(P, "stand", 0, now); for(const b of [J.shL, J.shR]) B[b].rotation.x=0.05; B[J.elL].rotation.x=B[J.elR].rotation.x=-0.3;
-        B[J.head].rotation.set(-0.1, 0, 0); B[J.spine].rotation.y=0;
-        // on the back, the head by the seat's point, the feet toward the way it faces (19 puts your eyes a hand over the bed)
-        g.rotation.set(-Math.PI/2, s.yaw+Math.PI, 0); const f=1.62, ey=player.feetY+EYE-1.34;
-        g.position.set(s.x-Math.sin(s.yaw)*f, ey-0.1, s.z-Math.cos(s.yaw)*f); return; }
+    // what it is doing; a change is crossfaded from the pose it had last frame (21's hands on the gun included)
+    const mode=seated ? (seated.lie ? "lie" : "sit") : player.ladder ? "ladder" : dead ? "dead" : dr ? "drone" : Y.gun ? "gun" : "foot";
+    if(mode!==Y.mode){ if(Y.mode && !fresh){ snap(QX, PX); Y.xf=XF; } Y.mode=mode; }
+    pose(dt, now, mode, dr);
+    if(Y.xf>0){ Y.xf=Math.max(0, Y.xf-dt); mix(QX, PX, smoothstep(0, 1, 1-Y.xf/XF)); }
+    // a hit: thrown back from where it came, and the head with it
+    if(Y.hurt>0 && mode!=="dead"){ const h=Math.sin(Y.hurt/0.38*Math.PI)*(Y.hurtN||1);
+      B[J.spine].rotation.x-=Y.hz*0.32*h; B[J.spine].rotation.z+=Y.hx*0.28*h; B[J.head].rotation.x-=Y.hz*0.3*h; B[J.head].rotation.z+=Y.hx*0.25*h;
+      B[J.shL].rotation.z-=0.25*h; B[J.shR].rotation.z+=0.25*h; }
+  };
+  function pose(dt, now, mode, dr){
+    const g=P.g;
+    if(mode==="lie"){ const s=seated; poseP(P, "stand", 0, now); for(const b of [J.shL, J.shR]) B[b].rotation.x=0.05; B[J.elL].rotation.x=B[J.elR].rotation.x=-0.3;
+      B[J.head].rotation.set(-0.1, 0, 0); B[J.spine].rotation.y=0;
+      // on the back, the head by the seat's point, the feet toward the way it faces (19 puts your eyes a hand over the bed)
+      g.rotation.set(-Math.PI/2, s.yaw+Math.PI, 0); const f=1.62, ey=player.feetY+EYE-1.34;
+      g.position.set(s.x-Math.sin(s.yaw)*f, ey-0.1, s.z-Math.cos(s.yaw)*f); return; }
+    if(mode==="sit"){ const s=seated;
       poseP(P, "sit", 0, now);
       // (on the seat itself: the feet on the floor under it, the seat's top from how far it brings your eyes down, a
       //  chair's 0.46 to a stool's 0.79 and up; an older seat whose y is its top and not the floor says so itself)
       const fl=surfaceY(s.x, s.z, s.y+0.05), up=s.y-fl;
       const top=up>0.25 ? up : 0.46+((s.drop||0.66)-0.66)*-1.03;
-      B[J.root].position.y=top+0.055; g.position.set(s.x, up>0.25 ? fl : s.y, s.z); headLook(1.2); return; }
-    if(player.ladder){
-      const C=player.ladder, ph=C.h/0.62, s=Math.sin(ph*Math.PI*2), c=Math.cos(ph*Math.PI*2);
+      B[J.root].position.y=top+0.055; g.position.set(s.x, up>0.25 ? fl : s.y, s.z);
+      for(const [hp, kn, an] of LEGS) B[an].rotation.x=-(B[hp].rotation.x+B[kn].rotation.x)*0.8;   // (the feet flat on the floor)
+      headLook(1.2); return; }
+    if(mode==="ladder"){
+      const C=player.ladder, ph=C.h/0.62, s=Math.sin(ph*TAU), c=Math.cos(ph*TAU);
       for(const b of B) b.rotation.set(0, 0, 0); B[J.root].position.set(0, P.HIP, 0);
       B[J.shL].rotation.set(-2.55-s*0.35, 0, -0.18); B[J.shR].rotation.set(-2.55+s*0.35, 0, 0.18);
       B[J.elL].rotation.x=-0.55-Math.max(0, s)*0.5; B[J.elR].rotation.x=-0.55-Math.max(0, -s)*0.5;
       B[J.hpL].rotation.x=-0.75-s*0.45; B[J.hpR].rotation.x=-0.75+s*0.45;
       B[J.knL].rotation.x=0.95+s*0.35; B[J.knR].rotation.x=0.95-s*0.35;
+      for(const [hp, kn, an] of LEGS) B[an].rotation.x=-(B[hp].rotation.x+B[kn].rotation.x);   // (the feet level on the rungs)
       B[J.root].position.y+=c*0.02; B[J.spine].rotation.x=0.06; B[J.head].rotation.x=-0.25-player.pitch*0.3; return; }
-    if(dead){
+    if(mode==="dead"){
       // down: the knees go, and over backward, arms out
       poseP(P, "stand", 0, now); const k=smoothstep(0, 1, Y.deadK);
       B[J.knL].rotation.x=B[J.knR].rotation.x=0.9*Math.sin(k*Math.PI)+0.2*k; B[J.hpL].rotation.x=B[J.hpR].rotation.x=-0.45*Math.sin(k*Math.PI);
       B[J.shL].rotation.set(-0.6*k, 0, -1.1*k); B[J.shR].rotation.set(-0.4*k, 0, 1.3*k); B[J.elL].rotation.x=B[J.elR].rotation.x=-0.4*k;
       B[J.head].rotation.set(-0.35*k, 0.5*k, 0); B[J.spine].rotation.set(0, 0, 0);
       g.rotation.set(-k*Math.PI/2*0.98, Y.yaw, 0); g.position.y=player.feetY+0.12*k; return; }
-    if(dr){
+    if(mode==="drone"){
       // holding the drone's controller, thumbs on the sticks, looking up and out at it
       poseP(P, "stand", 0, now);
       B[J.shL].rotation.set(-0.55, 0, -0.32); B[J.shR].rotation.set(-0.55, 0, 0.32); B[J.elL].rotation.set(-1.25, 0.25, 0); B[J.elR].rotation.set(-1.25, -0.25, 0);
       B[J.head].rotation.set(-0.3, 0, 0); return; }
-    // on foot: a stride by how fast you go, or standing
-    const sprint=keys.KeyQ && Y.spd>6 ? 1 : 0, k=smoothstep(3.4, 6.2, Y.spd);
-    let rel=Y.spd>0.45 ? wrapA(Math.atan2(Y.vx, Y.vz)-Y.yaw) : 0;
+    // on foot: standing and striding, mixed by how fast you go
+    const sprint=keys.KeyQ && Y.spd>6 ? 1 : 0, k=smoothstep(3.4, 6.2, Y.spd), m=smoothstep(0.12, 0.95, Y.spd);
+    const rel=Y.spd>0.3 ? wrapA(Math.atan2(Y.vx, Y.vz)-Y.yaw) : 0;
     Y.back=Y.gun && Math.cos(rel)<-0.25;                                              // (back-pedalling, gun up)
-    if(Y.spd>0.45){
-      const stride=lerp(1.45, 2.4, k)+sprint*0.8;
-      Y.ph=(Y.ph+(Y.back ? -1 : 1)*Y.spd*dt/stride+1)%1;
-      for(const b of B) b.rotation.set(0, 0, 0); B[J.root].position.set(0, P.HIP, 0);
+    const stride=lerp(1.45, 2.4, k)+sprint*0.8;
+    Y.ph=(Y.ph+(Y.back ? -1 : 1)*Y.spd*dt/stride+1)%1;
+    // standing: as everyone stands (14b's poseP and its idle), stepping round when it turns on the spot
+    poseP(P, "stand", 0, now);
+    const tw=smoothstep(0.7, 2.6, Math.abs(Y.yr))*(1-m);
+    if(tw>0.01){ Y.tph=(Y.tph+Math.abs(Y.yr)*dt*0.32)%1;
+      for(const [hp, kn, an, o] of LEGS){ const lift=Math.max(0, Math.sin(Y.tph*TAU+o));
+        B[hp].rotation.x-=lift*0.24*tw; B[kn].rotation.x+=lift*0.5*tw; B[an].rotation.x-=lift*0.22*tw; } }
+    if(m<0.999){ for(const [hp, kn, an] of LEGS) B[an].rotation.x-=B[hp].rotation.x+B[kn].rotation.x; B[J.root].position.y=Math.min(B[J.root].position.y, plantY()); }
+    if(m>0.001){ snap(QS, PS);
+      for(const b of B) b.rotation.set(0, 0, 0);
       gait(Y.ph, k, sprint);
-      // strafing: the hips turn toward the way you go, the chest back round to the gun
-      const legs=Y.gun ? clamp(Y.back ? wrapA(rel-Math.PI) : rel, -1.0, 1.0)*0.75 : 0;
-      Y.legYaw+=(legs-Y.legYaw)*Math.min(1, dt*10);
-      B[J.root].rotation.y=Y.legYaw; B[J.spine].rotation.y-=Y.legYaw;
-    }else{ Y.legYaw*=Math.max(0, 1-dt*10); poseP(P, "stand", 0, now); B[J.root].rotation.y=Y.legYaw; B[J.spine].rotation.y-=Y.legYaw; }
+      if(m<0.999) mix(QS, PS, m); }
+    // strafing: the hips turn toward the way you go, the chest back round to the gun
+    const legs=Y.gun && Y.spd>0.45 ? clamp(Y.back ? wrapA(rel-Math.PI) : rel, -1.0, 1.0)*0.75 : 0;
+    Y.legYaw+=(legs-Y.legYaw)*Math.min(1, dt*10);
+    B[J.root].rotation.y+=Y.legYaw; B[J.spine].rotation.y-=Y.legYaw;
+    // into a turn, forward speeding up and back slowing down (the whole body, about its feet)
+    const lean=clamp(-Y.yr*Y.spd*0.028, -0.19, 0.19);
+    Y.lean+=(lean-Y.lean)*Math.min(1, dt*6); g.rotation.z=Y.lean;
+    B[J.spine].rotation.x+=clamp(Y.acc*0.022, -0.10, 0.12)*m;
     headLook(Y.gun ? 0.4 : 1.1);
-    // a hit: thrown back from where it came, and the head with it
-    if(Y.hurt>0){ const h=Math.sin(Y.hurt/0.38*Math.PI)*(Y.hurtN||1);
-      B[J.spine].rotation.x-=Y.hz*0.32*h; B[J.spine].rotation.z+=Y.hx*0.28*h; B[J.head].rotation.x-=Y.hz*0.3*h; B[J.head].rotation.z+=Y.hx*0.25*h;
-      B[J.shL].rotation.z-=0.25*h; B[J.shR].rotation.z+=0.25*h; }
-  };
+  }
   return Y;
 })();

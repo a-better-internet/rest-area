@@ -1,5 +1,5 @@
 /* REST AREA · tools/shadows.js
-   Lists every local name that hides a global of the same name.
+   Lists every local name that hides a global of the same name, and every global that a later file makes again.
    The scripts in js/ share one global scope, and a file's own closure can
    declare a name that a file before it made global. Inside that closure the
    global is then out of reach, and code written against the global quietly
@@ -50,7 +50,11 @@ for(const rel of order){
         // (only when this file also uses the name as the global: a property read like amb.intensity outside the closure it was made in is the tell)
         console.log(rel+":"+(i+1)+"  `"+n+"` hides "+g+"'s global"); found++; } });
   }
-  for(const n of own) if(!globals.has(n)) globals.set(n, rel);
+  // a global made again by a later file: a const or let throws at load, a function quietly takes the earlier one's
+  // place for every caller from then on (14b's body loft was once named 09's _loft)
+  for(const n of own){ const g=globals.get(n);
+    if(g && g!==rel && (!want.length || want.includes(path.normalize(rel))) && !OK.has(rel+":"+n)){ console.log(rel+"  makes `"+n+"` global again: "+g+" already does"); found++; }
+    if(!g) globals.set(n, rel); }
 }
-console.log(found ? found+" local names hide a global" : "no local name hides a global");
+console.log(found ? found+" names hide or remake a global" : "no local name hides a global, and no global is made twice");
 process.exitCode=found ? 1 : 0;

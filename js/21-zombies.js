@@ -2319,18 +2319,27 @@ const ZOMBIE=(function(){
   }
   function drawBox(){ CB.el.textContent="CODE  ›  "+CB.txt+(((Date.now()/400)|0)%2 ? "_" : " ")+"      ENTER · ESC"; }
   function codeSay(t, col){ if(Z.on && hud.feed) feed(t, col); else toast(t, col); }
+  // (everything ARSENAL gives, all there and full)
+  function allFull(){ for(const g of GUNS) if(!S.have[g.id] || S.mag[g.id]<g.mag || S.ammo[g.ammo]<AMMO_MAX[g.ammo]) return false;
+    return S.roofKit && S.belt>=BELT_MAX && S.bombs>=5; }
   function enterCode(raw){
-    const c=CODES[raw.replace(/[^A-Z]/g, "")];
+    const c=CODES[raw.toUpperCase().replace(/[^A-Z]/g, "")];
     if(!c){ if(raw) codeSay("NOTHING HAPPENS", "#8a8a7a"); return; }
+    // ARSENAL typed again while it is on tops up whatever has run low and stays on; only when all of it is already
+    // full does it go off (typing it a second time to fill up used to turn it off, and the next run had a pistol)
+    if(c[0]==="arsenal" && Z.arsenal && !allFull()){ giveAll(); if(Z.on) S.cheated=true;
+      codeSay("EVERY WEAPON · TOPPED UP", "#7fd0e8"); if(Z.on && !Z.dead) banner("ARSENAL", "ALL OF IT, FULL  ·  TYPE IT AGAIN TO TURN IT OFF");
+      if(AC()) snd.pick(2); if(hud.last) hud.last.ammo=null; return; }
     Z[c[0]]=!Z[c[0]]; if(Z[c[0]] && Z.on) S.cheated=true;
     if(c[0]==="god" && Z.god){ Z.hp=100; }
     if(c[0]==="infAmmo" && Z.infAmmo){ for(const g of GUNS) if(S.have[g.id]) S.mag[g.id]=g.mag; S.reloading=false; }
-    if(c[0]==="arsenal" && Z.arsenal) giveAll();
+    if(c[0]==="arsenal" && Z.arsenal){ giveAll(); if(Z.on && !Z.dead) banner("ARSENAL", "EVERY GUN, LOADED  ·  1 TO 6 OR THE WHEEL"); }
     codeSay(c[1]+(Z[c[0]] ? " · ON" : " · OFF"), Z[c[0]] ? "#7fd0e8" : "#a8a294"); if(AC()) snd.pick(Z[c[0]] ? 2 : 0);
     if(hud.last) hud.last.ammo=null;
   }
   Z.codeKey=function(e){
-    if(!CB.open){ if(e.code==="Slash" && !e.repeat && started){ codeBox(true); return true; } return false; }
+    // (/ wherever it is on the keyboard: the key US boards have it on, the character itself on any other layout, the keypad's)
+    if(!CB.open){ if((e.code==="Slash" || e.key==="/" || e.code==="NumpadDivide") && !e.repeat && started){ codeBox(true); return true; } return false; }
     if(e.code==="Escape"){ codeBox(false); return true; }
     if(e.code==="Enter" || e.code==="NumpadEnter"){ const t=CB.txt; codeBox(false); enterCode(t); return true; }
     if(e.code==="Backspace"){ CB.txt=CB.txt.slice(0, -1); drawBox(); return true; }

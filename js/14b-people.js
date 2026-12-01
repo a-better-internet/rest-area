@@ -12,6 +12,9 @@
    merged with a bone index per vertex; poses are bone rotations. A walk is
    a stride cycle (thigh swing, a knee that folds on the way forward, the
    opposite arm, a little bob); sitting folds the hips and knees square.
+   Your own body (buildYou, o.fine) is built finer: smooth lofted surfaces,
+   each vertex weighted between the bones either side of its joint, and
+   ankles; see _fineBody.
    Every car that pulls in lets somebody out: they walk to the door by the
    way people do (between the cars, over the crosswalk, along the walk),
    go in, are a while, come out and walk back, and the car waits for them.
@@ -36,10 +39,12 @@ function rigidSkin(parts){
     nm.getNormalMatrix(p.matrix);
     for(let i=0;i<pos.count;i++){
       v.fromBufferAttribute(pos,i).applyMatrix4(p.matrix); P[(o+i)*3]=v.x; P[(o+i)*3+1]=v.y; P[(o+i)*3+2]=v.z;
+      // (a part with wf is weighted vertex by vertex between bones, [bone, weight, ...] up to four, from where it is)
+      if(p.wf){ const w=p.wf(v.x, v.y, v.z); for(let k=0;k<4 && k*2<w.length;k++){ SI[(o+i)*4+k]=w[k*2]; SW[(o+i)*4+k]=w[k*2+1]; } }
+      else { SI[(o+i)*4]=p.bone; SW[(o+i)*4]=1; }
       v.fromBufferAttribute(nor,i).applyMatrix3(nm).normalize(); N[(o+i)*3]=v.x; N[(o+i)*3+1]=v.y; N[(o+i)*3+2]=v.z;
       if(vc){ C[(o+i)*3]=vc.getX(i)*c.r; C[(o+i)*3+1]=vc.getY(i)*c.g; C[(o+i)*3+2]=vc.getZ(i)*c.b; }
       else { C[(o+i)*3]=c.r; C[(o+i)*3+1]=c.g; C[(o+i)*3+2]=c.b; }
-      SI[(o+i)*4]=p.bone; SW[(o+i)*4]=1;
     }
     if(g.index) for(let k=0;k<g.index.count;k++) idx.push(o+g.index.getX(k));
     else for(let k=0;k<pos.count;k++) idx.push(o+k);
@@ -136,6 +141,117 @@ function _headGeo(o, h){
     P.setXYZ(i, x, y, z); C[i*3]=_HC.r; C[i*3+1]=_HC.g; C[i*3+2]=_HC.b; }
   g.setAttribute("color", new T.BufferAttribute(C, 3)); g.computeVertexNormals(); g.deleteAttribute("uv");
   return g; }
+/* ---- YOUR body (o.fine): smooth, and bent at its joints -----------------------------------------------------------
+   The crowd is plain shapes, each turned whole by one bone. Seen from behind you at three metres that is a box for a
+   pelvis under a tube for a chest, and every joint a hinge between blocks. Your body is surfaces lofted through rings
+   (each ring a rounded section, a superellipse), one for the shirt, the shorts, each leg, each arm, and a sneaker
+   lofted heel to toe on its sole. Every vertex is weighted between the bones either side of the joint it is near
+   (the waist between the hips and the spine, the seat and the top of the thigh, the knee, the elbow, the top of the
+   shoulder with the arm), so they bend as one surface. A hem is a ring doubled (a hard edge) stepping in under itself.
+   Ankle bones carry the shoes, so a foot can stay flat on the ground through a stride (17b). */
+// a ring round the vertical: its middle, half widths across (a) and front and back (bf, bb), rounded by n (2 an ellipse)
+function _bodyRing(cx, y, cz, a, bf, bb, n, seg){ const R=[];
+  for(let i=0;i<seg;i++){ const t=i/seg*Math.PI*2, c=Math.cos(t), s=Math.sin(t), e=2/n;
+    R.push([cx+a*Math.sign(c)*Math.pow(Math.abs(c), e), y, cz+(s>0 ? bf : bb)*Math.sign(s)*Math.pow(Math.abs(s), e)]); }
+  return R; }
+// a surface through rings of points (all the same count, each closed round), a colour a ring, a fan to a point at
+// either end if given; rings in order along the way it runs, each going round so that the faces look out
+function _bodyLoft(rings, cols, capA, capB, down){
+  // (rings listed from the top down are taken the other way round, so the faces still look out)
+  if(down){ rings=rings.slice().reverse(); cols=cols.slice().reverse(); const q=capA; capA=capB; capB=q; }
+  const m=rings[0].length, nR=rings.length, pos=[], col=[], idx=[], c=new T.Color();
+  for(let r=0;r<nR;r++){ c.set(cols[r]); for(const q of rings[r]){ pos.push(q[0], q[1], q[2]); col.push(c.r, c.g, c.b); } }
+  for(let r=0;r<nR-1;r++) for(let i=0;i<m;i++){ const a=r*m+i, b=r*m+(i+1)%m, d=(r+1)*m+i, e=(r+1)*m+(i+1)%m; idx.push(a,d,b, b,d,e); }
+  const cap=(r, pt, cc, flip)=>{ const k=pos.length/3; pos.push(pt[0], pt[1], pt[2]); c.set(cc); col.push(c.r, c.g, c.b);
+    for(let i=0;i<m;i++){ const a=r*m+i, b=r*m+(i+1)%m; if(flip) idx.push(k,b,a); else idx.push(k,a,b); } };
+  if(capA) cap(0, capA, cols[0], false); if(capB) cap(nR-1, capB, cols[nR-1], true);
+  const g=new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
+// weights [bone, w, ...] scaled to add to one, the bones with none left out
+function _bodyW(){ const a=arguments, w=[]; let s=0; for(let i=1;i<a.length;i+=2) s+=a[i];
+  for(let i=0;i<a.length;i+=2) if(a[i+1]>1e-4) w.push(a[i], a[i+1]/s); return w; }
+function _fineBody(o, h, J, sw, addW, add){
+  const A=v=>v*h, I=new T.Matrix4(), WH="#ffffff";
+  const shirt=o.shirt, pants=o.pants, skin=o.skin, hem=_shade(o.shirt, 0.8, 0.8, 0.8), cuff=_shade(o.pants, 0.78, 0.78, 0.78);
+  const sock=o.socks||"#c8c2b2", sole=o.sole||_shade(o.shoes, 0.55, 0.52, 0.5), lace=_shade(o.shoes, 0.84, 0.84, 0.84);
+  const R=(y, a, bf, bb, cz, n, seg, cx)=>_bodyRing(A(cx||0), A(y), A(cz), A(a), A(bf), A(bb), n, seg);
+  const sst=(a, b, y)=>_sst(A(a), A(b), y);
+  /* the shirt, hem to collar: its hem flared over the shorts' waistband, in at the waist, out over the chest, the
+     shoulders sloping up to the neck (the arms' own tops round them off) */
+  const wTorso=(x, y, z)=>{ const ax=Math.abs(x), tS=sst(0.95, 1.13, y), tH=0.5*sst(0.93, 0.80, y)*_sst(0.015*h, 0.08*h, ax),
+      tA=0.42*_sst(0.115*h, 0.185*h, ax)*sst(1.36, 1.45, y);
+    return _bodyW(J.root, (1-tS)*(1-tH), J.spine, tS*(1-tA), x<0 ? J.hpL : J.hpR, tH*(1-tS), x<0 ? J.shL : J.shR, tS*tA); };
+  { const T0=[[0.987,0.158,0.100,0.098,-0.004],[0.985,0.170,0.110,0.108,-0.004],[0.985,0.170,0.110,0.108,-0.004],
+      [1.06,0.155,0.106,0.103,0.001],[1.14,0.153,0.110,0.103,0.005],[1.24,0.162,0.120,0.106,0.011],
+      [1.33,0.169,0.121,0.108,0.010],[1.42,0.174,0.106,0.100,0.000],[1.455,0.166,0.094,0.092,-0.005],
+      [1.482,0.140,0.080,0.080,-0.008],[1.508,0.100,0.068,0.068,-0.007],[1.530,0.068,0.058,0.058,-0.003],[1.542,0.058,0.054,0.054,0.000]];
+    addW(_bodyLoft(T0.map(r=>R(r[0], r[1], r[2], r[3], r[4], 2.35, 20)), T0.map((r, i)=>i===0 ? hem : shirt)), WH, wTorso); }
+  // the shorts' (or the trousers') middle: the waist under the shirt, closing down to the crotch between the legs; the
+  // legs' own tops are the hips and the seat (two of them behind, as a seat is), so nothing is laid over anything
+  { const T1=[[0.862,0.030,0.024,0.024,-0.008],[0.880,0.070,0.052,0.056,-0.008],[0.920,0.120,0.074,0.078,-0.010],
+      [0.970,0.152,0.086,0.088,-0.006],[1.045,0.150,0.097,0.096,0.000]];
+    addW(_bodyLoft(T1.map(r=>R(r[0], r[1], r[2], r[3], r[4], 2.3, 20)), T1.map(()=>pants), [0, A(0.852), A(-0.008)], null), WH, wTorso); }
+  // the collar of the shirt round the neck, and the neck, its top going with the head
+  add(new T.TorusGeometry(A(0.058), A(0.006), 4, 14), _pmR(0, A(1.545), A(-0.002), 1, 0.92, 1, Math.PI/2, 0, 0), hem, J.spine);
+  addW(_bodyLoft([R(1.50, 0.047, 0.046, 0.046, -0.004, 2, 14), R(1.56, 0.044, 0.044, 0.044, -0.006, 2, 14), R(1.63, 0.042, 0.040, 0.044, -0.010, 2, 14)],
+    [skin, skin, skin]), WH, (x, y, z)=>{ const t=0.6*sst(1.56, 1.63, y); return _bodyW(J.spine, 1-t, J.head, t); });
+  for(const s of [-1, 1]){
+    const sh=s<0 ? J.shL : J.shR, el=s<0 ? J.elL : J.elR, hp=s<0 ? J.hpL : J.hpR, kn=s<0 ? J.knL : J.knR, an=s<0 ? J.anL : J.anR;
+    const ax=s*(sw/h-0.012);                                                           // (the arm's line, in h: a little in from the joint)
+    // the arm: the sleeve's rounded top is the shoulder; the arm in it, the elbow bent between the bones, the hand
+    const wArm=(x, y, z)=>{ const t=sst(1.25, 1.13, y); return _bodyW(sh, 1-t, el, t); };
+    { const SL=[[1.500,0.018,0.018,-0.004],[1.492,0.036,0.036,-0.003],[1.477,0.048,0.048,-0.002],[1.455,0.054,0.053,0],[1.42,0.055,0.053,0],
+        [1.38,0.054,0.052,0.002],[1.338,0.052,0.050,0.003],[1.338,0.052,0.050,0.003],[1.341,0.044,0.042,0.003]];
+      if(!o.long) addW(_bodyLoft(SL.map(r=>R(r[0], r[1], r[2], r[2], r[3], 2, 12, ax+s*0.004)), SL.map((r, i)=>i===SL.length-1 ? hem : shirt), [A(ax+s*0.004), A(1.505), A(-0.004)], null, true), WH, wArm);
+      else addW(_bodyLoft(SL.slice(0, 6).map(r=>R(r[0], r[1], r[2], r[2], r[3], 2, 12, ax+s*0.004)), SL.slice(0, 6).map(()=>shirt), [A(ax+s*0.004), A(1.505), A(-0.004)], null, true), WH, wArm); }
+    const armC=o.long ? shirt : skin;
+    { const UA=[[1.47,0.046,0.044,0],[1.36,0.045,0.044,0.003],[1.25,0.041,0.040,0.002],[1.19,0.037,0.036,0],[1.165,0.036,0.035,-0.002]];
+      addW(_bodyLoft(UA.map(r=>R(r[0], r[1], r[2], r[2], r[3], 2, 10, ax)), UA.map(()=>armC), null, null, true), WH, wArm); }
+    { const FA=[[1.215,0.036,0.037,-0.003],[1.14,0.040,0.041,0],[1.03,0.032,0.033,0.003],[0.966,0.026,0.026,0.003],[0.952,0.024,0.024,0.003]];
+      const cols=FA.map((r, i)=>o.long && i>=3 ? hem : armC);
+      addW(_bodyLoft(FA.map(r=>R(r[0], r[1]*0.92, r[2], r[2], r[3], 2, 10, ax)), cols, null, null, true), WH, wArm); }
+    // the hand, its palm to the thigh, the fingers a little curled under it, the thumb at the front
+    add(new T.SphereGeometry(1, 7, 5), _pmR(A(ax+s*0.002), A(0.922), A(0.004), A(0.017), A(0.040), A(0.033), 0, 0, -s*0.05), skin, el);
+    add(new T.SphereGeometry(1, 7, 4), _pmR(A(ax-s*0.004), A(0.884), A(0.008), A(0.014), A(0.024), A(0.028), 0.2, 0, s*0.2), _shade(skin, 0.96, 0.93, 0.92), el);
+    add(new T.SphereGeometry(1, 5, 3), _pmR(A(ax-s*0.010), A(0.922), A(0.030), A(0.009), A(0.020), A(0.010), -0.3, 0, -s*0.25), skin, el);
+    // the leg: the shorts' leg to its hem, the thigh, the knee bent between the bones, the calf, the sock into the shoe
+    const wLeg=(x, y, z)=>{ const tR=0.62*sst(0.84, 0.99, y), tK=sst(0.535, 0.395, y), tA=sst(0.16, 0.095, y);
+      return _bodyW(J.root, tR*(1-tK), hp, (1-tR)*(1-tK), kn, tK*(1-tA), an, tK*tA); };
+    const lx=s*0.095;
+    if(o.shorts){
+      const L=[[1.000,0.066,0.078,0.078,-0.004,pants],[0.960,0.080,0.088,0.096,-0.006,pants],[0.915,0.087,0.090,0.104,-0.008,pants],
+        [0.82,0.086,0.087,0.091,-0.001,pants],
+        [0.70,0.080,0.084,0.079,0.004,pants],[0.615,0.078,0.082,0.077,0.004,pants],[0.615,0.078,0.082,0.077,0.004,cuff],
+        [0.617,0.066,0.069,0.064,0.006,cuff],[0.617,0.066,0.069,0.064,0.006,skin],[0.56,0.063,0.066,0.061,0.006,skin],
+        [0.50,0.056,0.059,0.055,0.004,skin],[0.455,0.052,0.054,0.050,0.003,skin],[0.43,0.050,0.052,0.049,0.002,skin]];
+      addW(_bodyLoft(L.map(r=>R(r[0], r[1], r[2], r[3], r[4], 2.1, 12, lx)), L.map(r=>r[5]), null, null, true), WH, wLeg);
+    }else{
+      const L=[[0.955,0.086,0.088,0.084,0],[0.85,0.084,0.087,0.082,0.002],[0.72,0.078,0.081,0.076,0.004],[0.60,0.070,0.073,0.068,0.004],
+        [0.50,0.062,0.064,0.060,0.004],[0.43,0.058,0.060,0.056,0.003]];
+      addW(_bodyLoft(L.map(r=>R(r[0], r[1], r[2], r[3], r[4], 2.1, 12, lx)), L.map(()=>pants), null, null, true), WH, wLeg); }
+    { const lo=o.shorts ? skin : pants;
+      const SH=o.shorts ? [[0.50,0.052,0.054,0.052,0.003,lo],[0.45,0.049,0.054,0.048,0.004,lo],[0.40,0.049,0.052,0.056,-0.002,lo],
+          [0.33,0.053,0.050,0.064,-0.008,lo],[0.26,0.048,0.046,0.054,-0.006,lo],[0.20,0.040,0.041,0.042,-0.002,lo],
+          [0.152,0.035,0.036,0.036,0,lo],[0.152,0.035,0.036,0.036,0,sock],[0.150,0.036,0.037,0.037,0,sock],[0.11,0.033,0.035,0.035,-0.002,sock],[0.07,0.032,0.034,0.034,-0.004,sock]]
+        : [[0.50,0.060,0.062,0.060,0.003,lo],[0.40,0.057,0.059,0.058,0,lo],[0.30,0.056,0.057,0.058,-0.003,lo],[0.20,0.054,0.056,0.056,-0.002,lo],
+          [0.12,0.055,0.058,0.058,0,lo],[0.105,0.056,0.059,0.059,0,lo],[0.105,0.056,0.059,0.059,0,cuff],[0.107,0.040,0.042,0.042,0,cuff],[0.107,0.040,0.042,0.042,0,sock],[0.07,0.034,0.036,0.036,-0.004,sock]];
+      addW(_bodyLoft(SH.map(r=>R(r[0], r[1], r[2], r[3], r[4], 2.1, 12, lx)), SH.map(r=>r[5]), null, null, true), WH, wLeg); }
+    // the sneaker: its upper lofted heel to toe, low over the toes and up round the ankle, on a sole a little wider
+    { const ST=[[-0.083,0.020,0.052],[-0.077,0.033,0.072],[-0.062,0.042,0.086],[-0.032,0.045,0.093],[0.000,0.046,0.084],
+        [0.032,0.048,0.080],[0.066,0.049,0.068],[0.100,0.049,0.055],[0.134,0.045,0.046],[0.158,0.038,0.041],[0.175,0.027,0.036],[0.184,0.012,0.032]];
+      const bot=0.020, seg=10, up=[];
+      for(const [z, hw, top] of ST){ const yc=(top+bot)/2, hh=(top-bot)/2, r=[];
+        for(let i=0;i<seg;i++){ const t=i/seg*Math.PI*2, c=Math.cos(t), sn=-Math.sin(t), e=sn<0 ? 2/5 : 2/2.6;
+          r.push([A(lx+hw*Math.sign(c)*Math.pow(Math.abs(c), e)), A(yc+hh*Math.sign(sn)*Math.pow(Math.abs(sn), e)), A(z)]); }
+        up.push(r); }
+      addW(_bodyLoft(up, ST.map((r, i)=>i>=4 && i<=6 ? lace : o.shoes), [A(lx), A(0.036), A(-0.086)], [A(lx), A(0.026), A(0.187)]), WH, ()=>[an, 1]);
+      // the sole: the footprint, a hair wider than the upper, round its edge from the ground to the upper's foot
+      const fp=[]; for(let i=1;i<ST.length;i++) fp.push([ST[i][1]+0.005, ST[i][0]]); const out=[];
+      for(let i=0;i<fp.length;i++) out.push([fp[i][0], fp[i][1]]); out.push([0.006, 0.191]); for(let i=fp.length-1;i>=0;i--) out.push([-fp[i][0], fp[i][1]]); out.push([0.000, -0.087]);
+      const ring=(y, k)=>out.map(q=>[A(lx+q[0]*k), A(y), A(0.05+(q[1]-0.05)*k)]);
+      addW(_bodyLoft([ring(0.004, 0.975), ring(0.014, 1.0), ring(0.028, 0.995)], [sole, sole, sole], [A(lx), A(0.004), A(0.05)], [A(lx), A(0.028), A(0.05)]), WH, ()=>[an, 1]); }
+  }
+}
 function buildPerson(o){
   const h=o.h||1, HIP=0.93*h, B=[], parts=[];
   const bone=(par,x,y,z)=>{ const b=new T.Bone(); b.position.set(x,y,z); if(par>=0) B[par].add(b); B.push(b); return B.length-1; };
@@ -143,22 +259,28 @@ function buildPerson(o){
   const sw=(o.female?0.18:0.205)*h;
   const shL=bone(spine,-sw,0.50*h,0), elL=bone(shL,0,-0.28*h,0), shR=bone(spine,sw,0.50*h,0), elR=bone(shR,0,-0.28*h,0);
   const hpL=bone(root,-0.095*h,-0.03*h,0), knL=bone(hpL,0,-0.44*h,0), hpR=bone(root,0.095*h,-0.03*h,0), knR=bone(hpR,0,-0.44*h,0);
+  // (your body, o.fine, has ankles: the shoes on them; everyone else's shoes are on the shin)
+  const anL=o.fine ? bone(knL,0,-0.38*h,-0.01*h) : -1, anR=o.fine ? bone(knR,0,-0.38*h,-0.01*h) : -1;
   const add=(geo,m,c,b)=>parts.push({geo:geo, matrix:m, color:c, bone:b});
+  const addW=(geo,c,wf)=>parts.push({geo:geo, matrix:new T.Matrix4(), color:c, bone:0, wf:wf});
+  const JJ={root:root,spine:spine,head:head,shL:shL,elL:elL,shR:shR,elR:elR,hpL:hpL,knL:knL,hpR:hpR,knR:knR};
+  if(o.fine){ JJ.anL=anL; JJ.anR=anR; }
   const cyl=(rt,rb,len,seg)=>new T.CylinderGeometry(rt,rb,len,Math.max(seg||0,14));       // (round enough not to show its sides)
   const sph=(r,a,b)=>new T.SphereGeometry(r,Math.max(a||0,16),Math.max(b||0,12));
   const Y=y=>HIP+y*h;
-  // pelvis and torso
-  add(new T.BoxGeometry(0.30*h,0.20*h,0.19*h), _pm(0,Y(-0.01),0), o.pants, root);
-  add(cyl(0.160*h*(o.female?0.92:1), 0.145*h, 0.48*h, 14), _pm(0,Y(0.29),0, 1,1,0.64), o.shirt, spine);
+  // pelvis and torso (yours is _fineBody's, with your arms and legs)
+  if(o.fine) _fineBody(o, h, JJ, sw, addW, add);
+  else { add(new T.BoxGeometry(0.30*h,0.20*h,0.19*h), _pm(0,Y(-0.01),0), o.pants, root);
+  add(cyl(0.160*h*(o.female?0.92:1), 0.145*h, 0.48*h, 14), _pm(0,Y(0.29),0, 1,1,0.64), o.shirt, spine); }
   // a gut over the belt, and a vest open down the front over it: the hi-vis a driver wears
   // round a lot, two silver bands round it (each piece a size out from the one under it)
   if(o.belly) add(sph(0.5,12,9), _pm(0,Y(0.17),0.045*h, 0.31*h,0.30*h,0.23*h), o.shirt, spine);
   if(o.vest){ const vz=o.belly?1.0:0.66, vo=o.belly?0.02*h:0;           // cut fuller round a gut
     const vt=(r,y,len,c)=>add(new T.CylinderGeometry(r*1.0,r*0.94,len,14,1,true, 0.55, Math.PI*2-1.1), _pm(0,Y(y),vo, 1,1,vz), c, spine);
     vt(0.178*h, 0.31, 0.44*h, o.vest); vt(0.183*h, 0.20, 0.035*h, "#d9dcd8"); vt(0.180*h, 0.40, 0.035*h, "#d9dcd8"); }
-  add(sph(0.5,14,9), _pm(0,Y(0.515),0, (sw*2+0.05)*1.0, 0.15*h, 0.215*h), o.shirt, spine);
+  if(!o.fine){ add(sph(0.5,14,9), _pm(0,Y(0.515),0, (sw*2+0.05)*1.0, 0.15*h, 0.215*h), o.shirt, spine);
   if(o.female) add(sph(0.5,12,8), _pm(0,Y(0.395),0.042*h, 0.25*h,0.11*h,0.10*h, 0.35), o.shirt, spine);
-  add(cyl(0.048*h,0.052*h,0.10*h,8), _pm(0,Y(0.61),0.005), o.skin, spine);
+  add(cyl(0.048*h,0.052*h,0.10*h,8), _pm(0,Y(0.61),0.005), o.skin, spine); }
   // the head: one shaped surface (the skull, the jaw and chin, the brow and the sockets) that carries its own colour, the
   // hair and any beard as part of it (_headGeo); the nose, the ears, the eyes under their lids, the brows; long hair
   add(_headGeo(o, h), _pm(0,Y(0.73),0.01), "#ffffff", head);
@@ -204,14 +326,14 @@ function buildPerson(o){
     add(new T.BoxGeometry(0.21*h,0.10*h,0.02*h), _pm(0,Y(0.15),0.092*h), o.pocket||o.shirt, spine);
   }
   // arms: a sleeve, the forearm, the hand
-  for(const [s,sh,el] of [[-1,shL,elL],[1,shR,elR]]){
+  if(!o.fine) for(const [s,sh,el] of [[-1,shL,elL],[1,shR,elR]]){
     add(cyl(0.050*h,0.045*h,0.16*h,8), _pm(s*sw,Y(0.43),0), o.shirt, sh);
     add(cyl(0.042*h,0.038*h,0.13*h,8), _pm(s*sw,Y(0.30),0), o.long?o.shirt:o.skin, sh);
     add(cyl(0.037*h,0.031*h,0.25*h,8), _pm(s*sw,Y(0.135),0), o.long?o.shirt:o.skin, el);
     add(sph(0.042*h,8,6), _pm(s*sw,Y(-0.015),0.005, 0.8,1.1,0.6), o.skin, el);
   }
   // legs: thigh, shin (bare under shorts), the shoe
-  for(const [s,hp,kn] of [[-1,hpL,knL],[1,hpR,knR]]){
+  if(!o.fine) for(const [s,hp,kn] of [[-1,hpL,knL],[1,hpR,knR]]){
     add(cyl(0.078*h,0.060*h,0.45*h,9), _pm(s*0.095*h,Y(-0.255),0), o.pants, hp);
     add(cyl(0.056*h,0.045*h,0.43*h,8), _pm(s*0.095*h,Y(-0.685),0), o.shorts?o.skin:o.pants, kn);
     if(o.boots) add(new T.BoxGeometry(0.10*h,0.15*h,0.27*h), _pm(s*0.095*h,0.075*h,0.045*h), o.shoes, kn);   // work boots, laced up the shin
@@ -221,12 +343,12 @@ function buildPerson(o){
   if(o.extra) o.extra(add, Y, h, {root:root,spine:spine,head:head,shL:shL,elL:elL,shR:shR,elR:elR,hpL:hpL,knL:knL,hpR:hpR,knR:knR}, sw);
   const mesh=skinned(parts, B, o.mat);
   const g=new T.Group(); g.add(mesh); scene.add(g);
-  return {g:g, mesh:mesh, B:B, j:{root:root,spine:spine,head:head,shL:shL,elL:elL,shR:shR,elR:elR,hpL:hpL,knL:knL,hpR:hpR,knR:knR}, HIP:HIP, h:h, female:!!o.female};
+  return {g:g, mesh:mesh, B:B, j:JJ, HIP:HIP, h:h, female:!!o.female};
 }
 /* YOU: the one body you have, wherever it is seen. At the boat's helm (14p) and on foot from the third-person view
    (17b) it is this look, built on its own material, not PEOPLE_MAT, so zombie mode, which hides the living by theirs,
    never hides you. */
-const YOU_LOOK={h:1.0, skin:SKINS[0], hair:HAIRS[2], shirt:"#3a6a8a", pants:"#c8b890", shoes:"#e2ddd0", shorts:true, cap:"#1f3b6e", shades:true};
+const YOU_LOOK={h:1.0, skin:SKINS[0], hair:HAIRS[2], shirt:"#3a6a8a", pants:"#c8b890", shoes:"#d8d2c4", shorts:true, cap:"#1f3b6e", shades:true, fine:true};
 const YOU_MAT=new T.MeshStandardMaterial({vertexColors:true, roughness:0.84, skinning:true});
 function buildYou(){ return buildPerson(Object.assign({mat:YOU_MAT}, YOU_LOOK)); }
 function randomPerson(r){

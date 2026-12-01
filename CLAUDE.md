@@ -1676,3 +1676,32 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   `npcNearDoor` answers no. Before, the smoker's smoke and Terry's cart and
   mower went on with nobody there. Anything new that a person does or moves
   in the world goes through those two, or checks `LIVING_AWAY` itself.
+
+## Round 54 notes
+
+- **Your body is built finer than the crowd's** (14b's `_fineBody`, from
+  `buildYou`'s `fine:true`; the boat's helm uses the same). Its shirt,
+  shorts, legs, arms and sneakers are surfaces lofted through rounded rings
+  (`_bodyRing`, `_bodyLoft`; a ring doubled is a hard edge, a hem steps in
+  under itself). `rigidSkin` takes a part's `wf(x, y, z)` returning
+  `[bone, weight, ...]` (up to four, from `_bodyW`), so the waist, the seat,
+  the knees, the elbows and the tops of the shoulders bend as one surface.
+  The shorts' legs are the hips and the seat; the middle piece only closes
+  the crotch under the shirt. It has ankle bones (`j.anL` / `j.anR`, after
+  the knees in `B`), which only `fine` bodies have. It stays under 3,400
+  vertices like everyone. A loft listed from the top down passes `down`.
+- 17b poses it with a gait of its own (`gait`, `leg`): each leg on its own
+  cycle (knee fold early in the swing, the foot flat through the stance, the
+  heel up to push off, the toe up to land), the pelvis turning and dropping,
+  the chest turning against it, the arms a beat behind. `plantY` puts the
+  stance foot on the ground (a run keeps most of its flight). Standing and
+  striding are mixed by speed; a change of mode (`Y.mode`: foot, gun, sit,
+  lie, ladder, dead, drone) is crossfaded from last frame's pose over
+  `XF`; the heading eases; the body leans into turns (the group's z) and
+  with speeding up and slowing; turning on the spot the feet step round.
+- `tools/shadows.js` also fails a global that a later file makes again: a
+  `function` of the same name quietly replaces the earlier one for every
+  caller after it loads.
+- Codes (21): `/` opens the box by the key's place (`Slash`), its character
+  (`/` on any layout) or the keypad's. `ARSENAL` typed while it is on tops
+  everything up and stays on; it goes off only when all of it is full.
