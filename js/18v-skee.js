@@ -130,9 +130,17 @@ SKEE.land=function(x, a, s){ const o=SKEE.sim(x, a, s, true); return o.land ? {u
   // the board's backing (cork), sloped; its sides and the cage over it
   B(HW*2+0.10, 0.04, SK.BL+0.06, 0, SK.YB+(SK.BL/2)*sn-0.030*cs, SK.ZB-(SK.BL/2)*cs-0.030*sn, CORK, SK.TILT);
   for(const sx of [-1,1]) B(0.04, yEnd+0.26-LY, SK.ZL-zEnd+0.02, sx*(OW+0.03), (yEnd+0.26+LY)/2, (SK.ZL+zEnd)/2-0.01, BLUE);
-  for(let k=0;k<9;k++) B(OW*2, 0.012, 0.012, 0, yEnd+0.24, zEnd+0.06+k*(SK.ZL-zEnd-0.10)/8, RAIL);   // the cage's top, bars across
+  for(let k=0;k<3;k++) B(OW*2, 0.014, 0.014, 0, yEnd+0.24, zEnd+0.06+k*(SK.ZL-zEnd-0.10)/2, RAIL);   // the cage's top: three bars across, the net between (below)
   B(OW*2+0.10, 0.76, 0.06, 0, yEnd+0.38, zEnd-0.012, BLUE);                        // the back, the readout on it over the cage
   B(OW*2+0.14, 0.06, 0.20, 0, yEnd+0.79, zEnd+0.06, DARK);
+  // (round 55) the head: a lit marquee box over the hood, as a real machine has, its front a sign (below)
+  B(OW*2+0.24, 0.40, 0.28, 0, yEnd+1.03, zEnd+0.105, BLUE);
+  B(OW*2+0.28, 0.035, 0.31, 0, yEnd+1.245, zEnd+0.107, DARK); B(OW*2+0.28, 0.035, 0.31, 0, yEnd+0.83, zEnd+0.107, DARK);
+  // the front toward you: a coin door, its two slots and return cup, and the ticket dispenser's chrome bezel round the slot
+  B(0.22, 0.30, 0.02, -0.13, 0.34, SK.Z0+0.12, "#2a2a30"); B(0.20, 0.28, 0.008, -0.13, 0.34, SK.Z0+0.134, "#3a3a42");
+  for(const dx of [-0.05, 0.05]){ B(0.03, 0.06, 0.012, -0.13+dx, 0.42, SK.Z0+0.142, "#b8b0a0"); B(0.006, 0.035, 0.014, -0.13+dx, 0.42, SK.Z0+0.146, "#0a0a0c"); }
+  B(0.08, 0.05, 0.03, -0.13, 0.25, SK.Z0+0.146, "#b8b0a0");
+  B(0.16, 0.10, 0.02, 0.16, LY-0.055, SK.Z0+0.182, "#b8b0a0");
   const body=new T.Mesh(mergeEntries(E), new T.MeshStandardMaterial({vertexColors:true, roughness:0.5, metalness:0.12}));
   // the lane's face: maple boards with their grain, the inlay and the arrows, varnished
   { const Ln=SK.Z0-SK.ZR, tex=signTex(256, 1024, (c, Wc, Hc)=>{ let q=11; const r=()=>{ q=(q*1664525+1013904223)>>>0; return q/4294967296; };
@@ -177,12 +185,20 @@ SKEE.land=function(x, a, s){ const o=SKEE.sim(x, a, s, true); return o.land ? {u
     tex.anisotropy=4;
     const m=new T.Mesh(new T.PlaneGeometry(HW*2, SK.BL), new T.MeshStandardMaterial({map:tex, roughness:0.8})); m.rotation.x=-(Math.PI/2-SK.TILT);
     m.position.copy(onBoard(0, SK.BL/2, 0.006)); m.receiveShadow=true; G.add(m);
-    const rg=[]; for(const r of SK.RINGS){ const q=new T.Quaternion().setFromEuler(new T.Euler(-(Math.PI/2-SK.TILT), 0, 0));
-      rg.push({geo:new T.TorusGeometry(r.r, 0.011, 8, 32), matrix:new T.Matrix4().compose(onBoard(r.u, r.v, 0.024), q, V3(1,1,1)), color:new T.Color(r.p>=100 ? "#f2c81e" : r.p>=40 ? "#e8402a" : "#e8e4d8")}); }
+    // (round 55) each ring stands up off the board as a wall, as a real target's do: the bullseye a stepped bowl, the 10's
+    // wall high and open at its top where a ball rolls in, the 20 and 30 lower, a collar round each cup; the rim on top
+    const WH=(p)=>p===10 ? 0.075 : p===20 ? 0.05 : p===30 ? 0.035 : 0.03, GAP=(p)=>p===10 ? 1.9 : 0;
+    const qT=new T.Quaternion().setFromEuler(new T.Euler(-(Math.PI/2-SK.TILT), 0, 0)), qN=new T.Quaternion().setFromEuler(new T.Euler(SK.TILT, 0, 0));
+    const rg=[], wg=[]; for(const r of SK.RINGS){ const h=WH(r.p), gp=GAP(r.p), col=new T.Color(r.p>=100 ? "#f2c81e" : r.p>=40 ? "#e8402a" : "#e8e4d8");
+      const tor=new T.TorusGeometry(r.r, 0.011, 8, 32, Math.PI*2-gp); if(gp) tor.rotateZ(Math.PI/2+gp/2);
+      rg.push({geo:tor, matrix:new T.Matrix4().compose(onBoard(r.u, r.v, h+0.006), qT, V3(1,1,1)), color:col});
+      wg.push({geo:new T.CylinderGeometry(r.r, r.r, h, 40, 1, true, gp ? Math.PI+gp/2 : 0, Math.PI*2-gp), matrix:new T.Matrix4().compose(onBoard(r.u, r.v, h/2+0.004), qN, V3(1,1,1)),
+               color:new T.Color(r.p===10 ? "#c8302a" : r.p===20 ? "#d8a818" : r.p===30 ? "#1e6a3a" : "#2a2a30")}); }
     const rm=new T.Mesh(mergeEntries(rg), new T.MeshStandardMaterial({vertexColors:true, roughness:0.45})); rm.castShadow=true; G.add(rm);
+    const wm=new T.Mesh(mergeEntries(wg), new T.MeshStandardMaterial({vertexColors:true, roughness:0.5, side:T.DoubleSide})); wm.castShadow=true; G.add(wm);
     // each ring's light, round its rim, lit when a ball drops in (one material each, turned up and down, never hidden)
-    var glows=SK.RINGS.map(r=>{ const q=new T.Quaternion().setFromEuler(new T.Euler(-(Math.PI/2-SK.TILT), 0, 0));
-      const m=new T.Mesh(new T.TorusGeometry(r.r, 0.0145, 8, 32), new T.MeshBasicMaterial({color:0x000000, toneMapped:false})); m.position.copy(onBoard(r.u, r.v, 0.024)); m.quaternion.copy(q); G.add(m); return m; }); }       // (round the rim on its own centre, 3.5 mm out from it all round and clear of the board)
+    var glows=SK.RINGS.map(r=>{ const gp=GAP(r.p), tg=new T.TorusGeometry(r.r, 0.0145, 8, 32, Math.PI*2-gp); if(gp) tg.rotateZ(Math.PI/2+gp/2);
+      const m=new T.Mesh(tg, new T.MeshBasicMaterial({color:0x000000, toneMapped:false})); m.position.copy(onBoard(r.u, r.v, WH(r.p)+0.006)); m.quaternion.copy(qT); G.add(m); return m; }); }       // (round the rim on its own centre, 3.5 mm out from it all round and clear of the board)
   // the balls: one in play, the rest waiting in the trough at the right
   const ballM=new T.MeshStandardMaterial({color:0xb86a3a, roughness:0.45}), ballG=new T.SphereGeometry(SK.R, 18, 12);
   const ball=new T.Mesh(ballG, ballM); ball.castShadow=true; G.add(ball);
@@ -199,9 +215,31 @@ SKEE.land=function(x, a, s){ const o=SKEE.sim(x, a, s, true); return o.land ? {u
   const rc=cvs(512, 300), rtex=setSRGB(new T.CanvasTexture(rc)); rtex.minFilter=T.LinearFilter;
   { const m=new T.Mesh(new T.PlaneGeometry(OW*2+0.02, 0.43), new T.MeshBasicMaterial({map:rtex, toneMapped:false})); m.position.set(0, yEnd+0.51, zEnd+0.032); G.add(m); }
   const bulbs=[0,1,2].map(()=>new T.MeshBasicMaterial({color:0xffd890, toneMapped:false}));
-  { const bg=new T.SphereGeometry(0.012, 8, 6), w=OW*2+0.06, h=0.47, y0=yEnd+0.51, z=zEnd+0.040, n=Math.round(2*(w+h)/0.06); let k=0;
-    for(let i=0;i<n;i++){ const d=i/n*2*(w+h); let x, y; if(d<w){ x=-w/2+d; y=y0+h/2; } else if(d<w+h){ x=w/2; y=y0+h/2-(d-w); } else if(d<2*w+h){ x=w/2-(d-w-h); y=y0-h/2; } else { x=-w/2; y=y0-h/2+(d-2*w-h); }
-      const m=new T.Mesh(bg, bulbs[k++%3]); m.position.set(x, y, z); G.add(m); } }
+  // (round 55: the bulbs merged by which of the three chases they are in, three draws, not one a bulb; round the readout,
+  //  round the marquee, and down the top of each rail toward you)
+  { const bg=new T.SphereGeometry(0.012, 8, 6), BG=[[], [], []]; let k=0;
+    const at=(x, y, z)=>BG[k++%3].push({geo:bg, matrix:new T.Matrix4().makeTranslation(x, y, z), color:new T.Color(1,1,1)});
+    const frame=(w, h, y0, z, step)=>{ const n=Math.round(2*(w+h)/step); for(let i=0;i<n;i++){ const d=i/n*2*(w+h); let x, y;
+      if(d<w){ x=-w/2+d; y=y0+h/2; } else if(d<w+h){ x=w/2; y=y0+h/2-(d-w); } else if(d<2*w+h){ x=w/2-(d-w-h); y=y0-h/2; } else { x=-w/2; y=y0-h/2+(d-2*w-h); } at(x, y, z); } };
+    frame(OW*2+0.06, 0.47, yEnd+0.51, zEnd+0.040, 0.06);
+    frame(OW*2+0.20, 0.34, yEnd+1.03, zEnd+0.258, 0.055);
+    for(const sx of [-1, 1]) for(let z=SK.Z0-0.04; z>SK.ZL+0.05; z-=0.11) at(sx*(HW+0.025), LY+0.094, z);
+    for(const L of BG.map((q, i)=>[q, i])){ const m=new T.Mesh(mergeEntries(L[0]), bulbs[L[1]]); G.add(m); } }
+  // the marquee's face: the name lit on a sunburst
+  { const t=signTex(640, 224, (c, Wc, Hc)=>{ const g=c.createRadialGradient(Wc/2, Hc*1.1, 10, Wc/2, Hc*1.1, Wc*0.7); g.addColorStop(0, "#3a5aa8"); g.addColorStop(1, "#0c1838"); c.fillStyle=g; c.fillRect(0,0,Wc,Hc);
+      for(let k=0;k<22;k++){ c.fillStyle=k%2 ? "rgba(255,220,120,0.10)" : "rgba(0,0,0,0)"; c.beginPath(); c.moveTo(Wc/2, Hc*1.1); c.arc(Wc/2, Hc*1.1, Wc, -Math.PI+k*Math.PI/22, -Math.PI+(k+1)*Math.PI/22); c.closePath(); c.fill(); }
+      c.lineJoin="round"; c.fillStyle="#ffd247"; c.strokeStyle="#5a1808"; c.lineWidth=12;
+      const f=fitText(c, "ALLEY ROLL", Wc*0.80, Hc*0.48, Wc/2, Hc*0.42, "900", "'Arial Black', Arial");
+      c.fillStyle="#fff6d8"; fitText(c, "ROLL · SCORE · WIN TICKETS", Wc*0.66, Hc*0.16, Wc/2, Hc*0.80, "700", "Arial"); });
+    const m=new T.Mesh(new T.PlaneGeometry(OW*2+0.16, 0.30), new T.MeshBasicMaterial({map:t, toneMapped:false})); m.position.set(0, yEnd+1.03, zEnd+0.254); G.add(m); }
+  // the net over the target, between the cage's bars; clear guards either side of the hump
+  { const nt=signTex(128, 128, (c, Wc, Hc)=>{ c.clearRect(0,0,Wc,Hc); c.strokeStyle="rgba(30,30,34,1)"; c.lineWidth=3;
+      for(let k=-4;k<=4;k++){ c.beginPath(); c.moveTo(k*32, 0); c.lineTo(k*32+Hc, Hc); c.stroke(); c.beginPath(); c.moveTo(k*32+Hc, 0); c.lineTo(k*32, Hc); c.stroke(); } });
+    nt.wrapS=nt.wrapT=T.RepeatWrapping; const L=SK.ZL-zEnd-0.06; nt.repeat.set(OW*2/0.09, L/0.09);
+    const m=new T.Mesh(new T.PlaneGeometry(OW*2, L), new T.MeshStandardMaterial({map:nt, alphaTest:0.5, side:T.DoubleSide, roughness:0.8}));
+    m.rotation.x=-Math.PI/2; m.position.set(0, yEnd+0.226, (SK.ZL+zEnd)/2); G.add(m);
+    const gm=new T.MeshStandardMaterial({color:0xc8e0f0, transparent:true, opacity:0.16, roughness:0.1, metalness:0.1, depthWrite:false});
+    for(const sx of [-1, 1]){ const p=new T.Mesh(new T.PlaneGeometry(SK.ZR-SK.ZL+0.23, 0.30), gm); p.rotation.y=Math.PI/2; p.position.set(sx*(HW+0.056), LY+0.22, (SK.ZR+SK.ZL)/2+0.135); G.add(p); } }
   // the tickets, out of the slot in the near end as the game is done
   const tk=(()=>{ const t=signTex(128, 64, (c, Wc, Hc)=>{ c.fillStyle="#f2a8c0"; c.fillRect(0,0,Wc,Hc); c.fillStyle="#b8406a"; c.fillRect(0, Hc-3, Wc, 3);
       c.fillStyle="#7a1e3a"; fitText(c, "ALLEY ROLL", Wc*0.84, Hc*0.40, Wc/2, Hc*0.36, "900", "'Arial Black', Arial"); fitText(c, "1 TICKET", Wc*0.6, Hc*0.3, Wc/2, Hc*0.72, "700", "Arial"); });
@@ -209,7 +247,7 @@ SKEE.land=function(x, a, s){ const o=SKEE.sim(x, a, s, true); return o.land ? {u
     return m; })();
   G.updateMatrixWorld(true); body.matrixAutoUpdate=false;
   LAMPS.push({x:P.x, y:P.y+2.3, z:P.z-0.5, color:0xfff0d8, intensity:0.75, dist:5, decay:1.5, under:true, indoor:true, circ:"bldg"});
-  addCol(P.x-OW-0.18, P.x+OW+0.06, P.z-SK.Z0-0.16, A.z1, A.y-0.5, A.y+2.4);
+  addCol(P.x-OW-0.18, P.x+OW+0.06, P.z-SK.Z0-0.16, A.z1, A.y-0.5, A.y+2.9);
   const st={x:P.x, z:P.z-SK.Z0-0.95};
   addUse(st.x, st.z+0.15, A.y, "PLAY ALLEY ROLL", ()=>SKEE.start(), 0.9).game=true;
   ARCADE.games.push({name:"ALLEY ROLL", x:st.x, z:st.z});

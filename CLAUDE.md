@@ -1705,3 +1705,53 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
 - Codes (21): `/` opens the box by the key's place (`Slash`), its character
   (`/` on any layout) or the keypad's. `ARSENAL` typed while it is on tops
   everything up and stays on; it goes off only when all of it is full.
+
+## Round 55 notes
+
+- **Laurel Court** is 14mi's second building: the file is `aptsBuild(K)`, run
+  for Birch Hollow (`K.birch`, `EAST.apts`, `APTS.ZC`) and for Laurel Court
+  (`EAST.apts2`, `APTS.ZC2`: west of Hollow Road just past Ridge Lane's mouth,
+  meeting the lane along its south side, walled west and north). The shell,
+  stair, glass, lot, sign and round-45 dressing are shared; everything that
+  stood at a fixed z is relative to `ZC`. Each building's tenants are its own
+  (`laurelUnits`, `laurelPeople`, `laurelRugs` beside Birch Hollow's blocks),
+  laid through the same plan so its routes still walk (keep d 5.3..5.75 from
+  the door to the bedroom clear). `K.rt` names its routes, `K.id` its meshes
+  and crowd. A third building is a third `aptsBuild` call plus its site in
+  04, 07, 14mb (wall, tree row, edge line), 14md (paving), 14me (pole line,
+  mouth light) and the warp list.
+- **Locks (17):** `J` at a door shuts and locks it (its `partner` too); a
+  locked door's `lockCol` (laid along the leaf's `span`, recorded by 01's
+  `makeDoor`) is solid while it is shut, to you, the living and the dead, and
+  it ignores anyone coming near. `lockable(d)`: not a stall's, a sliding or
+  an overhead door, or one with its own `onUse`.
+- The roof gun (21's `updateRoofGun`) takes only the chase view's heading:
+  it lays on the chest of the nearest of the dead within about 12° of that
+  line (80 m, clear sight), else chest height 30 m out. The view's middle is
+  the road just ahead of the car.
+- Zombie mode by night: the gloom's colour goes nearly black, it thins (far
+  about 210 m), the flat fill is halved and more of the moon is let through,
+  so things far off sink into darkness instead of a grey murk.
+- The fireworks store has staff (14m's `FIREWORKS.people`, called at the end
+  of 14q like `VELVET.people`): Karen at the register, Dwayne in an aisle.
+- Rust Belt Raid is 18z5's `_RBR` on cabinet 21 (12c's seventeenth, front
+  wall at x 85.3): its own run-and-gun game, three stages of hand-made
+  pieces (`ANY`, `OWN`) and a boss each (`bossMake`, `bossStep`, `bossHit`).
+  No open gap wider than three tiles (a jump is 3.5 up, 4 across).
+- Ridge Rambler's stages are four kinds a world (18z4's `KINDS`,
+  `stageLook`): open ground (`CH`), underground (`CHU`), treetops over a
+  drop (`CHH`, tiles 10 treetop and 11 trunk), the ironworks fort (`CHF`,
+  slag tile 9, ember bars `f`, sparks `ember`). Backdrops are made per world
+  and kind on first use (`bdFor`). Rosie is drawn limb by limb per frame
+  (`roseDraw`, `ROSE[size+palette+frame]`). Check every stage can be
+  finished after changing a piece (the round-55 reach check: stand cells,
+  up 4 and across 5, level 6, down 7, springs up 8).
+- Alley Roll's head is a lit marquee over the target; its rings are raised
+  walls along the board's normal (the 10's open at its top); its bulbs are
+  three merged meshes by chase phase.
+- Whack-a-Chuck shows where the mallet will land (`aimShadow`, `aimRing`); a
+  chuck that is up when a game starts goes down (`newGame`).
+- Patio chairs: a back must lean away from the seat. 14mi's Adirondack on
+  202's balcony leaned forward; the weigh station's club chair had its seat
+  turned from the fire. A low back (under 0.9 m) is missed by
+  `tools/seats.js`'s ray; look at patio furniture by eye.

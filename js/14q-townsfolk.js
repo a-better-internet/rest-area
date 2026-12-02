@@ -457,3 +457,5 @@ function crowdRound(pts, R, closed){
 })();
 // (people built before the crowd was: the velvet room's, 12f)
 if(typeof VELVET!=="undefined" && VELVET.people) VELVET.people();
+// (and the fireworks store's staff, 14m)
+if(typeof FIREWORKS!=="undefined" && FIREWORKS.people) FIREWORKS.people();

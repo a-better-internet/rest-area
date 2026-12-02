@@ -65,7 +65,8 @@ addEventListener("keydown",e=>{
     toast(FOREST.isAutumn()?"OCTOBER":"JULY", FOREST.isAutumn()?"#f0a040":"#9fd36a"); }
   if(e.code==="KeyU" && typeof AUDIO!=="undefined"){ AUDIO.toggle(); toast(AUDIO.on()?"SOUND ON":"SOUND OFF","#cfe0d4"); }
   if(e.code==="KeyO"){ view=(view==="fp"?"plan":"fp"); }
-  if(e.code==="KeyK" && !held && typeof YOU!=="undefined") YOU.toggle();          // (the view behind you, or your own eyes, 17b)
+  if(e.code==="KeyK" && !held && typeof YOU!=="undefined") YOU.toggle();
+  if(e.code==="KeyJ" && !held && started && !driving && !droneMode) toggleLock();        // (lock the door you are at, or unlock it)          // (the view behind you, or your own eyes, 17b)
   if(e.code==="KeyN"){ DayNight.setHour(22.4); toast("NIGHTFALL","#8fb4ff"); }
   if(e.code==="KeyM"){ DayNight.setHour(12.5); toast("MIDDAY","#f4c430"); }
   if(e.code==="BracketLeft")  DayNight.nudge(-0.02);
@@ -256,6 +257,7 @@ function interact(){
     toast(["OCCUPIED","SOMEBODY CLEARS THEIR THROAT","\u201cSOMEONE'S IN HERE\u201d"][(Math.random()*3)|0],"#cfe0d4"); return; }
   // a door that does something of its own first (12e's wheel) is handed the press
   if(nearestDoor && nearestDoor.onUse){ nearestDoor.onUse(nearestDoor); return; }
+  if(nearestDoor && nearestDoor.locked){ toast("IT'S LOCKED  ·  J TO UNLOCK IT", "#e8c860"); return; }
   if(nearestDoor){
     nearestDoor.manual = (nearestDoor.target>0.5) ? -1 : 1;
     if(nearestDoor.partner) nearestDoor.partner.manual=nearestDoor.manual;
@@ -282,6 +284,22 @@ function nearestUse(game){
   }
   return best;
 }
+/* LOCKS (round 55): J at a door shuts it and locks it (its partner with it, a pair); J again unlocks it. A locked door
+   stays shut whoever comes near it, and while it is shut it has a block across its opening (lockCol, from the leaf's own
+   span, made the first time it is locked and only switched after), so nobody, you, the living or the dead, comes through.
+   Not a door that does something of its own (onUse), a sliding or an overhead one, or a stall's. */
+const lockable=(d)=>!!(d && d.span && !d.onUse && !d.slide && !d.lift && !d.stall && !d.occ);
+function toggleLock(){ const d=nearestDoor; if(!lockable(d)) return;
+  const ds=[d].concat(d.partner ? [d.partner] : []), lock=!d.locked;
+  if(lock) for(const q of ds){ const [ax, az, bx, bz]=q.span, px=player.pos.x, pz=player.pos.z;
+    if(px>Math.min(ax, bx)-0.45 && px<Math.max(ax, bx)+0.45 && pz>Math.min(az, bz)-0.45 && pz<Math.max(az, bz)+0.45){ toast("STEP CLEAR OF THE DOORWAY FIRST", "#cfe0d4"); return; } }
+  for(const q of ds){ q.locked=lock;
+    if(lock){ if(q._sticky0===undefined) q._sticky0=!!q.sticky; q.sticky=true; q.manual=-1;
+      if(!q.lockCol){ const [ax, az, bx, bz, y0, y1]=q.span, t=0.09;
+        q.lockCol={x0:Math.min(ax, bx)-t, x1:Math.max(ax, bx)+t, z0:Math.min(az, bz)-t, z1:Math.max(az, bz)+t, y0:y0-0.05, y1:y0-1.05, top:y1+0.05}; COL_DYN.push(q.lockCol); } }
+    else if(q._sticky0!==undefined) q.sticky=q._sticky0; }
+  toast(lock ? "LOCKED  ·  NOTHING COMES THROUGH IT NOW  ·  J TO UNLOCK" : "UNLOCKED", lock ? "#e8c860" : "#cfe0d4");
+  if(typeof AUDIO!=="undefined" && AUDIO.blip) AUDIO.blip(lock ? "lock" : "latch", d.x, d.z); }
 function updateDoors(dt){
   const px=player.pos.x, pz=player.pos.z, py=player.feetY;
   let best=null, bestD=1e9;
@@ -294,7 +312,7 @@ function updateDoors(dt){
     if(d.manual!==0){
       if(!d.sticky && (dist>4.6 || !sameFloor)) d.manual=0; else want=(d.manual>0?1:0);
     }
-    d.target=Math.max(want, d.ajar);
+    d.target=d.locked ? 0 : Math.max(want, d.ajar);
     // a stall somebody is in: shut, and latched, until they come out
     if(d.occ){ d.manual=0; d.target=npcNearDoor(d) ? 1 : 0; }
     if(d.stall){
@@ -309,6 +327,8 @@ function updateDoors(dt){
       if(d.slide) for(const s of d.slide) s.g.position[s.ax||"x"]=s.x0+s.dx*d.open;     // (along x, or along z where a leaf says so: 14mi's sliders)
       else if(d.lift) d.lift(d.open);                                 // (an overhead door, 01's makeLiftDoor)
       else d.g.rotation.y = d.base + d.swing*d.open; }
+    // a locked one is solid across its opening while it is shut: to you, to the living and to the dead
+    if(d.lockCol) d.lockCol.y1=(d.locked && d.open<0.35 && (!d.partner || d.partner.open<0.35)) ? d.lockCol.top : d.lockCol.y0-1;
     // and while it is shut it is solid, which a leaf on its own never is
     if(d.blockCol){
       const shut=d.open<0.35 && (!d.partner || d.partner.open<0.35);
@@ -337,7 +357,8 @@ function updateDoors(dt){
     const u=nc ? null : np, ng=nearestUse(true);
     if(ng) bits.push("ENTER  ·  "+ng.label);
     if(u && u.pri) bits.push("E  ·  "+u.label);                      // cleaning up beats the stall door
-    else if(best && !nc) bits.push(best.occ ? "OCCUPIED" : best.promptFn ? best.promptFn(best) : "E  ·  "+(best.manualOnly ? (best.target>0.5?"CLOSE ":"OPEN ")+best.label : best.label));
+    else if(best && !nc) bits.push(best.occ ? "OCCUPIED" : best.promptFn ? best.promptFn(best) : best.locked ? best.label+" · LOCKED      J  ·  UNLOCK"
+      : "E  ·  "+(best.manualOnly ? (best.target>0.5?"CLOSE ":"OPEN ")+best.label : best.label)+(lockable(best) ? "      J  ·  LOCK" : ""));
     else if(u) bits.push("E  ·  "+u.label);
   }
   if(bits.length){ el.textContent=bits.join("      "); el.classList.add("show"); }

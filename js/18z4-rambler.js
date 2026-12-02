@@ -9,7 +9,12 @@
    hand, N to start again, Esc or E to step away), registered into 18g's
    _CBG as cabinet 20, on the front wall past Alley Roll.
 
-   A side-scrolling run-and-jump game. You are Ranger Rosie, walking the
+   A side-scrolling run-and-jump game. Each world's four stages are four
+   kinds of ground: out in the open, underground, the treetops over a drop,
+   and the old ironworks fort (slag pits, ember bars, sparks) where Old
+   Grizzly waits. Rosie is drawn limb by limb in every frame of her walk,
+   run, jump, fall and skid.
+   You are Ranger Rosie, walking the
    Hollow Ridge country from the meadow to the summit: five worlds of four
    stages (the Meadow, the Deep Woods, the Lakeshore, the Old Mine and the
    Snowy Ridge), each world's fourth stage ending at Old Grizzly, who has
@@ -56,6 +61,17 @@ const _RRM=(function(){
      E:"beetle", F:"bat", X:"porc", fric:1, cave:true},
     {n:"THE SNOWY RIDGE",sky:["#8aa0c0","#d0d8e0"], far:"#a8b8c8", mid:"#6a8090", top:"#d0d6d8", topL:"#d8dcd8", dirt:"#7a8088", dirtD:"#5a6068", stone:"#9aa0a8",
      E:"beetle", F:"bat", X:"skunk", fric:0.32}];
+  /* (round 55) each world's four stages are four kinds of ground: X-1 out in the open in the world's own look, X-2 under it
+     (brick-lined tunnels, low roofs), X-3 up in the treetops (or out on the ledges) over a drop with nothing under it, and X-4
+     the old ironworks fort, its pits full of molten slag, ember bars turning on its blocks and sparks leaping out of the slag,
+     where Old Grizzly waits. The world's critters come along into each. */
+  const KINDS=["over", "under", "high", "fort"];
+  const UNDER={sky:["#06080c","#151a22"], far:"#1c2029", mid:"#262b34", top:"#6a7484", topL:"#8a94a4", dirt:"#3e4654", dirtD:"#2c323c", stone:"#5a6270", cave:true, water:false};
+  const FORT={sky:["#120606","#2a0e0a"], far:"#2a1814", mid:"#3a2420", top:"#7a726a", topL:"#968e84", dirt:"#5e5650", dirtD:"#3e3834", stone:"#6e6862", cave:true, water:false, lava:true, fric:1};
+  const DUSK={sky:["#3a2a5a","#e09a6a"], far:"#5a4a6a", mid:"#3a4a3a", top:"#5a8a3a", topL:"#7aaa4a"};
+  const NAMES={under:"UNDERGROUND", high:"THE TREETOPS", fort:"THE OLD IRONWORKS"};
+  function stageLook(wi, si){ const k=KINDS[si];
+    return Object.assign({}, WORLDS[wi], k==="under" ? UNDER : k==="fort" ? FORT : k==="high" ? Object.assign({cave:false, water:false}, wi===3 ? DUSK : {}) : {}, {kind:k}); }
 
   /* THE PIECES a stage is made of: twelve rows each, the screen's rows 4 to 15 (the ground is the last two). Every piece starts
      and ends on ground, so any two meet. A gap is never wider than a running jump clears (seven tiles), and nothing to land on
@@ -104,6 +120,53 @@ const _RRM=(function(){
              "................","................","................","..E..X....X..E..","################","################"]},
     {t:3, r:["....................","....................","....................","....................","....................","....................",
              "..........S.........",".........SS.........","........SSS..F......",".......SSSS.........","###...#############","###...#############"]}];
+  /* (round 55) the pieces of the other three kinds. As before: twelve rows, start and end on ground, no gap a jump will not
+     clear, nothing more than four up from where you jump (a spring or a lift aside).
+       T  a treetop to stand on   |  its trunk (not solid)   f  a block with an ember bar turning on it
+     Under the fort, any pit in the floor fills with slag; under the treetops a pit is a drop to nothing. */
+  const CHU=[
+    {t:0, r:["................","................","SSSSSSSSSSSSSSSS","................","................","................",
+             "....?S?S?.......","................","................",".........E......","################","################"]},
+    {t:0, r:["..............","..............","..............","..............","..............","..........oo..",
+             "..............","........SSSS..","......SSSSSS..","....SSSSSSSS..","##############","##############"]},
+    {t:1, r:["..................","..................","..................","..................","..................","......ooo.........",
+             "..................",".....-----........","..................","..................","####........######","####........######"]},
+    {t:1, r:["................","................","................","................","................","..SSSSSSSSSSSS..",
+             "................","..o.o.o.o.o.o...","................","...E.......E....","################","################"]},
+    {t:2, r:["..................","..................","..................","..................","..................","..........M.......",
+             "..................","..................","....SS......SS....","....SS..X...SS....","##################","##################"]},
+    {t:2, r:["....................","....................","....................","....................","....................",".......o....o.......",
+             "....................","....................",".....SS...SS...SS...","....................","###...............##","###...............##"]},
+    {t:3, r:["..................","..................","..................","..................","..................","...====?====M==....",
+             "..................","..................","..................","......E....E......","##################","##################"]},
+    {t:3, r:["......................","......................","SSSSSSSSSSSSSSSSSSSSSS","......................","......................","......................",
+             "......................","...........ooo........","...SS.....SSSSS..F....","...SS.....SSSSS.......","###########.....######","###########.....######"]}];
+  const CHH=[
+    {t:0, r:["................","................","................","................","................","........ooo.....",
+             "................","......TTTTT.....","........|.......","........|.......","##......|.....##","##......|.....##"]},
+    {t:0, r:["..................","..................","..................","..................","..........TTT.....","..........|.......",
+             "....TTT...|.......","....|.....|.......","....|.....|....o..","....|.....|.......","##..|.....|.....##","##..|.....|.....##"]},
+    {t:1, r:["....................","....................","....................","....................","........ooo.........","....................",
+             "....................","......r.............","....................","....................","###..............###","###..............###"]},
+    {t:1, r:["..................","..................","..................",".........ooo......","........TTTTT.....","..........|.......",
+             "..........|.......","..........|.......","...e......|.......","..........|.......","##........|.....##","##........|.....##"]},
+    {t:2, r:["......................","......................","......................","......................","...........o..........","..........TT....TT....",
+             "....TT....|.....|.....","....|.....|.....|.....","....|.....|.....|.....","....|..F..|.....|.....","##..|.....|.....|...##","##..|.....|.....|...##"]},
+    {t:3, r:["..................","..................","..................",".........ooo......","........TTTT......","..........|.......",
+             "..........|.......","..........|.......","..........|.......",".....P....|.......","#######...|.....##","#######...|.....##"]}];
+  const CHF=[
+    {t:0, r:["................","................","................","................","................","................",
+             "................",".......f........","................","................","################","################"]},
+    {t:0, r:["................","................","................","................","................","......ooo.......",
+             "................","................","................","................","#####.....######","#####.....######"]},
+    {t:1, r:["..................","..................","..................","..................","..................","..................",
+             "..................",".....SS....SS.....",".....SS....SS.....",".....SS....SS.....","###..SS....SS...##","###..SS....SS...##"]},
+    {t:1, r:["..................","..................","..................","..................","..................","..................",
+             "......f.....f.....","..................","..................","..........E.......","##################","##################"]},
+    {t:2, r:["....................","....................","....................","SSSSSSSSSSSSSSSSSSSS","....................","....................",
+             "....................","....................","....................","........F...........","####....####....####","####....####....####"]},
+    {t:3, r:["......................","......................","......................","......................","......................","......................",
+             "....f.......f.........","......................","......................","......................","###...####...####...##","###...####...####...##"]}];
   const MARK=["..........","..........","..........","..........","..........","..........","..........","..........","..........","....C.....","##########","##########"];
   const START=["..........","..........","..........","..........","..........","..........","..........","..........","..........","..........","##########","##########"];
   const END=["..................","..................","..................","..................","..................","..................",
@@ -114,19 +177,21 @@ const _RRM=(function(){
 
   // a stage: its tiles, its things, drawn once onto its own canvas
   function build(L){
-    const wi=(L/4)|0, si=L%4, Wd=WORLDS[wi], R=rng(L*7919+1301);
-    const parts=[START];
-    const tier=Math.min(3, wi*0.75+si*0.5), n=6+wi+si*2, pool=CH.filter(c=>c.t<=tier+0.01);
+    const wi=(L/4)|0, si=L%4, Wd=stageLook(wi, si), R=rng(L*7919+1301);
+    const parts=[START], ALL={over:CH, under:CHU, high:CHH, fort:CHF}[Wd.kind];
+    const tier=Math.min(3, wi*0.75+si*0.5), n=6+wi+si*2, pool=ALL.filter(c=>c.t<=tier+0.01);
     for(let k=0;k<n;k++){ if(k===((n/2)|0)) parts.push(MARK);
-      let c=pool[(R()*pool.length)|0]; if(k===0) c=CH[0]; parts.push(c.r); }
+      let c=pool[(R()*pool.length)|0]; if(k===0) c=ALL[0]; parts.push(c.r); }
     parts.push(si===3 ? ARENA : END);
     const cols=parts.reduce((a, p)=>a+p[0].length, 0);
     const g=new Uint8Array(cols*NR), it=new Map(), things=[];
     // tile codes: 0 air 1 ground 2 stone 3 log crate 4 crate 5 used crate 6 ledge 7 thorns 8 water (the lake's pits)
+    //             9 slag (the fort's pits) 10 a treetop 11 its trunk (not solid)
     let ox=0;
     for(const p of parts){ const w=p[0].length;
       for(let r=0;r<12;r++){ const row=p[r]; for(let c=0;c<w;c++){ const ch=row[c], x=ox+c, y=r+4, i=y*cols+x;
-        if(ch==="#") g[i]=1; else if(ch==="S") g[i]=2; else if(ch==="=") g[i]=3; else if(ch==="-") g[i]=6; else if(ch==="^") g[i]=7;
+        if(ch==="#") g[i]=1; else if(ch==="S") g[i]=2; else if(ch==="T") g[i]=10; else if(ch==="|") g[i]=11;
+        else if(ch==="f"){ g[i]=2; things.push({k:"bar", x:x*TS+8, y:y*TS+8}); } else if(ch==="=") g[i]=3; else if(ch==="-") g[i]=6; else if(ch==="^") g[i]=7;
         else if(ch==="?" || ch==="M" || ch==="L"){ g[i]=4; it.set(i, ch==="?" ? "cone" : ch==="L" ? "life" : "power"); }
         else if(ch==="o") things.push({k:"cone", x:x*TS+4, y:y*TS+3});
         else if(ch==="E" || ch==="F" || ch==="X") things.push({k:"foe", kind:ch==="E" ? Wd.E : ch==="F" ? Wd.F : Wd.X, x:x*TS, y:y*TS});
@@ -142,7 +207,9 @@ const _RRM=(function(){
     if(Wd.cave) for(let x=0;x<cols;x++){ g[x]=2; g[cols+x]=2; if(R()<0.5) g[2*cols+x]=2; }
     if(Wd.water){ for(let x=1;x<cols-1;x++) if(!g[15*cols+x]){ g[15*cols+x]=8; g[14*cols+x]=8; }
       for(let x=2;x<cols-2;x++) if(g[15*cols+x]===8 && g[15*cols+x-1]===8 && g[15*cols+x+1]===8 && g[15*cols+x-2]===1 && R()<0.7) things.push({k:"foe", kind:"fish", x:x*TS, y:15*TS}); }
-    return {L:L, wi:wi, si:si, Wd:Wd, cols:cols, g:g, it:it, things:things, can:null};
+    if(Wd.lava){ for(let x=1;x<cols-1;x++) if(!g[15*cols+x]){ g[15*cols+x]=9; g[14*cols+x]=9; }
+      for(let x=2;x<cols-2;x++) if(g[15*cols+x]===9 && g[15*cols+x-1]===9 && g[15*cols+x+1]===9 && g[15*cols+x-2]!==9 && R()<0.6) things.push({k:"foe", kind:"ember", x:x*TS, y:15*TS}); }
+    return {L:L, wi:wi, si:si, Wd:Wd, cols:cols, g:g, it:it, things:things, can:null, bd:bdFor(wi, Wd)};
   }
 
   /* ======================================================================
@@ -150,10 +217,24 @@ const _RRM=(function(){
      ====================================================================== */
   function tile(x, Wd, k, px, py, cols, g, c, r){
     const up=(r>0 && g[(r-1)*cols+c]);
+    // (underground and in the fort the ground is laid brick, no grass on it)
+    if(k===1 && (Wd.kind==="under" || Wd.kind==="fort")){ x.fillStyle=Wd.dirt; x.fillRect(px, py, TS, TS); x.fillStyle=Wd.dirtD;
+      x.fillRect(px, py+7, TS, 1); x.fillRect(px, py+15, TS, 1); const o=(r%2)*8; x.fillRect(px+o, py, 1, 7); x.fillRect(px+(o+8)%16, py+8, 1, 7);
+      x.fillStyle="rgba(255,255,255,0.10)"; x.fillRect(px+o+1, py, 6, 1); if(!up || up===9){ x.fillStyle=Wd.topL; x.fillRect(px, py, TS, 2); } return; }
+    if(k===9){ x.fillStyle="#c8401a"; x.fillRect(px, py+(up===9 ? 0 : 5), TS, TS); x.fillStyle="#e86a1e"; for(let i=0;i<3;i++) x.fillRect(px+((c*5+i*6)%14), py+8+i*3, 3, 1);
+      if(up!==9){ x.fillStyle="#ffd060"; x.fillRect(px, py+5, TS, 1); x.fillStyle="#ff9a2a"; x.fillRect(px, py+6, TS, 2); } return; }
+    if(k===10){ const L2=g[r*cols+c-1]===10, R2=g[r*cols+c+1]===10;
+      x.fillStyle=Wd.top; x.fillRect(px+(L2 ? 0 : 2), py+1, TS-(L2 ? 0 : 2)-(R2 ? 0 : 2), 9); x.fillRect(px+(L2 ? 0 : 1), py+3, TS-(L2 ? 0 : 1)-(R2 ? 0 : 1), 5);
+      x.fillStyle=Wd.topL; x.fillRect(px+(L2 ? 0 : 3), py, TS-(L2 ? 0 : 3)-(R2 ? 0 : 3), 2); for(let i=0;i<3;i++) x.fillRect(px+2+i*5, py+3+(i%2)*2, 2, 2);
+      x.fillStyle="rgba(0,0,0,0.28)"; x.fillRect(px+(L2 ? 0 : 2), py+9, TS-(L2 ? 0 : 2)-(R2 ? 0 : 2), 2); return; }
+    if(k===11){ x.fillStyle="#6a4a2a"; x.fillRect(px+5, py, 6, TS); x.fillStyle="#4a3018"; x.fillRect(px+5, py, 1, TS); x.fillRect(px+8, py+(c*7)%10, 1, 4);
+      x.fillStyle="#8a6a3a"; x.fillRect(px+10, py, 1, TS); return; }
     if(k===1){ x.fillStyle=Wd.dirt; x.fillRect(px, py, TS, TS);
       x.fillStyle=Wd.dirtD; for(let i=0;i<5;i++){ const h=((c*7+r*13+i*29)%97)/97, v=((c*11+r*5+i*17)%89)/89; x.fillRect(px+(h*14|0), py+(v*14|0), 2, 2); }
       if(!up || up===8){ x.fillStyle=Wd.top; x.fillRect(px, py, TS, 5); x.fillStyle=Wd.topL; x.fillRect(px, py, TS, 2);
         x.fillStyle=Wd.top; for(let i=0;i<4;i++) x.fillRect(px+i*4+((c*3)%3), py+5, 2, 2); } }
+    else if(k===2 && Wd.kind==="fort"){ x.fillStyle="#4a4440"; x.fillRect(px, py, TS, TS); x.fillStyle="#6e6862"; x.fillRect(px+1, py+1, TS-2, TS-2);
+      x.fillStyle="#8a847c"; x.fillRect(px+1, py+1, TS-2, 1); x.fillStyle="#3a3430"; x.fillRect(px+3, py+3, 2, 2); x.fillRect(px+11, py+3, 2, 2); x.fillRect(px+3, py+11, 2, 2); x.fillRect(px+11, py+11, 2, 2); }
     else if(k===2){ x.fillStyle=Wd.stone; x.fillRect(px, py, TS, TS); x.fillStyle="rgba(255,255,255,0.18)"; x.fillRect(px, py, TS, 1); x.fillRect(px, py, 1, TS);
       x.fillStyle="rgba(0,0,0,0.28)"; x.fillRect(px, py+TS-1, TS, 1); x.fillRect(px+TS-1, py, 1, TS); x.fillRect(px+5, py+7, 6, 1); }
     else if(k===3){ x.fillStyle="#8a5a2a"; x.fillRect(px, py, TS, TS); x.fillStyle="#6a4018"; for(let i=0;i<3;i++) x.fillRect(px, py+2+i*5, TS, 1);
@@ -175,7 +256,25 @@ const _RRM=(function(){
     // (the tile under it may have lost its grass)
     if(r<NR-1){ S.cx.clearRect(col*TS, (r+1)*TS, TS, TS); const k2=S.g[(r+1)*S.cols+col]; if(k2) tile(S.cx, S.Wd, k2, col*TS, (r+1)*TS, S.cols, S.g, col, r+1); } }
   // two layers of backdrop per world, each W wide and seamless, slid at their own pace
-  const BD=WORLDS.map((Wd, wi)=>{ const R=rng(wi*97+5);
+  const _BDC={};
+  function bdFor(wi, Wd){ const ck=wi+Wd.kind; if(!_BDC[ck]) _BDC[ck]=Wd.kind==="under" ? bdUnder(wi, Wd) : Wd.kind==="fort" ? bdFort(wi, Wd) : bdOver(Wd, wi); return _BDC[ck]; }
+  // under the ground: rock faces far off, timbered posts and dripping lights nearer
+  function bdUnder(wi, Wd){ const R=rng(wi*61+3), [a, ax]=mk(W, NR*TS), [b, bx]=mk(W, NR*TS);
+    const gr=ax.createLinearGradient(0, 0, 0, NR*TS); gr.addColorStop(0, Wd.sky[0]); gr.addColorStop(1, Wd.sky[1]); ax.fillStyle=gr; ax.fillRect(0, 0, W, NR*TS);
+    ax.fillStyle=Wd.far; for(let i=0;i<7;i++){ const x0=i*W/7, w0=W/7; ax.beginPath(); ax.moveTo(x0, NR*TS); ax.lineTo(x0+w0*0.2, 70+R()*60); ax.lineTo(x0+w0*0.7, 60+R()*70); ax.lineTo(x0+w0, NR*TS); ax.fill(); }
+    ax.fillStyle="rgba(140,170,220,0.18)"; for(let i=0;i<40;i++) ax.fillRect(R()*W, R()*NR*TS, 1, 2);
+    bx.fillStyle=Wd.mid; for(let i=0;i<4;i++){ const px=i*W/4+20; bx.fillRect(px, 30, 7, NR*TS); bx.fillRect(px-14, 30, 35, 6); }
+    bx.fillStyle="rgba(255,210,120,0.5)"; for(let i=0;i<4;i++){ const px=i*W/4+23; bx.beginPath(); bx.arc(px, 44, 3, 0, 7); bx.fill(); }
+    return [a, b]; }
+  // the ironworks: soot-black brick, its arched windows lit red, a torch on each pier
+  function bdFort(wi, Wd){ const [a, ax]=mk(W, NR*TS), [b, bx]=mk(W, NR*TS);
+    const gr=ax.createLinearGradient(0, 0, 0, NR*TS); gr.addColorStop(0, Wd.sky[0]); gr.addColorStop(1, Wd.sky[1]); ax.fillStyle=gr; ax.fillRect(0, 0, W, NR*TS);
+    ax.fillStyle="rgba(0,0,0,0.25)"; for(let y=0;y<NR*TS;y+=8) for(let x=((y/8)%2)*12;x<W;x+=24) ax.fillRect(x, y, 23, 7);
+    for(let i=0;i<4;i++){ const px=i*W/4+W/8; ax.fillStyle="#1a0606"; ax.fillRect(px-12, 70, 24, 50); ax.beginPath(); ax.arc(px, 70, 12, Math.PI, 0); ax.fill();
+      const g2=ax.createLinearGradient(0, 60, 0, 120); g2.addColorStop(0, "rgba(255,90,30,0.55)"); g2.addColorStop(1, "rgba(120,20,10,0.25)"); ax.fillStyle=g2; ax.fillRect(px-10, 72, 20, 46); ax.beginPath(); ax.arc(px, 72, 10, Math.PI, 0); ax.fill(); }
+    bx.fillStyle=Wd.mid; for(let i=0;i<4;i++){ const px=i*W/4; bx.fillRect(px, 20, 14, NR*TS); bx.fillStyle="#6a3a1a"; bx.fillRect(px+5, 96, 4, 10); bx.fillStyle="#ffb040"; bx.beginPath(); bx.arc(px+7, 92, 4, 0, 7); bx.fill(); bx.fillStyle=Wd.mid; }
+    return [a, b]; }
+  function bdOver(Wd, wi){ const R=rng(wi*97+5);
     const [a, ax]=mk(W, NR*TS), [b, bx]=mk(W, NR*TS);
     const gr=ax.createLinearGradient(0, 0, 0, NR*TS); gr.addColorStop(0, Wd.sky[0]); gr.addColorStop(1, Wd.sky[1]); ax.fillStyle=gr; ax.fillRect(0, 0, W, NR*TS);
     if(!Wd.cave){ ax.fillStyle="rgba(255,255,255,0.55)"; for(let i=0;i<4;i++){ const cx=R()*W, cy=20+R()*60; for(let k=0;k<4;k++){ ax.beginPath(); ax.arc(cx+k*9, cy+(k%2)*3, 9+R()*4, 0, 7); ax.fill(); } } }
@@ -194,25 +293,53 @@ const _RRM=(function(){
       if(wi===4 || wi===1){ for(let k=0;k<4;k++){ bx.beginPath(); bx.moveTo(px-14+k*2, base-h*0.3-k*h*0.17); bx.lineTo(px, base-h-k*4+k*h*0.05); bx.lineTo(px+14-k*2, base-h*0.3-k*h*0.17); bx.fill(); } }
       else { bx.beginPath(); bx.arc(px, base-h*0.6, 16+R()*8, 0, 7); bx.fill(); bx.beginPath(); bx.arc(px+10, base-h*0.5, 12, 0, 7); bx.fill(); } }
     if(wi===2){ bx.fillStyle="rgba(60,110,150,0.6)"; bx.fillRect(0, NR*TS-40, W, 40); bx.fillStyle="rgba(200,230,240,0.35)"; for(let i=0;i<20;i++) bx.fillRect(R()*W, NR*TS-38+R()*30, 10, 1); }
-    return [a, b]; });
+    return [a, b]; }
 
   // a sprite from pixel rows and a palette, drawn once
   function pix(rows, pal, flip){ const h=rows.length, w=rows[0].length, [c, x]=mk(w, h);
     for(let r=0;r<h;r++) for(let k=0;k<w;k++){ const ch=rows[r][flip ? w-1-k : k], col=pal[ch]; if(col){ x.fillStyle=col; x.fillRect(k, r, 1, 1); } } return c; }
   const ROSE_PAL={G:"#3a6a2a", g:"#2a4a1e", S:"#e0b088", K:"#1a1410", H:"#6a3a1e", T:"#c8a870", B:"#d8b030", N:"#3a4a2a", O:"#5a3a1e", R:"#b83a2a"};
-  const ROSE_HEAD=["....GGGG....","...GGGGGG...",".gGGGGGGGGg.","...HSSSSH...","...SKSSKS...","...SSSSSS...","....SRRS...."];
-  const ROSE_BODY=["...TTTTTT...","..TTTBTTTT..","..STTTTTTS..","...TTTTTT..."];
-  const ROSE_LEGS={stand:["...NNNNNN...","...NN..NN...","...NN..NN...","...NN..NN...","..OOO..OOO.."],
-                   w1:["...NNNNNN...","..NN....NN..",".NN......NN.",".NN.......N.","OOO......OOO"],
-                   w2:["...NNNNNN...","....NNNN....","....NNNN....","....NN.N....","...OOO.OO..."],
-                   jump:["...NNNNNN...","..NN...NN...",".NN....NN...",".OO.....NN..",".......OOO.."]};
-  const ROSE={};
-  for(const pw of ["small","big","sling","star"]){ const pal=Object.assign({}, ROSE_PAL); if(pw==="sling"){ pal.T="#d8743a"; pal.B="#e8d8a0"; } if(pw==="star"){ pal.T="#e8c84a"; pal.N="#8a5a1a"; }
-    for(const fr of ["stand","w1","w2","jump"]){
-      let rows=ROSE_HEAD.concat(ROSE_BODY, ROSE_LEGS[fr]);
-      if(pw!=="small"){ const head=ROSE_HEAD, body=[], legs=[]; for(const l of ROSE_BODY){ body.push(l, l); } const L2=ROSE_LEGS[fr]; legs.push(L2[0], L2[1], L2[1], L2[2], L2[2], L2[3], L2[3], L2[4]); rows=head.concat(["...TTTTTT..."], body, legs); }
-      if(fr==="jump"){ rows=rows.slice(); rows[7]="S.TTTTTT.S.."; }
-      ROSE[pw+fr]=[pix(rows, pal, false), pix(rows, pal, true)]; } }
+  /* (round 55) Rosie drawn limb by limb, each frame its own pose, so she walks and runs and does not slide: a walk and a run of
+     six frames each (thighs swinging, knees folding through the swing, the arms swinging against the legs, the elbows bent
+     when she runs, a bob as she passes over her feet, a lean into a run), a jump with an arm up and a knee tucked, a fall, a
+     skid with her heels dug in, standing, and a blink. Small she is 16 px tall, tall 24; one picture faces right, its
+     mirror left. ROSE[size + palette + frame]. */
+  const RPAL={norm:{hat:"#3a6a2a", brim:"#2a4a1e", skin:"#e0b088", eye:"#1a1410", hair:"#6a3a1e", shirt:"#c8a870", shirtD:"#9a7e50", badge:"#d8b030", pants:"#3a4a2a", pantsD:"#26321c", boot:"#5a3a1e"}};
+  RPAL.sling=Object.assign({}, RPAL.norm, {shirt:"#d8743a", shirtD:"#a8542a", badge:"#e8d8a0"});
+  RPAL.star=Object.assign({}, RPAL.norm, {shirt:"#e8c84a", shirtD:"#b89a30", pants:"#8a5a1a", pantsD:"#6a4210", hat:"#c8a020"});
+  function roseDraw(big, P, fr){
+    const Wc=16, Hc=big ? 24 : 16, [c, x]=mk(Wc, Hc);
+    const hipY=big ? 14 : 9, shY=big ? 7 : 6, th=big ? 4 : 3, sh=big ? 5 : 3, ua=big ? 3 : 2, fa=big ? 4 : 2;
+    let tA=0, kA=0.05, tB=0, kB=0.05, aA=0.12, eA=0.35, aB=-0.08, eB=0.35, bob=0, lean=0, blink=false, tail=0;
+    const m=/^(w|r)(\d)$/.exec(fr);
+    if(m){ const run=m[1]==="r", ph=+m[2]/6*Math.PI*2, A=run ? 0.9 : 0.6, Bd=run ? 1.7 : 0.95, Am=run ? 0.95 : 0.65;
+      tA=A*Math.sin(ph); kA=Bd*Math.max(0, Math.cos(ph)); tB=-tA; kB=Bd*Math.max(0, -Math.cos(ph));
+      aA=-Am*Math.sin(ph); aB=-aA; eA=eB=run ? 1.5 : 0.45; bob=Math.abs(Math.sin(ph))<0.6 ? -1 : 0; lean=run ? 1 : 0; tail=Math.round(Math.cos(ph)); }
+    else if(fr==="jump"){ tA=1.0; kA=1.5; tB=-0.35; kB=0.6; aA=2.7; eA=0.1; aB=-0.7; eB=0.5; tail=1; }
+    else if(fr==="fall"){ tA=0.4; kA=0.5; tB=-0.3; kB=0.4; aA=2.2; eA=0.3; aB=1.7; eB=0.3; tail=-1; }
+    else if(fr==="skid"){ tA=0.75; kA=0; tB=-0.15; kB=0.9; aA=1.0; eA=0.2; aB=0.7; eB=0.2; lean=-1; }
+    else if(fr==="blink") blink=true;
+    const cx=7+lean, hy=hipY+bob, sy=shY+bob;
+    const seg=(x0, y0, ang, len, col)=>{ let px=x0, py=y0; x.fillStyle=col;
+      for(let t=0;t<=len;t++){ px=x0+Math.sin(ang)*t; py=y0+Math.cos(ang)*t; x.fillRect(Math.round(px), Math.round(py), 2, 2); } return [px, py]; };
+    const leg=(t, k, col)=>{ const kn=seg(cx, hy, t, th, col), ft=seg(kn[0], kn[1], t-k, sh, col); x.fillStyle=P.boot; x.fillRect(Math.round(ft[0]), Math.round(ft[1])+1, 3, 2); x.fillRect(Math.round(ft[0])+2, Math.round(ft[1])+2, 1, 1); };
+    const armF=(a, e, col)=>{ const el=seg(cx, sy+1, a, ua, col), hd=seg(el[0], el[1], a+e, fa, col); x.fillStyle=P.skin; x.fillRect(Math.round(hd[0]), Math.round(hd[1])+1, 2, 2); };
+    leg(tB, kB, P.pantsD); armF(aB, eB, P.shirtD);
+    // the body: shirt, its badge, the belt
+    x.fillStyle=P.shirt; x.fillRect(cx-2, sy, 6, hy-sy+1); x.fillStyle=P.shirtD; x.fillRect(cx-2, hy, 6, 1); x.fillStyle=P.badge; x.fillRect(cx+2, sy+2, 1, 1);
+    // the head: face, hair behind with the ponytail swinging, the ranger's hat (crown and brim), an eye
+    const hd=sy-5;
+    x.fillStyle=P.skin; x.fillRect(cx-1, hd+1, 5, 4); x.fillRect(cx+3, hd+3, 1, 1);
+    x.fillStyle=P.hair; x.fillRect(cx-2, hd+1, 2, 3); x.fillRect(cx-4, hd+2+Math.max(0, tail), 2, 2); x.fillRect(cx-5, hd+3+Math.max(0, tail), 1, 2-Math.min(0, tail));
+    x.fillStyle=P.hat; x.fillRect(cx-1, hd-1, 5, 2); x.fillStyle=P.brim; x.fillRect(cx-3, hd+1, 9, 1);
+    x.fillStyle=blink ? P.skin : P.eye; x.fillRect(cx+2, hd+2, 1, 1); if(blink){ x.fillStyle="#8a5a3a"; x.fillRect(cx+1, hd+2, 2, 1); }
+    x.fillStyle="#b84a3a"; x.fillRect(cx+2, hd+4, 1, 1);
+    leg(tA, kA, P.pants); armF(aA, eA, P.shirt);
+    const [f, fx]=mk(Wc, Hc); fx.translate(Wc, 0); fx.scale(-1, 1); fx.drawImage(c, 0, 0);
+    return [c, f]; }
+  const ROSE={}, RFR=["stand", "blink", "jump", "fall", "skid"]; for(let k=0;k<6;k++) RFR.push("w"+k, "r"+k);
+  for(const big of [false, true]) for(const pal in RPAL) for(const fr of RFR) ROSE[(big ? "b" : "s")+pal+fr]=roseDraw(big, RPAL[pal], fr);
+  ROSE.icon=ROSE.snormstand[0];
   ROSE.dead=pix(["....GGGG....","...GGGGGG...",".gGGGGGGGGg.","...HSSSSH...","...SKSSKS...","...SSRRSS...","S..SSSSSS..S","STTTTTTTTTTS","..TTTBTTTT..","...TTTTTT...","...NNNNNN...","...NN..NN...","...NN..NN...","..OOO..OOO.."], ROSE_PAL);
   // the critters, drawn with shapes onto their own little canvases
   const SPR={};
@@ -238,6 +365,8 @@ const _RRM=(function(){
     SPR["fish"+ph]=both(14, 10, x=>{ x.fillStyle="#6a8a6a"; x.beginPath(); x.ellipse(6, 5, 6, 3.5, 0, 0, 7); x.fill(); x.beginPath(); x.moveTo(11, 5); x.lineTo(14, 1+ph); x.lineTo(14, 9-ph); x.fill();
       x.fillStyle="#c8d0b8"; x.fillRect(1, 5, 9, 2); x.fillStyle="#000"; x.fillRect(2, 3, 1, 1); });
   }
+  for(const ph of [0, 1]) SPR["ember"+ph]=both(12, 12, x=>{ const g2=x.createRadialGradient(6, 6, 1, 6, 6, 6); g2.addColorStop(0, "#fff0a0"); g2.addColorStop(0.5, "#ff9a2a"); g2.addColorStop(1, "rgba(200,40,10,0)");
+    x.fillStyle=g2; x.beginPath(); x.arc(6, 6+ph, 6, 0, 7); x.fill(); x.fillStyle="#2a0a04"; x.fillRect(7, 4, 1, 2); x.fillRect(9, 4, 1, 2); });
   SPR.beetleFlip=both(16, 12, x=>{ x.fillStyle="#1a2a4a"; x.beginPath(); x.ellipse(8, 6, 7, 5, 0, 0, Math.PI); x.fill(); x.fillRect(1, 4, 14, 2); x.fillStyle="#0a0a0a"; for(let i=0;i<3;i++) x.fillRect(3+i*4, 0, 1, 4); });
   for(const ph of [0, 1, 2]) SPR["bear"+ph]=both(32, 28, x=>{ x.fillStyle="#5a3a1e"; x.beginPath(); x.ellipse(14, 16, 13, 9, 0, 0, 7); x.fill();
     x.beginPath(); x.ellipse(26, 9, 6, 6, 0, 0, 7); x.fill(); x.fillStyle="#3a2412"; x.beginPath(); x.arc(24, 3, 2.5, 0, 7); x.fill(); x.beginPath(); x.arc(29, 4, 2.5, 0, 7); x.fill();
@@ -265,7 +394,7 @@ const _RRM=(function(){
   const tAt=(S, c, r)=>(c<0 || c>=S.cols) ? 1 : (r<0 ? 0 : r>=NR ? 0 : S.g[r*S.cols+c]);
   function enter(G, L, fromMark){
     const S=build(L); paintStage(S); G.S=S; G.L=L;
-    G.foes=[]; G.items=[]; G.cones=[]; G.shots=[]; G.fx=[]; G.rafts=[]; G.springs=[]; G.marks=[]; G.goal=null; G.arena=null; G.bossDead=false;
+    G.foes=[]; G.items=[]; G.cones=[]; G.shots=[]; G.fx=[]; G.rafts=[]; G.springs=[]; G.marks=[]; G.bars=[]; G.goal=null; G.arena=null; G.bossDead=false;
     for(const t of S.things){
       if(t.k==="cone") G.cones.push({x:t.x, y:t.y, t:0});
       else if(t.k==="foe") G.foes.push(foe(t.kind, t.x, t.y, L));
@@ -273,7 +402,8 @@ const _RRM=(function(){
       else if(t.k==="spring") G.springs.push({x:t.x, y:t.y, sq:0});
       else if(t.k==="mark") G.marks.push({x:t.x, y:t.y-16, on:false});
       else if(t.k==="goal") G.goal={x:t.x, y:t.y+TS-64};
-      else if(t.k==="arena") G.arena={x:t.x, shut:false}; }
+      else if(t.k==="arena") G.arena={x:t.x, shut:false};
+      else if(t.k==="bar") G.bars.push({x:t.x, y:t.y, a:(t.x*0.37)%6.28, sp:(((t.x/16)|0)%2 ? 1 : -1)*(0.030+Math.min(0.02, L*0.0012)), n:5}); }
     const p=G.p; p.x=fromMark ? fromMark+4 : 3*TS; p.y=12*TS; p.vx=0; p.vy=0; p.dir=1; p.ground=false; p.dead=0; p.inv=0; p.cool=0; p.wf=0; p.squash=0; p.honey=0;
     G.camX=Math.max(0, p.x-100); G.time=G.S.si===3 ? 400 : 300; G.tAcc=0; G.msgT=150; G.clearT=0; G.markAt=fromMark||0;
   }
@@ -283,7 +413,7 @@ const _RRM=(function(){
     if(kind==="skunk"){ f.w=18; f.h=13; f.vx*=0.9; f.spray=0; }
     if(kind==="hornet"){ f.w=14; f.h=12; f.fly=true; f.y0=y; f.vx=-0.7; }
     if(kind==="bat"){ f.w=16; f.h=10; f.fly=true; f.y0=y; f.vx=-0.9; }
-    if(kind==="fish"){ f.w=14; f.h=10; f.fish=true; f.y0=y; f.vx=0; f.wait=60+Math.random()*90; }
+    if(kind==="fish" || kind==="ember"){ f.w=kind==="ember" ? 12 : 14; f.h=10; f.fish=true; f.y0=y; f.vx=0; f.wait=60+Math.random()*90; }
     if(kind==="bear"){ f.w=30; f.h=26; f.hp=3; f.vx=-0.8; f.boss=true; f.y-=16; f.jumpT=120; }
     f.y+=TS-f.h; return f; }
   // the body against the tiles, one axis at a time; head bumps reported
@@ -339,6 +469,7 @@ const _RRM=(function(){
     // walking, running, jumping
     const L=(K.ArrowLeft||K.KeyA ? 1 : 0), Rr=(K.ArrowRight||K.KeyD ? 1 : 0), run=K.ShiftLeft||K.ShiftRight||K.KeyJ, hold=K.Space||K.ArrowUp||K.KeyW||K.KeyK;
     const fr=p.ground ? S.Wd.fric : 0.6, top=run ? PRUN : PWALK, dir=Rr-L;
+    p.skid=dir && p.ground && Math.sign(p.vx)===-dir && Math.abs(p.vx)>0.8;
     if(dir){ p.vx+=dir*ACC*(p.ground ? Math.max(0.35, fr) : 0.7); if(Math.abs(p.vx)>top) p.vx-=Math.sign(p.vx)*Math.min(Math.abs(p.vx)-top, 0.06); p.dir=dir; }
     else if(p.ground){ const d=DEC*fr; p.vx=Math.abs(p.vx)<=d ? 0 : p.vx-Math.sign(p.vx)*d; }
     if(G.jump){ G.jump=false; if(p.ground || p.coyote>0){ p.vy=-(Math.abs(p.vx)>1.9 ? JUMPRUN : JUMP); p.ground=false; p.coyote=0; snd(i, "jump"); } else p.buffer=8; }
@@ -360,7 +491,7 @@ const _RRM=(function(){
     if(p.y>NR*TS+8){ die(G, i); p.y=NR*TS; return; }
     // thorns and water
     { const c0=Math.floor((p.x+2)/TS), c1=Math.floor((p.x+p.w-3)/TS), r=Math.floor((p.y+p.h)/TS);
-      for(let c=c0;c<=c1;c++){ const k=tAt(S, c, r), k2=tAt(S, c, r-1); if(k===7 || k2===7) hurt(G, i); if(k2===8 || tAt(S, c, Math.floor((p.y+p.h-4)/TS))===8){ die(G, i); return; } } }
+      for(let c=c0;c<=c1;c++){ const k=tAt(S, c, r), k2=tAt(S, c, r-1); if(k===7 || k2===7) hurt(G, i); const k3=tAt(S, c, Math.floor((p.y+p.h-4)/TS)); if(k2===8 || k3===8 || k2===9 || k3===9){ die(G, i); return; } } }
     // throwing
     if(G.fire){ G.fire=false; if(p.pw==="sling" && G.shots.length<2 && p.cool<=0){ G.shots.push({x:p.x+(p.dir>0 ? p.w : -6), y:p.y+6, vx:p.dir*4.2, vy:1, t:0}); p.cool=12; snd(i, "throw"); } }
     // the camera: never back
@@ -370,6 +501,9 @@ const _RRM=(function(){
     for(const m of G.marks) if(!m.on && p.x>m.x){ m.on=true; G.markAt=m.x; snd(i, "blip"); }
     // springs
     for(const s of G.springs){ if(s.sq>0) s.sq--; if(p.vy>0 && p.x+p.w>s.x+2 && p.x<s.x+14 && p.y+p.h>=s.y+6 && p.y+p.h<=s.y+16){ p.y=s.y+6-p.h; p.vy=hold ? -8.6 : -6.4; s.sq=10; snd(i, "jump"); } }
+    // the ember bars: a line of embers turning on its block; one touching you hurts
+    for(const b of G.bars){ b.a+=b.sp; for(let j=1;j<=b.n;j++){ const ex=b.x+Math.cos(b.a)*j*7, ey=b.y+Math.sin(b.a)*j*7;
+      if(ex>p.x-2 && ex<p.x+p.w+2 && ey>p.y-2 && ey<p.y+p.h+2){ hurt(G, i); break; } } }
     // rafts
     for(const r of G.rafts){ r.ph+=0.012; const o=(Math.sin(r.ph)*0.5+0.5)*r.span, nx=r.ax==="x" ? r.x0+o : r.x0, ny=r.ax==="y" ? r.y0-o : r.y0; r.dx=nx-r.x; r.dy=ny-r.y; r.x=nx; r.y=ny; }
     // pinecones lying about
@@ -414,7 +548,7 @@ const _RRM=(function(){
         if((f.kind==="beetle" || f.kind==="porc") && f.ground){ const ahead=f.vx>0 ? f.x+f.w+1 : f.x-1, r=Math.floor((f.y+f.h+2)/TS); if(!solid(tAt(S, Math.floor(ahead/TS), r)) && tAt(S, Math.floor(ahead/TS), r)!==6) f.vx=-f.vx; } }
       // against you
       if(p.x+p.w>f.x+1 && p.x<f.x+f.w-1 && p.y+p.h>f.y+1 && p.y<f.y+f.h){
-        const stomp=p.vy>0.5 && p.y+p.h-p.vy<=f.y+6 && f.kind!=="porc" && !(f.kind==="fish" && false);
+        const stomp=p.vy>0.5 && p.y+p.h-p.vy<=f.y+6 && f.kind!=="porc" && f.kind!=="ember";
         if(p.honey>0 && !f.boss){ f.dead=1; f.vy=-3; score(G, 200, f.x, f.y); snd(i, "stomp"); }
         else if(stomp){ p.vy=hold ? -5.6 : -3.8; chain++; const pts=[100, 200, 400, 800, 1000, 2000][Math.min(5, chain-1)];
           if(f.boss){ if(!f.hit){ f.hp--; f.hit=60; snd(i, "stomp"); if(f.hp<=0) bossDown(G, f, i); else { f.vx=-f.vx*1.5; f.vy=-4; } } }
@@ -439,7 +573,7 @@ const _RRM=(function(){
      ====================================================================== */
   function paint(x, G, t){
     const S=G.S, cam=Math.round(G.camX), p=G.p;
-    const [a, b]=BD[S.wi], fa=Math.round(cam*0.15)%W, fb=Math.round(cam*0.45)%W;
+    const [a, b]=S.bd, fa=Math.round(cam*0.15)%W, fb=Math.round(cam*0.45)%W;
     x.drawImage(a, -fa, Y0); x.drawImage(a, W-fa, Y0); x.drawImage(b, -fb, Y0); x.drawImage(b, W-fb, Y0);
     x.drawImage(S.can, cam, 0, W, NR*TS, 0, Y0, W, NR*TS);
     const X=(v)=>Math.round(v-cam), Y=(v)=>Math.round(v+Y0);
@@ -458,6 +592,8 @@ const _RRM=(function(){
       if(f.dead){ x.save(); x.translate(X(f.x+f.w/2), Y(f.y+f.h/2)); x.scale(1, -1); x.drawImage(s, -s.width/2, -s.height/2); x.restore(); continue; }
       x.drawImage(s, X(f.x+(f.w-s.width)/2), Y(f.y+f.h-s.height)); }
     for(const s of G.shots) x.drawImage(SPR.pebble, X(s.x), Y(s.y));
+    for(const b of G.bars) for(let j=0;j<=b.n;j++){ const ex=X(b.x+Math.cos(b.a)*j*7), ey=Y(b.y+Math.sin(b.a)*j*7);
+      x.fillStyle="#e8501a"; x.beginPath(); x.arc(ex, ey, 3.4, 0, 7); x.fill(); x.fillStyle="#ffd060"; x.fillRect(ex-1, ey-1, 2, 2); }
     for(const o of G.fx){
       if(o.k==="chip"){ x.fillStyle="#8a5a2a"; x.fillRect(X(o.x), Y(o.y), 4, 4); }
       else if(o.k==="cone"){ x.drawImage(SPR.cone, X(o.x), Y(o.y-o.t*1.2)); }
@@ -465,8 +601,14 @@ const _RRM=(function(){
     // Rosie
     if(p.dead){ x.drawImage(ROSE.dead, X(p.x), Y(p.y)); }
     else if(!(p.inv>0 && ((G.t>>2)%2))){
-      const pw=p.honey>0 && ((G.t>>2)%2) ? "star" : p.pw, fr=!p.ground ? "jump" : Math.abs(p.vx)>0.1 ? (((p.wf|0)%2) ? "w1" : "w2") : "stand";
-      x.drawImage(ROSE[pw+fr][p.dir>0 ? 0 : 1], X(p.x), Y(p.y+p.h-(pw==="small" ? 16 : 24)-0)); }
+      const big=p.pw!=="small", pal=p.honey>0 && ((G.t>>2)%2) ? "star" : p.pw==="sling" ? "sling" : "norm";
+      let fr="stand";
+      if(!p.ground) fr=p.vy<0 ? "jump" : "fall";
+      else if(p.skid) fr="skid";
+      else if(Math.abs(p.vx)>0.1) fr=(Math.abs(p.vx)>1.9 ? "r" : "w")+(((p.wf)|0)%6);
+      else if((G.t+40)%240<8) fr="blink";
+      const spr=ROSE[(big ? "b" : "s")+pal+fr][p.dir>0 ? 0 : 1];
+      x.drawImage(spr, X(p.x-2), Y(p.y+p.h-spr.height)); }
     x.textAlign="center"; x.textBaseline="middle";
     for(const o of G.fx) if(o.k==="txt"){ _cbFont(x, 9); x.fillStyle=o.col; x.globalAlpha=Math.max(0, 1-o.t/60); x.fillText(o.txt, clamp(X(o.x), 20, W-20), Y(o.y-o.t*0.5)); x.globalAlpha=1; }
     // the top line: score, pinecones, world, time, lives
@@ -474,7 +616,7 @@ const _RRM=(function(){
     // (the line sits clear of the tube's edge: 14 px down, 12 in from either side)
     x.textAlign="left"; x.fillStyle="#f2c84a"; x.fillText(String(G.score).padStart(6, "0"), 12, 14);
     x.drawImage(SPR.cone, 64, 9); x.fillStyle="#e8d8b0"; x.fillText("×"+String(G.coins).padStart(2, "0"), 74, 14);
-    x.drawImage(ROSE.smallstand[0], 0, 0, 12, 7, 110, 10, 12, 7); x.fillText("×"+G.lives, 123, 14);
+    x.drawImage(ROSE.icon, 0, 0, 16, 8, 108, 9, 16, 8); x.fillText("×"+G.lives, 123, 14);
     x.textAlign="center"; x.fillStyle="#9ad87a"; x.fillText("WORLD "+(S.wi+1)+"-"+(S.si+1), 204, 14);
     x.textAlign="right"; x.fillStyle=G.time<=100 && ((G.t>>3)%2) ? "#ff6a4a" : "#e8d8b0"; x.fillText("TIME "+G.time, W-12, 14);
   }
@@ -500,7 +642,7 @@ const _RRM=(function(){
       if(G.won) _cbMid(x, "THE SUMMIT!", "EVERY TRAIL WALKED · SPACE TO PLAY AGAIN");
       else if(G.over) _cbMid(x, "GAME OVER", "SPACE CARRIES ON FROM WORLD "+(((G.L/4)|0)+1));
       else if(G.clearT>0) _cbMid(x, G.L%4===3 ? "WORLD CLEAR" : "STAGE CLEAR", "TIME BONUS");
-      else if(G.msgT>0) _cbMid(x, "WORLD "+(G.S.wi+1)+"-"+(G.S.si+1), G.S.Wd.n+(G.S.si===3 ? " · OLD GRIZZLY" : "")+" · ×"+G.lives);
+      else if(G.msgT>0) _cbMid(x, "WORLD "+(G.S.wi+1)+"-"+(G.S.si+1), (G.S.si===0 ? G.S.Wd.n : NAMES[G.S.Wd.kind])+(G.S.si===3 ? " · OLD GRIZZLY" : "")+" · ×"+G.lives);
       _cbTube(x); },
     attract(x, t, i){ const G=demo();
       // (a little pilot: run right, hop at walls, gaps and critters)
@@ -516,7 +658,7 @@ const _RRM=(function(){
       else { x.fillStyle="rgba(0,0,0,0.75)"; x.fillRect(40, 70, W-80, 110); _cbTopDraw(x, "rambler", 86, "#9ad87a"); }
       _cbFoot(x, i, t); _cbTube(x); },
     // for tools and testing
-    _debug:{build:build, CH:CH, WORLDS:WORLDS, frame:frame, enter:enter}
+    _debug:{build:build, CH:CH, WORLDS:WORLDS, frame:frame, enter:enter, ROSE:ROSE}
   };
 })();
 /* ---- into 18g's cabinets: cabinet 20 (12c's sixteenth) ---- */

@@ -1,6 +1,11 @@
 "use strict";
 /* REST AREA · 14mi-apts.js
    ----------------------------------------------------------------------
+   (Round 55: this file builds two buildings, aptsBuild(K): Birch Hollow
+   as below, and Laurel Court back down the road past Ridge Lane's mouth,
+   EAST.apts2, its own four tenants: the Sobczaks, Marcy Kline, the
+   Okafors and Hank Lutz. Everything that stood at a fixed z is relative
+   to the building's ZC.)
    Birch Hollow Apartments, on the west side of Hollow Road past the
    bookstore (EAST.apts, 04): one two-storey building of four units in grey
    lap siding with off-white trim, a breezeway let into the middle of its
@@ -32,10 +37,10 @@
    the front (d 0.2..6), the kitchen behind the entry (p 0..4.6, d 6..8.5),
    the bath behind that, the bedroom along the end wall (p 4.6..8.8, d 6..12).
    ---------------------------------------------------------------------- */
-const APTS={routes:{}, lamps:[], radios:[], FL0:0, FL1:0, ZC:-1865};
-(function birchHollow(){
-  if(typeof EAST==="undefined" || !EAST.apts) return;
-  const Y=EDIN.y, LY=Y+PAVE_T+0.015, AP=EAST.apts, S0=AP.site, ME=[], CH=[], r=_trng(1979);
+const APTS={routes:{}, lamps:[], radios:[], FL0:0, FL1:0, ZC:-1865, ZC2:-1772};
+function aptsBuild(K){
+  if(typeof EAST==="undefined" || !K.AP) return;
+  const Y=EDIN.y, LY=Y+PAVE_T+0.015, AP=K.AP, S0=AP.site, ME=[], CH=[], r=_trng(K.seed);
   const ent=(geo,x,y,z,c,rx,ry,rz,list)=>(list||ME).push({geo:geo, matrix:new T.Matrix4().compose(V3(x,y,z),
     new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0,"YXZ")), V3(1,1,1)), color:new T.Color(c)});
   const B=(w,h,d,x,y,z,c,ry,list)=>ent(boxGeo(w,h,d),x,y,z,c,0,ry||0,0,list);
@@ -46,16 +51,16 @@ const APTS={routes:{}, lamps:[], radios:[], FL0:0, FL1:0, ZC:-1865};
   const sign=(w,h,draw,px,py,pz,ry,lit,cw)=>signPanel(w,h, signTex(cw||Math.round(w*240), Math.round((cw||w*240)*h/w), draw), px,py,pz,ry,lit);
   const gy=(x, z)=>Terrain.groundAt(x, z);
 
-  const XFR=700, XB=688, ZC=APTS.ZC, HL=9, ZS=ZC-HL, ZN=ZC+HL, WT=0.2, CW=1.6, CD=5.0;
+  const XFR=700, XB=688, ZC=K.ZC, HL=9, ZS=ZC-HL, ZN=ZC+HL, WT=0.2, CW=1.6, CD=5.0;
   const FL0=LY+0.18, FL1=FL0+2.9, EH=FL1+2.75, RISE=1.5, XR=(XB+XFR)/2, HS=(XFR-XB)/2, RT=0.13;
-  const GREY="#6a6c68", TRIM="#cfcac0", ROOF="#3a3a3c", DOORC=0x2a2c30, RAIL="#33373a";
+  const GREY=K.siding, TRIM=K.trim, ROOF=K.roof, DOORC=0x2a2c30, RAIL="#33373a";
   APTS.FL0=FL0; APTS.FL1=FL1;
   const X=(d)=>XFR-d, Z=(s, p)=>ZC+s*p;
   const zr=(s, p0, p1)=>[Math.min(Z(s, p0), Z(s, p1)), Math.max(Z(s, p0), Z(s, p1))];
   const DG={};                                                     // (each unit's front door's group, for what hangs on it)
   const NUM={"-1,0":"101", "1,0":"102", "-1,1":"201", "1,1":"202"};
   // the zone over the whole place first, so the rooms and the breezeway, added after it, name where you are
-  addZone(S0.x0, S0.x1, S0.z0, S0.z1, Y-4, Y+14, "BIRCH HOLLOW APARTMENTS");
+  addZone(S0.x0, S0.x1, S0.z0, S0.z1, Y-4, Y+14, K.name);
 
   // one wall run: pieces of `bk` round the openings along a (x or z), across c0..c1, y0..y1, colliders with them;
   // in a liner, `inn` is which way the room is, and the pieces over and under an opening stand a centimetre further in
@@ -74,7 +79,7 @@ const APTS={routes:{}, lamps:[], radios:[], FL0:0, FL1:0, ZC:-1865};
     push("concrete", boxGeo(1.7, top-LY+0.3, z1-z0), XFR+0.07+0.85, (top+LY-0.3)/2, (z0+z1)/2, 0, "#8a867e"); addFlat(XFR, XFR+1.77, z0, z1, top); }
 
   /* ---- the walls: siding outside round each storey's own openings; plaster inside each unit in its own paint ---- */
-  const SL=[3.8, 6.2], SM=5.0, PAINT={"-1,0":"#c4b496", "1,0":"#98a696", "-1,1":"#b8b0a2", "1,1":"#a6a2b2"};
+  const SL=[3.8, 6.2], SM=5.0, PAINT=K.paint;
   const BACKW=[[6.0, 7.6, 0.95, 2.1],[1.6, 2.4, 1.55, 2.1]], ENDW=[[1.6, 3.2],[8.0, 9.6]];
   for(const [k, F, top] of [[0, FL0, FL1],[1, FL1, EH]]){ const y0=k ? FL1 : FL0-0.15, tl=k ? EH+0.04 : top;
     // the front of each unit with its slider; the back with each unit's bedroom window and its bath's high one
@@ -210,7 +215,7 @@ const APTS={routes:{}, lamps:[], radios:[], FL0:0, FL1:0, ZC:-1865};
     sign(0.3, 0.09, (c, W, H)=>{ c.fillStyle="#d0c8b8"; c.fillRect(0, 0, W, H); say(c, "FIRE EXTINGUISHER", W/2, H/2, W*0.84, H*0.56, "#b8281a", "800"); }, fx, FL0+1.62, z-0.012, Math.PI, false, 200);
     addCol(fx-0.18, fx+0.18, z-0.26, z, FL0+0.95, FL0+1.55); }
   for(const [k, F] of [[0, FL0],[1, FL1]]) for(const s of [-1, 1]){ const [o0, o1]=zr(s, 0.2, 1.26); B(0.55, 0.012, o1-o0, X(CD)+0.35, F+0.012, (o0+o1)/2, ["#4a3a2a","#3a4a3a","#5a3a3a","#3a3a4a"][(s+1)/2+2*k]); }
-  addZone(X(CD), XFR+1.4, ZC-CW, ZC+CW, FL0-0.5, EH, "BIRCH HOLLOW · THE BREEZEWAY"); addRoof(X(CD), XFR, ZC-CW, ZC+CW, EH-0.1);
+  addZone(X(CD), XFR+1.4, ZC-CW, ZC+CW, FL0-0.5, EH, K.tag+" · THE BREEZEWAY"); addRoof(X(CD), XFR, ZC-CW, ZC+CW, EH-0.1);
 
   /* ---- the balconies over the patios: a slab, a fascia, a rail of dark bars; posts down to the patios, screens between them ---- */
   const BD=1.6;
@@ -224,8 +229,8 @@ const APTS={routes:{}, lamps:[], radios:[], FL0:0, FL1:0, ZC:-1865};
     rl("z", z0+0.03, z1-0.03, XFR+BD-0.08); rl("x", XFR+0.03, XFR+BD-0.1, z0+0.04); rl("x", XFR+0.03, XFR+BD-0.1, z1-0.04);
     for(const z of [z0+0.12, z1-0.12]){ B(0.16, FL1-0.22-FL0+0.1, 0.16, XFR+BD-0.1, (FL1-0.22+FL0-0.1)/2, z, TRIM); addCol(XFR+BD-0.18, XFR+BD-0.02, z-0.08, z+0.08, FL0-0.2, FL1-0.22); }
     for(const z of [z0+0.03, z1-0.03]){ B(1.3, 1.2, 0.04, XFR+0.75, FL0-0.1+0.6, z, "#6a5a44"); addCol(XFR+0.1, XFR+1.4, z-0.04, z+0.04, FL0-0.2, FL0+1.1); }
-    addZone(XFR, XFR+BD, z0, z1, FL0-0.5, FL1-0.22, "BIRCH HOLLOW · APT "+NUM[s+",0"]+" · THE PATIO");
-    addZone(XFR, XFR+BD, z0, z1, FL1-0.2, EH, "BIRCH HOLLOW · APT "+NUM[s+",1"]+" · THE BALCONY"); }
+    addZone(XFR, XFR+BD, z0, z1, FL0-0.5, FL1-0.22, K.tag+" · APT "+NUM[s+",0"]+" · THE PATIO");
+    addZone(XFR, XFR+BD, z0, z1, FL1-0.2, EH, K.tag+" · APT "+NUM[s+",1"]+" · THE BALCONY"); }
 
   /* ---- inside: the floors, the partitions, the fittings, and each tenant's things ---- */
   // the floor coverings, gathered by kind and laid as one mesh a kind, their uvs in world metres; kitchens and baths a step up the ladder
@@ -281,7 +286,7 @@ const APTS={routes:{}, lamps:[], radios:[], FL0:0, FL1:0, ZC:-1865};
   const lamp=(x, y, z, I)=>LAMPS.push({x:x, y:y, z:z, color:0xffe0b8, intensity:I||0.5, dist:6, decay:1.6, indoor:true});
   const door=(x, zh, F, label)=>makeDoor(XF(x, zh, Math.PI/2), 0, F+0.012, 0, label, false, 0.95, "closet", 0xc8bea8);
 
-  const UNIT=(s, k, look)=>{ const F=k ? FL1 : FL0, u=U(s), P=PAINT[s+","+k], id=NUM[s+","+k], name="BIRCH HOLLOW · APT "+id;
+  const UNIT=(s, k, look)=>{ const F=k ? FL1 : FL0, u=U(s), P=PAINT[s+","+k], id=NUM[s+","+k], name=K.tag+" · APT "+id;
     // the partitions: living room | bedroom (its door), the bedroom | kitchen and bath, the kitchen | bath (its door)
     { const x=X(6.0), [a, b]=zr(s, 4.55, HL-WT), [o0, o1]=zr(s, 4.9, 6.1); run("plaster", "z", x-0.05, x+0.05, a, b, F, F+2.6, [[o0, o1, F, F+2.05]], P);
       }
@@ -333,6 +338,7 @@ const APTS={routes:{}, lamps:[], radios:[], FL0:0, FL1:0, ZC:-1865};
       for(const d of [7.55, 8.45]) u.c(0.012, 0.1, 4.69, d, F+1.05, "#8a8a88", 8); }      // (the closet's bifold doors, on the partition's face)
     return {F:F, u:u, s:s, k:k, name:name}; };
 
+  if(K.birch){
   /* 101: Dale's. Plaid and oak; the console TV against the breezeway's wall, the sofa facing it, his recliner, a buck on the wall */
   { const s=-1, R=UNIT(s, 0, {floor:"carpet1", kfloor:"vinylA", kitchen:["#7a5a3a","#b0a080","#6a4a30"], fridge:"#b8ac8a", curtain:"#6a8a5a", towel:"#7a3a2a",
       bed:1.4, wood:"#6a4a2c", quilt:"#7a3a2a"}), {F, u}=R;
@@ -472,7 +478,7 @@ const APTS={routes:{}, lamps:[], radios:[], FL0:0, FL1:0, ZC:-1865};
     u.b(0.1, 0.24, 0.1, 0.46, 8.13, F+1.84, "#c8a03a"); u.b(0.16, 0.04, 0.16, 0.46, 8.13, F+1.74, "#2a2a2a");
     // the balcony: an Adirondack chair looking out, a little table, the bird feeder on its arm off the rail, a wind chime
     { const y=FL1, z=Z(s, 6.0);
-      for(let i=0;i<6;i++) B(0.55, 0.025, 0.09, XFR+0.85, y+0.34, z-0.25+i*0.1, "#3a6a8a"); for(let i=0;i<5;i++) ent(boxGeo(0.09, 0.8, 0.025), XFR+0.52, y+0.62, z-0.2+i*0.1, "#3a6a8a", 0, 0, -0.35);
+      for(let i=0;i<6;i++) B(0.55, 0.025, 0.09, XFR+0.85, y+0.34, z-0.25+i*0.1, "#3a6a8a"); for(let i=0;i<5;i++) ent(boxGeo(0.09, 0.8, 0.025), XFR+0.52, y+0.62, z-0.2+i*0.1, "#3a6a8a", 0, 0, 0.35);      // (raked back toward the wall: it leaned out over the seat)
       for(const o of [-0.33, 0.33]) B(0.6, 0.025, 0.12, XFR+0.85, y+0.56, z+o, "#3a6a8a"); for(const o of [-0.33, 0.33]) for(const q of [0.6, 1.08]) B(0.04, q<1 ? 0.56 : 0.38, 0.04, XFR+q, (q<1 ? 0.28 : 0.19)+y, z+o, "#3a6a8a");
       addSeat(XFR+0.88, z, y, U(s).yaw("front"), "THE ADIRONDACK ON RAY'S BALCONY", false, 0.76); addCol(XFR+0.45, XFR+1.12, z-0.38, z+0.38, y-0.05, y+0.56);
       B(0.4, 0.04, 0.4, XFR+0.85, y+0.45, Z(s, 6.75), "#3a6a8a"); u.c(0.035, 0.12, 6.75, -0.85, y+0.53, "#8a5a2a", 10); u.col(6.55, 6.95, -1.05, -0.65, y-0.05, y+0.47);
@@ -480,17 +486,18 @@ const APTS={routes:{}, lamps:[], radios:[], FL0:0, FL1:0, ZC:-1865};
       B(0.18, 0.16, 0.18, XFR+BD-0.08, y+0.78, fz+0.48*s, "#8a6a44"); B(0.24, 0.03, 0.24, XFR+BD-0.08, y+0.875, fz+0.48*s, "#6a4a30");
       for(let i=0;i<5;i++) C(0.006, 0.22+i*0.04, XFR+0.6+i*0.035, y+2.15-i*0.02, Z(s, 8.2), "#a8acae", 6); }
     APTS.radios.push({x:X(0.48), y:F+0.8, z:Z(s, 7.4), station:3, house:R.name, zone:R.name, vol:0.4, reach:8}); }
+  } else laurelUnits();
   buildFloors();
 
   /* ---- the lot: seven stalls in front, curb stops, the light on its pole, the dumpster in its corral, the sign at the road ---- */
   const SX=703.4, SXE=708.9;
-  for(const z of [-1867.0, -1869.7, -1872.4, -1875.1, -1877.8, -1863.0, -1860.3, -1857.6, -1854.9]) stripe(SX+0.3, z, SXE, z, 0.1, WHITE_LINE, LY);
-  for(const z of [-1868.35, -1871.05, -1873.75, -1876.45, -1861.65, -1858.95, -1856.25]){ B(0.16, 0.12, 1.7, SX+0.5, LY+0.06, z, "#8a867e"); addCol(SX+0.42, SX+0.58, z-0.85, z+0.85, LY-0.2, LY+0.12); }
-  for(const z of [-1866.7, -1863.3]) stripe(SX+0.3, z, SX+2.2, z, 0.1, "#c8a03a", LY+0.002);
-  if(typeof parked==="function"){ parked(1, "#3a4a5a", 706.4, -1871.05, -Math.PI/2, Y); parked(0, "#6a2a22", 706.4, -1876.45, -Math.PI/2, Y); parked(2, "#5a5a4a", 706.4, -1858.95, -Math.PI/2, Y); }
-  { const x=717.6, z=-1855.6, g=gy(x, z); C(0.07, 6.2, x, g+3.1, z, "#5a5e60", 12); B(0.62, 0.12, 0.3, x-0.32, g+6.2, z, "#3a3e40"); push("rn_glow", boxGeo(0.42, 0.02, 0.2, 0), x-0.36, g+6.13, z, 0, "#ffffff");
+  for(const z of [(ZC-2), (ZC-4.7), (ZC-7.4), (ZC-10.1), (ZC-12.8), (ZC+2), (ZC+4.7), (ZC+7.4), (ZC+10.1)]) stripe(SX+0.3, z, SXE, z, 0.1, WHITE_LINE, LY);
+  for(const z of [(ZC-3.35), (ZC-6.05), (ZC-8.75), (ZC-11.45), (ZC+3.35), (ZC+6.05), (ZC+8.75)]){ B(0.16, 0.12, 1.7, SX+0.5, LY+0.06, z, "#8a867e"); addCol(SX+0.42, SX+0.58, z-0.85, z+0.85, LY-0.2, LY+0.12); }
+  for(const z of [(ZC-1.7), (ZC+1.7)]) stripe(SX+0.3, z, SX+2.2, z, 0.1, "#c8a03a", LY+0.002);
+  if(typeof parked==="function"){ parked(1, "#3a4a5a", 706.4, (ZC-6.05), -Math.PI/2, Y); parked(0, "#6a2a22", 706.4, (ZC-11.45), -Math.PI/2, Y); parked(2, "#5a5a4a", 706.4, (ZC+6.05), -Math.PI/2, Y); }
+  { const x=717.6, z=(ZC+9.4), g=gy(x, z); C(0.07, 6.2, x, g+3.1, z, "#5a5e60", 12); B(0.62, 0.12, 0.3, x-0.32, g+6.2, z, "#3a3e40"); push("rn_glow", boxGeo(0.42, 0.02, 0.2, 0), x-0.36, g+6.13, z, 0, "#ffffff");
     addCol(x-0.08, x+0.08, z-0.08, z+0.08, g-0.5, g+6.2); const L={x:x-0.36, y:g+5.9, z:z, color:0xffd8a0, intensity:0, dist:18, decay:1.4, mothy:true}; LAMPS.push(L); APTS.lamps.push(L); }
-  { const x0=711.2, x1=715.8, z0=-1878.95, z1=-1875.5, g=LY;
+  { const x0=711.2, x1=715.8, z0=(ZC-13.95), z1=(ZC-10.5), g=LY;
     B(x1-x0, 0.1, z1-z0, (x0+x1)/2, g+0.05, (z0+z1)/2, "#8a867e");
     for(const [ax, a0, a1, c] of [["x", x0, x1, z0+0.04],["z", z0+0.08, z1-1.4, x0+0.04],["z", z0+0.08, z1-1.4, x1-0.04]]){ const L=a1-a0, n=Math.round(L/0.14);
       for(let i=0;i<n;i++){ const a=a0+L*(i+0.5)/n; ax==="x" ? B(0.13, 1.7, 0.03, a, g+0.95, c, i%2 ? "#6a5a44" : "#5e5040") : B(0.03, 1.7, 0.13, c, g+0.95, a, i%2 ? "#6a5a44" : "#5e5040"); }
@@ -509,26 +516,30 @@ const APTS={routes:{}, lamps:[], radios:[], FL0:0, FL1:0, ZC:-1865};
     for(const dz of [-W2/2-0.1, W2/2+0.1]){ B(0.14, top+0.12-g, 0.14, x, (top+0.12+g)/2, z+dz, "#cfc6b4"); C(0.1, 0.04, x, top+0.14, z+dz, "#3a4a3a", 4); addCol(x-0.08, x+0.08, z+dz-0.08, z+dz+0.08, g-0.5, top+0.1); }
     B(0.1, H2+0.08, W2+0.08, x, top-H2/2, z, "#3a4a3a"); B(0.08, 0.06, W2+0.2, x, top-H2-0.12, z, "#3a4a3a");
     const draw=(c, W, H)=>{ c.fillStyle="#3a4a3a"; c.fillRect(0, 0, W, H); c.strokeStyle="#cfcac0"; c.lineWidth=4; c.strokeRect(10, 10, W-20, H-20);
-      say(c, "BIRCH HOLLOW", W/2, H*0.38, W*0.76, H*0.3, "#d8d0c0", "700", "Georgia, serif"); say(c, "APARTMENTS  ·  RESIDENT PARKING ONLY", W/2, H*0.72, W*0.72, H*0.12, "#c4bca4", "600"); };
+      say(c, K.sign, W/2, H*0.38, W*0.76, H*0.3, "#d8d0c0", "700", "Georgia, serif"); say(c, "APARTMENTS  ·  RESIDENT PARKING ONLY", W/2, H*0.72, W*0.72, H*0.12, "#c4bca4", "600"); };
     for(const sd of [-1, 1]) sign(W2, H2, draw, x+sd*0.065, top-H2/2, z, sd<0 ? -Math.PI/2 : Math.PI/2, false, 560);
     if(typeof FOREST!=="undefined") for(const o of [-1.9, 1.9]) FOREST.plant("shrub", x+0.2, z+o, {scale:0.6, solid:false}); }
-  if(typeof FOREST!=="undefined"){ for(const z of [-1873.2, -1867.8, -1862.2, -1856.8]) FOREST.plant("shrub", XFR+2.35, z, {scale:0.75, solid:false});
+  if(typeof FOREST!=="undefined"){ for(const z of [(ZC-8.2), (ZC-2.8), (ZC+2.8), (ZC+8.2)]) FOREST.plant("shrub", XFR+2.35, z, {scale:0.75, solid:false});
     for(const x of [690, 693, 696]) FOREST.plant("shrub", x, ZS-1.3, {scale:0.7, solid:false}); }
 
   /* ---- the wall of the world along its south side, the woods close behind ---- */
   // (only its south side: west is Ridge Lane and north the bookstore, open to both; round 50)
-  { const W=(x0, x1, z0, z1)=>addCol(x0, x1, z0, z1, -40, 300); W(S0.x0, S0.x1, S0.z0-0.4, S0.z0+0.4); }
+  { const W=(x0, x1, z0, z1)=>addCol(x0, x1, z0, z1, -40, 300);
+    if(K.birch) W(S0.x0, S0.x1, S0.z0-0.4, S0.z0+0.4);
+    else { W(S0.x0-0.4, S0.x0+0.4, S0.z0, S0.z1); W(S0.x0-0.4, S0.x1, S0.z1-0.4, S0.z1+0.4); } }
   if(typeof FOREST!=="undefined"){ const q=_trng(1980);
     const tree=(sp, x, z, sc)=>{ FOREST.plant(sp, x, z, {scale:sc}); const rr=0.24*sc, g=gy(x, z); addCol(x-rr, x+rr, z-rr, z+rr, g-0.5, g+6); };
     const row=(x0, z0, x1, z1, nx, nz)=>{ const L=Math.hypot(x1-x0, z1-z0), n=Math.max(1, Math.round(L/6.2));
       for(let k=0;k<=n;k++) for(const dep of [1.8, 6.5, 11.5, 16.5]){ if(q()<0.12) continue; const t=(k+q()*0.6)/n, x=x0+(x1-x0)*t+nx*(dep+q()*2.2), z=z0+(z1-z0)*t+nz*(dep+q()*2.2);
         tree(dep<2 ? "edge" : q()<0.35 ? "hemlock" : q()<0.5 ? "pine" : "hard", x, z, 0.85+q()*0.4); } };
-    row(S0.x0+2, S0.z0, 700, S0.z0, 0, -1);      // (none to the west: Ridge Lane, 14mj)
-    tree("lawn", 677.0, -1872.5, 0.95); tree("lawn", 680.5, -1859.0, 0.9); tree("edge", 674.0, -1866.0, 1.0); }
+    if(K.birch) row(S0.x0+2, S0.z0, 700, S0.z0, 0, -1);      // (none to the west: Ridge Lane, 14mj)
+    else { row(S0.x0, S0.z1, S0.x1-1, S0.z1, 0, 1); row(S0.x0, S0.z0+2, S0.x0, S0.z1, -1, 0); }
+    tree("lawn", 677.0, (ZC-7.5), 0.95); tree("lawn", 680.5, (ZC+6), 0.9); tree("edge", 674.0, (ZC-1), 1.0); }
 
   /* ---- the people: Gina at her computer after work, Dale back in his recliner, Ray out on the balcony of an afternoon,
      Mrs. Halloran with a book in the wing chair; each decided only while you are well away ---- */
-  if(typeof crowdGroup==="function"){ const G=crowdGroup("birch hollow", XR, ZC, 70);
+  if(K.birch){
+  if(typeof crowdGroup==="function"){ const G=crowdGroup(K.id, XR, ZC, 70);
     const home=(x, z, a, b)=>(p)=>{ const c=camera.position;
       if(p.here===undefined || Math.hypot(c.x-x, c.z-z)>16){ const h=DayNight.state.hour; p.here=a<b ? (h>=a && h<b) : (h>=a || h<b); } return p.here; };
     const L=(o)=>Object.assign({h:1.0, skin:SKINS[1], hair:HAIRS[1], shirt:"#5a5a5a", pants:"#2a2e3a", shoes:"#2a2a2a"}, o);
@@ -540,6 +551,7 @@ const APTS={routes:{}, lamps:[], radios:[], FL0:0, FL1:0, ZC:-1865};
         x:x, z:z, y:FL1, yaw:U(s).yaw("front")+Math.PI, mode:"sit", sitY:0.4, sway:0.2, held:"can", drink:true, when:home(x, z, 13, 19.5)}); }
     { const s=-1, x=X(4.95), z=Z(s, 6.75); crowdAdd(G, {look:L({female:true, h:0.95, skin:SKINS[0], hair:"#6b4a2b", hairStyle:"bun", shirt:"#4a6a8a", long:true}),
         x:x, z:z, y:FL1, yaw:U(s).yaw("front")+Math.PI, mode:"sit", sitY:0.455, sway:0.15, held:"book", when:home(x, z, 19, 22.5)}); } }
+  } else laurelPeople();
 
   /* ---- round 45: curtains, rugs, coats by the door, the kitchens' small things, a lamp by every slider, the wreath;
      outside the gutters, the condensers out back, the meters, a picnic table and a grill on the back lawn ---- */
@@ -567,6 +579,7 @@ const APTS={routes:{}, lamps:[], radios:[], FL0:0, FL1:0, ZC:-1865};
     // a lamp by the slider outside, on after dark
     { const lz=Z(s, SL[0]-0.32), y=F+2.05; RB(0.1, 0.2, 0.1, XFR+0.06, y, lz, "#2a2a2c", 0, 0.02); push("rn_glow", new T.CylinderGeometry(0.035, 0.035, 0.11, 10), XFR+0.13, y-0.02, lz, 0, "#ffffff");
       const L={x:XFR+0.5, y:y-0.1, z:lz, color:0xffd8a0, intensity:0, dist:5, decay:1.6, mothy:true}; LAMPS.push(L); APTS.lamps.push(L); } }
+  if(K.birch){
   // the rugs: Dale's braided oval under his coffee table, Gina's striped one by the futon, a round one by Ray's recliner
   RUG(-1, FL0, 5.95, 3.0, 1.3, 1.9, (c, W, H)=>{ for(let k=0;k<9;k++){ c.fillStyle=["#7a3a22","#5a4a2e","#8a6a3a","#3a4a3a"][k%4]; c.beginPath(); c.ellipse(W/2, H/2, W/2*(1-k/9.5), H/2*(1-k/9.5), 0, 0, 7); c.fill(); } });
   RUG(1, FL0, 6.1, 3.0, 1.4, 2.0, (c, W, H)=>{ for(let k=0;k<12;k++){ c.fillStyle=["#c8a03a","#3a5a8a","#b8442e","#cfc6b4"][k%4]; c.fillRect(0, k*H/12, W, H/12+1); } });
@@ -575,6 +588,7 @@ const APTS={routes:{}, lamps:[], radios:[], FL0:0, FL1:0, ZC:-1865};
   if(DG["201"]){ const g=DG["201"], m=new T.Mesh(new T.TorusGeometry(0.17, 0.045, 8, 20), new T.MeshStandardMaterial({color:0x2e4a26, roughness:0.9}));
     m.position.set(0.46, 1.5, 0.085); g.add(m); const bw=new T.Mesh(new T.BoxGeometry(0.1, 0.06, 0.03), new T.MeshStandardMaterial({color:0x8a2a22, roughness:0.7})); bw.position.set(0.46, 1.33, 0.12); g.add(bw); }
   for(const o of [0.44, 0.58]) RB(0.12, 0.24, 0.28, X(CD)+o, FL1+0.14, Z(1, 1.4), "#4a3420", 0, 0.03);
+  } else laurelRugs(RUG);
   // gutters along both eaves, a downspout at each corner
   { const XE0=XB-0.5, XE1=XFR+1.9, ZL=ZN-ZS+0.6;
     for(const [x, sg] of [[XE1+0.07, 1],[XE0-0.07, -1]]){ const y=yTop(x-sg*0.07)-0.17; B(0.12, 0.11, ZL, x, y, ZC, "#b8b2a6");
@@ -589,30 +603,150 @@ const APTS={routes:{}, lamps:[], radios:[], FL0:0, FL1:0, ZC:-1865};
     for(let i=0;i<4;i++){ const x=693.35+i*0.37; B(0.26, 0.36, 0.08, x, g+1.55, z-0.06, "#8a8e90"); C(0.08, 0.06, x, g+1.6, z-0.12, "#c8c4b8", 14, Math.PI/2, 0, 0); }
     C(0.016, g+1.25-LY, 692.95, (g+1.25+LY)/2, z-0.04, "#5a5e60", 8); }
   // the back lawn: a picnic table and a kettle grill
-  { const x=683.5, z=-1866.0, g=gy(x, z), L=1.8;
+  { const x=683.5, z=(ZC-1), g=gy(x, z), L=1.8;
     B(0.78, 0.05, L, x, g+0.74, z, "#7a5a3a"); for(const dz of [-0.7, 0.7]){ ent(boxGeo(0.06, 0.8, 0.07), x, g+0.38, z+dz, "#6a4a30", 0, 0, 0.5); ent(boxGeo(0.06, 0.8, 0.058), x, g+0.38, z+dz, "#6a4a30", 0, 0, -0.5); B(1.5, 0.06, 0.08, x, g+0.4, z+dz, "#6a4a30"); }
     for(const sd of [-1, 1]){ B(0.26, 0.05, L, x+sd*0.6, g+0.45, z, "#7a5a3a"); addCol(x+sd*0.6-0.14, x+sd*0.6+0.14, z-L/2, z+L/2, g-0.3, g+0.46);
       for(const o of [-0.45, 0.45]) addSeat(x+sd*0.6, z+o, g, sd<0 ? -Math.PI/2 : Math.PI/2, "THE PICNIC TABLE OUT BACK", false, 0.66); }
     addCol(x-0.4, x+0.4, z-L/2, z+L/2, g+0.5, g+0.78);
-    const kx=685.4, kz=-1864.6, kg=gy(kx, kz); S(0.27, kx, kg+0.75, kz, "#1a1a1a"); for(let i=0;i<3;i++){ const a=i*2.09; ent(new T.CylinderGeometry(0.012, 0.012, 0.7, 6), kx+Math.sin(a)*0.15, kg+0.33, kz+Math.cos(a)*0.15, "#2a2a2a", Math.cos(a)*0.2, 0, -Math.sin(a)*0.2); }
+    const kx=685.4, kz=(ZC+0.4), kg=gy(kx, kz); S(0.27, kx, kg+0.75, kz, "#1a1a1a"); for(let i=0;i<3;i++){ const a=i*2.09; ent(new T.CylinderGeometry(0.012, 0.012, 0.7, 6), kx+Math.sin(a)*0.15, kg+0.33, kz+Math.cos(a)*0.15, "#2a2a2a", Math.cos(a)*0.2, 0, -Math.sin(a)*0.2); }
     addCol(kx-0.3, kx+0.3, kz-0.3, kz+0.3, kg-0.3, kg+1.0); }
 
+
+  /* ---- LAUREL COURT's four: their own rooms, laid the same way through the same plan (so its routes still walk) ----
+     101  Walt and June Sobczak, retired from the GE plant: the floral sofa and her wing chair facing the console, the china
+          hutch, a table for four set with a cloth, African violets, a tomato planter and two folding chairs on the patio.
+     102  Marcy Kline, a nurse at Saint Vincent's in Erie on nights: a daybed, a rocker, a sewing table and its machine, a
+          bookcase of paperbacks, her scrubs on the hook, a bistro set out on the patio.
+     201  the Okafors, Ben at Lakeshore Data and Grace at home with the twins: a corduroy sectional, the TV on its stand with a
+          game console, toys and a play mat, a high chair at the table, a kiddie pool folded on the balcony.
+     202  Hank Lutz, long-haul out of the yard on Route 6: sparse; a recliner and the set on a milk crate, a weight bench, the
+          CB on a card table, a calendar of trucks, a lawn chair and a cooler on the balcony. */
+  function laurelUnits(){
+    /* 101: the Sobczaks' */
+    { const s=-1, R=UNIT(s, 0, {floor:"carpet3", kfloor:"vinylC", kitchen:["#c8b890","#b8b4a8","#a89870"], fridge:"#c8bc90", curtain:"#a8889a", towel:"#c8a0a8",
+        bed:1.4, wood:"#5a3a24", quilt:"#9a6a7a"}), {F, u}=R;
+      seatAt(s, F, 8.32, 3.0, "in", 2.1, "#8a6a7a", "THE SOBCZAKS' FLORAL SOFA", true);
+      seatAt(s, F, 6.9, 4.9, "in", 0.85, "#6a4a5a", "JUNE'S WING CHAIR", false, 0.8);
+      u.b(0.6, 0.05, 1.1, 5.95, 3.0, F+0.42, "#6a4a30"); for(const [pp, dd] of [[5.7, 2.5],[6.2, 2.5],[5.7, 3.5],[6.2, 3.5]]) u.b(0.05, 0.39, 0.05, pp, dd, F+0.195, "#5a3a24");
+      u.col(5.65, 6.25, 2.45, 3.55, F-0.05, F+0.45); u.b(0.3, 0.06, 0.22, 5.9, 3.2, F+0.48, "#a83a4a");
+      // the console set against the breezeway's wall, its screen on; the hutch of good china beside it
+      u.b(0.55, 0.62, 1.3, 2.2, 3.0, F+0.31, "#5a3a24"); u.b(0.012, 0.44, 0.8, 2.48, 3.0, F+0.36, "#1a1a1a");
+      push("lk_tvon", planeGeo(0.72, 0.38, 0), X(3.0), F+0.36, Z(s, 2.49), Math.PI, "#ffffff"); u.col(1.9, 2.5, 2.33, 3.67, F-0.05, F+0.65);
+      u.b(0.45, 1.85, 1.1, 0.5, 4.6, F+0.93, "#4a3020"); for(let i=0;i<3;i++) u.b(0.012, 0.5, 0.95, 0.73, 4.6, F+1.15+i*0.0, "#3a2418");
+      for(let i=0;i<5;i++) u.c(0.09, 0.012, 0.6, 4.25+i*0.18, F+1.42, "#d8d0c0", 14); u.col(0.25, 0.75, 4.03, 5.17, F-0.05, F+1.9);
+      lamp(X(4.6), F+1.0, Z(s, 6.6), 0.14);
+      pic(s, F, 7.6, 5.95, 1.8, "front", 0.6, 0.5, "#8a6a3a", (c, W, H)=>{ c.fillStyle="#c8b8a0"; c.fillRect(0, 0, W, H); c.fillStyle="#6a4a3a"; c.beginPath(); c.arc(W*0.35, H*0.45, W*0.12, 0, 7); c.arc(W*0.65, H*0.45, W*0.12, 0, 7); c.fill();
+        c.fillStyle="#3a5a8a"; c.fillRect(W*0.2, H*0.6, W*0.3, H*0.4); c.fillStyle="#c8c0b0"; c.fillRect(W*0.5, H*0.6, W*0.3, H*0.4); });
+      // the table for four under its cloth, the violets on the sill
+      u.b(1.1, 0.04, 0.9, 2.6, 7.2, F+0.74, "#d8ccb8"); u.b(1.14, 0.25, 0.94, 2.6, 7.2, F+0.62, "#e0d0c0"); u.col(2.03, 3.17, 6.73, 7.67, F-0.05, F+0.76);
+      chairAt(s, F, 2.3, 7.95, "front", "#5a3a24", "A CHAIR AT THE SOBCZAKS' TABLE"); chairAt(s, F, 2.9, 6.45, "back", "#5a3a24", "A CHAIR AT THE SOBCZAKS' TABLE");
+      for(const pp of [7.0, 7.4, 7.8]){ u.c(0.06, 0.08, pp, 0.35, F+1.0, "#a86a4a", 10); u.sph(0.07, pp, 0.35, F+1.1, "#7a4a8a"); }
+      // the patio: two folding chairs facing out, the tomatoes in their bucket
+      { const y=FL0-0.1; for(const pp of [5.6, 6.6]){ const zc=Z(s, pp); B(0.46, 0.04, 0.46, XFR+0.85, y+0.42, zc, "#a8a088"); B(0.04, 0.5, 0.44, XFR+0.63, y+0.68, zc, "#a8a088");
+          addSeat(XFR+0.88, zc, y, U(s).yaw("front"), "A FOLDING CHAIR ON THE SOBCZAKS' PATIO", false, 0.66); addCol(XFR+0.6, XFR+1.1, zc-0.25, zc+0.25, y-0.1, y+0.44); }
+        u.c(0.2, 0.4, 3.2, -1.0, y+0.2, "#c8a03a", 14); u.sph(0.28, 3.2, -1.0, y+0.62, "#3a6a2a"); u.col(2.98, 3.42, -1.22, -0.78, y-0.1, y+0.8); }
+      APTS.radios.push({x:X(8.13), y:F+1.8, z:Z(s, 0.46), station:3, house:R.name, zone:R.name+" · THE KITCHEN", vol:0.25, reach:7}); u.b(0.14, 0.16, 0.3, 0.46, 8.13, F+1.8, "#6a4a30"); }
+    /* 102: Marcy's */
+    { const s=1, R=UNIT(s, 0, {floor:"carpet1", kfloor:"vinylA", kitchen:["#a8b8a8","#c0bca8","#8a9a8a"], fridge:"#a8a89a", curtain:"#6a8a7a", towel:"#3a6a6a",
+        bed:1.2, wood:"#8a6a44", quilt:"#4a6a7a"}), {F, u}=R;
+      seatAt(s, F, 8.3, 3.0, "in", 1.9, "#4a6a7a", "MARCY'S DAYBED", true, 0.9);
+      // the rocker by the front window, turned to look out of it
+      { const x=X(1.0), z=Z(s, 6.8); RB(0.5, 0.06, 0.5, x, F+0.44, z, "#8a6a44", 0, 0.02); RB(0.06, 0.6, 0.48, x-0.24, F+0.78, z, "#8a6a44", 0, 0.02);
+        for(const o of [-0.22, 0.22]) ent(boxGeo(0.7, 0.04, 0.04), x, F+0.05, z+o, "#6a4a30", 0, 0, 0.12); addCol(x-0.3, x+0.3, z-0.28, z+0.28, F-0.05, F+0.46);
+        addSeat(x, z, F, -Math.PI/2, "MARCY'S ROCKER", false, 0.66); }
+      // the sewing table and its machine on the breezeway's wall, its chair; a bookcase of paperbacks
+      u.b(0.5, 0.74, 1.1, 0.4, 3.6, F+0.37, "#8a6a44"); u.b(0.25, 0.22, 0.4, 0.4, 3.6, F+0.85, "#d8d0c0"); u.b(0.04, 0.12, 0.3, 0.4, 3.45, F+0.98, "#d8d0c0"); u.col(0.12, 0.68, 3.02, 4.18, F-0.05, F+1.0);
+      chairAt(s, F, 1.0, 3.6, "back", "#6a4a30", "THE CHAIR AT MARCY'S SEWING TABLE");
+      u.b(0.32, 1.6, 0.9, 8.6, 5.2, F+0.8, "#8a6a44"); for(let i=0;i<5;i++) u.b(0.2, 0.22, 0.82, 8.5, 5.2, F+0.2+i*0.32, ["#7a3a2a","#3a5a7a","#c8a03a","#4a6a3a","#8a4a6a"][i]); u.col(8.42, 8.78, 4.73, 5.67, F-0.05, F+1.6);
+      // her scrubs on the hook by the door, her shoes under them
+      u.b(0.16, 0.8, 0.08, 1.85, 5.82, F+1.25, "#3a7a7a"); u.rb(0.12, 0.1, 0.28, 1.6, 5.6, F+0.05, "#d8d0c0", 0.03);
+      // the patio: a bistro table and two chairs
+      { const y=FL0-0.1, xc=XFR+1.15, zc=Z(s, 6.0); C(0.3, 0.03, xc, y+0.72, zc, "#2a4a3a", 18); C(0.025, 0.7, xc, y+0.36, zc, "#2a4a3a", 8); addCol(xc-0.3, xc+0.3, zc-0.3, zc+0.3, y-0.1, y+0.74);
+        for(const sd of [-1, 1]){ const z=zc+sd*0.62, yaw=sd<0 ? Math.PI : 0; B(0.4, 0.04, 0.4, xc, y+0.45, z, "#2a4a3a"); B(0.4, 0.42, 0.03, xc, y+0.68, z+sd*0.19, "#2a4a3a");
+          addSeat(xc, z, y, yaw, "A CHAIR AT MARCY'S BISTRO TABLE", false, 0.66); addCol(xc-0.22, xc+0.22, z-0.22, z+0.22, y-0.1, y+0.46); } }
+      APTS.radios.push({x:X(8.13), y:F+1.8, z:Z(s, 0.46), station:0, house:R.name, zone:R.name+" · THE KITCHEN", vol:0.25, reach:7}); u.b(0.14, 0.16, 0.3, 0.46, 8.13, F+1.8, "#3a3a3a"); }
+    /* 201: the Okafors' */
+    { const s=-1, R=UNIT(s, 1, {floor:"carpet2", kfloor:"vinylB", kitchen:["#b8a888","#c8c0a8","#9a8a6a"], fridge:"#b8b0a0", curtain:"#c8a050", towel:"#c86a3a",
+        bed:1.5, wood:"#7a5a3a", quilt:"#c86a3a"}), {F, u}=R;
+      seatAt(s, F, 8.32, 3.0, "in", 2.3, "#7a5a3a", "THE OKAFORS' SECTIONAL", true);
+      seatAt(s, F, 7.4, 5.0, "in", 1.4, "#7a5a3a", "THE OKAFORS' SECTIONAL", true, 0.85);
+      // the TV on its stand with the game console under it, the cartridges
+      u.b(0.45, 0.5, 1.2, 2.1, 3.0, F+0.25, "#3a2a1e"); u.b(0.45, 0.48, 0.62, 2.1, 3.0, F+0.74, "#2a2a2c"); u.b(0.012, 0.36, 0.5, 2.33, 3.0, F+0.76, "#1a1a1a");
+      push("lk_tvon", planeGeo(0.48, 0.33, 0), X(3.0), F+0.76, Z(s, 2.338), Math.PI, "#ffffff"); u.b(0.3, 0.07, 0.25, 2.1, 3.0, F+0.53, "#8a8a88"); u.col(1.85, 2.35, 2.38, 3.62, F-0.05, F+1.0);
+      // a play mat and blocks between them, a toy truck
+      u.b(1.2, 0.015, 1.2, 5.5, 2.6, F+0.02, "#3a7a9a"); for(let i=0;i<7;i++) u.b(0.08, 0.08, 0.08, 5.2+(i%3)*0.22, 2.3+((i*3)%4)*0.18, F+0.06+(i>4 ? 0.08 : 0), ["#c83a2a","#3a6ac8","#e8c040","#3a9a4a"][i%4]);
+      u.rb(0.25, 0.14, 0.12, 6.0, 3.1, F+0.08, "#c8a020", 0.02);
+      // the table with the high chair, two chairs
+      u.b(1.0, 0.04, 0.8, 2.6, 7.2, F+0.74, "#a87a4a"); for(const [pp, dd] of [[2.15, 6.85],[3.05, 6.85],[2.15, 7.55],[3.05, 7.55]]) u.b(0.05, 0.72, 0.05, pp, dd, F+0.36, "#8a5a30");
+      u.col(2.08, 3.12, 6.78, 7.62, F-0.05, F+0.76);
+      chairAt(s, F, 2.3, 7.95, "front", "#8a5a30", "A CHAIR AT THE OKAFORS' TABLE"); chairAt(s, F, 2.9, 6.45, "back", "#8a5a30", "A CHAIR AT THE OKAFORS' TABLE");
+      u.b(0.4, 0.04, 0.45, 3.45, 7.25, F+0.62, "#d8d0c0"); for(const [pp, dd] of [[3.3, 7.1],[3.6, 7.1],[3.3, 7.4],[3.6, 7.4]]) u.b(0.03, 0.62, 0.03, pp, dd, F+0.31, "#d8d0c0"); u.col(3.22, 3.68, 7.02, 7.48, F-0.05, F+0.9);
+      // the balcony: two chairs and the kiddie pool folded against the rail
+      { const y=FL1-0.12; for(const pp of [5.6, 6.6]){ const zc=Z(s, pp); B(0.46, 0.04, 0.46, XFR+0.85, y+0.42, zc, "#3a6a8a"); B(0.04, 0.5, 0.44, XFR+0.63, y+0.68, zc, "#3a6a8a");
+          addSeat(XFR+0.88, zc, y, U(s).yaw("front"), "A CHAIR ON THE OKAFORS' BALCONY", false, 0.66); addCol(XFR+0.6, XFR+1.1, zc-0.25, zc+0.25, y-0.1, y+0.44); }
+        u.c(0.55, 0.05, 3.0, -1.1, y+0.6, "#3a9ac8", 18, 0, 0, Math.PI/2); }
+      APTS.radios.push({x:X(8.13), y:F+1.8, z:Z(s, 0.46), station:2, house:R.name, zone:R.name+" · THE KITCHEN", vol:0.25, reach:7}); u.b(0.14, 0.16, 0.3, 0.46, 8.13, F+1.8, "#a8a8a0"); }
+    /* 202: Hank's */
+    { const s=1, R=UNIT(s, 1, {floor:"carpet3", kfloor:"vinylA", kitchen:["#6e6a4e","#b0a890","#5a5640"], fridge:"#7a7a6a", curtain:"#6a6a5a", towel:"#5a5a6a",
+        bed:1.2, wood:"#4a3a2a", quilt:"#3a4a5a"}), {F, u}=R;
+      seatAt(s, F, 6.9, 4.9, "in", 0.9, "#4a3a2a", "HANK'S RECLINER", false, 0.9);
+      // the set on a milk crate, the weight bench and its bar, the CB on a card table
+      u.b(0.4, 0.36, 0.5, 2.1, 4.9, F+0.18, "#c83a2a"); u.b(0.42, 0.4, 0.5, 2.1, 4.9, F+0.56, "#2a2a2c"); u.b(0.012, 0.3, 0.38, 2.315, 4.9, F+0.58, "#1a1a1a");
+      push("lk_tvon", planeGeo(0.36, 0.28, 0), X(4.9), F+0.58, Z(s, 2.322), Math.PI, "#ffffff"); u.col(1.88, 2.32, 4.64, 5.16, F-0.05, F+0.8);
+      u.b(0.3, 0.45, 1.2, 6.8, 2.2, F+0.22, "#2a2a2c"); u.c(0.015, 1.6, 6.8, 2.7, F+1.05, "#8a8e90", 8, Math.PI/2, 0, 0); for(const o of [-0.7, 0.7]) u.c(0.18, 0.04, 6.8+o, 2.7, F+1.05, "#1a1a1a", 16, 0, 0, Math.PI/2);
+      for(const o of [-0.85, 0.85]) u.b(0.05, 1.1, 0.05, 6.8+o*0.6, 2.75, F+0.55, "#2a2a2c"); u.col(6.0, 7.6, 1.55, 2.85, F-0.05, F+1.15);
+      u.b(0.8, 0.03, 0.8, 8.2, 1.3, F+0.72, "#6a5a3a"); for(const [pp, dd] of [[7.85, 0.95],[8.55, 0.95],[7.85, 1.65],[8.55, 1.65]]) u.b(0.03, 0.7, 0.03, pp, dd, F+0.35, "#2a2a2c");
+      u.b(0.3, 0.08, 0.25, 8.2, 1.3, F+0.78, "#2a2a2c"); u.c(0.004, 0.3, 8.3, 1.25, F+0.98, "#8a8e90", 4); u.col(7.78, 8.62, 0.88, 1.72, F-0.05, F+0.74);
+      pic(s, F, HL-WT-0.02, 4.0, 1.55, "in", 0.4, 0.6, "#8a8a88", (c, W, H)=>{ c.fillStyle="#d0c8b4"; c.fillRect(0, 0, W, H); c.fillStyle="#8a2a1a"; c.fillRect(W*0.08, H*0.08, W*0.84, H*0.38);
+        c.fillStyle="#cfc6b4"; c.fillRect(W*0.2, H*0.2, W*0.5, H*0.16); c.fillStyle="#1a1a1a"; c.beginPath(); c.arc(W*0.3, H*0.44, W*0.06, 0, 7); c.arc(W*0.68, H*0.44, W*0.06, 0, 7); c.fill();
+        c.strokeStyle="rgba(0,0,0,0.3)"; for(let i=0;i<=7;i++){ c.beginPath(); c.moveTo(W*0.1+i*W*0.8/7, H*0.6); c.lineTo(W*0.1+i*W*0.8/7, H*0.94); c.stroke(); } });
+      // the balcony: a lawn chair looking out, the cooler
+      { const y=FL1-0.12, zc=Z(s, 6.0); B(0.5, 0.04, 0.5, XFR+0.85, y+0.4, zc, "#c8a03a"); B(0.05, 0.55, 0.47, XFR+0.62, y+0.66, zc, "#c8a03a"); for(const o of [-0.23, 0.23]) B(0.47, 0.37, 0.025, XFR+0.85, y+0.185, zc+o, "#a8acae");
+        addSeat(XFR+0.88, zc, y, U(s).yaw("front"), "HANK'S LAWN CHAIR ON THE BALCONY", false, 0.66); addCol(XFR+0.6, XFR+1.1, zc-0.26, zc+0.26, y-0.1, y+0.42);
+        u.rb(0.35, 0.4, 0.55, 3.2, -1.2, y+0.2, "#2a5a9a", 0.04); u.col(3.02, 3.38, -1.48, -0.92, y-0.1, y+0.4); }
+      APTS.radios.push({x:X(8.13), y:F+1.8, z:Z(s, 0.46), station:1, house:R.name, zone:R.name+" · THE KITCHEN", vol:0.3, reach:7}); u.b(0.14, 0.16, 0.3, 0.46, 8.13, F+1.8, "#3a3a3a"); }
+  }
+  // the rugs: a braided one under the Sobczaks' coffee table, a rag rug by Marcy's daybed
+  function laurelRugs(RUG){
+    RUG(-1, FL0, 5.95, 3.0, 1.3, 1.9, (c, W, H)=>{ for(let k=0;k<9;k++){ c.fillStyle=["#8a5a6a","#6a5a4a","#a87a6a","#4a5a6a"][k%4]; c.beginPath(); c.ellipse(W/2, H/2, W/2*(1-k/9.5), H/2*(1-k/9.5), 0, 0, 7); c.fill(); } });
+    RUG(1, FL0, 6.4, 3.4, 1.2, 1.8, (c, W, H)=>{ for(let k=0;k<14;k++){ c.fillStyle=["#3a6a7a","#c8a868","#8a4a4a","#6a8a5a"][k%4]; c.fillRect(0, k*H/14, W, H/14+1); } }); }
+  // the people: June in her wing chair of an evening, Hank out on his balcony of an afternoon, Grace at the table at lunch
+  function laurelPeople(){ if(typeof crowdGroup!=="function") return; const G=crowdGroup(K.id, XR, ZC, 70);
+    const home=(x, z, a, b)=>(p)=>{ const c=camera.position;
+      if(p.here===undefined || Math.hypot(c.x-x, c.z-z)>16){ const h=DayNight.state.hour; p.here=a<b ? (h>=a && h<b) : (h>=a || h<b); } return p.here; };
+    const L=(o)=>Object.assign({h:1.0, skin:SKINS[1], hair:HAIRS[1], shirt:"#5a5a5a", pants:"#2a2e3a", shoes:"#2a2a2a"}, o);
+    { const s=-1, x=X(4.9), z=Z(s, 6.9); crowdAdd(G, {look:L({female:true, h:0.94, skin:SKINS[0], hair:"#a8a49c", hairStyle:"bun", shirt:"#8a5a6a", long:true}),
+        x:x, z:z, y:FL0, yaw:U(s).yaw("in")+Math.PI, mode:"sit", sitY:0.455, sway:0.12, held:"book", when:home(x, z, 18, 22.5)}); }
+    { const s=1, x=XFR+0.88, z=Z(s, 6.0); crowdAdd(G, {look:L({skin:SKINS[1], hair:"#4a3020", hairStyle:"crop", beard:"#4a3020", beardStyle:"full", shirt:"#3a4a5a", pants:"#3b4a66", belly:true, cap:"#b3151b"}),
+        x:x, z:z, y:FL1-0.12, yaw:U(s).yaw("front")+Math.PI, mode:"sit", sitY:0.455, sway:0.2, held:"can", drink:true, when:home(x, z, 13, 19.5)}); }
+    { const s=-1, x=X(7.95), z=Z(s, 2.3); crowdAdd(G, {look:L({female:true, h:0.97, skin:SKINS[4], hair:"#1a1716", hairStyle:"bun", shirt:"#c86a3a", long:true}),
+        x:x, z:z, y:FL1, yaw:U(s).yaw("front")+Math.PI, mode:"sit", sitY:0.53, sway:0.12, when:home(x, z, 11.5, 13.5)}); } }
+
   /* ---- what is built ---- */
-  detailMesh(ME, new T.MeshStandardMaterial({vertexColors:true, roughness:0.8, metalness:0.03}), "birch-hollow", true);
-  detailMesh(CH, new T.MeshStandardMaterial({vertexColors:true, roughness:0.55, metalness:0.3}), "birch-hollow-metal", true);
+  detailMesh(ME, new T.MeshStandardMaterial({vertexColors:true, roughness:0.8, metalness:0.03}), K.id, true);
+  detailMesh(CH, new T.MeshStandardMaterial({vertexColors:true, roughness:0.55, metalness:0.3}), K.id+"-metal", true);
 
   /* ---- the ways round it, for tools/walk.js ---- */
   const MZ=(AP.mouth.z0+AP.mouth.z1)/2, FR=ZC+0.9;                    // (FR: up the breezeway's free side, clear of the stair)
   const IN=(sd)=>[[695.6, Z(sd, 0.73)],[X(5.75), Z(sd, 0.73)]];             // (through a unit's door, and clear of the counter before turning)
-  APTS.routes={
-    "birch hollow: in off Hollow Road, across the lot, up the walk to the breezeway":[[731.0, MZ],[722.0, MZ],[712.5, MZ],[712.5, ZC],[705.0, ZC],[701.0, FR],[696.4, FR]],
-    "birch hollow: round the north end to the picnic table out back":[[709.6, -1873.0],[709.6, -1878.5],[702.0, -1878.5],[686.0, -1877.2],[685.2, -1872.0],[685.2, -1867.4]],
-    "birch hollow: round the lot to the dumpster":[[712.5, ZC],[710.0, -1870.0],[710.0, -1874.6],[713.4, -1874.6]],
-    "birch hollow: into 102, the kitchen, the bath":[[697.5, FR],[695.6, FR]].concat(IN(1), [[X(5.75), Z(1, 1.2)],[X(5.65), Z(1, 1.3)],[X(5.65), Z(1, 4.05)],[X(7.9), Z(1, 4.05)],[X(8.1), Z(1, 3.81)],[X(9.6), Z(1, 3.81)],[X(9.8), Z(1, 3.2)]]),
-    "birch hollow: into 102, the living room, the bedroom":[[695.6, FR]].concat(IN(1), [[X(5.6), Z(1, 2.4)],[X(5.3), Z(1, 5.45)],[X(6.6), Z(1, 5.45)],[X(6.6), Z(1, 6.15)],[X(7.7), Z(1, 6.15)]]),
-    "birch hollow: under the landing, into 101":[[697.5, FR],[695.6, FR],[695.6, Z(-1, 0.73)]].concat(IN(-1), [[X(5.6), Z(-1, 2.6)],[X(5.3), Z(-1, 5.45)],[X(6.6), Z(-1, 5.45)],[X(6.6), Z(-1, 6.15)],[X(7.7), Z(-1, 6.15)]]),
-    "birch hollow: up the stair to the landing, into 201":[[703.0, Z(-1, 0.98)],[701.6, Z(-1, 0.98)],[697.0, Z(-1, 0.98)],[695.7, Z(-1, 0.98)]].concat(IN(-1), [[X(5.75), Z(-1, 1.2)],[X(5.65), Z(-1, 1.3)],[X(5.65), Z(-1, 4.05)],[X(7.9), Z(-1, 4.05)],[X(8.1), Z(-1, 3.81)],[X(9.6), Z(-1, 3.81)]]),
-    "birch hollow: from the landing into 202, the bedroom":{y0:FL1+0.05, pts:[[695.7, Z(-1, 0.6)],[695.6, Z(1, 0.73)]].concat(IN(1).slice(1), [[X(5.6), Z(1, 2.4)],[X(5.3), Z(1, 5.45)],[X(6.6), Z(1, 5.45)],[X(6.6), Z(1, 6.15)],[X(7.7), Z(1, 6.15)]])}};
-})();
+  const ROUTES_HERE={
+    [K.rt+": in off Hollow Road, across the lot, up the walk to the breezeway"]:[[731.0, MZ],[722.0, MZ],[712.5, MZ],[712.5, ZC],[705.0, ZC],[701.0, FR],[696.4, FR]],
+    [K.rt+": round the north end to the picnic table out back"]:[[709.6, (ZC-8)],[709.6, (ZC-13.5)],[702.0, (ZC-13.5)],[686.0, (ZC-12.2)],[685.2, (ZC-7)],[685.2, (ZC-2.4)]],
+    [K.rt+": round the lot to the dumpster"]:[[712.5, ZC],[710.0, (ZC-5)],[710.0, (ZC-9.6)],[713.4, (ZC-9.6)]],
+    [K.rt+": into 102, the kitchen, the bath"]:[[697.5, FR],[695.6, FR]].concat(IN(1), [[X(5.75), Z(1, 1.2)],[X(5.65), Z(1, 1.3)],[X(5.65), Z(1, 4.05)],[X(7.9), Z(1, 4.05)],[X(8.1), Z(1, 3.81)],[X(9.6), Z(1, 3.81)],[X(9.8), Z(1, 3.2)]]),
+    [K.rt+": into 102, the living room, the bedroom"]:[[695.6, FR]].concat(IN(1), [[X(5.6), Z(1, 2.4)],[X(5.3), Z(1, 5.45)],[X(6.6), Z(1, 5.45)],[X(6.6), Z(1, 6.15)],[X(7.7), Z(1, 6.15)]]),
+    [K.rt+": under the landing, into 101"]:[[697.5, FR],[695.6, FR],[695.6, Z(-1, 0.73)]].concat(IN(-1), [[X(5.6), Z(-1, 2.6)],[X(5.3), Z(-1, 5.45)],[X(6.6), Z(-1, 5.45)],[X(6.6), Z(-1, 6.15)],[X(7.7), Z(-1, 6.15)]]),
+    [K.rt+": up the stair to the landing, into 201"]:[[703.0, Z(-1, 0.98)],[701.6, Z(-1, 0.98)],[697.0, Z(-1, 0.98)],[695.7, Z(-1, 0.98)]].concat(IN(-1), [[X(5.75), Z(-1, 1.2)],[X(5.65), Z(-1, 1.3)],[X(5.65), Z(-1, 4.05)],[X(7.9), Z(-1, 4.05)],[X(8.1), Z(-1, 3.81)],[X(9.6), Z(-1, 3.81)]]),
+    [K.rt+": from the landing into 202, the bedroom"]:{y0:FL1+0.05, pts:[[695.7, Z(-1, 0.6)],[695.6, Z(1, 0.73)]].concat(IN(1).slice(1), [[X(5.6), Z(1, 2.4)],[X(5.3), Z(1, 5.45)],[X(6.6), Z(1, 5.45)],[X(6.6), Z(1, 6.15)],[X(7.7), Z(1, 6.15)]])}};
+  Object.assign(APTS.routes, ROUTES_HERE);
+}
+aptsBuild({birch:true, AP:typeof EAST!=="undefined" && EAST.apts, ZC:APTS.ZC, seed:1979, id:"birch-hollow", rt:"birch hollow",
+  name:"BIRCH HOLLOW APARTMENTS", tag:"BIRCH HOLLOW", sign:"BIRCH HOLLOW", siding:"#6a6c68", trim:"#cfcac0", roof:"#3a3a3c",
+  paint:{"-1,0":"#c4b496", "1,0":"#98a696", "-1,1":"#b8b0a2", "1,1":"#a6a2b2"}});
+// (round 55) and its sister down the road toward the entrance, past Ridge Lane's mouth: Laurel Court, in brown siding
+aptsBuild({birch:false, AP:typeof EAST!=="undefined" && EAST.apts2, ZC:APTS.ZC2, seed:1983, id:"laurel-court", rt:"laurel court",
+  name:"LAUREL COURT APARTMENTS", tag:"LAUREL COURT", sign:"LAUREL COURT", siding:"#6a5444", trim:"#cdbfa6", roof:"#45362c",
+  paint:{"-1,0":"#c8b8a0", "1,0":"#a8b4a6", "-1,1":"#c4b48c", "1,1":"#a8a49a"}});
+
 /* the breezeway's lamps and the lot's light come on after dark */
 function updateApts(dt, dark){ const k=smoothstep(0.3, 0.6, dark); for(const L of APTS.lamps) L.intensity=(L.dist>10 ? 0.9 : 0.55)*k; }

@@ -1962,22 +1962,23 @@ const ZOMBIE=(function(){
   Z.atmos=function(dt, dn, under){
     Z.fade=Math.min(1, Z.fade+dt*0.5);
     const k=Z.fade*(1-under), night=dn.nightAmount;
-    // (by night not black: the fog a dark moonlit green-grey you can make shapes out against, and further off)
-    _c1.setHex(0x4f5646).lerp(_c2.setHex(0x1d251f), Math.min(1, night*1.1));
+    // (by night the fog goes nearly black, a little green: things far off sink into the dark instead of greying into a
+    //  murk the colour of everything near (round 55: it was a mid green-grey, and every lit thing went the same mush))
+    _c1.setHex(0x4f5646).lerp(_c2.setHex(0x0b0f0c), Math.min(1, night*1.1));
     scene.fog.color.lerp(_c1, 0.85*k);
     // and the higher you are the further you see: up the water tower (14x) the fog thins to show the country
     const up=Math.max(0, camera.position.y-groundY(camera.position.x, camera.position.z)-4);
-    scene.fog.near=lerp(scene.fog.near, 3+up*1.5, k); scene.fog.far=lerp(scene.fog.far, 95+75*(1-night)+40*night+up*9, k);
+    scene.fog.near=lerp(scene.fog.near, 3+up*1.5, k); scene.fog.far=lerp(scene.fog.far, 95+75*(1-night)+115*night+up*9, k);
     _bg.copy(scene.background && scene.background.isColor ? scene.background : _c1).lerp(_c1, 0.8*k); scene.background=_bg;
     HAZE_U.w*=1-k;
     // the gloom's shape (03's GLOOM_U): thinner with height over the ground under you, in drifting banks, graded in
     // colour with distance, and never wholly closed on a far ridge, so nothing off in it is one flat colour
     GLOOM_U.x=k; GLOOM_U.y=groundY(camera.position.x, camera.position.z); GLOOM_U.z+=dt; GLOOM_U.w=scene.fog.far;
     hemi.intensity*=1-0.38*k; hemi.color.lerp(_c3.setHex(0xa9b59a), 0.45*k); hemi.groundColor.lerp(_c4.setHex(0x2a2a1e), 0.4*k);
-    key.intensity*=1-0.52*k; key.color.lerp(_c5.setHex(0xb8c0a0), 0.5*k);       // (enough sun through it that a slope still shades)
+    key.intensity*=1-0.52*k*(1-0.55*night); key.color.lerp(_c5.setHex(0xb8c0a0), 0.5*k);       // (enough sun through it that a slope still shades; more of the moon, so a night has shape)
     amb.intensity*=1-0.2*k;
     // a fill at night so it is gloom and not blackout: what the moon would give through cloud, cold and green
-    hemi.intensity+=0.16*night*k; amb.intensity+=0.07*night*k; hemi.color.lerp(_c3.setHex(0x8fa294), 0.3*night*k);
+    hemi.intensity+=0.08*night*k; amb.intensity+=0.03*night*k; hemi.color.lerp(_c3.setHex(0x8fa294), 0.3*night*k);      // (half what it was: a flat fill is what greyed it)
   };
   const _c8=new T.Color();
   const _c1=new T.Color(), _c2=new T.Color(), _c3=new T.Color(), _c4=new T.Color(), _c5=new T.Color(), _bg=new T.Color(), _c6=new T.Color(), _c7=new T.Color();
@@ -2056,9 +2057,19 @@ const ZOMBIE=(function(){
     RG.g.visible=on; if(!on) return;
     const c=driving; rgRoof(c);
     RG.g.position.copy(c.g.position); RG.g.quaternion.copy(c.g.quaternion); RG.g.translateY(c._rgY-0.005); RG.g.translateZ(c._rgZ-0.1); RG.g.updateMatrixWorld(true);
-    // laid on the point under the middle of the view
-    camera.getWorldDirection(_v1); const W=rayWorld(camera.position, _v1, 160), t=Math.max(5, W.t);
-    _v2.copy(camera.position).addScaledVector(_v1, t); RG.sw.getWorldPosition(_v3); _v2.sub(_v3).normalize();
+    // (round 55) laid out ahead, level, the way the view looks: the chase view looks down at the car, so the point under its
+    // middle was the road a few metres in front and every burst went into the ground. Now it takes the view's heading only,
+    // and the chest of the nearest of the dead within about twelve degrees of that line (out to 80 m, in clear sight), or a
+    // point at chest height thirty metres out along it
+    camera.getWorldDirection(_v1); _v1.y=0; if(_v1.lengthSq()<1e-6) _v1.set(Math.sin(c.g.rotation.y), 0, Math.cos(c.g.rotation.y)); _v1.normalize();
+    RG.sw.getWorldPosition(_v3);
+    let best=null, bs=0.22;
+    for(const zb of ZS){ if(!zb.live || zb.state==="dead" || zb.fly) continue; const dx=zb.x-_v3.x, dz=zb.z-_v3.z, d=Math.hypot(dx, dz); if(d<2.5 || d>80) continue;
+      const a=Math.acos(clamp((dx*_v1.x+dz*_v1.z)/d, -1, 1)); if(a>bs) continue;
+      const cy=zb.y+(zb.down ? 0.35 : 1.25*zb.h); if(!clearLine(_v3.x, _v3.y, _v3.z, zb.x, cy, zb.z)) continue; bs=a; best=zb; }
+    if(best) _v2.set(best.x, best.y+(best.down ? 0.35 : 1.25*best.h), best.z);
+    else { _v2.copy(_v3).addScaledVector(_v1, 30); _v2.y=groundY(_v2.x, _v2.z)+1.2; }
+    _v2.sub(_v3).normalize();
     _rgq.copy(RG.g.quaternion).invert(); _v2.applyQuaternion(_rgq);
     const ty=Math.atan2(_v2.x, _v2.z), tp=clamp(Math.asin(clamp(_v2.y, -1, 1)), -0.3, 0.75);
     let dy=ty-RG.yaw; dy=Math.atan2(Math.sin(dy), Math.cos(dy)); RG.yaw+=dy*Math.min(1, dt*12); RG.pit+=(tp-RG.pit)*Math.min(1, dt*12);

@@ -85,6 +85,12 @@ const WHACK={on:false, t:0, g:null, cab:null, hi:0, acc:0, keys:{}, demoT:2};
     const hd=new T.Mesh(new T.CylinderGeometry(0.050, 0.050, 0.13, 18), new T.MeshStandardMaterial({color:0x1e1e22, roughness:0.5})); mal.add(hd);
     const band=new T.Mesh(new T.CylinderGeometry(0.052, 0.052, 0.03, 18), new T.MeshStandardMaterial({color:0xf2c81e, roughness:0.5})); mal.add(band); }
   G.add(mal);
+  // where the mallet will land: its shadow on the lawn, and a ring round the burrow it is over (green when there is a
+  // chuck in it to hit); each a step clear of the lawn and the burrows' mouths
+  const aimShadow=new T.Mesh(new T.CircleGeometry(0.052, 24).rotateX(-Math.PI/2), new T.MeshBasicMaterial({color:0x000000, transparent:true, opacity:0.4, depthWrite:false}));
+  aimShadow.visible=false; G.add(aimShadow);
+  const aimRing=new T.Mesh(new T.RingGeometry(HR*1.08, HR*1.34, 40).rotateX(-Math.PI/2), new T.MeshBasicMaterial({color:0xfff0a0, transparent:true, opacity:0.8, depthWrite:false, toneMapped:false}));
+  aimRing.visible=false; G.add(aimRing);
   // what a hit looks like: a burst of stars from the burrow, a ring across the lawn, the points rising; a miss kicks up dirt
   const FX={stars:[], rings:[], pops:[], dust:[]};
   { const star=signTex(64, 64, (c, Wc, Hc)=>{ c.clearRect(0,0,Wc,Hc); c.fillStyle="#fff2a0"; c.strokeStyle="#c87a10"; c.lineWidth=3; c.beginPath();
@@ -108,7 +114,7 @@ const WHACK={on:false, t:0, g:null, cab:null, hi:0, acc:0, keys:{}, demoT:2};
   const st={x:P.x, z:P.z-DP/2-0.62};
   addUse(st.x, st.z-0.1, A.y, "PLAY WHACK-A-CHUCK", ()=>WHACK.start(), 0.9).game=true;
   ARCADE.games.push({name:"WHACK-A-CHUCK", x:st.x, z:st.z});
-  WHACK.cab={G:G, P:P, TOP:TOP, DOWN:DOWN, HR:HR, HX:LW/2-0.05, Z0:LZ-LD/2+0.05, Z1:LZ+LD/2-0.05, chucks:chucks, mal:mal, FX:FX, rest:{x:W/2-0.045, z:DP/2-0.13},
+  WHACK.cab={aimShadow:aimShadow, aimRing:aimRing, G:G, P:P, TOP:TOP, DOWN:DOWN, HR:HR, HX:LW/2-0.05, Z0:LZ-LD/2+0.05, Z1:LZ+LD/2-0.05, chucks:chucks, mal:mal, FX:FX, rest:{x:W/2-0.045, z:DP/2-0.13},
              read:{c:rc, x:rc.getContext("2d"), tex:rtex}, stand:st, floor:A.y};
 })();
 
@@ -117,7 +123,9 @@ const _WK={LEN:30, KEYS:{KeyQ:0, KeyW:1, KeyE:2, KeyA:3, KeyS:4, KeyD:5, KeyZ:6,
   Numpad7:0, Numpad8:1, Numpad9:2, Numpad4:3, Numpad5:4, Numpad6:5, Numpad1:6, Numpad2:7, Numpad3:8}};
 function _wkSnd(k){ const C=WHACK.cab; if(typeof AUDIO!=="undefined" && C) AUDIO.blip(k, C.P.x, C.P.z); }
 try{ WHACK.hi=+(localStorage.getItem("restarea.arcade.whack")||0)||0; }catch(e){}
-WHACK.newGame=function(){ const C=WHACK.cab; for(const c of C.chucks){ c.st=0; c.hit=0; }
+// (a chuck that is up when a game starts goes down: it used to be set idle where it stood, and since only a chuck all
+//  the way down is ever picked to come up, it stood there for good)
+WHACK.newGame=function(){ const C=WHACK.cab; for(const c of C.chucks){ if(c.u>0.001){ c.st=3; c.t=0; } else c.st=0; c.hit=0; c.bonk=0; }
   return {score:0, left:_WK.LEN, next:0.6, hits:0, ups:0, over:false, ax:0, az:0.02, swing:0, sx:0, sz:0, pop:0, popT:0, flash:0}; };
 // one comes up: a burrow with nobody in it
 function _wkUp(g, hold){ const C=WHACK.cab, free=C.chucks.filter(c=>c.st===0 && c.u<=0.01); if(!free.length) return;
@@ -154,7 +162,7 @@ WHACK.start=function(){
   WHACK.on=true; WHACK.keys={}; clearKeys(); WHACK.g=WHACK.newGame(); _wkSnd("coin");
   toast("MOUSE · THE MALLET   CLICK · WHACK   Q W E / A S D / Z X C · A BURROW   N · AGAIN   ESC · STEP AWAY","#ffd247");
 };
-WHACK.stop=function(){ for(const L of Object.values(WHACK.cab.FX)) for(const f of L) f.m.visible=false; WHACK.on=false; WHACK.keys={}; player.pitch=-0.1; WHACK.g=null; for(const c of WHACK.cab.chucks) if(c.st>0 && c.st<3){ c.st=3; c.t=0; } };
+WHACK.stop=function(){ for(const L of Object.values(WHACK.cab.FX)) for(const f of L) f.m.visible=false; WHACK.cab.aimShadow.visible=WHACK.cab.aimRing.visible=false; WHACK.on=false; WHACK.keys={}; player.pitch=-0.1; WHACK.g=null; for(const c of WHACK.cab.chucks) if(c.st>0 && c.st<3){ c.st=3; c.t=0; } };
 WHACK.key=function(e){
   if(e.code==="Escape" || e.code==="Tab" || (e.code==="KeyE" && WHACK.g && WHACK.g.over)){ if(!e.repeat) WHACK.stop(); return; }
   if(e.repeat) return;
@@ -206,7 +214,7 @@ function updateWhack(dt){
     if(c.st===1){ c.u=Math.min(1, c.u+dt/0.11); if(c.u>=1){ c.st=2; c.t=0; } }
     else if(c.st===2){ if(c.t>c.hold){ c.st=3; c.t=0; } }
     else if(c.st===4){ c.bonk-=dt; if(c.bonk<=0){ c.st=3; c.t=0; } }
-    else if(c.st===3){ c.u=Math.max(0, c.u-dt/(c.hit ? 0.07 : 0.16)); if(c.u<=0){ c.st=0; c.hit=0; } }
+    else if(c.st===3 || (c.st===0 && c.u>0)){ c.u=Math.max(0, c.u-dt/(c.hit ? 0.07 : 0.16)); if(c.u<=0){ c.st=0; c.hit=0; } }
     const bob=c.st===2 ? Math.sin(c.t*9)*0.006 : 0;
     c.g.position.y=C.TOP+C.DOWN*(1-c.u)+0.012+bob; c.g.rotation.y=c.st===2 ? Math.sin(c.t*3.1+c.x*9)*0.5 : 0;
     const w=c.st===4 ? 0.45+0.1*Math.sin(c.t*60) : c.hit*0.12;
@@ -217,7 +225,16 @@ function updateWhack(dt){
   { const m=C.mal;
     if(WHACK.on && g){ const s=g.swing>0 ? Math.sin((1-g.swing/0.22)*Math.PI) : 0, x=g.swing>0 ? g.sx : g.ax, z=g.swing>0 ? g.sz : g.az;
       const sh=g.shake>0 ? g.shake/0.16 : 0; m.position.set(x, C.TOP+0.33-s*0.14+sh*0.05, z+0.02); m.rotation.set(-0.25+s*0.25-sh*0.3, 0, Math.sin(sh*30)*0.08*sh); }
-    else { m.position.set(C.rest.x, C.TOP+0.155, C.rest.z-0.10); m.rotation.set(0, 0, 0); } }
+    else { m.position.set(C.rest.x, C.TOP+0.155, C.rest.z-0.10); m.rotation.set(0, 0, 0); }
+    // the mallet's mark on the lawn: its shadow, smaller as it comes down; the burrow it is over ringed
+    const sh=C.aimShadow, ring=C.aimRing;
+    if(WHACK.on && g && !g.over){ const x=g.swing>0 ? g.sx : g.ax, z=g.swing>0 ? g.sz : g.az, s=g.swing>0 ? Math.sin((1-g.swing/0.22)*Math.PI) : 0;
+      sh.visible=true; sh.position.set(x, C.TOP+0.022, z); sh.scale.setScalar(1-0.3*s); sh.material.opacity=0.32+0.25*s;
+      let best=null, bd=C.HR*1.25; for(const c of C.chucks){ const d=Math.hypot(c.x-x, c.z-z); if(d<bd){ bd=d; best=c; } }
+      if(best){ const live=best.st>0 && best.st<3 && best.u>0.35; ring.visible=true; ring.position.set(best.x, C.TOP+0.026, best.z);
+        ring.material.color.setHex(live ? 0x6aff5a : 0xfff0a0); ring.material.opacity=live ? 0.75+0.25*Math.sin(WHACK.t*18) : 0.45; }
+      else ring.visible=false; }
+    else { sh.visible=false; ring.visible=false; } }
   WHACK.acc+=dt; if(WHACK.acc>1/12){ WHACK.acc=0; _wkReadout(g); }
   if(WHACK.on){ player.pos.set(C.stand.x, 0, C.stand.z); player.feetY=C.floor; player.yaw=Math.PI+(g && g.shake>0 ? Math.sin(g.shake*90)*0.010*g.shake/0.16 : 0); player.pitch=-0.60-(g && g.shake>0 ? 0.018*g.shake/0.16 : 0); }
 }

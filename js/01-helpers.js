@@ -872,9 +872,11 @@ function makeDoor(xf, lx, ly, lz, label, opensIn, ajar, style, tint){
   if(gl.length) g.add(new T.Mesh(mergeEntries(gl), DOOR_GLASS_MAT));
   scene.add(g);
   const wx=xf.x(lx+leafW/2, lz), wz=xf.z(lx+leafW/2, lz);
+  // (span: the leaf across its opening, shut, in world terms: the line a lock's block is laid along, 17's toggleLock)
   DOORS.push({g:g, open:0, target:0, x:wx, z:wz, y:ly, base:xf.ry, manual:0,
               ajar:ajar||0, swing:(opensIn?-1:1)*(style==="stall"||style==="stallw"?1.40:1.52), label:label,
-              reach: (style==="stall"||style==="stallw") ? 1.1 : 2.5});
+              reach: (style==="stall"||style==="stallw") ? 1.1 : 2.5,
+              span:(style==="stall"||style==="stallw") ? null : [xf.x(lx,lz), xf.z(lx,lz), xf.x(lx+leafW,lz), xf.z(lx+leafW,lz), ly, ly+leafH]});
   return g;
 }
 // The door just hung (the last in DOORS) made one you open and shut yourself with E: it stays as you leave it, and

@@ -525,7 +525,7 @@ const WEIGH_RT={active:0, max:3, open:true, onScale:null, sig:"", sigT:0, t:0, f
     // the club chair for whoever comes down, angled at the fire; a floor lamp by it
     { const cx=-55.35, cz=zq(-2928.35), ry=-0.65, f=XF(cx, cz, ry), L="#6a3a1e", q=(w,h,d,lx,ly,lz)=>ent(rboxGeo(w,h,d,Math.min(0.07, Math.min(w,h,d)*0.3),2), f.x(lx,lz), DF+ly, f.z(lx,lz), L, 0, ry, 0);
       q(0.80, 0.42, 0.78, 0, 0.21, 0); q(0.80, 0.50, 0.20, 0, 0.62, 0.30); for(const sd of [-1,1]) q(0.18, 0.30, 0.78, sd*0.36, 0.52, 0);
-      addCol(cx-0.48, cx+0.48, cz-0.48, cz+0.48, DF-0.5, DF+0.6); addSeat(cx, cz, DF, ry+Math.PI, "THE CLUB CHAIR", false, 0.68);
+      addCol(cx-0.48, cx+0.48, cz-0.48, cz+0.48, DF-0.5, DF+0.6); addSeat(cx, cz, DF, ry, "THE CLUB CHAIR", false, 0.68);      // (its open side, the way it faces, is its own -z: toward the fire)
       const lx=cx+0.62, lz=cz+0.30; C(0.15, 0.02, lx, DF+0.012, lz, "#2a2a2c", 14); C(0.012, 1.45, lx, DF+0.75, lz, "#c8a050", 6); CT(0.12, 0.19, 0.24, lx, DF+1.55, lz, "#e8d8b0", 18);
       push("cafe_bulb", new T.SphereGeometry(0.035, 8, 6), lx, DF+1.47, lz, 0, "#ffffff"); addCol(lx-0.15, lx+0.15, lz-0.15, lz+0.15, DF-0.5, DF+1.6);
       lampU({x:lx, y:DF+1.5, z:lz, color:0xffc890, intensity:0.45, dist:5, decay:1.6, vol:[X0, X1, Z0, Z1, DF-0.5, DCL+0.3]}); }

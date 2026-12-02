@@ -300,7 +300,7 @@ const FIREWORKS={};
       if(dz>0) push("fw_goods0", (()=>{ const g=new T.PlaneGeometry(0.50, 0.30), U=g.attributes.uv, u0=r()*7; for(let i=0;i<U.count;i++) U.setXY(i, u0+U.getX(i)*0.5/2.6, U.getY(i)); return g; })(), px+dx, y, pz+dz+0.241, 0, "#ffffff"); }
     addCol(px-0.62, px+0.62, pz-0.52, pz+0.52, FLS-0.5, FLS+0.14+n*0.42); }
   // the counter by the door: an L of laminate, the register, a case of lighters, the notice
-  { const cx0=917.6, cx1=922.8, cz=IZ1-3.0;
+  { const cx0=917.6, cx1=922.8, cz=IZ1-3.0; FIREWORKS.counter={x:919.4, z:cz};
     B(cx1-cx0, 0.95, 0.70, (cx0+cx1)/2, FLS+0.475, cz, "#3a3c40"); B(cx1-cx0+0.06, 0.04, 0.76, (cx0+cx1)/2, FLS+0.97, cz, "#d8d4c8");
     B(0.70, 0.95, 2.0, cx1-0.35, FLS+0.475, cz-1.35, "#3a3c40"); B(0.76, 0.04, 2.0, cx1-0.35, FLS+0.97, cz-1.38, "#d8d4c8");
     B(0.40, 0.14, 0.34, 919.4, FLS+1.06, cz, "#2a2a2c"); B(0.30, 0.22, 0.03, 919.4, FLS+1.24, cz-0.05, "#1a2a3a", 0, -0.3);
@@ -311,7 +311,7 @@ const FIREWORKS={};
         L.forEach((t,k)=>say(c, t, W/2, H*(0.36+k*0.30), W*0.76, s, k ? "#1a1a1a" : "#c42a1a", "800", "Arial")); }, 918.3, FLS+1.15, cz+0.262, 0, false, 300);
     B(0.44, 0.32, 0.02, 918.3, FLS+1.15, cz+0.24, "#d8d4c8");
     addUse(919.4, cz+1.0, FLS, "THE COUNTER", ()=>{ if(typeof AUDIO!=="undefined") AUDIO.blip("tone", 919.4, cz);
-      toast(["NOBODY AT THE REGISTER. A BELL, AND A NOTE: “RING FOR SERVICE · BACK IN 5”","A STACK OF CATALOGUES. ON THE COVER A CAKE CALLED “NEIGHBOR'S ENVY”","THE TOWNSHIP'S ORDINANCE TAPED TO THE COUNTER: NO AERIALS AFTER 10 PM"][(Math.random()*3)|0], "#ffd8a0"); }, 1.0); }
+      toast(["KAREN AT THE REGISTER: “FIND EVERYTHING OK, HON? I'LL NEED TO SEE AN ID IF YOU'RE BUYING”","A STACK OF CATALOGUES. ON THE COVER A CAKE CALLED “NEIGHBOR'S ENVY”","THE TOWNSHIP'S ORDINANCE TAPED TO THE COUNTER: NO AERIALS AFTER 10 PM"][(Math.random()*3)|0], "#ffd8a0"); }, 1.0); }
   // a cart corral by the door; the safety posters
   { for(let k=0;k<4;k++){ const x=915.6+k*0.22, z=IZ1-1.0;
       B(0.52, 0.02, 0.80, x, FLS+0.55+k*0.004, z, "#c42a1a"); for(const sd of [-1,1]) B(0.02, 0.40, 0.80, x+sd*0.26, FLS+0.75, z, "#b8bab8");
@@ -326,6 +326,15 @@ const FIREWORKS={};
     ent(new T.CylinderGeometry(0.30, 0.30, 0.008, 16, 1, false, 0, Math.PI).rotateX(Math.PI/2).rotateZ(Math.PI), x, y, IZ1-0.03, ["#c42a1a","#f4f2ec","#1d3a8a"][k%3]); }
   addUse(903.8, (GZ0+GZ1)/2, FLS, "BROWSE THE SHELVES", ()=>toast(["A 500-GRAM CAKE CALLED “BACKYARD BLITZKRIEG”: 49 SHOTS, $89.99, BUY ONE GET TWO","A BOX OF SPARKLERS, THE SAME BOX AS WHEN YOU WERE SEVEN","“NIGHT HAWK”: AERIAL REPEATER. THE BACK OF THE BOX SAYS ONLY “MOVE AWAY”"][(Math.random()*3)|0], "#ffd8a0"), 2.2);
   FIREWORKS.store={x0:BX0, x1:BX1, z0:BZ0, z1:BZ1, floor:FLS, door:(DOOR.a+DOOR.b)/2};
+  FIREWORKS.aisle={x:(900.2+903.8)/2, z:GZ0+GL*0.62};                   // (the aisle between the second and third gondolas, a stretch from its front)
 
   detailMesh(ME, new T.MeshStandardMaterial({vertexColors:true, roughness:0.7, metalness:0.1}), "14m-fireworks");
 })();
+/* (round 55) the staff, 14q's crowd, added once it is built (14q calls this at its end): Karen behind the register in the
+   store's red polo, facing the way you come up to it, and Dwayne in the second aisle facing the shelf he is filling */
+FIREWORKS.people=function(){ const S=FIREWORKS.store, C=FIREWORKS.counter, A=FIREWORKS.aisle; if(!S || !C || typeof crowdGroup!=="function") return;
+  const G=crowdGroup("the fireworks store", (S.x0+S.x1)/2, (S.z0+S.z1)/2, 60), POLO="#b8241a";
+  const L=(o)=>Object.assign({h:1.0, skin:SKINS[1], hair:HAIRS[1], shirt:POLO, pants:"#2c3446", shoes:"#2a2a2a"}, o);
+  crowdAdd(G, {look:L({female:true, h:0.95, skin:SKINS[0], hair:"#b89b6a", hairStyle:"pony"}), x:C.x, z:C.z-0.82, y:S.floor, yaw:0, mode:"stand", sway:0.35});
+  crowdAdd(G, {look:L({skin:SKINS[2], hair:"#2b1e14", hairStyle:"crop", pants:"#5c5a52", cap:"#1d3a8a"}), x:A.x, z:A.z, y:S.floor, yaw:Math.PI/2, mode:"read", sway:0.5}); };
+

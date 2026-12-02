@@ -62,7 +62,7 @@ const RIDGE={routes:{}, lamps:[], look:null};
 
   /* ---- the walls of the world: round the lane, the lot and the trail's woods ---- */
   { const W=(x0, x1, z0, z1)=>addCol(x0, x1, z0, z1, -40, 300), EW=L.ew, NS=L.ns;
-    W(NS.x0-2, EW.x1-1, EW.z1-0.4, EW.z1+0.4);                         // (the lane's south side, out to the road's own wall)
+    W(NS.x0-2, EAST.apts2.site.x0, EW.z1-0.4, EW.z1+0.4);              // (the lane's south side, as far as Laurel Court, which it opens onto: 14mi)
     W(WD.x1, NS.x1, NS.z0-0.4, NS.z0+0.4); W(NS.x1-0.4, NS.x1+0.4, NS.z0, EAST.apts.site.z0);      // (north of the lot)
     W(WD.x0-0.4, WD.x0+0.4, WD.z0, WD.z1); W(WD.x0, WD.x1, WD.z0-0.4, WD.z0+0.4); W(WD.x0, NS.x0, WD.z1-0.4, WD.z1+0.4);
     W(WD.x1-0.4, WD.x1+0.4, WD.z0, NS.z0); }
