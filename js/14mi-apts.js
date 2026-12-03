@@ -632,8 +632,8 @@ function aptsBuild(K){
       // the console set against the breezeway's wall, its screen on; the hutch of good china beside it
       u.b(0.55, 0.62, 1.3, 2.2, 3.0, F+0.31, "#5a3a24"); u.b(0.012, 0.44, 0.8, 2.48, 3.0, F+0.36, "#1a1a1a");
       push("lk_tvon", planeGeo(0.72, 0.38, 0), X(3.0), F+0.36, Z(s, 2.49), Math.PI, "#ffffff"); u.col(1.9, 2.5, 2.33, 3.67, F-0.05, F+0.65);
-      u.b(0.45, 1.85, 1.1, 0.5, 4.6, F+0.93, "#4a3020"); for(let i=0;i<3;i++) u.b(0.012, 0.5, 0.95, 0.73, 4.6, F+1.15+i*0.0, "#3a2418");
-      for(let i=0;i<5;i++) u.c(0.09, 0.012, 0.6, 4.25+i*0.18, F+1.42, "#d8d0c0", 14); u.col(0.25, 0.75, 4.03, 5.17, F-0.05, F+1.9);
+      u.b(0.45, 1.85, 1.1, 2.0, 4.4, F+0.93, "#4a3020"); u.b(0.012, 0.5, 0.95, 2.23, 4.4, F+1.15, "#3a2418");      // (against the breezeway's wall, inside the unit)
+      for(let i=0;i<5;i++) u.c(0.09, 0.012, 2.1, 4.05+i*0.18, F+1.42, "#d8d0c0", 14); u.col(1.75, 2.25, 3.83, 4.97, F-0.05, F+1.9);
       lamp(X(4.6), F+1.0, Z(s, 6.6), 0.14);
       pic(s, F, 7.6, 5.95, 1.8, "front", 0.6, 0.5, "#8a6a3a", (c, W, H)=>{ c.fillStyle="#c8b8a0"; c.fillRect(0, 0, W, H); c.fillStyle="#6a4a3a"; c.beginPath(); c.arc(W*0.35, H*0.45, W*0.12, 0, 7); c.arc(W*0.65, H*0.45, W*0.12, 0, 7); c.fill();
         c.fillStyle="#3a5a8a"; c.fillRect(W*0.2, H*0.6, W*0.3, H*0.4); c.fillStyle="#c8c0b0"; c.fillRect(W*0.5, H*0.6, W*0.3, H*0.4); });
@@ -655,8 +655,8 @@ function aptsBuild(K){
         for(const o of [-0.22, 0.22]) ent(boxGeo(0.7, 0.04, 0.04), x, F+0.05, z+o, "#6a4a30", 0, 0, 0.12); addCol(x-0.3, x+0.3, z-0.28, z+0.28, F-0.05, F+0.46);
         addSeat(x, z, F, -Math.PI/2, "MARCY'S ROCKER", false, 0.66); }
       // the sewing table and its machine on the breezeway's wall, its chair; a bookcase of paperbacks
-      u.b(0.5, 0.74, 1.1, 0.4, 3.6, F+0.37, "#8a6a44"); u.b(0.25, 0.22, 0.4, 0.4, 3.6, F+0.85, "#d8d0c0"); u.b(0.04, 0.12, 0.3, 0.4, 3.45, F+0.98, "#d8d0c0"); u.col(0.12, 0.68, 3.02, 4.18, F-0.05, F+1.0);
-      chairAt(s, F, 1.0, 3.6, "back", "#6a4a30", "THE CHAIR AT MARCY'S SEWING TABLE");
+      u.b(0.5, 0.74, 1.1, 2.05, 3.6, F+0.37, "#8a6a44"); u.b(0.25, 0.22, 0.4, 2.05, 3.6, F+0.85, "#c8c0b0"); u.b(0.04, 0.12, 0.3, 2.05, 3.45, F+0.98, "#c8c0b0"); u.col(1.78, 2.32, 3.02, 4.18, F-0.05, F+1.0);
+      chairAt(s, F, 2.72, 3.6, "in", "#6a4a30", "THE CHAIR AT MARCY'S SEWING TABLE");
       u.b(0.32, 1.6, 0.9, 8.6, 5.2, F+0.8, "#8a6a44"); for(let i=0;i<5;i++) u.b(0.2, 0.22, 0.82, 8.5, 5.2, F+0.2+i*0.32, ["#7a3a2a","#3a5a7a","#c8a03a","#4a6a3a","#8a4a6a"][i]); u.col(8.42, 8.78, 4.73, 5.67, F-0.05, F+1.6);
       // her scrubs on the hook by the door, her shoes under them
       u.b(0.16, 0.8, 0.08, 1.85, 5.82, F+1.25, "#3a7a7a"); u.rb(0.12, 0.1, 0.28, 1.6, 5.6, F+0.05, "#d8d0c0", 0.03);

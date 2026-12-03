@@ -212,7 +212,7 @@ const RIDGE={routes:{}, lamps:[], look:null};
     const row=(x0, z0, x1, z1, nx, nz)=>{ const Ln=Math.hypot(x1-x0, z1-z0), n=Math.max(1, Math.round(Ln/6.0));
       for(let k=0;k<=n;k++) for(const dep of [2.0, 7.0, 12.5]){ if(q()<0.12) continue; const t=(k+q()*0.6)/n, x=x0+(x1-x0)*t+nx*(dep+q()*2.2), z=z0+(z1-z0)*t+nz*(dep+q()*2.2);
         tree(q()<0.35 ? "hemlock" : q()<0.5 ? "pine" : "hard", x, z, 0.85+q()*0.4); } };
-    row(WD.x0, WD.z0, WD.x0, WD.z1, -1, 0); row(WD.x0, WD.z0, L.ns.x1, WD.z0, 0, -1); row(WD.x0, WD.z1, L.ew.x1-2, WD.z1, 0, 1);
+    row(WD.x0, WD.z0, WD.x0, WD.z1, -1, 0); row(WD.x0, WD.z0, L.ns.x1, WD.z0, 0, -1); row(WD.x0, WD.z1, EAST.apts2 ? EAST.apts2.site.x0-1 : L.ew.x1-2, WD.z1, 0, 1);      // (stopping at Laurel Court, 14mi)
     row(L.ns.x1, WD.z0, L.ns.x1, L.ns.z0, 1, 0);                    // (and east, past the strip below, along the mountain's foot south of the lane)
     for(let x=WD.x1+1.5; x<L.ns.x1-1; x+=4.6) for(let z=WD.z0+2; z<L.ns.z0-1.5; z+=4.6){ const jx=x+(q()-0.5)*2, jz=z+(q()-0.5)*2; if(Terrain.siteDist(jx, jz)>2.5) tree(q()<0.4 ? "hemlock" : "hard", jx, jz, 0.85+q()*0.35); }
     // between the lane and the back yards, a loose row of maples and a lilac or two
