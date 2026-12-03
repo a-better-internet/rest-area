@@ -1805,3 +1805,46 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   whip ends where the box ends. Side-arms cost silver (`COST`), and only
   `mult` of them may be out at once. The watch stops everything but the
   clock.
+
+## Round 58 notes
+
+- The controls card starts hidden. The `CONTROLS` button at the top right
+  (or `\`) shows it (17's `keysCard`, `body.keysOpen`), remembered in
+  `localStorage` (`restarea.keysOpen`); `H` hides it with the rest of the
+  panels (`body.hudOff`).
+- Zombie mode's seventh and eighth guns (21): the crossbow (`bolt`, one
+  in it, loaded again as soon as it is away like the rocket tube; a bolt
+  is a flying thing in `BOLTS`, tested along each frame's stretch like a
+  rocket, through up to `pierce` of the dead, and one stuck in the ground
+  is had back by walking over it) and the chainsaw (`saw`: `sawCut` on
+  the fire rate, a cone 2.5 m out, gas used every other tick, `snd.saw`
+  its engine). `noSights(g)` is the flamer and the saw: no aim, no zoom.
+  `ZOMBIE.debug.give(id)` and `.bolts` are for tests.
+- Hollow Hall (18z6) is six stages: THE GARDENS (the conservatory, kind
+  `glass`; the crypt, `crypt`, the Crypt Warden) and THE ROOFS (the leads,
+  `roof`; the observatory, `observ`, the Orrery) come before THE KEEP.
+  New pieces' marks: `V` a creeper in its pot (spits seeds), `X` a crypt
+  skeleton (keeps its distance, throws bones), `L` in a piece's row 0 a
+  lightning zone (`G.bolts`: 45 frames of flicker on the spot, then the
+  strike, which hurts her and kills what stands under it). A ceiling
+  piece puts a zone's mark in row 1, not row 0.
+- Its backdrops are three layers a kind (`bdFor` returns far, middle and
+  near, slid at 0.12, 0.28 and 0.5 of the camera). Whatever stands in one
+  stands on the ground drawn with it: the house on the grounds' hill is
+  drawn with its foot sunk below the hill's line and the hill drawn over
+  it, flat under the house. `prof` is a line of ground that meets itself
+  across the width; `wrap` draws anything that crosses an edge again a
+  width over, each copy from the same draw of chances. The weather and
+  motes are sheets that scroll (`ambFor`), the lamps' glow is one sprite
+  added over (`LAMPGLOW`), and the corners are shaded by one picture
+  (`VIG`). `paintStage` bakes the shade under every overhang and the
+  tufts on a grassy top into the part's own canvas.
+- The keepers: the warden walks at her, throws bones in threes or fours,
+  and every third turn slams the floor, sending a wave each way along it
+  (jump it); at half health rocks fall with the slam. The orrery is shut
+  up high with its worlds quick round it, then opens and comes down on its
+  column: only then is its sun open to the whip (jump to reach it), and
+  the outer worlds pass at head height (crouch). Check a keeper with the
+  first whip (`t6`, about two minutes at most) and every part crossed
+  (`t2`; with a moving platform the search keys the platform only near
+  its pit).

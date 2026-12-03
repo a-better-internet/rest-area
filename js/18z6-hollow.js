@@ -13,11 +13,13 @@
    old Van Horne place has its lamps lit again after ninety years dark, and
    the things in it have come down the hill into the orchards. Tessa Kovac,
    who drove mules for the lumber camps, goes up with her granddad's
-   bullwhip. Four stages, two parts each, a keeper at the end of each:
-     1  THE GROUNDS, THE GREAT HALL     the Giant Moth
-     2  THE CELLARS, THE CISTERN        Old Hound
-     3  THE CLOCKWORKS, THE BELFRY      the Grandfather Clock
-     4  THE GALLERY, THE CHAPEL         Judge Van Horne, and what he is
+   bullwhip. Six stages, two parts each, a keeper at the end of each:
+     1  THE GROUNDS, THE GREAT HALL       the Giant Moth
+     2  THE CELLARS, THE CISTERN          Old Hound
+     3  THE CLOCKWORKS, THE BELFRY        the Grandfather Clock
+     4  THE CONSERVATORY, THE CRYPT       the Crypt Warden
+     5  THE LEADS, THE OBSERVATORY        the Orrery
+     6  THE GALLERY, THE CHAPEL           Judge Van Horne, and what he is
    The whip winds up behind her and cracks out in front; on the ground she
    stands to swing. It grows twice (a coil from a lamp or a candle): the
    braided whip, longer and twice as hard, then the steel cracker, longer
@@ -40,8 +42,12 @@
 
    Each part is laid from hand-made pieces (`PC`, fifteen rows each: the
    floor the last two), its tiles drawn once onto a canvas of the whole
-   part, the backdrops once per kind, and Tessa and everything else drawn
-   once as each frame is first wanted. Its people, its places and its
+   part (with its shade baked in under every overhang), the backdrops once
+   per kind in three layers that slide at their own pace (far, middle,
+   near; whatever stands in them stands on the ground drawn with it: the
+   house on its hill is drawn sunk into the hill, flat under it), the
+   weather and the motes once per kind as a sheet that scrolls, and Tessa
+   and everything else drawn once as each frame is first wanted. Its people, its places and its
    pictures are its own, drawn here; nothing comes from an image file.
    ---------------------------------------------------------------------- */
 const _HHL=(function(){
@@ -68,7 +74,9 @@ const _HHL=(function(){
        i  a lamp or candle (silver)   e  a lamp with a silver dollar   u  a whip coil   $ a purse
        k h o s w  a lamp holding SPIKE, HATCHET, LAMP OIL, SICKLE, WATCH   2  II / III   b  bell   v  vial
        B bat  C crow  J imp  K bone miner  A iron sentry  R rat  G a gargoyle's head in the wall
+       V a creeper in its pot (spits seeds)   X a crypt skeleton (keeps its distance, throws bones)
        Z ghouls  Q wisps  Y bog men: they keep coming while you are in the piece
+       L lightning: out on the roofs, a strike comes down near her now and then, a flicker first
      ====================================================================== */
   function pc(w, o, ceil, pil){
     const rows=[];
@@ -134,7 +142,38 @@ const _HHL=(function(){
     lWisp: pc(16, {1:"Q...............", 11:"...i.......v....", 12:"........R......."}, true),
     lSpike:pc(16, {10:".....i...i......", 12:"...^^##^^##^^...", 3:"......B........."}, true),
     lGarg: pc(16, {10:"............A...", 11:"........G#######", 12:"........########"}, true),
-    lBells:pc(16, {1:"Z...............", 3:"...B......B.....", 11:"..i....b....P..."}, true)
+    lBells:pc(16, {1:"Z...............", 3:"...B......B.....", 11:"..i....b....P..."}, true),
+    // ---- the conservatory, under glass
+    nStart:pc(16, {11:"...i.........i.."}),
+    nVine: pc(16, {11:"......i.........", 12:"....V.......V..."}),
+    nPond: pc(20, {3:".........C..........", 11:"..i.......i......i..", 13:"####~~###~~###~~####", 14:"####~~###~~###~~####"}),
+    nBench:pc(16, {9:"........i.V.....", 10:"......####......", 11:".....######.....", 12:"....########...."}),
+    nThorn:pc(16, {10:".....i...i......", 12:"...^^##^^##^^..."}),
+    nPanes:pc(16, Object.assign(rowsOf(16, 1, 10, "..........#....."), {11:"....i.....P.....", 12:"..........%....V"})),
+    nVine2:pc(16, {3:"...B............", 7:"..........V.....", 8:"........######..", 11:"...i.......e....", 12:"....V..........."}),
+    // ---- the crypt
+    xStart:pc(16, Object.assign(rowsOf(16, 8, 12, "################"), {6:"....i.......i..."}), true),
+    xDown: pc(16, {8:"###\\............", 9:"###.\\...........", 10:"###..\\..........", 11:"###...\\...i.....", 12:"###....\\....X..."}, true),
+    xBones:pc(16, {1:"Z...............", 11:"..i.......i.....", 12:"....X.......R..."}, true),
+    xNiche:pc(18, {7:".........v........", 9:"...../#######.....", 10:"..../.............", 11:".../..............", 12:"../...........X...",
+                   13:"########....######", 14:"########....######"}, true),
+    xSpike:pc(16, {11:"..i..........i..", 12:".......^^.....X."}, true),
+    xCoffin:pc(16, {11:"..i......u......", 12:"...#M....##..X.."}, true),
+    // ---- the leads: the roofs, open to the storm
+    rStart:pc(16, {11:"...i.........i.."}),
+    rChim: pc(16, {0:"L...............", 10:"......i....i....", 11:".....##....##...", 12:"....###....###.."}),
+    rGap:  pc(16, {0:"L...............", 11:"..........i.....", 12:"........##......", 13:"#####..###..####", 14:"#####..###..####"}),
+    rRidge:pc(20, {0:"L...................", 6:"......C.......C.....", 7:".......k....i.......", 9:".../##########\\.....", 10:"../............\\....",
+                   11:"./..............\\...", 12:"/................\\.."}),
+    rGarg: pc(16, {0:"L...............", 10:"............J...", 11:"........G#######", 12:"........########"}),
+    rWind: pc(16, {0:"L...............", 3:"....C.....B.....", 11:"..i.....$...i..."}),
+    // ---- the observatory
+    oStart:pc(16, {11:"...i.........i.."}, true, [7]),
+    oStair:pc(16, {2:"..........B.....", 6:".............o..", 8:"......./########", 9:"....../.........", 10:"...../..........", 11:"..../.......i...", 12:".../............"}, true),
+    oBalc: pc(16, {2:"....B...........", 6:"...i.......i....", 7:"......X.........", 8:"################", 11:"...i.......i....", 12:"..........A....."}, true),
+    oDown: pc(16, {8:"####\\...........", 9:".....\\..........", 10:"......\\.........", 11:".......\\....i...", 12:"........\\......."}, true),
+    oPlat: pc(18, {10:".........i........", 12:"...m..............", 13:"###............###", 14:"###............###"}, true),
+    oImps: pc(16, {1:"Q...............", 11:"......e.........", 12:"..J.........J...", 13:"######..########", 14:"######..########"}, true)
   };
   // the way on: a doorway in a wall at a part's end
   PC.END=pc(8, Object.assign(rowsOf(8, 0, 10, "......##"), {11:"........", 12:"........"}));
@@ -151,13 +190,19 @@ const _HHL=(function(){
     {n:"THE CLOCK TOWER", secs:[
       {n:"THE CLOCKWORKS", kind:"tower", parts:["eStart", "ePit", "eGarg", "eShaft", "eImps", "ePit", "END"]},
       {n:"THE BELFRY", kind:"belfry", parts:["fStart", "fSpike", "fLevel", "fBells", "fSpike", "ARO"], boss:"clock"}]},
+    {n:"THE GARDENS", secs:[
+      {n:"THE CONSERVATORY", kind:"glass", parts:["nStart", "nVine", "nPond", "nBench", "nThorn", "nPanes", "nVine2", "END"]},
+      {n:"THE CRYPT", kind:"crypt", parts:["xStart", "xDown", "xBones", "xNiche", "xSpike", "xCoffin", "ARG"], boss:"warden"}]},
+    {n:"THE ROOFS", secs:[
+      {n:"THE LEADS", kind:"roof", parts:["rStart", "rChim", "rGap", "rRidge", "rGarg", "rWind", "rGap", "END"]},
+      {n:"THE OBSERVATORY", kind:"observ", parts:["oStart", "oStair", "oBalc", "oDown", "oPlat", "oImps", "ARG"], boss:"orrery"}]},
     {n:"THE KEEP", secs:[
       {n:"THE GALLERY", kind:"gallery", parts:["kStart", "kHang", "kMine", "kBreak", "kUp", "kBalc", "hDown", "END"]},
       {n:"THE CHAPEL", kind:"chapel", parts:["lStart", "lWisp", "lSpike", "lGarg", "lBells", "lWisp", "ARG"], boss:"judge"}]}];
-  const BOSSN={moth:"THE GIANT MOTH", hound:"OLD HOUND", clock:"THE GRANDFATHER CLOCK", judge:"JUDGE VAN HORNE"};
+  const BOSSN={moth:"THE GIANT MOTH", hound:"OLD HOUND", clock:"THE GRANDFATHER CLOCK", warden:"THE CRYPT WARDEN", orrery:"THE ORRERY", judge:"JUDGE VAN HORNE"};
 
   // a part: its tiles, its stairs, its platforms, what is in it
-  const CANDS="ikhoswu2bv$e", FOES="BCJKAR";
+  const CANDS="ikhoswu2bv$e", FOES="BCJKARVX";
   function build(si, sec){
     const Sc=STAGES[si].secs[sec], parts=Sc.parts.map(n=>[n, PC[n]]);
     const cols=parts.reduce((a, p)=>a+p[1][0].length, 0), g=new Uint8Array(cols*NR), brk={}, things=[], zones=[], plats=[], stairs=[];
@@ -169,7 +214,7 @@ const _HHL=(function(){
         else if(ch==="^") g[i]=3; else if(ch==="~") g[i]=4; else if(ch==="|") g[i]=5; else if(ch==="/") g[i]=7; else if(ch==="\\") g[i]=8;
         else if(ch==="G"){ g[i]=1; things.push({k:"G", x:x*TS, y:r*TS}); }
         else if(ch==="m") plats.push({c:x, r:r});
-        else if(ch==="Z" || ch==="Q" || ch==="Y") zones.push({k:ch, x0:ox*TS, x1:(ox+w)*TS});
+        else if(ch==="Z" || ch==="Q" || ch==="Y" || ch==="L") zones.push({k:ch, x0:ox*TS, x1:(ox+w)*TS});
         else if(CANDS.includes(ch)) things.push({k:"cand", it:ch, x:x*TS+8, y:r*TS});
         else if(FOES.includes(ch)) things.push({k:ch, x:x*TS+8, y:(r+1)*TS}); }
       ox+=w; }
@@ -196,7 +241,12 @@ const _HHL=(function(){
     tower:  {blk:"#5a4a3a", blkL:"#7a6a52", blkD:"#3a2e22", mort:"#2a2018", top:"#6a5a40", topL:"#8a7a58", pil:"#1e1610", water:"#1a2a3a", waterL:"#4a6a8a", cand:"torch"},
     belfry: {blk:"#6a6a72", blkL:"#8a8a94", blkD:"#44444c", mort:"#30303a", top:"#5a5a62", topL:"#7a7a84", pil:"#202028", water:"#1a2a3a", waterL:"#4a6a8a", cand:"cand"},
     gallery:{blk:"#4a3a5a", blkL:"#6a5a7a", blkD:"#2e2438", mort:"#1e1828", top:"#6a2a3a", topL:"#8a4a52", pil:"#1a1222", water:"#1a2a3a", waterL:"#4a6a8a", cand:"cand"},
-    chapel: {blk:"#5a5a6a", blkL:"#7a7a8a", blkD:"#383844", mort:"#26262e", top:"#4a3a6a", topL:"#6a5a8a", pil:"#16121e", water:"#1a2a3a", waterL:"#4a6a8a", cand:"cand"}};
+    chapel: {blk:"#5a5a6a", blkL:"#7a7a8a", blkD:"#383844", mort:"#26262e", top:"#4a3a6a", topL:"#6a5a8a", pil:"#16121e", water:"#1a2a3a", waterL:"#4a6a8a", cand:"cand"},
+    glass:  {blk:"#5a6658", blkL:"#7a8a76", blkD:"#38443a", mort:"#26302a", top:"#3a6a32", topL:"#5a9a44", pil:"#16201a", water:"#1a3a3a", waterL:"#5a9a8a", cand:"lamp", grass:true},
+    crypt:  {blk:"#5e564a", blkL:"#7e766a", blkD:"#3c362e", mort:"#28241e", top:"#4a443a", topL:"#6a6456", pil:"#1a1612", water:"#1a2a2a", waterL:"#4a7a6a", cand:"torch"},
+    roof:   {blk:"#4a4e5c", blkL:"#6a6e7e", blkD:"#30333e", mort:"#22242c", top:"#5a6070", topL:"#8a90a0", pil:"#1a1c24", water:"#1a2a3a", waterL:"#4a6a8a", cand:"lamp"},
+    observ: {blk:"#4e4a62", blkL:"#6e6a84", blkD:"#322e42", mort:"#22202e", top:"#7a5e2a", topL:"#a8822a", pil:"#16141e", water:"#1a2a3a", waterL:"#4a6a8a", cand:"cand"}};
+  PAL.grounds.grass=true;
   function tile(x, P, k, px, py, up, c, r){
     if(k===1 || k===2){ x.fillStyle=P.blk; x.fillRect(px, py, TS, TS);
       // two courses of stone a block, the joints staggered
@@ -220,8 +270,14 @@ const _HHL=(function(){
   function paintStage(S){
     const [c, x]=mk(S.cols*TS, NR*TS); S.can=c; S.cx=x;
     for(let r=0;r<NR;r++) for(let col=0;col<S.cols;col++){ const k=S.g[r*S.cols+col]; if(k) tile(x, S.P, k, col*TS, r*TS, r>0 ? S.g[(r-1)*S.cols+col] : 1, col, r); }
+    // the shade in the open under a block and beside one, and tufts on a grassy top: in the air over the backdrop
+    const sh=x.createLinearGradient(0, 0, 0, 7); sh.addColorStop(0, "rgba(0,0,0,0.42)"); sh.addColorStop(1, "rgba(0,0,0,0)");
+    for(let r=1;r<NR;r++) for(let col=0;col<S.cols;col++){ const k=S.g[r*S.cols+col], up=S.g[(r-1)*S.cols+col]; if(k!==0 && k!==5) continue;
+      if(up===1 || up===2){ x.save(); x.translate(col*TS, r*TS); x.fillStyle=sh; x.fillRect(0, 0, TS, 7); x.restore(); }
+      x.fillStyle="rgba(0,0,0,0.18)"; if(col>0 && solid(S.g[r*S.cols+col-1])) x.fillRect(col*TS, r*TS, 3, TS); if(col<S.cols-1 && solid(S.g[r*S.cols+col+1])) x.fillRect(col*TS+TS-3, r*TS, 3, TS); }
+    if(S.P.grass) for(let r=1;r<NR;r++) for(let col=0;col<S.cols;col++){ const k=S.g[r*S.cols+col], up=S.g[(r-1)*S.cols+col]; if(k!==1 || up!==0) continue;
+      for(let q=0;q<5;q++){ const tx=col*TS+((col*7+q*5+r*3)%15), th=1+((col*3+q*7)%3); x.fillStyle=(q+col)%2 ? S.P.topL : S.P.top; x.fillRect(tx, r*TS-th, 1, th); } }
   }
-  // the backdrops: two layers a kind of place, seamless across the width, made the first time each is wanted
   const BDC={};
   function gear(x, cx, cy, R, n, col, hole){
     x.fillStyle=col; x.beginPath();
@@ -229,74 +285,304 @@ const _HHL=(function(){
       x.lineTo(cx+Math.cos(a0)*rr, cy+Math.sin(a0)*rr); x.lineTo(cx+Math.cos(a1)*rr, cy+Math.sin(a1)*rr); }
     x.fill(); x.fillStyle=hole; x.beginPath(); x.arc(cx, cy, R*0.25, 0, 7); x.fill();
     for(let k=0;k<4;k++){ const a=k*Math.PI/2+0.4; x.beginPath(); x.arc(cx+Math.cos(a)*R*0.55, cy+Math.sin(a)*R*0.55, R*0.14, 0, 7); x.fill(); } }
+  /* The backdrops: three layers a kind of place (far, middle, near), each seamless across the width, made the first time
+     it is wanted. Whatever stands in them stands on something: a house on its hill is drawn with its foot sunk below the
+     hill's line and the hill drawn over it, flat under the house; trees stand on the line of the ground they grow from;
+     what stands in a room stands below the floor's top, which hides its foot. */
   function bdFor(kind){
     if(BDC[kind]) return BDC[kind];
-    const H=NR*TS, [a, ax]=mk(W, H), [b, bx]=mk(W, H), R=rng(kind.length*977+kind.charCodeAt(0));
-    const grad=(c0, c1)=>{ const gr=ax.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, c0); gr.addColorStop(1, c1); ax.fillStyle=gr; ax.fillRect(0, 0, W, H); };
-    const stars=(n)=>{ for(let k=0;k<n;k++){ ax.fillStyle=R()<0.3 ? "#d8d0e8" : "#8a84a8"; ax.fillRect((R()*W)|0, (R()*H*0.6)|0, 1, 1); } };
+    const H=NR*TS, [a, ax]=mk(W, H), [m, mx]=mk(W, H), [b, bx]=mk(W, H); let R=rng(kind.length*977+kind.charCodeAt(0)*13+kind.charCodeAt(1));
+    const FLY=FL*TS+3;                                                         // (a little below the floor's top: a foot there is hidden)
+    const sky=(c, st)=>{ const gr=c.createLinearGradient(0, 0, 0, H); st.forEach((s, k)=>gr.addColorStop(k/(st.length-1), s)); c.fillStyle=gr; c.fillRect(0, 0, W, H); };
+    const stars=(c, n, ymax)=>{ for(let k=0;k<n;k++){ const sx=(R()*W)|0, sy=(R()*ymax)|0, br=R(); c.fillStyle=br<0.15 ? "#f0e8ff" : br<0.5 ? "#a8a0c8" : "#6a6488"; c.fillRect(sx, sy, 1, 1);
+      if(br<0.05){ c.fillStyle="rgba(240,232,255,0.35)"; c.fillRect(sx-1, sy, 3, 1); c.fillRect(sx, sy-1, 1, 3); } } };
+    const glow=(c, gx, gy, r, rgb, al)=>{ const g=c.createRadialGradient(gx, gy, 0, gx, gy, r); g.addColorStop(0, "rgba("+rgb+","+al+")"); g.addColorStop(1, "rgba("+rgb+",0)"); c.fillStyle=g; c.fillRect(gx-r, gy-r, r*2, r*2); };
+    const moon=(c, x0, y0, r)=>{ glow(c, x0, y0, r*4.5, "230,220,190", 0.3); c.fillStyle="#e0d8b8"; c.beginPath(); c.arc(x0, y0, r, 0, 7); c.fill();
+      c.fillStyle="rgba(150,140,110,0.45)"; for(const [dx, dy, rr] of [[-5, -4, 4], [6, 5, 3], [-2, 7, 2.5], [5, -6, 2]]){ c.beginPath(); c.arc(x0+dx*r/17, y0+dy*r/17, rr*r/17, 0, 7); c.fill(); } };
+    // a line of ground that meets itself across the width: whole waves on a base line
+    const prof=(base, amps)=>{ const ph=amps.map(()=>R()*6.283); return (x)=>base+amps.reduce((s, A, k)=>s+A*Math.sin(x/W*Math.PI*2*(k+1)+ph[k]), 0); };
+    const fillProf=(c, f, col)=>{ c.fillStyle=col; c.beginPath(); c.moveTo(-2, H); for(let i=-2;i<=W+2;i+=2) c.lineTo(i, f(i)); c.lineTo(W+2, H); c.fill(); };
+    // drawn again a width over wherever it crosses an edge, each copy from the same draw of chances so the halves match
+    const wrap=(x0, w, fn)=>{ const sd=(R()*4294967296)>>>0, keep=R, go=(xx)=>{ R=rng(sd); fn(xx); }; go(x0); if(x0-w<0) go(x0+W); if(x0+w>W) go(x0-W); R=keep; };
+    const band=(c, y0, y1, rgb, al)=>{ const g=c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, "rgba("+rgb+",0)"); g.addColorStop(0.5, "rgba("+rgb+","+al+")"); g.addColorStop(1, "rgba("+rgb+",0)"); c.fillStyle=g; c.fillRect(0, y0, W, y1-y0); };
+    const pine=(c, x0, y0, h, col)=>{ c.fillStyle=col; c.fillRect(x0-1, y0-h*0.25, 2, h*0.25+4);
+      for(let k=0;k<4;k++){ const top=y0-h+k*h*0.2, bot=y0-h*0.15-(3-k)*h*0.18, ww=h*(0.12+k*0.07); c.beginPath(); c.moveTo(x0, top); c.lineTo(x0+ww, bot); c.lineTo(x0-ww, bot); c.fill(); } };
+    const oak=(c, x0, y0, h, col)=>{ c.fillStyle=col; c.fillRect(x0-1.5, y0-h*0.5, 3, h*0.5+4);
+      for(let k=0;k<8;k++){ const an=k/8*Math.PI*2; c.beginPath(); c.arc(x0+Math.cos(an)*h*0.2, y0-h*0.66+Math.sin(an)*h*0.15, h*0.17*(0.75+R()*0.5), 0, 7); c.fill(); } };
+    const bare=(c, x0, y0, len, col, w0)=>{ c.strokeStyle=col; c.lineCap="round";
+      const br=(x1, y1, an, L, d)=>{ if(d>5 || L<3) return; const x2=x1+Math.sin(an)*L, y2=y1-Math.cos(an)*L; c.lineWidth=Math.max(1, w0-d*1.2); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+        br(x2, y2, an-0.45-R()*0.35, L*0.72, d+1); br(x2, y2, an+0.35+R()*0.35, L*0.68, d+1); if(R()<0.3) br(x2, y2, an+(R()-0.5)*0.3, L*0.6, d+2); };
+      c.lineWidth=w0; c.beginPath(); c.moveTo(x0, y0+4); c.lineTo(x0, y0-len*0.5); c.stroke(); br(x0, y0-len*0.5, (R()-0.5)*0.3, len*0.5, 0); };
     const arch=(c, x0, y0, w, h, col)=>{ c.fillStyle=col; c.beginPath(); c.moveTo(x0, y0+h); c.lineTo(x0, y0+w/2); c.arc(x0+w/2, y0+w/2, w/2, Math.PI, 0); c.lineTo(x0+w, y0+h); c.fill(); };
-    if(kind==="grounds"){ grad("#0c0a20", "#3a2a4e"); stars(70);
-      ax.fillStyle="#d8d0b0"; ax.beginPath(); ax.arc(262, 46, 17, 0, 7); ax.fill(); ax.fillStyle="#c0b898"; ax.beginPath(); ax.arc(256, 42, 4, 0, 7); ax.arc(268, 52, 3, 0, 7); ax.fill();
-      ax.fillStyle="#1a1628"; ax.beginPath(); ax.moveTo(0, H); for(let i=0;i<=W;i+=6) ax.lineTo(i, 150+Math.sin(i/W*Math.PI*2)*16+Math.sin(i/W*Math.PI*6)*5); ax.lineTo(W, H); ax.fill();
-      // the house on its hill, far off, a few windows lit
-      ax.fillStyle="#120e1c"; ax.fillRect(70, 98, 80, 50); ax.fillRect(64, 74, 14, 74); ax.fillRect(132, 84, 12, 64); ax.fillRect(98, 82, 22, 20);
-      for(const [tx, ty, tw] of [[64, 74, 14], [132, 84, 12], [98, 82, 22]]){ ax.beginPath(); ax.moveTo(tx-2, ty); ax.lineTo(tx+tw/2, ty-14); ax.lineTo(tx+tw+2, ty); ax.fill(); }
-      ax.fillStyle="#d8a040"; for(const [wx, wy] of [[68, 86], [80, 112], [104, 110], [120, 124], [136, 96], [92, 128]]) ax.fillRect(wx, wy, 3, 4);
-      bx.fillStyle="#0e0c16"; for(let k=0;k<3;k++){ const tx=30+k*110+R()*30; bx.fillRect(tx, 110, 5, 130);
-        const br=(x0, y0, ang, len, d)=>{ if(d>4 || len<4) return; const x1=x0+Math.sin(ang)*len, y1=y0-Math.cos(ang)*len; bx.strokeStyle="#0e0c16"; bx.lineWidth=Math.max(1, 4-d); bx.beginPath(); bx.moveTo(x0, y0); bx.lineTo(x1, y1); bx.stroke();
-          br(x1, y1, ang-0.5-R()*0.3, len*0.7, d+1); br(x1, y1, ang+0.4+R()*0.3, len*0.66, d+1); };
-        br(tx+2, 112, -0.1, 30, 0); }
-      bx.fillStyle="#18141e"; bx.fillRect(0, 186, W, 3); bx.fillRect(0, 200, W, 2);
-      for(let i=2;i<W;i+=7){ bx.fillRect(i, 180, 2, 30); bx.beginPath(); bx.moveTo(i-1, 181); bx.lineTo(i+1, 175); bx.lineTo(i+3, 181); bx.fill(); } }
-    else if(kind==="hall"){ grad("#2a1014", "#140608");
-      for(const wx of [30, 142, 254]){ arch(ax, wx, 30, 52, 120, "#3a1a1e"); arch(ax, wx+5, 35, 42, 112, "#22304e");
-        ax.fillStyle="rgba(140,160,210,0.16)"; ax.beginPath(); ax.moveTo(wx+10, 60); ax.lineTo(wx+38, 60); ax.lineTo(wx+70, 220); ax.lineTo(wx+30, 220); ax.fill();
-        ax.fillStyle="#3a1a1e"; ax.fillRect(wx+25, 35, 2, 112); ax.fillRect(wx+5, 92, 42, 2); }
-      for(const px of [104, 216, 328]){ bx.fillStyle="#1e0c10"; bx.fillRect(px-9, 0, 18, H); bx.fillStyle="#2a1418"; bx.fillRect(px-11, 20, 22, 6); bx.fillRect(px-11, 200, 22, 8);
-        bx.fillStyle="#5a1218"; bx.beginPath(); bx.moveTo(px+9, 10); bx.quadraticCurveTo(px+30, 80, px+14, 180); bx.lineTo(px+9, 180); bx.fill();
-        bx.beginPath(); bx.moveTo(px-9, 10); bx.quadraticCurveTo(px-30, 80, px-14, 180); bx.lineTo(px-9, 180); bx.fill(); } }
-    else if(kind==="cellar"){ grad("#24140c", "#140a06");
-      for(let y=0;y<H;y+=8) for(let x=(y/8)%2 ? 0 : 8;x<W;x+=16){ ax.fillStyle=R()<0.5 ? "#2c180e" : "#20120a"; ax.fillRect(x, y, 15, 7); }
-      for(const wx of [20, 132, 244]) arch(ax, wx, 70, 72, 170, "#0e0604");
-      for(let k=0;k<6;k++){ const bxp=8+k*56; for(let j=0;j<2;j++){ const cy=196-j*26;
-        bx.fillStyle="#3a2414"; bx.beginPath(); bx.ellipse(bxp+20, cy, 22, 13, 0, 0, 7); bx.fill(); bx.fillStyle="#2a1a0e"; bx.beginPath(); bx.ellipse(bxp+20, cy, 9, 12, 0, 0, 7); bx.fill();
-        bx.fillStyle="#1a120a"; bx.fillRect(bxp+4, cy-12, 2, 24); bx.fillRect(bxp+34, cy-12, 2, 24); } } }
-    else if(kind==="cistern"){ grad("#0a1e22", "#061012");
-      for(const wx of [0, 112, 224]){ ax.fillStyle="#0e2a2c"; ax.fillRect(wx, 0, 16, H); arch(ax, wx+16, 40, 96, 200, "#081618"); ax.fillStyle="#123234"; ax.fillRect(wx, 30, 112, 6); }
-      for(let k=0;k<5;k++){ const px=30+k*66; bx.strokeStyle="#0a1618"; bx.lineWidth=3; bx.beginPath(); bx.moveTo(px, 0); bx.lineTo(px, 40+R()*60); bx.stroke(); }
-      bx.fillStyle="#0c1a1c"; bx.fillRect(0, 22, W, 5); for(let k=0;k<W;k+=40) bx.fillRect(k, 22, 4, 12); }
-    else if(kind==="tower"){ grad("#1e1430", "#6a3a3a");
-      gear(ax, 70, 90, 56, 14, "#140e16", "#2a1c28"); gear(ax, 190, 170, 44, 11, "#140e16", "#2a1c28"); gear(ax, 290, 60, 38, 10, "#140e16", "#2a1c28");
-      bx.strokeStyle="#1e1610"; bx.lineWidth=6; bx.beginPath(); bx.moveTo(0, 30); bx.lineTo(W, 120); bx.moveTo(W*0.4, 0); bx.lineTo(W*0.4, H); bx.stroke();
-      gear(bx, 140, 70, 18, 8, "#2a2018", "#3a2a1e"); gear(bx, 300, 160, 14, 7, "#2a2018", "#3a2a1e");
-      bx.strokeStyle="#2a2420"; bx.lineWidth=2; for(const cx of [40, 250]){ bx.beginPath(); bx.moveTo(cx, 0); bx.lineTo(cx, 150); bx.stroke(); } }
-    else if(kind==="belfry"){ grad("#0a1022", "#2a2a4a"); stars(40);
-      ax.fillStyle="#22223a"; for(let k=0;k<5;k++){ ax.beginPath(); ax.ellipse(R()*W, 30+R()*60, 40+R()*30, 8+R()*6, 0, 0, 7); ax.fill(); }
-      for(const [cx, cy, s] of [[80, 60, 1], [250, 80, 0.8]]){ ax.fillStyle="#16141e"; ax.fillRect(cx-2, 0, 4, cy-20*s);
-        ax.beginPath(); ax.moveTo(cx-10*s, cy-20*s); ax.quadraticCurveTo(cx-14*s, cy+10*s, cx-30*s, cy+28*s); ax.lineTo(cx+30*s, cy+28*s); ax.quadraticCurveTo(cx+14*s, cy+10*s, cx+10*s, cy-20*s); ax.fill(); }
-      bx.fillStyle="#14121a"; bx.fillRect(0, 10, W, 8); for(let k=0;k<W;k+=84){ bx.beginPath(); bx.moveTo(k, 18); bx.lineTo(k+42, 60); bx.lineTo(k+84, 18); bx.lineTo(k+76, 18); bx.lineTo(k+42, 50); bx.lineTo(k+8, 18); bx.fill(); } }
-    else if(kind==="gallery"){ grad("#1e1828", "#120e18");
-      ax.fillStyle="#2a2034"; ax.fillRect(0, 150, W, 90); ax.fillStyle="#3a2e46"; ax.fillRect(0, 150, W, 3);
-      for(const [fx, fy, fw, fh] of [[24, 40, 50, 66], [130, 30, 70, 86], [256, 46, 50, 60]]){ ax.fillStyle="#8a6a2a"; ax.fillRect(fx-4, fy-4, fw+8, fh+8); ax.fillStyle="#5a4218"; ax.fillRect(fx-2, fy-2, fw+4, fh+4);
-        ax.fillStyle="#241a16"; ax.fillRect(fx, fy, fw, fh); ax.fillStyle="#4a3a30"; ax.beginPath(); ax.ellipse(fx+fw/2, fy+fh*0.38, fw*0.18, fh*0.17, 0, 0, 7); ax.fill();
-        ax.fillStyle="#1a1414"; ax.fillRect(fx+fw*0.25, fy+fh*0.58, fw*0.5, fh*0.42); ax.fillStyle="#6a5a4a"; ax.fillRect(fx+fw/2-3, fy+fh*0.36, 1, 1); ax.fillRect(fx+fw/2+2, fy+fh*0.36, 1, 1); }
-      for(const px of [100, 230]){ bx.fillStyle="#2a1438"; bx.beginPath(); bx.moveTo(px-12, 0); bx.quadraticCurveTo(px-4, 90, px-14, 200); bx.lineTo(px+14, 200); bx.quadraticCurveTo(px+4, 90, px+12, 0); bx.fill();
-        bx.fillStyle="#1a0e24"; bx.fillRect(px-1, 0, 2, 200); }
-      for(const px of [40, 300]){ bx.fillStyle="#3a3646"; bx.fillRect(px-7, 168, 14, 40); bx.fillRect(px-10, 166, 20, 4); bx.beginPath(); bx.arc(px, 156, 8, 0, 7); bx.fill(); bx.fillRect(px-9, 160, 18, 6); } }
-    else { // the chapel: glass in the windows, red, blue and gold
-      grad("#141022", "#0a0812");
-      const PANE=["#7a1a2a", "#1a3a7a", "#a8822a", "#2a6a3a", "#5a2a6a"];
-      for(const wx of [40, 148, 256]){ arch(ax, wx-4, 26, 48, 134, "#0a0810");
-        for(let y=36;y<156;y+=10) for(let x=wx;x<wx+40;x+=10){ if(y<46 && (x<wx+10 || x>=wx+30)) continue; ax.fillStyle=PANE[((x*7+y*3)/10|0)%5]; ax.fillRect(x+1, y+1, 8, 8); }
-        ax.fillStyle="rgba(200,160,120,0.06)"; ax.beginPath(); ax.moveTo(wx, 80); ax.lineTo(wx+40, 80); ax.lineTo(wx+60, 240); ax.lineTo(wx-20, 240); ax.fill(); }
-      for(const px of [112, 224]){ bx.fillStyle="#100c18"; bx.fillRect(px-8, 0, 16, H); bx.fillRect(px-11, 0, 22, 10); }
-      bx.fillStyle="#0c0a12"; for(let k=0;k<W;k+=42){ bx.fillRect(k+4, 186, 30, 4); bx.fillRect(k+6, 172, 3, 30); bx.fillRect(k+30, 178, 3, 24); } }
-    return (BDC[kind]=[a, b]); }
+    const gothic=(c, x0, y0, w, h, col)=>{ c.fillStyle=col; c.beginPath(); c.moveTo(x0, y0+h); c.lineTo(x0, y0+w*0.7); c.quadraticCurveTo(x0, y0+w*0.1, x0+w/2, y0); c.quadraticCurveTo(x0+w, y0+w*0.1, x0+w, y0+w*0.7); c.lineTo(x0+w, y0+h); c.fill(); };
+    const courses=(c, y0, y1, base, hi, lo, ch, cw)=>{ c.fillStyle=base; c.fillRect(0, y0, W, y1-y0);
+      for(let y=y0, r=0;y<y1;y+=ch, r++) for(let x=r%2 ? -cw/2 : 0;x<W;x+=cw){ c.fillStyle=R()<0.5 ? hi : lo; c.fillRect(x+1, y+1, cw-2, ch-2); } };
+    // a house of the hill's: a long block, towers at each end, a steep roof and gables, chimneys, windows (some lit); its foot
+    // at `base` and sunk a way below it, so whatever ground is drawn over it there is what it stands on
+    const house=(c, cx, base, s, body, lit, dark)=>{ const P=(pts)=>{ c.beginPath(); pts.forEach(([px, py], k)=>k ? c.lineTo(cx+px*s, base-py*s) : c.moveTo(cx+px*s, base-py*s)); c.fill(); };
+      const rc=(x0, y0, w, h)=>c.fillRect(cx+x0*s, base-y0*s, w*s, h*s);
+      c.fillStyle=body; rc(-36, 30, 72, 40); P([[-39, 30], [-30, 44], [30, 44], [39, 30]]); P([[-10, 43], [0, 56], [10, 43]]);
+      rc(-50, 54, 12, 64); P([[-52, 54], [-44, 72], [-36, 54]]); rc(38, 46, 11, 56); P([[36, 46], [43.5, 62], [51, 46]]);
+      rc(-25, 52, 4, 10); rc(19, 52, 4, 10); rc(-1, 62, 2, 7);
+      for(const [wx, wy] of [[-47, 44], [-47, 34], [-47, 22], [41, 36], [41, 24]]){ c.fillStyle=R()<0.55 ? lit : dark; rc(wx, wy, 3, 5); }
+      for(let wx=-32;wx<=30;wx+=7) for(const wy of [24, 12]){ c.fillStyle=R()<0.4 ? lit : dark; rc(wx, wy, 3, 5); }
+      c.fillStyle=lit; rc(-3, 8, 6, 8); c.fillStyle=body; rc(-0.5, 8, 1, 8);
+      for(let wx=-32;wx<=30;wx+=7) for(const wy of [24, 12]) if(R()<0.25) glow(c, cx+(wx+1.5)*s, base-(wy-2.5)*s, 6*s, "230,170,80", 0.25); };
 
-  /* TESSA: drawn limb by limb as each pose is first wanted, and kept, with its mirror. A pose is what she is doing (stand,
-     walk and its four frames, crouch, jump, hurt, a step up or down a stair, dead) and, swinging, the swing's three
-     moments over each of five stances (standing, crouched, in the air, a step up, a step down). She faces right; her
-     feet are at (13, 31) of a 32 by 32 picture; the hand that holds the whip is kept for each pose. */
+    if(kind==="grounds"){
+      sky(ax, ["#0a0820", "#1e1638", "#4a2e52", "#7a4a4a"]); stars(ax, 90, 120); moon(ax, 270, 44, 15);
+      for(let k=0;k<5;k++){ const cy=30+R()*60, cx0=R()*W, w=60+R()*70; wrap(cx0, w, (xx)=>{ ax.fillStyle="rgba(60,48,90,0.55)"; ax.beginPath(); ax.ellipse(xx, cy, w/2, 5+R()*4, 0, 0, 7); ax.fill();
+        ax.fillStyle="rgba(200,180,170,0.10)"; ax.beginPath(); ax.ellipse(xx, cy-3, w/2-6, 2, 0, 0, 7); ax.fill(); }); }
+      const far=prof(150, [6, 4, 2]); fillProf(ax, far, "#2e2440"); for(let k=0;k<46;k++){ const tx=R()*W; wrap(tx, 4, (xx)=>pine(ax, xx, far(tx)+1, 6+R()*5, "#262036")); }
+      band(ax, 140, 175, "120,100,140", 0.22);
+      // the house, flat under it: the hill comes up to its foot and no further
+      const cx=104, py=128, f1=prof(150, [10, 5, 3]), hill=(x)=>{ const d=Math.abs(((x-cx)%W+W*1.5)%W-W/2), w=Math.min(1, Math.max(0, (d-58)/46)), u=w*w*(3-2*w); return py*(1-u)+f1(x)*u; };
+      house(ax, cx, py, 1, "#140e1e", "#e0a848", "#2a2238"); glow(ax, cx, py-30, 70, "220,150,70", 0.08);
+      fillProf(ax, hill, "#1c1628"); ax.fillStyle="#2a2234"; for(let i=0;i<W;i+=2) ax.fillRect(i, hill(i), 2, 1);
+      // the lane up to the door, the trees along the hill
+      ax.strokeStyle="#3a3044"; ax.lineWidth=2; ax.beginPath(); ax.moveTo(cx, py+1); ax.quadraticCurveTo(cx+30, py+16, cx+8, py+36); ax.quadraticCurveTo(cx-20, py+56, cx+20, H); ax.stroke();
+      for(let k=0;k<24;k++){ const tx=R()*W; if(Math.abs(((tx-cx)%W+W*1.5)%W-W/2)<62) continue; wrap(tx, 10, (xx)=>(R()<0.5 ? pine : oak)(ax, xx, hill(tx)+1, 12+R()*10, "#120c1a")); }
+      // the middle: a nearer slope, dark trees on it, the mist over its foot
+      band(mx, 150, 196, "110,96,130", 0.35);
+      const f2=prof(188, [7, 4, 2]); fillProf(mx, f2, "#100c16");
+      for(let k=0;k<20;k++){ const tx=R()*W; wrap(tx, 16, (xx)=>(R()<0.4 ? oak : pine)(mx, xx, f2(tx)+2, 26+R()*24, "#0c0812")); }
+      for(let k=0;k<5;k++){ const tx=R()*W; wrap(tx, 20, (xx)=>bare(mx, xx, f2(tx)+2, 34+R()*16, "#0c0812", 3)); }
+      // the near: a dead tree or two, the graves, the iron fence; their feet behind the floor
+      for(let k=0;k<3;k++){ const tx=30+k*110+R()*30; wrap(tx, 70, (xx)=>bare(bx, xx, FLY+6, 120+R()*30, "#0a0810", 5)); }
+      for(let k=0;k<7;k++){ const gx=R()*W, gh=12+R()*10, gw=8+R()*5; wrap(gx, 10, (xx)=>{ bx.fillStyle="#1e1a24"; if(R()<0.4){ bx.fillRect(xx-1.5, FLY-gh-4, 3, gh+8); bx.fillRect(xx-5, FLY-gh+2, 10, 3); }
+        else { bx.beginPath(); bx.moveTo(xx-gw/2, FLY+4); bx.lineTo(xx-gw/2, FLY-gh+gw/2); bx.arc(xx, FLY-gh+gw/2, gw/2, Math.PI, 0); bx.lineTo(xx+gw/2, FLY+4); bx.fill(); bx.fillStyle="#2c2834"; bx.fillRect(xx-gw/2+1, FLY-gh+gw/2, 1, gh-gw/2); } }); }
+      bx.fillStyle="#14101a"; bx.fillRect(0, 186, W, 3); bx.fillRect(0, 200, W, 2);
+      for(let i=2;i<W;i+=7){ bx.fillRect(i, 180, 2, 32); bx.beginPath(); bx.moveTo(i-1, 181); bx.lineTo(i+1, 175); bx.lineTo(i+3, 181); bx.fill(); } }
+
+    else if(kind==="hall"){
+      // the far wall: dressed stone, lit from the windows, three tall windows onto the night and the hills
+      courses(ax, 0, H, "#2a1416", "#34191b", "#2e1618", 12, 26); band(ax, 0, 60, "10,4,6", 0.6);
+      for(const wx of [26, 138, 250]){ gothic(ax, wx-6, 18, 60, 150, "#1e0c0e");
+        ax.save(); gothic(ax, wx, 24, 48, 138, "#000"); ax.globalCompositeOperation="source-atop";
+        const g=ax.createLinearGradient(0, 24, 0, 162); g.addColorStop(0, "#141a36"); g.addColorStop(1, "#3a3050"); ax.fillStyle=g; ax.fillRect(wx, 24, 48, 140);
+        for(let k=0;k<14;k++){ ax.fillStyle="#b8b0d0"; ax.fillRect(wx+R()*48, 26+R()*60, 1, 1); }
+        ax.fillStyle="#1a1428"; ax.beginPath(); ax.moveTo(wx, 162); for(let i=0;i<=48;i+=4) ax.lineTo(wx+i, 132+Math.sin((wx+i)*0.05)*8); ax.lineTo(wx+48, 162); ax.fill();
+        ax.restore(); ax.fillStyle="#1e0c0e"; ax.fillRect(wx+23, 24, 2, 140); for(let y=60;y<160;y+=34) ax.fillRect(wx, y, 48, 2);
+        ax.fillStyle="#4a2a26"; ax.fillRect(wx-8, 166, 64, 6);
+        ax.fillStyle="rgba(150,160,220,0.10)"; ax.beginPath(); ax.moveTo(wx+4, 70); ax.lineTo(wx+44, 70); ax.lineTo(wx+86, H); ax.lineTo(wx+34, H); ax.fill(); }
+      ax.fillStyle="#24100e"; ax.fillRect(0, 176, W, H-176); ax.fillStyle="#3a1e18"; ax.fillRect(0, 176, W, 3); for(let x=6;x<W;x+=28){ ax.fillStyle="#2c1612"; ax.fillRect(x, 184, 22, 22); ax.fillStyle="#1c0a08"; ax.fillRect(x+2, 186, 18, 18); }
+      // the middle: a colonnade, arch on arch, banners hung between
+      for(const px of [0, 112, 224]){ wrap(px, 12, (xx)=>{ mx.fillStyle="#3a2420"; mx.fillRect(xx-10, 34, 20, H); mx.fillStyle="#4a3028"; mx.fillRect(xx-8, 34, 4, H); mx.fillStyle="#26140e"; mx.fillRect(xx+5, 34, 5, H);
+        mx.fillStyle="#4e3228"; mx.fillRect(xx-13, 30, 26, 8); mx.fillRect(xx-13, FLY-8, 26, 12); }); }
+      mx.fillStyle="#3a2420"; for(let px=0;px<W;px+=112){ mx.beginPath(); mx.moveTo(px+10, 34); mx.quadraticCurveTo(px+56, -6, px+102, 34); mx.lineTo(px+102, 24); mx.quadraticCurveTo(px+56, -18, px+10, 24); mx.fill(); }
+      mx.fillStyle="#2a1814"; mx.fillRect(0, 0, W, 8);
+      for(const bxp of [56, 168, 280]){ mx.fillStyle="#6a1418"; mx.beginPath(); mx.moveTo(bxp-12, 40); mx.lineTo(bxp+12, 40); mx.lineTo(bxp+12, 104); mx.lineTo(bxp, 96); mx.lineTo(bxp-12, 104); mx.fill();
+        mx.fillStyle="#8a2228"; mx.fillRect(bxp-12, 40, 3, 60); mx.fillStyle="#c8a040"; mx.fillRect(bxp-14, 38, 28, 3); mx.beginPath(); mx.arc(bxp, 64, 6, 0, 7); mx.fill(); mx.fillStyle="#6a1418"; mx.beginPath(); mx.arc(bxp, 64, 3, 0, 7); mx.fill(); }
+      // the near: the great pillars and their drapes, a chandelier from the dark
+      for(const px0 of [104, 216, 328]) wrap(px0, 32, (px)=>{ bx.fillStyle="#1e0c10"; bx.fillRect(px-9, 0, 18, H); bx.fillStyle="#2a1418"; bx.fillRect(px-11, 20, 22, 6); bx.fillRect(px-11, 200, 22, 8);
+        bx.fillStyle="#4a0e14"; bx.beginPath(); bx.moveTo(px+9, 10); bx.quadraticCurveTo(px+30, 80, px+14, 180); bx.lineTo(px+9, 180); bx.fill();
+        bx.beginPath(); bx.moveTo(px-9, 10); bx.quadraticCurveTo(px-30, 80, px-14, 180); bx.lineTo(px-9, 180); bx.fill(); });
+      bx.fillStyle="#1a1210"; bx.fillRect(159, 0, 2, 34); bx.fillRect(140, 34, 40, 3); bx.fillRect(146, 37, 28, 2);
+      for(const cxp of [142, 152, 168, 178]){ bx.fillStyle="#d8c8a0"; bx.fillRect(cxp, 28, 2, 6); glow(bx, cxp+1, 26, 12, "255,190,90", 0.35); bx.fillStyle="#ffd070"; bx.fillRect(cxp, 25, 2, 3); } }
+
+    else if(kind==="cellar"){
+      courses(ax, 0, H, "#1c0e08", "#2c180e", "#22120a", 8, 16);
+      for(const wx of [10, 122, 234]){ arch(ax, wx, 60, 92, 180, "#120804"); const g=ax.createLinearGradient(0, 90, 0, H); g.addColorStop(0, "rgba(0,0,0,0.9)"); g.addColorStop(1, "rgba(0,0,0,0.5)");
+        ax.fillStyle=g; arch(ax, wx+10, 74, 72, 166, "#0a0402"); ax.fillStyle="rgba(60,30,14,0.5)"; for(let y=96;y<H;y+=18) ax.fillRect(wx+14+(y-96)*0.05, y, 64-(y-96)*0.1, 1); glow(ax, wx+46, 150, 22, "200,110,40", 0.12); }
+      band(ax, 0, 40, "0,0,0", 0.7);
+      // the middle: racks of casks, bottles in their bins, a crate or two, all on the floor
+      for(let k=0;k<6;k++){ const bxp=8+k*56; mx.fillStyle="#1a100a"; mx.fillRect(bxp+2, 154, 40, 56); for(let j=0;j<2;j++){ const cy=196-j*26;
+        mx.fillStyle="#4a2c18"; mx.beginPath(); mx.ellipse(bxp+22, cy, 20, 12, 0, 0, 7); mx.fill(); mx.fillStyle="#5a3820"; mx.beginPath(); mx.ellipse(bxp+22, cy-3, 16, 6, 0, 0, 7); mx.fill();
+        mx.fillStyle="#2a1a0e"; mx.beginPath(); mx.ellipse(bxp+22, cy, 7, 10, 0, 0, 7); mx.fill(); mx.fillStyle="#1a120a"; mx.fillRect(bxp+8, cy-11, 2, 22); mx.fillRect(bxp+34, cy-11, 2, 22); } }
+      for(const rx of [28, 196]){ mx.fillStyle="#24140a"; mx.fillRect(rx, 96, 44, 50); for(let y=100;y<142;y+=8) for(let x=rx+3;x<rx+42;x+=6){ mx.fillStyle=R()<0.7 ? "#1a3a24" : "#3a1420"; mx.beginPath(); mx.arc(x+2, y+3, 2, 0, 7); mx.fill(); } }
+      // the near: chains and hooks down out of the dark, the cobwebs in the vault's corners, a pipe along the top
+      bx.fillStyle="#2a1e16"; bx.fillRect(0, 6, W, 5); bx.fillStyle="#3a2a1e"; bx.fillRect(0, 6, W, 1); for(let x=20;x<W;x+=60){ bx.fillStyle="#1e140c"; bx.fillRect(x, 4, 4, 9); }
+      for(const cxp of [60, 190, 300]){ const L=40+R()*60; for(let y=11;y<L;y+=4){ bx.fillStyle=(y/4)%2 ? "#3a3430" : "#2a2420"; bx.fillRect(cxp-1, y, 3, 3); } bx.strokeStyle="#3a3430"; bx.lineWidth=2; bx.beginPath(); bx.arc(cxp+3, L+4, 4, Math.PI, Math.PI*2.6); bx.stroke(); }
+      bx.strokeStyle="rgba(200,190,170,0.18)"; bx.lineWidth=1; for(const cx0 of [0, W]){ for(let k=0;k<6;k++){ bx.beginPath(); bx.moveTo(cx0, 12); bx.lineTo(cx0+(cx0 ? -1 : 1)*(40-k*4), 12+k*8); bx.stroke(); }
+        for(let k=1;k<5;k++){ bx.beginPath(); bx.arc(cx0, 12, k*9, cx0 ? Math.PI/2 : 0, cx0 ? Math.PI : Math.PI/2); bx.stroke(); } } }
+
+    else if(kind==="cistern"){
+      sky(ax, ["#04090a", "#0a1a1c", "#0c2224"]);
+      for(let k=-1;k<=6;k++){ const vx=k*W/6+28; ax.strokeStyle="#12282a"; ax.lineWidth=6; ax.beginPath(); ax.moveTo(vx-56, 0); ax.quadraticCurveTo(vx, 70, vx+56, 0); ax.stroke(); }
+      for(const wx of [0, 112, 224]){ ax.fillStyle="#0e2426"; ax.fillRect(wx, 30, 14, 180); arch(ax, wx+14, 50, 98, 160, "#061010"); for(let y=70;y<206;y+=12){ ax.fillStyle="rgba(30,60,60,0.25)"; ax.fillRect(wx+20, y, 86, 1); } }
+      ax.fillStyle="#0a1c1e"; ax.fillRect(0, 198, W, H-198); for(let y=200;y<H;y+=3){ ax.fillStyle="rgba(80,140,140,"+(0.05+0.05*((y/3)%2))+")"; ax.fillRect(0, y, W, 1); }
+      // the middle: thick pillars standing in the water, their reflections under them
+      for(const px of [40, 152, 264]){ wrap(px, 16, (xx)=>{ mx.fillStyle="#183032"; mx.fillRect(xx-13, 0, 26, 204); mx.fillStyle="#22403e"; mx.fillRect(xx-11, 0, 5, 204); mx.fillStyle="#0e1e20"; mx.fillRect(xx+8, 0, 5, 204);
+        mx.fillStyle="#1e3a38"; mx.fillRect(xx-15, 60, 30, 6); mx.fillStyle="#2e5a4a"; for(let y=150;y<204;y+=3) mx.fillRect(xx-13+R()*4, y, 2+R()*5, 2);
+        for(let y=206;y<H;y+=2){ mx.fillStyle="rgba(24,48,50,"+(0.6-(y-206)*0.016)+")"; mx.fillRect(xx-13+Math.sin(y*0.8)*2, y, 26, 1); } }); }
+      mx.fillStyle="rgba(90,160,150,0.35)"; for(let k=0;k<30;k++) mx.fillRect(R()*W, 206+R()*30, 4+R()*8, 1);
+      // the near: roots and chains down out of the vault
+      for(let k=0;k<5;k++){ const px=30+k*66; bx.strokeStyle="#0a1416"; bx.lineWidth=3; bx.beginPath(); bx.moveTo(px, 0); bx.bezierCurveTo(px+8, 30, px-6, 50, px+4, 50+R()*50); bx.stroke(); bx.lineWidth=1; bx.beginPath(); bx.moveTo(px+2, 20); bx.lineTo(px+12, 44); bx.stroke(); }
+      bx.fillStyle="#0c1a1c"; bx.fillRect(0, 22, W, 5); for(let k=0;k<W;k+=40) bx.fillRect(k, 22, 4, 12); }
+
+    else if(kind==="tower"){
+      sky(ax, ["#1a1228", "#2e1e30", "#4a2a2a"]); courses(ax, 150, H, "#20160e", "#2a1e14", "#241a10", 10, 22);
+      // the great dial from behind: glass lit by the moon, its numerals backward, the hands' arbor
+      const dx=168, dy=96; glow(ax, dx, dy, 110, "220,200,150", 0.18); ax.fillStyle="#2a2016"; ax.beginPath(); ax.arc(dx, dy, 74, 0, 7); ax.fill();
+      ax.fillStyle="#c8b88a"; ax.beginPath(); ax.arc(dx, dy, 68, 0, 7); ax.fill(); ax.fillStyle="rgba(250,240,200,0.5)"; ax.beginPath(); ax.arc(dx-14, dy-14, 40, 0, 7); ax.fill();
+      ax.strokeStyle="#2a2016"; ax.lineWidth=3; for(let k=0;k<12;k++){ const an=k/12*Math.PI*2; ax.beginPath(); ax.moveTo(dx+Math.cos(an)*20, dy+Math.sin(an)*20); ax.lineTo(dx+Math.cos(an)*68, dy+Math.sin(an)*68); ax.stroke(); }
+      ax.beginPath(); ax.arc(dx, dy, 44, 0, 7); ax.stroke(); ax.fillStyle="#2a2016"; for(let k=0;k<12;k++){ const an=k/12*Math.PI*2; ax.fillRect(dx-Math.cos(an)*56-3, dy+Math.sin(an)*56-4, 6, 8); }
+      ax.beginPath(); ax.arc(dx, dy, 8, 0, 7); ax.fill(); ax.fillRect(dx-2, dy-50, 4, 50); ax.fillRect(dx, dy-2, 36, 4);
+      ax.fillStyle="#140e0a"; ax.fillRect(0, 168, W, 4);
+      // the middle: the trains of wheels, their shafts, the weights on their chains
+      gear(mx, 60, 96, 52, 14, "#1a120c", "#2a1c14"); gear(mx, 150, 176, 42, 11, "#1e140e", "#2c2016"); gear(mx, 288, 70, 36, 10, "#1a120c", "#2a1c14"); gear(mx, 224, 150, 22, 8, "#22180e", "#30221a");
+      mx.fillStyle="#120c08"; mx.fillRect(0, 94, W, 4); mx.fillRect(148, 0, 4, 176);
+      for(const wx of [100, 250]){ mx.fillStyle="#2a2420"; for(let y=0;y<120;y+=4) mx.fillRect(wx, y, 2, 3); mx.fillStyle="#3a3028"; mx.fillRect(wx-6, 120, 14, 30); mx.fillStyle="#4a3e32"; mx.fillRect(wx-6, 120, 3, 30); }
+      // the near: the timbers of the tower, a rope, two small wheels on the beam
+      bx.strokeStyle="#1a120c"; bx.lineWidth=7; bx.beginPath(); bx.moveTo(-10, 124); bx.lineTo(W*0.5, 24); bx.lineTo(W+10, 124); bx.moveTo(W*0.38, 0); bx.lineTo(W*0.38, H); bx.stroke(); bx.lineWidth=5; bx.beginPath(); bx.moveTo(0, 12); bx.lineTo(W, 12); bx.stroke();
+      gear(bx, 140, 70, 18, 8, "#2a2018", "#3a2a1e"); gear(bx, 300, 160, 14, 7, "#2a2018", "#3a2a1e");
+      bx.strokeStyle="#3a3024"; bx.lineWidth=2; for(const cx0 of [40, 250]){ bx.beginPath(); bx.moveTo(cx0, 0); bx.lineTo(cx0, 150); bx.stroke(); } }
+
+    else if(kind==="belfry"){
+      sky(ax, ["#060a1a", "#121a36", "#2a2a4a", "#3a3048"]); stars(ax, 80, 120); moon(ax, 60, 50, 13);
+      for(let k=0;k<6;k++){ const cy=30+R()*70, cx0=R()*W, w=70+R()*60; wrap(cx0, w, (xx)=>{ ax.fillStyle="rgba(34,36,62,0.8)"; ax.beginPath(); ax.ellipse(xx, cy, w/2, 7+R()*5, 0, 0, 7); ax.fill(); ax.fillStyle="rgba(170,170,200,0.10)"; ax.beginPath(); ax.ellipse(xx, cy-4, w/2-8, 2, 0, 0, 7); ax.fill(); }); }
+      // far below: the valley, the village in it, its church
+      const v1=prof(196, [6, 3]); fillProf(ax, v1, "#1a1a2c"); band(ax, 180, 214, "90,90,130", 0.3); const v2=prof(212, [4, 3]); fillProf(ax, v2, "#121220");
+      for(let k=0;k<7;k++){ const vx=40+k*40+R()*20; wrap(vx, 8, (xx)=>{ ax.fillStyle="#0e0e1a"; ax.fillRect(xx-4, v2(vx)-6, 8, 8); ax.beginPath(); ax.moveTo(xx-5, v2(vx)-6); ax.lineTo(xx, v2(vx)-10); ax.lineTo(xx+5, v2(vx)-6); ax.fill(); ax.fillStyle="#e0a040"; ax.fillRect(xx-2, v2(vx)-3, 1, 1); }); }
+      ax.fillStyle="#0e0e1a"; ax.fillRect(206, v2(206)-14, 6, 16); ax.beginPath(); ax.moveTo(205, v2(206)-14); ax.lineTo(209, v2(206)-28); ax.lineTo(213, v2(206)-14); ax.fill();
+      // the middle: the bells in their frame, the stone arches of the belfry under them
+      mx.fillStyle="#16141e"; mx.fillRect(0, 14, W, 6);
+      for(const [cxp, s] of [[70, 1], [180, 0.8], [282, 0.9]]){ mx.fillStyle="#16141e"; mx.fillRect(cxp-2, 20, 4, 34*s);
+        mx.fillStyle="#3a3220"; mx.beginPath(); mx.moveTo(cxp-10*s, 52*s+4); mx.quadraticCurveTo(cxp-14*s, 80*s, cxp-30*s, 98*s); mx.lineTo(cxp+30*s, 98*s); mx.quadraticCurveTo(cxp+14*s, 80*s, cxp+10*s, 52*s+4); mx.fill();
+        mx.fillStyle="#5a4a2a"; mx.fillRect(cxp-10*s, 56*s, 4*s, 36*s); mx.fillStyle="#2a2418"; mx.fillRect(cxp-30*s, 94*s, 60*s, 4*s); }
+      for(let x=0;x<W;x+=56){ mx.fillStyle="#1e1c26"; mx.fillRect(x, 150, 10, H); arch(mx, x+10, 150, 46, 10, "#1e1c26"); } mx.fillStyle="#26242e"; mx.fillRect(0, 176, W, 40);
+      for(let x=0;x<W;x+=8){ mx.fillStyle="#1e1c26"; mx.fillRect(x+2, 160, 4, 16); }
+      // the near: the trusses of the roof over it
+      bx.fillStyle="#14121a"; bx.fillRect(0, 6, W, 8); for(let k=0;k<W;k+=84){ bx.beginPath(); bx.moveTo(k, 14); bx.lineTo(k+42, 58); bx.lineTo(k+84, 14); bx.lineTo(k+76, 14); bx.lineTo(k+42, 48); bx.lineTo(k+8, 14); bx.fill(); } }
+
+    else if(kind==="gallery"){
+      // the far wall: damask paper, the portraits in their gilt, a sconce between, the panelling under
+      ax.fillStyle="#1e1828"; ax.fillRect(0, 0, W, H); for(let y=0;y<150;y+=14) for(let x=(y/14)%2 ? 7 : 0;x<W;x+=14){ ax.fillStyle="#262034"; ax.beginPath(); ax.moveTo(x, y+2); ax.lineTo(x+4, y+7); ax.lineTo(x, y+12); ax.lineTo(x-4, y+7); ax.fill(); }
+      ax.fillStyle="#2a2034"; ax.fillRect(0, 150, W, 90); ax.fillStyle="#3a2e46"; ax.fillRect(0, 150, W, 3); ax.fillRect(0, 160, W, 2);
+      for(let x=4;x<W;x+=42){ ax.fillStyle="#241a2e"; ax.fillRect(x, 168, 36, 36); ax.fillStyle="#30243c"; ax.fillRect(x, 168, 36, 1); }
+      for(const [fx, fy, fw, fh] of [[20, 36, 52, 70], [126, 26, 74, 90], [256, 42, 52, 62]]){ glow(ax, fx+fw/2, fy-6, 40, "240,200,120", 0.08);
+        ax.fillStyle="#8a6a2a"; ax.fillRect(fx-5, fy-5, fw+10, fh+10); ax.fillStyle="#c8a040"; ax.fillRect(fx-5, fy-5, fw+10, 1); ax.fillStyle="#5a4218"; ax.fillRect(fx-2, fy-2, fw+4, fh+4);
+        const g=ax.createLinearGradient(fx, fy, fx+fw, fy+fh); g.addColorStop(0, "#3a2a22"); g.addColorStop(1, "#140e0c"); ax.fillStyle=g; ax.fillRect(fx, fy, fw, fh);
+        ax.fillStyle="#5a4434"; ax.beginPath(); ax.ellipse(fx+fw/2, fy+fh*0.36, fw*0.17, fh*0.16, 0, 0, 7); ax.fill(); ax.fillStyle="#1a1414"; ax.fillRect(fx+fw*0.22, fy+fh*0.56, fw*0.56, fh*0.44);
+        ax.fillStyle="#d8d0c0"; ax.fillRect(fx+fw*0.45, fy+fh*0.56, fw*0.1, fh*0.08); ax.fillStyle="#8a7a6a"; ax.fillRect(fx+fw/2-4, fy+fh*0.34, 2, 1); ax.fillRect(fx+fw/2+2, fy+fh*0.34, 2, 1); }
+      for(const sx of [100, 230]){ ax.fillStyle="#8a6a2a"; ax.fillRect(sx-1, 64, 3, 14); ax.fillRect(sx-5, 62, 11, 3); glow(ax, sx, 58, 22, "255,190,90", 0.25); ax.fillStyle="#ffd070"; ax.fillRect(sx-4, 56, 2, 4); ax.fillRect(sx+3, 56, 2, 4); }
+      // the middle: busts on their pedestals and a suit of armour, standing on the floor
+      for(const px of [60, 300]){ mx.fillStyle="#3a3646"; mx.fillRect(px-8, 160, 16, 56); mx.fillStyle="#4a4656"; mx.fillRect(px-10, 158, 20, 4); mx.fillRect(px-8, 160, 3, 56);
+        mx.fillStyle="#6a6676"; mx.beginPath(); mx.arc(px, 144, 8, 0, 7); mx.fill(); mx.fillRect(px-9, 150, 18, 8); mx.fillStyle="#7e7a8a"; mx.fillRect(px-5, 140, 3, 6); }
+      { const px=180; mx.fillStyle="#4a4a56"; mx.fillRect(px-6, 140, 12, 22); mx.fillRect(px-9, 142, 18, 6); mx.fillRect(px-5, 162, 4, 52); mx.fillRect(px+1, 162, 4, 52); mx.beginPath(); mx.arc(px, 134, 6, 0, 7); mx.fill();
+        mx.fillStyle="#6a6a78"; mx.fillRect(px-3, 132, 6, 2); mx.fillStyle="#2a2a32"; mx.fillRect(px+12, 116, 2, 100); mx.fillStyle="#8a8a96"; mx.beginPath(); mx.moveTo(px+13, 104); mx.lineTo(px+18, 118); mx.lineTo(px+8, 118); mx.fill(); }
+      // the near: drapes hung over the bays
+      for(const px of [100, 230]){ bx.fillStyle="#2a1438"; bx.beginPath(); bx.moveTo(px-14, 0); bx.quadraticCurveTo(px-4, 90, px-16, 200); bx.lineTo(px+16, 200); bx.quadraticCurveTo(px+4, 90, px+14, 0); bx.fill();
+        bx.fillStyle="#3a1e4a"; bx.fillRect(px-8, 0, 3, 190); bx.fillStyle="#1a0e24"; bx.fillRect(px-1, 0, 2, 200); bx.fillStyle="#c8a040"; bx.fillRect(px-16, 110, 32, 3); }
+      bx.fillStyle="#1a1222"; bx.fillRect(0, 0, W, 8); bx.fillStyle="#3a2e46"; bx.fillRect(0, 8, W, 2); }
+
+    else if(kind==="chapel"){
+      courses(ax, 0, H, "#141022", "#1a1628", "#161224", 12, 24);
+      const PANE=["#8a1e2e", "#1e4288", "#b88e2e", "#2e7a42", "#6a2e7a", "#c8602a"];
+      for(const wx of [36, 144, 252]){ gothic(ax, wx-6, 20, 56, 146, "#0a0810"); glow(ax, wx+22, 90, 60, "200,150,200", 0.10);
+        ax.save(); gothic(ax, wx, 26, 44, 136, "#000"); ax.globalCompositeOperation="source-atop";
+        for(let y=26;y<164;y+=8) for(let x=wx;x<wx+44;x+=8){ ax.fillStyle=PANE[((x*7+y*3+((x+y)>>4))/8|0)%6]; ax.fillRect(x+1, y+1, 7, 7); }
+        ax.fillStyle="rgba(255,240,200,0.18)"; ax.beginPath(); ax.arc(wx+22, 50, 12, 0, 7); ax.fill(); ax.restore();
+        ax.fillStyle="#0a0810"; ax.fillRect(wx+21, 26, 2, 138); ax.fillRect(wx, 92, 44, 2); ax.beginPath(); ax.arc(wx+22, 50, 12, 0, 7); ax.lineWidth=2; ax.strokeStyle="#0a0810"; ax.stroke();
+        ax.fillStyle="rgba(220,170,140,0.07)"; ax.beginPath(); ax.moveTo(wx, 90); ax.lineTo(wx+44, 90); ax.lineTo(wx+70, H); ax.lineTo(wx-26, H); ax.fill(); }
+      // the middle: the pews in their rows, candle stands between, the rail
+      for(let k=0;k<W;k+=48){ mx.fillStyle="#1e140e"; mx.fillRect(k+4, 178, 36, 4); mx.fillRect(k+6, 182, 3, 30); mx.fillRect(k+35, 182, 3, 30); mx.fillStyle="#2a1c14"; mx.fillRect(k+4, 164, 36, 14); mx.fillStyle="#3a281c"; mx.fillRect(k+4, 164, 36, 2); }
+      for(const cxp of [26, 170, 314]){ mx.fillStyle="#6a5420"; mx.fillRect(cxp-1, 140, 3, 76); mx.fillRect(cxp-8, 138, 17, 3); mx.fillRect(cxp-5, 212, 11, 3);
+        for(const dx of [-7, 0, 7]){ mx.fillStyle="#d8ccb0"; mx.fillRect(cxp+dx, 130, 2, 8); glow(mx, cxp+dx+1, 128, 10, "255,190,90", 0.35); mx.fillStyle="#ffd070"; mx.fillRect(cxp+dx, 127, 2, 3); } }
+      // the near: the pillars of the nave
+      for(const px of [112, 224]){ bx.fillStyle="#100c18"; bx.fillRect(px-9, 0, 18, H); bx.fillStyle="#1a1424"; bx.fillRect(px-7, 0, 3, H); bx.fillRect(px-12, 0, 24, 10); bx.fillRect(px-12, 196, 24, 12); } }
+
+    else if(kind==="glass"){
+      // the far: the night through the glasshouse roof, its iron ribs, the dark trees outside
+      sky(ax, ["#06101a", "#0e2028", "#16302c", "#1e3a2c"]); stars(ax, 70, 110); moon(ax, 230, 40, 12);
+      const tr=prof(170, [8, 5, 3]); fillProf(ax, tr, "#0c1a14"); for(let k=0;k<30;k++){ const tx=R()*W; wrap(tx, 10, (xx)=>(R()<0.5 ? oak : pine)(ax, xx, tr(tx)+2, 20+R()*16, "#081410")); }
+      ax.fillStyle="rgba(120,180,160,0.08)"; ax.fillRect(0, 0, W, H);
+      for(let x=0;x<W;x+=56){ ax.strokeStyle="#1a2420"; ax.lineWidth=3; ax.beginPath(); ax.moveTo(x, H); ax.lineTo(x, 70); ax.quadraticCurveTo(x+28, -10, x+56, 70); ax.stroke(); ax.lineWidth=1;
+        for(let y=80;y<H;y+=24){ ax.beginPath(); ax.moveTo(x, y); ax.lineTo(x+56, y); ax.stroke(); } ax.beginPath(); ax.moveTo(x+28, 30); ax.lineTo(x+28, H); ax.stroke(); }
+      // the middle: palms, the great ferns, the plants on their stands, the hanging baskets; all on the floor or hung from the iron
+      const palm=(c, x0, y0, h)=>{ for(let y=y0;y>y0-h;y-=4){ c.fillStyle=((y0-y)/4)%2 ? "#2a2416" : "#3a3220"; c.fillRect(x0-2+Math.sin((y0-y)*0.03)*3, y-4, 5, 4); }
+        const tx=x0+Math.sin(h*0.03)*3, ty=y0-h; c.strokeStyle="#1e3a22"; c.lineWidth=3; for(let k=0;k<7;k++){ const an=-Math.PI*0.95+k*Math.PI*0.32; c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo(tx+Math.cos(an)*22, ty+Math.sin(an)*22-6, tx+Math.cos(an)*38, ty+Math.sin(an)*20+12); c.stroke(); }
+        c.strokeStyle="#2a4e2c"; c.lineWidth=1; for(let k=0;k<7;k++){ const an=-Math.PI*0.95+k*Math.PI*0.32; c.beginPath(); c.moveTo(tx, ty-1); c.quadraticCurveTo(tx+Math.cos(an)*22, ty+Math.sin(an)*22-7, tx+Math.cos(an)*36, ty+Math.sin(an)*20+10); c.stroke(); } };
+      const fern=(c, x0, y0, s)=>{ c.strokeStyle="#1e3a24"; c.lineWidth=2; for(let k=0;k<9;k++){ const an=-Math.PI+0.2+k*(Math.PI-0.4)/8; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x0+Math.cos(an)*14*s, y0+Math.sin(an)*20*s, x0+Math.cos(an)*26*s, y0+Math.sin(an)*10*s+4); c.stroke(); } };
+      palm(mx, 50, FLY+4, 120); palm(mx, 250, FLY+4, 96);
+      for(const [px, s] of [[120, 1.2], [190, 0.9], [320, 1.1]]){ mx.fillStyle="#5a3a2a"; mx.beginPath(); mx.moveTo(px-12, FLY-14); mx.lineTo(px+12, FLY-14); mx.lineTo(px+9, FLY+4); mx.lineTo(px-9, FLY+4); mx.fill(); mx.fillStyle="#6a4a34"; mx.fillRect(px-13, FLY-16, 26, 3); fern(mx, px, FLY-16, s); }
+      for(const hx of [96, 214, 300]){ mx.strokeStyle="#2a2a22"; mx.lineWidth=1; mx.beginPath(); mx.moveTo(hx, 0); mx.lineTo(hx, 50); mx.stroke(); mx.fillStyle="#3a2a1e"; mx.beginPath(); mx.arc(hx, 54, 8, 0, Math.PI); mx.fill();
+        mx.strokeStyle="#2a5a30"; for(let k=0;k<5;k++){ mx.beginPath(); mx.moveTo(hx-6+k*3, 56); mx.quadraticCurveTo(hx-8+k*4, 76, hx-4+k*2, 80+R()*16); mx.stroke(); } }
+      // the near: iron columns, a vine wound up each, leaves along the top
+      for(const px of [0, 168]){ wrap(px, 8, (xx)=>{ bx.fillStyle="#141c18"; bx.fillRect(xx-4, 0, 8, H); bx.fillStyle="#22302a"; bx.fillRect(xx-3, 0, 2, H);
+        bx.strokeStyle="#1e4a26"; bx.lineWidth=2; bx.beginPath(); for(let y=0;y<H;y+=2) bx.lineTo(xx+Math.sin(y*0.12)*7, y); bx.stroke();
+        for(let y=8;y<H;y+=14){ bx.fillStyle="#2a5a2e"; bx.beginPath(); bx.ellipse(xx+Math.sin(y*0.12)*7+4, y, 4, 2, 0.6, 0, 7); bx.fill(); } }); }
+      for(let x=0;x<W;x+=6){ bx.fillStyle=R()<0.5 ? "#1e4024" : "#2a5a2e"; bx.beginPath(); bx.ellipse(x, 4+R()*6, 5, 3, R(), 0, 7); bx.fill(); } }
+
+    else if(kind==="crypt"){
+      // the far: the ossuary, niche over niche, a skull in each; the vault's ribs over it
+      courses(ax, 0, H, "#16120e", "#1e1812", "#1a1510", 10, 20);
+      for(let y=40;y<170;y+=26) for(let x=(y/26)%2 ? 14 : 0;x<W;x+=28){ arch(ax, x+3, y, 20, 20, "#0a0806"); ax.fillStyle="#6a6250"; ax.beginPath(); ax.arc(x+13, y+12, 5, 0, 7); ax.fill(); ax.fillRect(x+10, y+15, 7, 3);
+        ax.fillStyle="#0a0806"; ax.fillRect(x+10, y+11, 2, 2); ax.fillRect(x+14, y+11, 2, 2); }
+      for(let x=0;x<W;x+=84){ ax.strokeStyle="#0e0c0a"; ax.lineWidth=5; ax.beginPath(); ax.moveTo(x, 40); ax.quadraticCurveTo(x+42, -10, x+84, 40); ax.stroke(); }
+      band(ax, 0, 46, "0,0,0", 0.7); band(ax, 150, H, "0,0,0", 0.5);
+      // the middle: tombs with their effigies, on plinths on the floor; a lamp on its stand
+      for(const tx of [20, 140, 252]){ mx.fillStyle="#2a261e"; mx.fillRect(tx, 178, 64, 38); mx.fillStyle="#3a3428"; mx.fillRect(tx-3, 174, 70, 6); mx.fillStyle="#22201a"; for(let k=0;k<3;k++) mx.fillRect(tx+6+k*20, 186, 12, 22);
+        mx.fillStyle="#4a4434"; mx.beginPath(); mx.ellipse(tx+32, 170, 28, 5, 0, 0, 7); mx.fill(); mx.beginPath(); mx.arc(tx+8, 166, 5, 0, 7); mx.fill(); mx.fillStyle="#3a3428"; mx.fillRect(tx+26, 162, 6, 6); }
+      for(const lx of [110, 230]){ mx.fillStyle="#2a2418"; mx.fillRect(lx-1, 150, 3, 66); mx.fillRect(lx-6, 212, 13, 3); mx.fillStyle="#4a3a20"; mx.fillRect(lx-4, 142, 9, 8); glow(mx, lx+0.5, 144, 18, "230,150,60", 0.3); mx.fillStyle="#ffb040"; mx.fillRect(lx-1, 143, 3, 4); }
+      // the near: low ribs of the vault, roots through them, cobwebs
+      for(let x=0;x<W;x+=112){ bx.fillStyle="#0c0a08"; bx.beginPath(); bx.moveTo(x, 0); bx.lineTo(x, 30); bx.quadraticCurveTo(x+56, -4, x+112, 30); bx.lineTo(x+112, 0); bx.fill(); }
+      for(let k=0;k<6;k++){ const px=R()*W; bx.strokeStyle="#1a140c"; bx.lineWidth=2; bx.beginPath(); bx.moveTo(px, 10); bx.bezierCurveTo(px+6, 24, px-6, 34, px+2, 40+R()*30); bx.stroke(); }
+      bx.strokeStyle="rgba(200,190,170,0.16)"; bx.lineWidth=1; for(const cx0 of [56, 168, 280]){ for(let k=0;k<5;k++){ bx.beginPath(); bx.moveTo(cx0, 14); bx.lineTo(cx0-20+k*10, 40); bx.stroke(); } for(let k=1;k<4;k++){ bx.beginPath(); bx.arc(cx0, 14, k*8, Math.PI*0.2, Math.PI*0.8); bx.stroke(); } } }
+
+    else if(kind==="roof"){
+      // the far: the storm coming over, a fork of lightning far off, the valley under the cloud
+      sky(ax, ["#06080e", "#121826", "#1e2232", "#2a2638"]);
+      for(let k=0;k<9;k++){ const cy=10+R()*110, cx0=R()*W, w=80+R()*90; wrap(cx0, w, (xx)=>{ ax.fillStyle="rgba(20,24,36,0.85)"; ax.beginPath(); ax.ellipse(xx, cy, w/2, 10+R()*10, 0, 0, 7); ax.fill();
+        ax.fillStyle="rgba(140,150,180,0.10)"; ax.beginPath(); ax.ellipse(xx, cy-6, w/2-10, 3, 0, 0, 7); ax.fill(); }); }
+      ax.strokeStyle="rgba(200,210,255,0.35)"; ax.lineWidth=1; ax.beginPath(); let lx=250, ly=40; ax.moveTo(lx, ly); while(ly<180){ lx+=(R()-0.5)*16; ly+=8+R()*8; ax.lineTo(lx, ly); } ax.stroke(); glow(ax, 250, 60, 50, "180,190,255", 0.12);
+      const vl=prof(198, [6, 4]); fillProf(ax, vl, "#10121c"); for(let k=0;k<5;k++){ const vx=R()*W; ax.fillStyle="#c89040"; ax.fillRect(vx, vl(vx)+4, 1, 1); }
+      // the middle: the house's other roofs, slate on slate, gables, chimney stacks, a lit dormer, the tower's spire; all of
+      // it down past the bottom of the picture, on the house itself
+      const roofP=(c, x0, w, top, col, line)=>{ c.fillStyle=col; c.beginPath(); c.moveTo(x0, H); c.lineTo(x0, top+w*0.45); c.lineTo(x0+w/2, top); c.lineTo(x0+w, top+w*0.45); c.lineTo(x0+w, H); c.fill();
+        c.strokeStyle=line; c.lineWidth=1; for(let y=top+6;y<H;y+=5){ c.beginPath(); c.moveTo(Math.max(x0, x0+w/2-(y-top)/0.9), y); c.lineTo(Math.min(x0+w, x0+w/2+(y-top)/0.9), y); c.stroke(); } };
+      for(const o of [-W, 0, W]){ roofP(mx, o-20, 120, 120, "#1a1c26", "#22242e"); roofP(mx, o+180, 100, 130, "#1a1c26", "#22242e"); roofP(mx, o+270, 110, 100, "#16181f", "#1e2028"); }
+      mx.fillStyle="#141018"; mx.fillRect(120, 40, 36, H); mx.beginPath(); mx.moveTo(116, 40); mx.lineTo(138, -8); mx.lineTo(160, 40); mx.fill(); mx.fillStyle="#e0a040"; mx.fillRect(132, 70, 6, 10); glow(mx, 135, 75, 20, "230,160,70", 0.25);
+      for(const [cxp, top] of [[30, 120], [220, 112], [300, 88]]){ mx.fillStyle="#2a1e1a"; mx.fillRect(cxp, top-30, 14, 40); mx.fillStyle="#3a2a22"; mx.fillRect(cxp-2, top-32, 18, 4); mx.fillStyle="#1a1210"; mx.fillRect(cxp+3, top-36, 3, 4); mx.fillRect(cxp+8, top-36, 3, 4); }
+      for(const dx of [60, 200]){ mx.fillStyle="#1a1c26"; mx.fillRect(dx, 170, 18, 20); mx.beginPath(); mx.moveTo(dx-2, 170); mx.lineTo(dx+9, 160); mx.lineTo(dx+20, 170); mx.fill(); mx.fillStyle=dx===60 ? "#d89840" : "#2a2a3a"; mx.fillRect(dx+5, 174, 8, 10); }
+      // the near: chimney pots, a weathervane on its rod, the gutter's rail
+      for(const px of [80, 260]){ bx.fillStyle="#2a1e18"; bx.fillRect(px, 150, 24, 70); bx.fillStyle="#3a2a20"; bx.fillRect(px-3, 146, 30, 6); for(let y=156;y<220;y+=8){ bx.fillStyle="#22180e"; bx.fillRect(px, y, 24, 1); }
+        bx.fillStyle="#4a3428"; bx.fillRect(px+3, 136, 7, 10); bx.fillRect(px+14, 132, 7, 14); }
+      bx.fillStyle="#1a1a22"; bx.fillRect(184, 60, 2, 152); bx.fillRect(176, 66, 18, 2); bx.beginPath(); bx.moveTo(172, 56); bx.lineTo(196, 56); bx.lineTo(200, 52); bx.lineTo(188, 52); bx.lineTo(184, 46); bx.lineTo(180, 52); bx.fill();
+      bx.fillStyle="#22222c"; bx.fillRect(0, 196, W, 3); for(let x=4;x<W;x+=12) bx.fillRect(x, 196, 2, 16); }
+
+    else { // the observatory: under the dome, its slit open on the stars
+      sky(ax, ["#04060e", "#0a1020", "#101830"]);
+      ax.save(); ax.beginPath(); ax.rect(118, 0, 100, 170); ax.clip(); sky(ax, ["#02040c", "#0a1430", "#1a1a40"]); stars(ax, 120, 170);
+      const neb=ax.createRadialGradient(170, 70, 0, 170, 70, 60); neb.addColorStop(0, "rgba(140,90,180,0.35)"); neb.addColorStop(1, "rgba(60,40,120,0)"); ax.fillStyle=neb; ax.fillRect(110, 10, 120, 120);
+      ax.strokeStyle="rgba(220,230,255,0.6)"; ax.lineWidth=1; ax.beginPath(); ax.moveTo(190, 40); ax.lineTo(150, 74); ax.stroke(); glow(ax, 190, 40, 8, "240,240,255", 0.9); ax.restore();
+      for(let k=-6;k<=6;k++){ const x0=168+k*28; ax.strokeStyle=Math.abs(k)===2 ? "#1e2a44" : "#121a2c"; ax.lineWidth=Math.abs(k)===2 ? 6 : 3; ax.beginPath(); ax.moveTo(x0, H); ax.quadraticCurveTo(x0+k*10, 60, 168, -40); ax.stroke(); }
+      ax.fillStyle="#141a2a"; ax.fillRect(0, 170, W, H-170); ax.fillStyle="#1e2638"; ax.fillRect(0, 170, W, 3);
+      // the middle: the great telescope on its mount, the charts pinned to the wall, a globe
+      mx.fillStyle="#2a2418"; mx.fillRect(160, 150, 20, 66); mx.fillRect(150, 206, 40, 10); mx.fillStyle="#3a3020"; mx.fillRect(162, 150, 4, 66);
+      mx.save(); mx.translate(170, 146); mx.rotate(-0.62); mx.fillStyle="#6a5228"; mx.fillRect(-40, -9, 130, 18); mx.fillStyle="#8a6a34"; mx.fillRect(-40, -9, 130, 4); mx.fillStyle="#4a3818"; mx.fillRect(88, -11, 8, 22); mx.fillRect(-46, -6, 8, 12); mx.restore();
+      for(const [cxp, cyp] of [[40, 70], [280, 60]]){ mx.fillStyle="#6e6450"; mx.fillRect(cxp-22, cyp-28, 44, 56); mx.fillStyle="#5a5240"; mx.fillRect(cxp-22, cyp-28, 44, 3);
+        mx.strokeStyle="#3a2e20"; mx.lineWidth=1; mx.beginPath(); mx.arc(cxp, cyp, 16, 0, 7); mx.stroke(); for(let k=0;k<7;k++){ mx.fillStyle="#d8d0a8"; mx.fillRect(cxp-14+R()*28, cyp-14+R()*28, 2, 2); }
+        mx.beginPath(); mx.moveTo(cxp-16, cyp); mx.lineTo(cxp+16, cyp); mx.moveTo(cxp, cyp-16); mx.lineTo(cxp, cyp+16); mx.stroke(); mx.fillStyle="#8a2a22"; mx.fillRect(cxp-1, cyp-30, 3, 3); }
+      { const gx=80, gy=182; mx.fillStyle="#3a2a18"; mx.fillRect(gx-2, gy+8, 4, 26); mx.fillRect(gx-10, gy+30, 20, 4); mx.fillStyle="#2a4a5a"; mx.beginPath(); mx.arc(gx, gy, 12, 0, 7); mx.fill();
+        mx.fillStyle="#4a6a3a"; mx.beginPath(); mx.ellipse(gx-3, gy-2, 5, 7, 0.3, 0, 7); mx.fill(); mx.strokeStyle="#a8822a"; mx.lineWidth=2; mx.beginPath(); mx.arc(gx, gy, 14, Math.PI*0.6, Math.PI*2.4); mx.stroke(); }
+      // the near: the brass rings of the dome's track, lamps hung on chains
+      bx.strokeStyle="#5a4420"; bx.lineWidth=4; bx.beginPath(); bx.moveTo(0, 14); bx.lineTo(W, 14); bx.stroke(); bx.strokeStyle="#7a5e2a"; bx.lineWidth=1; bx.beginPath(); bx.moveTo(0, 12); bx.lineTo(W, 12); bx.stroke();
+      for(const lx of [60, 276]){ bx.fillStyle="#2a2418"; bx.fillRect(lx, 16, 1, 40); bx.fillStyle="#5a4420"; bx.fillRect(lx-5, 56, 11, 9); glow(bx, lx+0.5, 62, 16, "255,190,100", 0.35); bx.fillStyle="#ffd890"; bx.fillRect(lx-2, 58, 5, 5); } }
+    return (BDC[kind]=[a, m, b]); }
+
+  // the weather and the motes: a sheet or two a kind of place, drawn once, that scrolls as it goes (each wraps both ways)
+  const AMB={};
+  function ambFor(kind){
+    if(AMB[kind]) return AMB[kind];
+    const H=NR*TS, R=rng(kind.length*31+kind.charCodeAt(0)), out=[];
+    const sheet=(n, fn, vx, vy, par, al, pulse)=>{ const [c, x]=mk(W, H); for(let k=0;k<n;k++) fn(x, R()*W, R()*H, k); out.push({c:c, vx:vx, vy:vy, par:par, al:al, pulse:pulse||0}); };
+    const dot=(rgb, r0)=>(x, px, py)=>{ const r=r0*(0.6+R()*0.8), g=x.createRadialGradient(px, py, 0, px, py, r*2.5); g.addColorStop(0, "rgba("+rgb+",0.9)"); g.addColorStop(1, "rgba("+rgb+",0)"); x.fillStyle=g; x.fillRect(px-r*3, py-r*3, r*6, r*6); };
+    const mote=(col)=>(x, px, py)=>{ x.fillStyle=col; x.fillRect(px|0, py|0, 1, 1); };
+    const streak=(col, dx, len)=>(x, px, py)=>{ x.strokeStyle=col; x.lineWidth=1; x.beginPath(); x.moveTo(px, py); x.lineTo(px+dx*len, py+len); x.stroke(); };
+    const leaf=(x, px, py)=>{ x.save(); x.translate(px, py); x.rotate(R()*6.28); x.fillStyle=["#8a4a1e", "#a8642a", "#6a3a1a", "#9a7a2a"][(R()*4)|0]; x.beginPath(); x.ellipse(0, 0, 2.5, 1.2, 0, 0, 7); x.fill(); x.restore(); };
+    if(kind==="grounds"){ sheet(14, leaf, 0.25, 0.32, 0.6, 0.9); sheet(9, dot("200,230,110", 1.2), -0.05, -0.04, 0.4, 1, 0.05); }
+    else if(kind==="glass"){ sheet(14, dot("190,240,120", 1.1), 0.06, -0.05, 0.4, 1, 0.07); sheet(10, (x, px, py)=>{ x.fillStyle=R()<0.5 ? "#d88aa8" : "#e8c0d0"; x.fillRect(px|0, py|0, 2, 1); }, 0.12, 0.22, 0.6, 0.8); }
+    else if(kind==="roof"){ sheet(70, streak("rgba(160,170,200,0.45)", -0.35, 9), -1.4, 4.2, 1, 1); sheet(30, streak("rgba(190,200,230,0.3)", -0.35, 14), -2, 6.4, 1.2, 1); }
+    else if(kind==="belfry"){ sheet(16, streak("rgba(170,170,200,0.22)", -3, 1.4), -1.6, 0.25, 0.8, 1); }
+    else if(kind==="cellar" || kind==="cistern" || kind==="crypt"){ sheet(5, streak("rgba(150,200,210,0.55)", 0, 3), 0, 1.6, 0.5, 1); sheet(26, mote("rgba(210,190,160,0.5)"), 0.04, 0.03, 0.3, 1); }
+    else if(kind==="chapel"){ sheet(14, (x, px, py)=>{ x.fillStyle=R()<0.5 ? "#ffb050" : "#ff7a2a"; x.fillRect(px|0, py|0, 1, 1); }, 0.03, -0.25, 0.3, 0.85, 0.04); }
+    else if(kind==="observ"){ sheet(24, mote("rgba(180,200,255,0.6)"), 0.03, 0.02, 0.3, 1, 0.03); }
+    else sheet(28, mote("rgba(230,210,170,0.45)"), 0.05, 0.03, 0.3, 1);
+    return (AMB[kind]=out); }
+  // the lamps' and candles' glow, the screen's corners in shadow: drawn once
+  const LAMPGLOW=(()=>{ const [c, x]=mk(48, 48), g=x.createRadialGradient(24, 24, 0, 24, 24, 24); g.addColorStop(0, "rgba(255,190,100,0.45)"); g.addColorStop(0.4, "rgba(255,150,60,0.16)"); g.addColorStop(1, "rgba(255,120,40,0)"); x.fillStyle=g; x.fillRect(0, 0, 48, 48); return c; })();
+  const VIG=(()=>{ const H=NR*TS, [c, x]=mk(W, H), g=x.createRadialGradient(W/2, H*0.55, H*0.35, W/2, H*0.55, W*0.72); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.42)"); x.fillStyle=g; x.fillRect(0, 0, W, H); return c; })();
   const HP={hat:"#5a3a22", hatD:"#3a2414", band:"#a8783a", skin:"#d8a07a", hair:"#8a3a1a", coat:"#3a5a3a", coatD:"#24402a", coatL:"#4e7250",
     shirt:"#c8b48a", pants:"#5a4a3a", pantsD:"#3e3226", boot:"#2a1a10", belt:"#2a1a10", buckle:"#d8c060"};
   const HERO={};
@@ -399,6 +685,31 @@ const _HHL=(function(){
   // rat
   SPR.rat=[0, 1].map(ph=>both(14, 8, x=>{ R_(x, "#5a4434", 3, 2, 8, 5); R_(x, "#6a5444", 9, 3, 4, 3); R_(x, "#1a1210", 11, 3, 1, 1); R_(x, "#c89a8a", 13, 4, 1, 1);
     R_(x, "#c89a8a", 0, ph ? 3 : 5, 3, 1); R_(x, "#3a2a20", 4+(ph ? 1 : 0), 7, 2, 1); R_(x, "#3a2a20", 8-(ph ? 1 : 0), 7, 2, 1); R_(x, "#8a6a5a", 9, 1, 2, 2); }));
+  // creeper: a clay pot, a knot of leaves round a mouth that opens to spit
+  SPR.vine=[0, 1].map(ph=>both(16, 18, x=>{ R_(x, "#7a4a2e", 3, 12, 10, 6); R_(x, "#9a5e3a", 2, 11, 12, 2); R_(x, "#5a321e", 4, 16, 8, 2);
+    x.fillStyle="#2a5a2a"; for(const [lx, ly, a] of [[2, 8, -0.6], [12, 7, 0.6], [4, 3, -1.1], [11, 2, 1.0]]){ x.beginPath(); x.ellipse(lx, ly, 4, 1.8, a, 0, 7); x.fill(); }
+    R_(x, "#2a4a22", 7, 6, 2, 6); x.fillStyle="#4a7a32"; x.beginPath(); x.arc(9, 5, 4.5, 0, 7); x.fill(); R_(x, "#6a9a42", 7, 2, 3, 2);
+    if(ph){ R_(x, "#3a0e0e", 10, 4, 4, 3); R_(x, "#d8d0b0", 10, 4, 1, 1); R_(x, "#d8d0b0", 13, 6, 1, 1); } else R_(x, "#1e3a18", 10, 5, 4, 1);
+    R_(x, "#e8c040", 8, 3, 1, 1); }));
+  // crypt skeleton: a grave's own, in the rags it was buried in
+  SPR.skel=[0, 1, 2].map(ph=>both(16, 26, x=>{ const B="#d0c8b0", D="#7a7262", s=ph===1 ? 2 : 0;
+    R_(x, B, 5+s, 16, 2, 9); R_(x, B, 9-s, 16, 2, 9); R_(x, D, 4+s, 24, 3, 2); R_(x, D, 8-s, 24, 4, 2); R_(x, B, 5, 14, 6, 2);
+    R_(x, "#3a3428", 4, 10, 8, 5); R_(x, "#2a261e", 4, 14, 2, 3); R_(x, "#2a261e", 9, 14, 3, 2);
+    R_(x, B, 7, 7, 2, 7); for(let k=0;k<3;k++) R_(x, B, 5, 8+k*2, 6, 1);
+    if(ph===2){ R_(x, B, 9, 2, 2, 6); R_(x, B, 10, 0, 3, 2); } else { R_(x, B, 9, 8, 4, 2); R_(x, B, 12, 9, 2, 3); }
+    R_(x, B, 4, 8, 2, 6); R_(x, B, 5, 1, 6, 6); R_(x, "#1a1612", 8, 3, 2, 2); R_(x, "#ff6a2a", 8, 3, 1, 1); R_(x, "#1a1612", 7, 5, 3, 1); R_(x, D, 5, 1, 6, 1); }));
+  // the crypt warden: a great skeleton in a jailer's hood and coat, its ring of keys at its belt
+  SPR.warden=[0, 1, 2, 3].map(ph=>both(44, 62, x=>{ const B="#d0c8b0", D="#7a7262", C1="#2a2430", C2="#3a3444", s=ph===1 ? 3 : 0;
+    R_(x, B, 14+s, 42, 4, 16); R_(x, B, 24-s, 42, 4, 16); R_(x, D, 12+s, 58, 8, 4); R_(x, D, 22-s, 58, 8, 4);
+    x.fillStyle=C1; x.beginPath(); x.moveTo(10, 16); x.lineTo(32, 16); x.lineTo(36, 50); x.lineTo(28, 46); x.lineTo(22, 52); x.lineTo(16, 46); x.lineTo(6, 50); x.fill();
+    R_(x, C2, 12, 18, 3, 28); R_(x, "#4a3a22", 10, 34, 24, 3); R_(x, "#a8822a", 20, 34, 3, 3);
+    x.strokeStyle="#a8822a"; x.lineWidth=1; x.beginPath(); x.arc(28, 40, 4, 0, 7); x.stroke(); R_(x, "#c8a040", 30, 42, 1, 4); R_(x, "#c8a040", 27, 43, 1, 4);
+    R_(x, B, 18, 18, 6, 14); for(let k=0;k<4;k++) R_(x, B, 15, 19+k*3, 12, 1);
+    x.fillStyle=C1; x.beginPath(); x.moveTo(13, 14); x.quadraticCurveTo(21, -2, 31, 14); x.lineTo(28, 18); x.lineTo(16, 18); x.fill();
+    R_(x, B, 17, 6, 10, 10); R_(x, "#141018", 19, 9, 3, 3); R_(x, "#141018", 24, 9, 3, 3); R_(x, "#ffb040", 20, 10, 1, 1); R_(x, "#ffb040", 25, 10, 1, 1); R_(x, "#141018", 20, 13, 6, 1); for(let k=0;k<3;k++) R_(x, B, 20+k*2, 14, 1, 2);
+    if(ph===2){ R_(x, B, 30, 2, 3, 16); R_(x, B, 29, 0, 5, 3); R_(x, B, 8, 20, 3, 12); }
+    else if(ph===3){ R_(x, B, 30, 24, 3, 14); R_(x, B, 30, 36, 6, 4); R_(x, B, 8, 24, 3, 14); R_(x, B, 6, 36, 6, 4); }
+    else { R_(x, B, 30, 20, 3, 12); R_(x, B, 31, 30, 3, 4); R_(x, B, 9, 20, 3, 12); R_(x, B, 8, 30, 3, 4); } }));
   // the moth's young
   SPR.mini=[0, 1].map(ph=>draw(12, 10, x=>{ R_(x, "#8a7a5a", 5, 2, 2, 7); x.fillStyle=ph ? "#c8b88a" : "#a8987a";
     x.beginPath(); x.ellipse(3, ph ? 3 : 6, 3, 3, 0, 0, 7); x.ellipse(9, ph ? 3 : 6, 3, 3, 0, 0, 7); x.fill(); R_(x, "#3a2a1a", 2, ph ? 3 : 6, 1, 1); R_(x, "#3a2a1a", 9, ph ? 3 : 6, 1, 1); }));
@@ -473,7 +784,7 @@ const _HHL=(function(){
   function enter(G, si, sec){
     const S=build(si, sec); paintStage(S); G.S=S; G.si=si; G.sec=sec;
     G.foes=[]; G.subs=[]; G.eb=[]; G.fx=[]; G.items=[]; G.boss=null; G.lock=false; G.clearT=0; G.msgT=sec===0 ? 150 : 90; G.fade=0;
-    G.freeze=0; G.flash=0; G.shake=0; G.zoneT={Z:60, Q:90, Y:80}; G.candN=0;
+    G.freeze=0; G.flash=0; G.shake=0; G.zoneT={Z:60, Q:90, Y:80, L:150}; G.candN=0; G.bolts=[];
     for(const t of S.things){ t.vis=false; t.on=false; t.dead=false; }
     const p=G.p; p.w=12; p.h=28; p.x=2*TS+2; p.vx=0; p.vy=0; p.jvx=0; p.dir=1; p.dead=0; p.inv=60; p.atk=-1; p.stair=null; p.auto=null; p.hurt=false; p.land=0; p.plat=null; p.crouch=false;
     // down onto the first floor from the top of the second column
@@ -496,7 +807,7 @@ const _HHL=(function(){
   function spawnItem(G, k, x, y){ G.items.push({k:k, x:x-5, y:y, x0:x-5, w:10, h:10, vy:k==="c" ? 0.5 : -1.5, t:0, life:k==="c" || k==="C" || k==="$" || k==="P" ? 480 : 900}); }
   function breakCand(G, t, i){ t.dead=true; G.fx.push({k:"puff", x:t.x, y:t.y+8, t:0}); spawnItem(G, dropOf(G, t.it), t.x, t.y+4); snd(i, "cand"); }
   function killFoe(G, f, i){ if(f.dead) return; f.dead=1; G.fx.push({k:"puff", x:f.x+f.w/2, y:f.y+f.h/2, t:0, big:f.w>14});
-    addScore(G, {gh:100, bat:200, crow:200, imp:300, bone:300, kn:400, wisp:300, bog:300, garg:400, rat:100, mini:100}[f.k]||100); snd(i, "kill");
+    addScore(G, {gh:100, bat:200, crow:200, imp:300, bone:300, kn:400, wisp:300, bog:300, garg:400, rat:100, mini:100, vine:200, skel:300}[f.k]||100); snd(i, "kill");
     G.killN++; if(G.killN%6===0 && f.k!=="garg") spawnItem(G, "c", f.x+f.w/2, f.y);
     if(f.th) f.th.on=false; }
   function hurtFoe(G, f, dmg, i){ if(f.dead) return; f.hp-=dmg; f.flash=6; if(f.hp<=0) killFoe(G, f, i); else snd(i, "hit"); }
@@ -516,6 +827,8 @@ const _HHL=(function(){
     if(k==="K") return F({k:"bone", x:x-5, y:y-26, w:10, h:26, hp:2, dmg:2, hx:x-5, thr:0});
     if(k==="A") return F({k:"kn", x:x-6, y:y-28, w:12, h:28, hp:5, dmg:3});
     if(k==="R") return F({k:"rat", x:x-5, y:y-8, w:10, h:8, hp:1, dmg:1, vx:d*1.5});
+    if(k==="V") return F({k:"vine", x:x-6, y:y-16, w:12, h:16, hp:2, dmg:2, t:(x*3)%60});
+    if(k==="X") return F({k:"skel", x:x-5, y:y-26, w:10, h:26, hp:3, dmg:2, thr:0});
     if(k==="G") return F({k:"garg", x:x, y:y, w:16, h:16, hp:4, dmg:2, dir:tAt(G.S, Math.floor(x/TS)-1, Math.floor(y/TS)) ? 1 : -1, t:(x*7)%100});
     return null; }
 
@@ -614,6 +927,14 @@ const _HHL=(function(){
       if(v && !t.vis && !t.on && !G.lock){ const f=foe(G, t.k, t.x, t.y, t); if(f){ G.foes.push(f); t.on=true; } }
       t.vis=v; }
     if(!G.lock) zones(G, i);
+    // a strike: the flicker on the spot, then the bolt down to whatever stands under it
+    for(let k=G.bolts.length-1;k>=0;k--){ const L=G.bolts[k]; L.t++;
+      if(L.t===1){ const c=Math.floor(L.x/TS); let r=0; while(r<NR-1 && !solid(tAt(S, c, r)) && tAt(S, c, r)!==4 && tAt(S, c, r)!==3) r++; L.y=r*TS; }
+      if(L.t===46){ G.flash=Math.max(G.flash, 9); G.shake=Math.max(G.shake, 6); snd(i, "boom");
+        if(p.x+p.w>L.x-7 && p.x<L.x+7 && p.y<L.y) hurtP(G, DMG(G, 3), i);
+        for(const f of G.foes) if(!f.dead && f.x+f.w>L.x-7 && f.x<L.x+7) killFoe(G, f, i);
+        for(let q=0;q<5;q++) G.fx.push({k:"chip", x:L.x, y:L.y-2, vx:(q-2)*0.7, vy:-1.6-q%2, t:0, col:"#e8e0ff"}); }
+      if(L.t>58) G.bolts.splice(k, 1); }
     if(G.freeze>0) G.freeze--;
     // them
     for(const f of G.foes){ if(f.dead) continue; if(f.flash>0) f.flash--;
@@ -651,6 +972,9 @@ const _HHL=(function(){
       else if(z.k==="Q"){ G.zoneT.Q=100+((R()*50)|0); if(n("wisp")>=3) continue;
         const side=R()<0.5 ? 1 : -1, y0=p.y+4+(R()-0.5)*30;
         G.foes.push({k:"wisp", x:side>0 ? G.camX+W+4 : G.camX-16, y:y0, y0:y0, w:12, h:12, hp:1, dmg:2, vx:-side*1.2, t:(R()*60)|0, dir:-side, flash:0, stun:0}); }
+      else if(z.k==="L"){ G.zoneT.L=130+((R()*90)|0); if(G.bolts.length) continue;
+        const bx0=Math.max(G.camX+12, Math.min(G.camX+W-12, fx+(R()<0.5 ? -1 : 1)*(R()*70)));
+        G.bolts.push({x:bx0, t:0}); }
       else if(z.k==="Y"){ G.zoneT.Y=110+((R()*60)|0); if(n("bog")>=2) continue;
         const cand=S.wcols.filter(c=>{ const d=Math.abs(c*TS+8-fx); return d>28 && d<120 && c*TS>G.camX && c*TS<G.camX+W-16; });
         if(!cand.length) continue; const c=cand[(R()*cand.length)|0];
@@ -690,6 +1014,14 @@ const _HHL=(function(){
         if(f.st===2){ f.vx=f.dir*0.4; if(edge()) f.vx=0; move(S, f, f.vx, 0); fall(); if(++f.k2>130){ f.st=3; f.k2=0; } }
         else { fall(); if(++f.k2===12) G.eb.push({k:"fire", x:fc+f.dir*8, y:f.y+6, vx:f.dir*1.6, vy:0, r:3, dmg:2, t:0, fragile:true}); if(f.k2>26){ f.st=2; f.k2=0; } }
         if(f.y+f.h>FL*TS+6){ f.dead=1; } break;
+      case "vine": f.dir=pc<fc ? -1 : 1; f.op=(f.t%110)>96; fall();
+        if(f.t%110===104 && Math.abs(pc-fc)<W*0.7){ const sx=fc+f.dir*5, sy=f.y+5, T=48; G.eb.push({k:"seed", x:sx, y:sy, vx:Math.max(-1.9, Math.min(1.9, (pc-sx)/T)), vy:-3.0, g:0.125, r:3, dmg:2, t:0, fragile:true}); snd(i, "thr"); } break;
+      case "skel": { f.dir=pc<fc ? -1 : 1; const d=Math.abs(pc-fc); if(f.thr>0) f.thr--;
+        if(f.ground){ f.vx=d>84 ? f.dir*0.45 : d<44 ? -f.dir*0.6 : 0;
+          if(d<34 && f.t%70===0){ f.vy=-2.6; f.vx=-f.dir*1.2; f.ground=false; }
+          if(f.vx && edge()) f.vx=0; }
+        move(S, f, f.vx, 0); fall();
+        if(f.t%96===60 && d<W*0.8){ G.eb.push({k:"bonez", x:fc, y:f.y+4, vx:f.dir*(0.8+Math.min(1.2, d/110)), vy:-3.8, g:0.15, r:4, dmg:2, t:0, fragile:true, through:true}); f.thr=14; snd(i, "thr"); } } break;
       case "garg": f.op=(f.t%120)>92;
         if(f.t%120===104 && f.x>G.camX && f.x<G.camX+W && (f.dir<0 ? pc<f.x : pc>f.x+16)){ const sx=f.x+8+f.dir*8, sy=f.y+11;
           let a=Math.atan2(p.y+12-sy, pc-sx); a=Math.round(a/(Math.PI/8))*(Math.PI/8);
@@ -749,14 +1081,21 @@ const _HHL=(function(){
     if(k==="moth") return {k:k, x:ax+220, y:90, w:40, h:24, hp:20, max:20, t:0, st:0, cx:ax+W/2, iv:0, flash:0};
     if(k==="hound") return {k:k, x:ax+270, y:FL*TS-26, w:46, h:26, hp:30, max:30, t:0, st:0, k2:0, vx:0, vy:0, dir:-1, ground:true, cyc:0, iv:0, flash:0};
     if(k==="clock") return {k:k, x:ax+272, y:FL*TS-96, w:56, h:96, hp:32, max:32, t:0, door:0, pend:-1, iv:0, flash:0, fcx:ax+300, fcy:150, fr:18};
+    if(k==="warden") return {k:k, x:ax+250, y:FL*TS-58, w:34, h:58, hp:36, max:36, t:0, st:0, k2:0, cyc:0, dir:-1, iv:0, flash:0, fr:0};
+    if(k==="orrery") return {k:k, cx:ax+W/2, cy:104, x:ax+W/2-30, y:74, w:60, h:60, hp:30, max:30, t:0, st:"shut", k2:0, op:0, ang:[0.4, 2.5, 4.4], iv:0, flash:0};
     return {k:k, form:1, x:ax+240, y:FL*TS-46, w:20, h:46, hp:24, max:24, t:0, st:"hide", k2:0, iv:0, flash:0, vis:0}; }
   function bossBoxes(B){
     if(B.k==="moth") return [{x:B.x+6, y:B.y, w:B.w-12, h:B.h}];
     if(B.k==="hound") return [{x:B.x+2, y:B.y+2, w:B.w-4, h:B.h-4}];
     if(B.k==="clock") return [{x:B.fcx-B.fr, y:B.fcy-B.fr, w:B.fr*2, h:B.fr*2}];
+    if(B.k==="warden") return [{x:B.x+4, y:B.y+4, w:B.w-8, h:B.h-8}];
+    if(B.k==="orrery") return B.op>0.6 ? [{x:B.cx-15, y:B.cy-15, w:30, h:30}] : [];
     if(B.form===1) return (B.st==="cast" || (B.st==="in" && B.k2>12)) ? [{x:B.x+2, y:B.y, w:B.w-4, h:28}] : [];
     if(B.form===2) return B.st==="turn" ? [] : [{x:B.x+(B.dir>0 ? 34 : 4), y:B.y, w:26, h:26}];
     return []; }
+  // the orrery's worlds: where each is now, how big, and whether it is behind the sun
+  const ORB=[[44, 0.42, 6, "#7a8aa8"], [70, 0.42, 8, "#a85a3a"], [100, 0.36, 7, "#5a8a6a"]];
+  function orbits(B){ return ORB.map(([rx, f, r, col], k)=>({x:B.cx+Math.cos(B.ang[k])*rx, y:B.cy+Math.sin(B.ang[k])*rx*f, r:r, col:col, back:Math.sin(B.ang[k])<0, rx:rx, ry:rx*f})); }
   function bossHit(G, box, dmg, i){ const B=G.boss; if(B.dead || B.iv>0) return false;
     for(const b of bossBoxes(B)) if(over(box, b)){ B.hp-=dmg; B.iv=14; B.flash=8; snd(i, "hit");
       if(B.hp<=0){ if(B.k==="judge" && B.form===1){ B.form=1.5; B.st="turn"; B.k2=0; B.hp=0; snd(i, "boom"); } else bossDie(G, i); } return true; }
@@ -796,6 +1135,29 @@ const _HHL=(function(){
       if(B.t%Math.round(110*per)===40){ G.eb.push({k:"cog", x:B.x-6, y:FL*TS-7, vx:-1.5, vy:0, r:6, dmg:2, t:0, fragile:true, roll:true, through:true}); }
       if(B.t%Math.round(170*per)===90){ const a=Math.atan2(p.y+12-B.fcy, pc-B.fcx); G.eb.push({k:"hand", x:B.fcx, y:B.fcy, vx:Math.cos(a)*2, vy:Math.sin(a)*2, r:5, dmg:3, t:0, through:true}); snd(i, "thr"); }
       if(two && B.t%300===150){ for(let k=0;k<8;k++){ const a=k/8*Math.PI*2; G.eb.push({k:"cog", x:B.fcx, y:B.fcy, vx:Math.cos(a)*1.4, vy:Math.sin(a)*1.4, r:4, dmg:2, t:0, fragile:true, through:true, clock:true}); } snd(i, "bell"); } }
+    else if(B.k==="warden"){ const two=B.hp<=B.max/2, sp=two ? 0.55 : 0.4, mid=B.x+B.w/2; B.k2++;
+      if(B.st===0){ B.dir=pc<mid ? -1 : 1; if(Math.abs(pc-mid)>26) B.x+=B.dir*sp; B.fr=(B.t>>4)%2;
+        if(B.k2>(two ? 70 : 90)){ B.k2=0; B.cyc++; B.st=B.cyc%3===0 ? 2 : 1; } }
+      else if(B.st===1){ B.fr=2;
+        if([20, 34, 48, two ? 62 : -1].includes(B.k2)){ const sx=mid+B.dir*12, sy=B.y+6, T=46; G.eb.push({k:"bonez", x:sx, y:sy, vx:Math.max(-3, Math.min(3, (pc-sx)/T+(R()-0.5)*0.6)), vy:-3.4, g:0.15, r:4, dmg:3, t:0, fragile:true, through:true}); snd(i, "thr"); }
+        if(B.k2>(two ? 80 : 66)){ B.st=0; B.k2=0; } }
+      else { B.fr=B.k2<30 ? 2 : 3;
+        if(B.k2===30){ G.shake=14; snd(i, "thud"); for(const d of [-1, 1]) G.eb.push({k:"wave", x:mid+d*14, y:FL*TS-6, vx:d*2.1, vy:0, r:6, dmg:3, t:0, through:true});
+          if(two) for(let k=0;k<3;k++) G.eb.push({k:"rock", x:ax+24+R()*(W-48), y:-10-k*26, vx:0, vy:0, g:0.12, r:5, dmg:3, t:0, through:true}); }
+        if(B.k2>62){ B.st=0; B.k2=0; } }
+      B.x=Math.max(ax+4, Math.min(ax+W-4-B.w, B.x));
+      hitMe({x:B.x+5, y:B.y+6, w:B.w-10, h:B.h-6}, 4); }
+    else if(B.k==="orrery"){ const two=B.hp<=B.max/2, sp=two ? 1.4 : 1; B.k2++;
+      // shut: up high, its shutters closed, the worlds quick round it; open: down on its column, the sun bare and the worlds slow
+      if(B.st==="shut"){ B.op=Math.max(0, B.op-0.05); if(B.k2%Math.round(70/sp)===40){ const a=Math.atan2(p.y+14-B.cy, pc-B.cx); G.eb.push({k:"comet", x:B.cx, y:B.cy+10, vx:Math.cos(a)*1.7*sp, vy:Math.sin(a)*1.7*sp, r:4, dmg:3, t:0, fragile:true, through:true}); snd(i, "fire"); }
+        if(B.k2>Math.round(150/sp)){ B.st="open"; B.k2=0; snd(i, "clock"); } }
+      else { B.op=Math.min(1, B.op+0.05);
+        if(B.k2===40) for(const o of [-0.5, 0, 0.5]){ const a=Math.atan2(p.y+14-B.cy, pc-B.cx)+o; G.eb.push({k:"comet", x:B.cx, y:B.cy, vx:Math.cos(a)*1.6*sp, vy:Math.sin(a)*1.6*sp, r:4, dmg:3, t:0, fragile:true, through:true}); }
+        if(B.k2>Math.round(120/sp)){ B.st="shut"; B.k2=0; } }
+      B.cy=104+46*B.op*B.op*(3-2*B.op); B.x=B.cx-30; B.y=B.cy-30;
+      const w=(0.035-0.018*B.op)*sp; B.ang[0]+=w*1.6; B.ang[1]-=w*1.15; B.ang[2]+=w;
+      for(const q of orbits(B)) hitMe({x:q.x-q.r+1, y:q.y-q.r+1, w:q.r*2-2, h:q.r*2-2}, 3);
+      hitMe({x:B.cx-13, y:B.cy-13, w:26, h:26}, 3); }
     else if(B.form===1){ B.k2++;
       if(B.st==="hide"){ B.vis=0; if(B.k2>45){ // (he comes up a few paces off, on one side of her or the other, never on her)
           let side=R()<0.5 ? -1 : 1, cx=pc+side*(52+R()*22); if(cx<ax+24 || cx>ax+W-24){ side=-side; cx=pc+side*(52+R()*22); }
@@ -822,15 +1184,24 @@ const _HHL=(function(){
   const HUDC="#d8d0c0";
   function bars(x, px, py, v, col){ for(let k=0;k<16;k++){ x.fillStyle=k<v ? col : "#3a3434"; x.fillRect(px+k*4, py, 3, 6); } }
   function paint(x, G, t){
-    const S=G.S, P=S.P, cam=Math.round(G.camX), p=G.p, [a, b]=bdFor(S.kind), fa=Math.round(cam*0.2)%W, fb=Math.round(cam*0.5)%W, sh=G.shake>0 ? ((G.t>>1)%2 ? 2 : -2) : 0;
+    const S=G.S, P=S.P, cam=Math.round(G.camX), p=G.p, BD=bdFor(S.kind), sh=G.shake>0 ? ((G.t>>1)%2 ? 2 : -2) : 0;
     x.save(); x.beginPath(); x.rect(0, Y0, W, NR*TS); x.clip(); x.translate(0, sh);
-    x.drawImage(a, -fa, Y0); x.drawImage(a, W-fa, Y0); x.drawImage(b, -fb, Y0); x.drawImage(b, W-fb, Y0);
+    // the three layers, far to near, each at its own pace
+    [0.12, 0.28, 0.5].forEach((k, n)=>{ const f=Math.round(cam*k)%W; x.drawImage(BD[n], -f, Y0); x.drawImage(BD[n], W-f, Y0); });
+    // far lightning out on the roofs: the sky flickers now and then
+    if(S.kind==="roof" && (G.t%430<5 || (G.t%430>9 && G.t%430<12))){ x.fillStyle="rgba(200,210,255,0.10)"; x.fillRect(0, Y0, W, NR*TS); }
+    // a strike's warning: a flicker on the spot, the air over it charged
+    for(const L of G.bolts||[]) if(L.t<46 && L.y!==undefined && (L.t>>2)%2){ x.fillStyle="rgba(200,210,255,0.16)"; x.fillRect(Math.round(L.x-cam)-6, Y0, 12, L.y); x.fillStyle="#e8e0ff"; x.fillRect(Math.round(L.x-cam)-4, Y0+L.y-2, 8, 2); }
     x.drawImage(S.can, cam, 0, W, NR*TS, 0, Y0, W, NR*TS);
     const X=(v)=>Math.round(v-cam), Y=(v)=>Math.round(v+Y0);
     // the water moves
     for(const c of S.wcols){ if(c*TS<cam-TS || c*TS>cam+W) continue; x.fillStyle=P.waterL; x.fillRect(X(c*TS), Y(FL*TS+4), TS, 1);
       x.fillRect(X(c*TS+((G.t/6+c*5)|0)%12), Y(FL*TS+8+((c+(G.t>>4))%3)), 4, 1); }
     for(const th of S.things) if(th.k==="cand" && !th.dead && th.x>cam-16 && th.x<cam+W+16) x.drawImage(SPR[P.cand][((G.t>>3)+th.x)%2], X(th.x-6), Y(th.y));
+    // the light round each one, added over what is behind it
+    x.globalCompositeOperation="lighter";
+    for(const th of S.things) if(th.k==="cand" && !th.dead && th.x>cam-30 && th.x<cam+W+30){ x.globalAlpha=0.8+0.2*Math.sin(G.t*0.21+th.x); x.drawImage(LAMPGLOW, X(th.x)-24, Y(th.y+5)-24); }
+    x.globalAlpha=1; x.globalCompositeOperation="source-over";
     for(const q of S.plats){ x.fillStyle=P.blkD; x.fillRect(X(q.x), Y(q.y), 48, 8); x.fillStyle=P.blkL; x.fillRect(X(q.x), Y(q.y), 48, 2);
       x.fillStyle=P.mort; for(let k=0;k<48;k+=12) x.fillRect(X(q.x+k), Y(q.y+2), 1, 6); x.fillStyle="#2a2018"; x.fillRect(X(q.x+22), Y(q.y+8), 4, 3); }
     for(const o of G.items){ if(o.t>o.life-90 && o.k!=="orb" && (G.t>>2)%2) continue;
@@ -848,7 +1219,9 @@ const _HHL=(function(){
       else if(f.k==="wisp") x.drawImage(SPR.wisp[(f.t>>2)%2], X(f.x), Y(f.y-1));
       else if(f.k==="bog") x.drawImage(SPR.bog[f.st===3 ? 2 : (f.t>>4)%2][L], X(f.x-2), Y(f.y));
       else if(f.k==="garg") x.drawImage(SPR.garg[f.op ? 1 : 0][f.dir<0 ? 0 : 1], X(f.x), Y(f.y));
-      else if(f.k==="rat") x.drawImage(SPR.rat[(f.t>>2)%2][L], X(f.x-2), Y(f.y)); }
+      else if(f.k==="rat") x.drawImage(SPR.rat[(f.t>>2)%2][L], X(f.x-2), Y(f.y));
+      else if(f.k==="vine") x.drawImage(SPR.vine[f.op ? 1 : 0][L], X(f.x-2), Y(f.y-2));
+      else if(f.k==="skel") x.drawImage(SPR.skel[f.thr>0 ? 2 : f.vx ? (f.t>>4)%2 : 0][L], X(f.x-3), Y(f.y)); }
     // Tessa, and the whip
     paintHero(x, G, X, Y);
     for(const s of G.subs){ const sx=X(s.x), sy=Y(s.y);
@@ -861,6 +1234,12 @@ const _HHL=(function(){
       else if(b2.k==="cog" || b2.k==="hand"){ x.save(); x.translate(bx, by); x.rotate(b2.t*(b2.k==="hand" ? 0.35 : -0.25));
         if(b2.k==="hand"){ x.fillStyle="#1a1612"; x.fillRect(-8, -1, 16, 3); x.beginPath(); x.moveTo(8, -3); x.lineTo(12, 0); x.lineTo(8, 3); x.fill(); } else gear(x, 0, 0, b2.r, 6, "#a8822a", "#3a2a14"); x.restore(); }
       else if(b2.k==="dust"){ x.fillStyle="rgba(216,200,150,0.75)"; x.fillRect(bx-2, by-2, 4, 4); x.fillRect(bx-3, by, 1, 1); x.fillRect(bx+2, by-3, 1, 1); }
+      else if(b2.k==="seed"){ x.fillStyle="#5a8a32"; x.beginPath(); x.arc(bx, by, 3, 0, 7); x.fill(); x.fillStyle="#a8d860"; x.fillRect(bx-1, by-2, 2, 1); }
+      else if(b2.k==="bonez"){ x.save(); x.translate(bx, by); x.rotate(b2.t*0.32); x.fillStyle="#d8d0b8"; x.fillRect(-6, -1, 12, 2); x.fillRect(-7, -2, 2, 4); x.fillRect(5, -2, 2, 4); x.restore(); }
+      else if(b2.k==="wave"){ const k=(b2.t>>2)%2; x.fillStyle="rgba(190,170,140,0.85)"; x.beginPath(); x.moveTo(bx-9, by+6); x.quadraticCurveTo(bx-3*Math.sign(b2.vx), by-10-k*3, bx+9, by+6); x.fill();
+        x.fillStyle="#6a5e4e"; for(let q=0;q<3;q++) x.fillRect(bx-6+q*5, by-4-((q+k)%2)*4, 2, 2); }
+      else if(b2.k==="comet"){ for(let q=4;q>=1;q--){ x.fillStyle="rgba(255,"+(150+q*20)+",80,"+(0.12*(5-q)).toFixed(2)+")"; x.beginPath(); x.arc(bx-b2.vx*q*2.2, by-b2.vy*q*2.2, 4-q*0.5, 0, 7); x.fill(); }
+        x.fillStyle="#fff0c0"; x.beginPath(); x.arc(bx, by, 3.5, 0, 7); x.fill(); x.fillStyle="#ffb040"; x.fillRect(bx-1, by-1, 2, 2); }
       else if(b2.k==="rock"){ x.fillStyle="#4a4450"; x.beginPath(); x.arc(bx, by, b2.r, 0, 7); x.fill(); x.fillStyle="#6a6470"; x.fillRect(bx-2, by-3, 3, 2); }
       else { x.fillStyle=(b2.t>>2)%2 ? "#ffd060" : "#ff6a2a"; x.beginPath(); x.arc(bx, by, b2.r, 0, 7); x.fill(); x.fillStyle="#fff0c0"; x.fillRect(bx-1, by-1, 2, 2); } }
     for(const o of G.fx){ if(o.t<0) continue; const fx=X(o.x), fy=Y(o.y);
@@ -870,6 +1249,14 @@ const _HHL=(function(){
       else if(o.k==="spark"){ x.fillStyle="#fff0c0"; const r=2+o.t*0.3; x.fillRect(fx-r, fy, r*2, 1); x.fillRect(fx, fy-r, 1, r*2); }
       else if(o.k==="splash"){ x.fillStyle="rgba(160,210,230,0.8)"; for(let q=-2;q<=2;q++) x.fillRect(fx+q*3, fy-o.t*1.2+Math.abs(q)*o.t*0.5, 2, 2); }
       else if(o.k==="txt"){ _cbFont(x, 9); x.textAlign="center"; x.fillStyle="#e8d878"; x.fillText(o.txt, fx, fy-o.t*0.4); } }
+    // the bolt itself, for the few frames it is down
+    for(const L of G.bolts||[]) if(L.t>=46 && L.y!==undefined){ const lx=X(L.x); let px=lx, py=Y0; x.strokeStyle=(L.t>>1)%2 ? "#ffffff" : "#c8d0ff"; x.lineWidth=2; x.beginPath(); x.moveTo(px, py);
+      for(let q=1;q<=8;q++){ py=Y0+L.y*q/8; px=lx+(q<8 ? (((q*37+L.x)%13)-6) : 0); x.lineTo(px, py); } x.stroke(); x.fillStyle="rgba(220,225,255,0.25)"; x.fillRect(lx-10, Y0, 20, L.y); }
+    // the weather and the motes, then the corners in shadow
+    for(const A of ambFor(S.kind)){ const ox=((Math.round(G.t*A.vx-cam*A.par)%W)+W)%W, oy=((Math.round(G.t*A.vy)%(NR*TS))+NR*TS)%(NR*TS);
+      x.globalAlpha=A.pulse ? A.al*(0.55+0.45*Math.sin(G.t*A.pulse)) : A.al;
+      x.drawImage(A.c, -ox, Y0-oy); x.drawImage(A.c, W-ox, Y0-oy); x.drawImage(A.c, -ox, Y0+NR*TS-oy); x.drawImage(A.c, W-ox, Y0+NR*TS-oy); }
+    x.globalAlpha=1; x.drawImage(VIG, 0, Y0);
     x.restore();
     if(G.freeze>0){ x.fillStyle="rgba(120,140,220,0.14)"; x.fillRect(0, Y0, W, NR*TS); }
     if(G.flash>0){ x.fillStyle="rgba(240,232,220,"+(G.flash/40).toFixed(2)+")"; x.fillRect(0, Y0, W, NR*TS); }
@@ -888,9 +1275,25 @@ const _HHL=(function(){
     x.textAlign="right"; x.fillStyle="#a89a88"; x.fillText(S.Sc.n, W-8, 31);
   }
   function paintBoss(x, G, B, X, Y){ const fl=B.flash>0 && (B.flash%2);
-    if(B.dead){ if(B.k==="clock" && B.k2<60){ x.globalAlpha=1-B.k2/60; x.fillStyle="#3a2414"; x.fillRect(X(B.x), Y(B.y), B.w, B.h); x.globalAlpha=1; } return; }
+    if(B.dead){ if(B.k==="orrery" && B.k2<60){ x.globalAlpha=1-B.k2/60; x.fillStyle="#3a2c16"; x.fillRect(X(B.cx-30), Y(FL*TS-14), 60, 14); x.globalAlpha=1; } if(B.k==="clock" && B.k2<60){ x.globalAlpha=1-B.k2/60; x.fillStyle="#3a2414"; x.fillRect(X(B.x), Y(B.y), B.w, B.h); x.globalAlpha=1; } return; }
     if(fl) x.globalAlpha=0.5;
     if(B.k==="moth") x.drawImage(SPR.moth[[0, 1, 2, 1][(B.t>>2)%4]], X(B.x-8), Y(B.y-6));
+    else if(B.k==="warden") x.drawImage(SPR.warden[B.fr][B.dir<0 ? 1 : 0], X(B.x-5), Y(B.y-4));
+    else if(B.k==="orrery"){ const cx=X(B.cx), cy=Y(B.cy), fy=Y(FL*TS), Q=orbits(B);
+      const world=(q)=>{ x.fillStyle=q.col; x.beginPath(); x.arc(X(q.x), Y(q.y), q.r, 0, 7); x.fill(); x.fillStyle="rgba(255,255,255,0.3)"; x.beginPath(); x.arc(X(q.x)-q.r*0.35, Y(q.y)-q.r*0.35, q.r*0.4, 0, 7); x.fill();
+        x.fillStyle="rgba(0,0,0,0.35)"; x.beginPath(); x.arc(X(q.x)+q.r*0.2, Y(q.y)+q.r*0.2, q.r*0.8, 0.1, 2.6); x.fill(); x.strokeStyle="#a8822a"; x.lineWidth=1; x.beginPath(); x.moveTo(cx, cy); x.lineTo(X(q.x), Y(q.y)); x.stroke(); };
+      // the plinth and the column, the tracks of the worlds, the worlds behind the sun
+      x.fillStyle="#3a2c16"; x.fillRect(cx-30, fy-14, 60, 14); x.fillStyle="#5a4420"; x.fillRect(cx-30, fy-14, 60, 3); x.fillStyle="#a8822a"; x.fillRect(cx-26, fy-8, 52, 2);
+      x.fillStyle="#6a5228"; x.fillRect(cx-4, cy, 8, fy-14-cy); x.fillStyle="#8a6a34"; x.fillRect(cx-3, cy, 2, fy-14-cy); for(let y=cy+10;y<fy-14;y+=12){ x.fillStyle="#a8822a"; x.fillRect(cx-6, y, 12, 2); }
+      x.strokeStyle="rgba(168,130,42,0.35)"; x.lineWidth=1; for(const q of Q){ x.beginPath(); x.ellipse(cx, cy, q.rx, q.ry, 0, 0, 7); x.stroke(); }
+      for(const q of Q) if(q.back) world(q);
+      const gl=x.createRadialGradient(cx, cy, 2, cx, cy, 15); gl.addColorStop(0, fl ? "#ffffff" : "#fff0c0"); gl.addColorStop(0.6, "#ffb040"); gl.addColorStop(1, "#c8601a"); x.fillStyle=gl; x.beginPath(); x.arc(cx, cy, 14, 0, 7); x.fill();
+      if(B.op>0.5){ x.globalCompositeOperation="lighter"; x.globalAlpha=B.op-0.4; x.drawImage(LAMPGLOW, cx-24, cy-24); x.globalAlpha=1; x.globalCompositeOperation="source-over"; }
+      // the shutters: eight brass petals, folded over the sun or turned back from it
+      for(let k=0;k<8;k++){ const a=k/8*Math.PI*2+B.t*0.004, sp=(1-B.op)*0.36+0.03, r0=4+B.op*10, r1=17+B.op*4;
+        x.fillStyle=k%2 ? "#8a6a2a" : "#a8822a"; x.beginPath(); x.moveTo(cx+Math.cos(a-sp)*r0, cy+Math.sin(a-sp)*r0); x.lineTo(cx+Math.cos(a)*r1, cy+Math.sin(a)*r1); x.lineTo(cx+Math.cos(a+sp)*r0, cy+Math.sin(a+sp)*r0); x.fill(); }
+      x.fillStyle="#5a4420"; x.beginPath(); x.arc(cx, cy, 4, 0, 7); x.fill();
+      for(const q of Q) if(!q.back) world(q); }
     else if(B.k==="hound") x.drawImage(SPR.hound[!B.ground || (B.st===1 && B.k2<24) ? 2 : B.vx ? (B.t>>3)%2 : 0][B.dir<0 ? 1 : 0], X(B.x-3), Y(B.y-4));
     else if(B.k==="clock"){ const bx=X(B.x), by=Y(B.y);
       // the case: dark wood, a hood, the dial, the door with the weight behind it
@@ -941,7 +1344,7 @@ const _HHL=(function(){
     enter(G, s, 0); return G; }
   let D=null; const AK={};
   // the attract mode: one part or another, played by itself, nothing able to hurt her
-  function demo(){ if(!D){ const s=((Date.now()/40000)|0)%8; D={score:0, lives:99, over:false, won:false, t:0, acc:0, nextUp:1e9, whip:2, sub:"h", mult:2, silver:30, vial:0, killN:0, rnd:rng(7), god:true, p:{hp:16, f:0}};
+  function demo(){ if(!D){ const s=((Date.now()/40000)|0)%(STAGES.length*2); D={score:0, lives:99, over:false, won:false, t:0, acc:0, nextUp:1e9, whip:2, sub:"h", mult:2, silver:30, vial:0, killN:0, rnd:rng(7), god:true, p:{hp:16, f:0}};
       enter(D, s>>1, s&1); D.msgT=0; } return D; }
   // a little pilot: on to the right, up the stairs that go that way, over walls and gaps, the whip at whatever is near
   function pilot(G, K){ const p=G.p, S=G.S, fx=p.x+p.w/2, fy=p.y+p.h;
@@ -982,7 +1385,7 @@ const _HHL=(function(){
       else { x.fillStyle="rgba(0,0,0,0.75)"; x.fillRect(40, 70, W-80, 110); _cbTopDraw(x, "hollowhall", 86, "#c84a3a"); }
       _cbFoot(x, i, t); _cbTube(x); },
     // for tools and testing
-    _debug:{build:build, frame:frame, enter:enter, pilot:pilot, hero:hero, SPR:SPR, paint:paint, STAGES:STAGES, PC:PC, bossBoxes:bossBoxes, whipBox:whipBox}
+    _debug:{build:build, frame:frame, enter:enter, pilot:pilot, hero:hero, SPR:SPR, paint:paint, STAGES:STAGES, PC:PC, bossBoxes:bossBoxes, whipBox:whipBox, bdFor:bdFor, orbits:orbits}
   };
 })();
 /* ---- into 18g's cabinets: cabinet 22 (12c's eighteenth) ---- */
