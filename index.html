@@ -47,6 +47,15 @@
   #keys{position:fixed;right:22px;top:18px;z-index:10;border:1px solid rgba(241,241,234,.22);
     background:rgba(7,18,12,.62);border-radius:4px;padding:12px 14px;max-width:252px;backdrop-filter:blur(3px)}
   #keys h2{font-size:9px;letter-spacing:.32em;color:var(--amber-d);text-transform:uppercase;margin-bottom:8px}
+  /* folded away until asked for: the button (or \) opens it */
+  #keysBtn{position:fixed;right:22px;top:18px;z-index:11;cursor:pointer;font-family:"Oswald",sans-serif;font-size:11px;
+    letter-spacing:.24em;color:var(--legend);background:rgba(7,18,12,.62);border:1px solid rgba(241,241,234,.28);
+    border-radius:4px;padding:6px 10px 5px;backdrop-filter:blur(3px)}
+  #keysBtn:hover{border-color:var(--amber);color:var(--amber)}
+  #keys{display:none}
+  body.keysOpen #keys{display:block}
+  body.keysOpen #keys{top:52px}
+  body.hudOff #keys, body.hudOff #keysBtn{display:none}
   #keys .row{display:flex;justify-content:space-between;gap:10px;font-size:11px;padding:2px 0;color:var(--legend)}
   #keys .row span:last-child{color:#b9c4bc;text-align:right}
   kbd{font-family:"JetBrains Mono";font-size:10px;background:rgba(244,196,48,.12);
@@ -203,8 +212,10 @@
   <div class="tag">I-79 North · Pennsylvania</div>
 </div>
 
+<button id="keysBtn" type="button" title="Show the controls (\\)">CONTROLS ▾</button>
 <div id="keys">
   <h2>Controls</h2>
+  <div class="row"><span>Show · hide this card</span><span><kbd>\</kbd></span></div>
   <div class="row"><span>Walk</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></div>
   <div class="row"><span>Look</span><span>drag · mouse</span></div>
   <div class="row"><span>Third person · your eyes</span><span><kbd>K</kbd></span></div>
@@ -223,6 +234,7 @@
   <div class="row"><span>Storm power cut · wreck</span><span><kbd>P</kbd> · <kbd>X</kbd></span></div>
   <div class="row"><span>Sound</span><span><kbd>U</kbd></span></div>
   <div class="row"><span>Plan view · HUD</span><span><kbd>O</kbd> · <kbd>H</kbd></span></div>
+  <div class="row"><span>Map · in it, underground</span><span><kbd>B</kbd> · <kbd>Tab</kbd></span></div>
   <div class="row"><span>Graphics settings</span><span><kbd>G</kbd></span></div>
   <div class="row"><span>Zombie mode</span><span><kbd>Z</kbd></span></div>
 </div>

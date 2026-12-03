@@ -60,7 +60,8 @@ addEventListener("keydown",e=>{
   const held=keys[e.code];                  // keydown repeats while a key is down
   keys[e.code]=true;
   if(e.code==="KeyQ" && !held) toast("SPRINT","#ffd48a");
-  if(e.code==="KeyH"){ hudOn=!hudOn; document.querySelectorAll("#mast,#keys,#cluster,#plan").forEach(el=>el.style.display=hudOn?"":"none"); }
+  if(e.code==="KeyH"){ hudOn=!hudOn; document.body.classList.toggle("hudOff", !hudOn); document.querySelectorAll("#mast,#cluster,#plan").forEach(el=>el.style.display=hudOn?"":"none"); }
+  if(e.code==="Backslash" && !e.repeat){ keysCard(); }
   if(e.code==="KeyY"){ const h=DayNight.state.hour; FOREST.setSeason(!FOREST.isAutumn()); DayNight.setHour(h);   // same clock, the autumn sun
     toast(FOREST.isAutumn()?"OCTOBER":"JULY", FOREST.isAutumn()?"#f0a040":"#9fd36a"); }
   if(e.code==="KeyU" && typeof AUDIO!=="undefined"){ AUDIO.toggle(); toast(AUDIO.on()?"SOUND ON":"SOUND OFF","#cfe0d4"); }
@@ -129,6 +130,17 @@ function look(dx,dy){
   player.yaw   -= dx*0.0026*ls;
   player.pitch  = clamp(player.pitch - dy*0.0024*ls, -1.15, 1.15);
 }
+// the controls card is folded away behind its button (or \); open or shut is remembered
+function keysCard(open){
+  const on=open===undefined ? !document.body.classList.contains("keysOpen") : !!open;
+  document.body.classList.toggle("keysOpen", on);
+  const b=document.getElementById("keysBtn"); if(b) b.textContent=on ? "CONTROLS ▴" : "CONTROLS ▾";
+  if(open===undefined){ try{ localStorage.setItem("restarea.keysOpen", on ? "1" : "0"); }catch(err){} }
+}
+{ const b=document.getElementById("keysBtn");
+  if(b) b.addEventListener("click", ev=>{ ev.stopPropagation(); keysCard(); b.blur(); });
+  let was=false; try{ was=localStorage.getItem("restarea.keysOpen")==="1"; }catch(err){}
+  keysCard(was); }
 dom.addEventListener("click",()=>{ if(document.pointerLockElement!==dom && dom.requestPointerLock) dom.requestPointerLock(); });
 // the wheel zooms in (to 24° tighter) or opens the view a little (6° wider)
 addEventListener("wheel",e=>{ if(typeof ZOMBIE!=="undefined" && ZOMBIE.on) return;            // (in zombie mode the wheel changes guns, 21)

@@ -38,10 +38,14 @@
    are down. ENTER to go again, Z to leave.
    THE LAUNCHER and THE CODES: a rocket launcher to find (ROCKETS, blast);
    / for a code box, NINELIVES endless health, BOTTOMLESS endless ammo, ARSENAL every weapon.
+   THE CROSSBOW (7) and THE SAW (8): bolts that fly, drop, go through one
+   into the next and stand where they stop (walk over one to have it back),
+   and quiet; a chainsaw that cuts what is in front of you while you hold it,
+   on its own mix (GAS), and loud.
    Keys in the mode: click to fire (hold it for the carbine); X brings the
    sights up and X again lowers them (or hold the right button); + and -
    zoom in and out, and + brings the sights up if they are down (the wheel
-   zooms too while you aim); 1-6 or the wheel for the guns, R to reload, V
+   zooms too while you aim); 1-8 or the wheel for the guns, R to reload, V
    to shove.
    ---------------------------------------------------------------------- */
 const ZOMBIE=(function(){
@@ -60,10 +64,15 @@ const ZOMBIE=(function(){
      hip:[0.16,-0.17,-0.34], adsP:[0.10,-0.15,-0.36]},
     {id:"rocket",  slot:6, name:"ROCKET LAUNCHER", ammo:"ROCKETS", mag:1,  dmg:0, head:1, pellets:0, rocket:true, spread:0.010, ads:0.002, rate:0.9, auto:false, reload:2.3, range:400, climb:0.05, kick:3.0, snd:"rocket",
      hip:[0.17,-0.12,-0.25], adsP:[0.068,-0.066,-0.17]},
+    {id:"crossbow", slot:7, name:"CROSSBOW",     ammo:"BOLTS",    mag:1,  dmg:190, head:2.6, pellets:0, bolt:true, pierce:2, glass:1, spread:0.006, ads:0.0012, rate:0.4, auto:false, reload:1.45, range:200, climb:0.018, kick:0.9, snd:"crossbow",
+     hip:[0.14,-0.15,-0.30], adsP:[0,-0.071,-0.27]},
+    {id:"saw",     slot:8, name:"CHAINSAW",      ammo:"GAS",      mag:100, dmg:0, head:1, pellets:0, saw:true, spread:0, ads:0, rate:0.05, auto:true, reload:2.2, range:2.5, climb:0, kick:0.1, snd:"saw",
+     hip:[0.15,-0.25,-0.40], adsP:[0.12,-0.23,-0.42]},
   ];
   const GUN=id=>GUNS.find(g=>g.id===id);
-  const AMMO_MAX={"9MM":180, "12 GAUGE":48, "5.56":240, ".30-06":30, "FUEL":400, "ROCKETS":12};
-  const AMMO_BOX={"9MM":24, "12 GAUGE":8, "5.56":30, ".30-06":5, "FUEL":100, "ROCKETS":3};
+  const AMMO_MAX={"9MM":180, "12 GAUGE":48, "5.56":240, ".30-06":30, "FUEL":400, "ROCKETS":12, "BOLTS":30, "GAS":300};
+  const AMMO_BOX={"9MM":24, "12 GAUGE":8, "5.56":30, ".30-06":5, "FUEL":100, "ROCKETS":3, "BOLTS":6, "GAS":100};
+  const noSights=g=>g.flame || g.saw;                                      // (the flame gun and the saw: nothing to look down)
   const BOMB_MAX=6;
   const S={have:{}, mag:{}, ammo:{}, cur:"pistol", next:null, cool:0, reloadT:0, reloading:false, switchT:0, fired:false,
            fireHeld:false, aimHeld:false, aimOn:false, ads:0, kick:0, kickR:0, bloom:0, melee:0, meleeHit:false, sprint:0, cycle:0,
@@ -714,6 +723,120 @@ const ZOMBIE=(function(){
   function stopRockets(){ for(const r of ROCKETS){ r.q.busy=false; r.q.g.visible=false; } ROCKETS.length=0; if(RKT.lamp) RKT.lamp.mod.v=0;
     for(const p of RKT.smoke){ p.s.visible=false; p.t=p.life; } }
 
+  /* ---- the crossbow: one bolt at a time, spanned again by hand. It is quiet: only the dead within a few metres hear
+     it go. The bolt flies at seventy metres a second and falls a little as it goes (so a long shot is aimed a touch
+     high), goes through the first of them and on into a second, and stops in whatever it meets: it stands in a wall, a
+     post or the ground where it went in, and one that went through the dead lies on the ground by them. Walk over a
+     bolt and you have it back. A whole pane stops it (and cracks); a broken one it flies through. ---- */
+  const BOLTS=[], BLT={pool:[], built:false};
+  const BOLT_V=72, BOLT_G=2.6;
+  function boltBuild(){
+    if(BLT.built) return; BLT.built=true;
+    for(let k=0;k<16;k++){ const g=new T.Group();                                                     // (it flies along its +z)
+      part(g, CYLZ(0.0045,0.0045,0.40,6), MAT.bolt, 0,0,0); part(g, CYLZ(0.0006,0.009,0.05,6), MAT.bolt, 0,0,0.225);
+      for(const a of [0, 2.1, 4.2]) part(g, BOX(0.002,0.026,0.05), MAT.fletch, Math.sin(a)*0.01,Math.cos(a)*0.01,-0.16, 0,0,-a);
+      g.visible=false; scene.add(g); BLT.pool.push({g:g, b:null}); }
+  }
+  function loose(g){
+    boltBuild();
+    const slot=BLT.pool.find(q=>!q.b) || BLT.pool.reduce((a, q)=>(!a || (q.b.stuck && q.b.t>a.b.t)) ? q : a, null);
+    if(slot.b){ const i=BOLTS.indexOf(slot.b); if(i>=0) BOLTS.splice(i, 1); }
+    aimRay(_o, _v1);
+    const sp=spreadNow(), ph=Math.random()*Math.PI*2, th=sp*Math.sqrt(Math.random());
+    _v2.set(0,1,0).cross(_v1).normalize(); _v3.copy(_v1).cross(_v2).normalize();
+    _d.copy(_v1).addScaledVector(_v2, Math.tan(th)*Math.cos(ph)).addScaledVector(_v3, Math.tan(th)*Math.sin(ph)).normalize();
+    // from the rail (from behind you, the muzzle in your hands) toward the point under the crosshair, so close in it lands
+    // where you look and only the drop takes it low further off
+    const aimT=Math.max(3, Math.min(60, rayWorld(_o, _d, g.range).t));
+    const tx=_o.x+_d.x*aimT, ty=_o.y+_d.y*aimT, tz=_o.z+_d.z*aimT;
+    let sx=_o.x+_v1.x*0.45, sy=_o.y+_v1.y*0.45-0.05, sz=_o.z+_v1.z*0.45;
+    if(TPG.on){ sx=TPG.mw.x; sy=TPG.mw.y; sz=TPG.mw.z; }
+    let dx=tx-sx, dy=ty-sy, dz=tz-sz; const L=Math.hypot(dx, dy, dz)||1; dx/=L; dy/=L; dz/=L;
+    const b={q:slot, x:sx, y:sy, z:sz, vx:dx*BOLT_V, vy:dy*BOLT_V, vz:dz*BOLT_V, t:0, n:0, hit:new Set(), stuck:false, lying:false};
+    slot.b=b; slot.g.visible=true; BOLTS.push(b); boltPose(b);
+    for(const zb of ZS) if(zb.live && zb.state!=="dead" && Math.hypot(zb.x-player.pos.x, zb.z-player.pos.z)<9) zb.alert=true;
+  }
+  function boltPose(b){ const v=Math.hypot(b.vx, b.vy, b.vz)||1; _d.set(b.vx/v, b.vy/v, b.vz/v);
+    b.q.g.position.set(b.x, b.y, b.z); b.q.g.quaternion.setFromUnitVectors(_rz, _d); }
+  function boltDrop(b, x, z, y){
+    // a bolt that went through one of them: down on the ground by it, lying along the way it flew
+    b.stuck=true; b.lying=true; b.t=0; const fy=surfaceY(x, z, y+0.6);
+    b.x=x; b.z=z; b.y=fy+0.012; const h=Math.hypot(b.vx, b.vz)||1; b.vx/=h; b.vz/=h; b.vy=0; boltPose(b);
+    b.q.g.rotateZ(Math.random()*6.28);
+  }
+  function updateBolts(dt){
+    const px=player.pos.x, pz=player.pos.z, py=player.feetY;
+    for(let i=BOLTS.length-1;i>=0;i--){ const b=BOLTS[i];
+      b.t+=dt;
+      if(b.stuck){
+        // stuck where it went in, or lying: walk over it and it is yours again
+        if(!Z.dead && Math.abs(b.x-px)<1.3 && Math.abs(b.z-pz)<1.3 && Math.hypot(b.x-px, b.z-pz)<1.3 && b.y-py<2.0 && py-b.y<1.2 && S.ammo.BOLTS<AMMO_MAX.BOLTS){
+          S.ammo.BOLTS++; snd.pick(0); feed("+1 BOLT", "#e8c860"); b.q.b=null; b.q.g.visible=false; BOLTS.splice(i, 1); continue; }
+        if(b.t>60 || Math.hypot(b.x-px, b.z-pz)>180){ b.q.b=null; b.q.g.visible=false; BOLTS.splice(i, 1); }
+        continue; }
+      const v=Math.hypot(b.vx, b.vy, b.vz), L=v*dt;
+      _o.set(b.x, b.y, b.z); _d.set(b.vx/v, b.vy/v, b.vz/v);
+      const W=rayWorld(_o, _d, L+0.05); let endT=W.what ? W.t : Infinity, pane=null;
+      const GH=glassRay(_o, _d, Math.min(endT, L+0.05)); if(GH && !GH.P.broke && GH.t<endT){ endT=GH.t; pane=GH.P; }
+      // the dead on this stretch, nearest first: through the first and into the second
+      const H=[];
+      for(const zb of ZS){ if(!zb.live || zb.state==="dead" || b.hit.has(zb) || Math.abs(zb.x-b.x)>L+2 || Math.abs(zb.z-b.z)>L+2) continue;
+        const h=rayZombie(_o, _d, zb, Math.min(endT, L)); if(h) H.push({zb:zb, t:h.t, head:h.head}); }
+      H.sort((a, c)=>a.t-c.t);
+      let done=false;
+      for(const h of H){ const g=GUN("crossbow");
+        _v3.copy(_o).addScaledVector(_d, h.t); _v2.copy(_d);
+        hurtZombie(h.zb, g.dmg*(h.head ? g.head : 1)*(1-b.n*0.3), h.head, _v3, _v2); b.hit.add(h.zb); b.n++; S.hitT=0.14;
+        if(b.n>=(g.pierce||1)){ boltDrop(b, h.zb.x+_d.x*0.4, h.zb.z+_d.z*0.4, h.zb.y); done=true; break; } }
+      if(done) continue;
+      if(endT<=L+0.05){
+        if(pane){ hitGlass(pane, _o, _d, endT, 1); if(pane.broke){ b.x+=_d.x*(endT+0.1); b.y+=_d.y*(endT+0.1); b.z+=_d.z*(endT+0.1); continue; }
+          boltDrop(b, b.x+_d.x*(endT-0.3), b.z+_d.z*(endT-0.3), b.y-0.5); continue; }
+        // in: a third of it buried in what it met, standing out the way it came
+        b.x+=_d.x*(endT+0.12); b.y+=_d.y*(endT+0.12); b.z+=_d.z*(endT+0.12); boltPose(b); b.stuck=true; b.t=0;
+        _v1.copy(_o).addScaledVector(_d, endT-0.03); dust.puff(_v1, W.what==="ground"); snd.tink(b.x, b.z); continue; }
+      b.x+=b.vx*dt; b.y+=b.vy*dt; b.z+=b.vz*dt; b.vy-=BOLT_G*dt; boltPose(b);
+      if(b.t>4){ boltDrop(b, b.x, b.z, b.y); }
+    }
+  }
+  function stopBolts(){ for(const b of BOLTS){ b.q.b=null; b.q.g.visible=false; } BOLTS.length=0; }
+
+  /* ---- the chainsaw: held at the hip, idling while it is in your hands; held down it revs and cuts whatever of them is
+     within a long arm's reach in front of you, every twentieth of a second, holding them where they stand while it is in
+     them (they reel, and cannot reach you). It burns its mix (the GAS) as it runs flat out, and it is loud: the dead for
+     forty metres round come to it. ---- */
+  const SAW={rev:0, cut:0, tick:0, run:false};
+  function sawCut(g, use){
+    SAW.tick++; SAW.rev=1;
+    if(SAW.tick%2===0) S.mag[g.id]=Math.max(0, S.mag[g.id]-use);
+    camera.getWorldDirection(_v1); const fl=Math.hypot(_v1.x, _v1.z)||1, fx=_v1.x/fl, fz=_v1.z/fl;
+    let any=false;
+    for(const zb of ZS){ if(!zb.live || zb.state==="dead") continue;
+      const dx=zb.x-player.pos.x, dz=zb.z-player.pos.z, d=Math.hypot(dx, dz);
+      if(d>g.range || Math.abs(zb.y-player.feetY)>1.3) continue;
+      if(d>0.6 && (dx*fx+dz*fz)/d<0.5) continue;
+      if(!clearLine(player.pos.x, player.feetY+1.1, player.pos.z, zb.x, zb.y+1.1, zb.z)) continue;
+      _v2.set(fx, 0, fz); _v3.set(zb.x-fx*0.25, zb.y+(0.9+0.3*Math.random())*zb.h, zb.z-fz*0.25);
+      const dmg=zb.kind==="brute" ? 6 : 9;
+      zb.hp-=dmg; zb.alert=true; zb.atk=0; zb.hitT=Math.max(zb.hitT, 0.22); zb.cd=Math.max(zb.cd, 0.3);
+      if(!zb.down){ zb.kx+=fx*0.03; zb.kz+=fz*0.03; }
+      if(Math.random()<0.34) blood.burst(_v3, _v2, 7, 1.2);
+      if(Math.random()<0.12) snd.flesh(zb.x, zb.z);
+      if(zb.hp<=0){ blood.burst(_v3, _v2, 30, 1.8); blood.mist(_v3, 1.4); killZombie(zb, false, _v2, {bonus:5}); }
+      any=true; }
+    if(any){ SAW.cut=0.12; S.hitT=0.06; S.shake=Math.min(0.5, S.shake+0.04); }
+    if(SAW.tick%10===0) for(const zb of ZS) if(zb.live && zb.state!=="dead" && Math.hypot(zb.x-player.pos.x, zb.z-player.pos.z)<40) zb.alert=true;
+  }
+  function updateSaw(dt){
+    const g=G(), held=g.saw && S.switchT<=0 && !Z.dead && !atGame() && !droneMode && !driving && !seated && !(typeof BOAT!=="undefined" && BOAT.on);
+    SAW.run=held && S.mag.saw>0;
+    SAW.rev=Math.max(0, SAW.rev-dt*2.5); SAW.cut=Math.max(0, SAW.cut-dt);
+    if(!(S.fireHeld && SAW.run && !S.reloading)) SAW.rev=Math.min(SAW.rev, 0.6);
+    snd.saw(SAW.run ? (SAW.cut>0 ? 3 : SAW.rev>0.6 ? 2 : 1) : 0);
+    if(PMAT.chainTex && SAW.run) PMAT.chainTex.offset.x=(PMAT.chainTex.offset.x+dt*(SAW.rev>0.6 ? 9 : 0.4))%1;
+  }
+  function stopSaw(){ SAW.rev=0; SAW.cut=0; SAW.run=false; snd.saw(0); }
+
   /* ---- the troopers: now and then a cruiser, or two or three in a line, comes down I-79 flat out with its bar going and
      its siren wailing, both ways, lane to lane round you or your car, through any of them on the road (14e's cruiser:
      standingVehicle, cruiserKit, flashBar, _carLamps). Only while you are within sight of the road. ---- */
@@ -1064,6 +1187,9 @@ const ZOMBIE=(function(){
     if(S.reloading){ if(g.shells && S.mag[g.id]>0){ S.reloading=false; S.reloadT=0; } else return; }
     const use=Z.infAmmo ? 0 : 1;
     if(g.flame){ S.mag[g.id]-=use; S.cool=g.rate; flameOut(g); return; }
+    if(g.saw){ S.cool=g.rate; sawCut(g, use); return; }
+    if(g.bolt){ S.mag[g.id]-=use; S.cool=g.rate; S.fired=true; S.kick=g.kick; S.kickR=g.kick;
+      player.pitch=clamp(player.pitch+g.climb*(1-S.ads*0.4), -1.15, 1.15); snd.gun("crossbow"); loose(g); return; }
     if(g.rocket){ S.mag[g.id]-=use; S.cool=g.rate; S.fired=true; S.flashT=0.09; S.kick=g.kick; S.kickR=g.kick; S.shake=Math.min(1, S.shake+0.35);
       launchRocket(g); player.pitch=clamp(player.pitch+g.climb*(1-S.ads*0.4), -1.15, 1.15); snd.gun("rocket"); return; }
     S.mag[g.id]-=use; S.cool=g.rate; S.cycle=g.rate; S.flashT=0.055; S.kick=g.kick; S.kickR=g.kick;
@@ -1140,7 +1266,7 @@ const ZOMBIE=(function(){
     const g=G();
     S.cool=Math.max(0, S.cool-dt); S.cycle=Math.max(0, S.cycle-dt); S.flashT=Math.max(0, S.flashT-dt);
     S.bloom=Math.max(0, S.bloom-dt*(g.auto ? 0.05 : 0.08));
-    if(S.aimOn && (g.flame || atGame() || (keys.KeyQ && player.moving))) S.aimOn=false;        // (a sprint lowers the sights, and they stay down)
+    if(S.aimOn && (noSights(g) || atGame() || (keys.KeyQ && player.moving))) S.aimOn=false;        // (a sprint lowers the sights, and they stay down)
     S.ads=approach(S.ads, ((S.aimHeld || S.aimOn) && !Z.dead && !atGame() && !droneMode && S.switchT<=0 && !S.reloading && S.sprint<0.5) ? 1 : 0, dt*(g.zoom ? 5 : 8));
     const sprinting=keys.KeyQ && player.moving && !S.aimHeld;
     S.sprint=approach(S.sprint, sprinting ? 1 : 0, dt*6);
@@ -1156,7 +1282,7 @@ const ZOMBIE=(function(){
         else { const take=Math.min(g.mag-S.mag[g.id], S.ammo[g.ammo]); S.mag[g.id]+=take; S.ammo[g.ammo]-=take; S.reloading=false; snd.reload(g, 1); }
       }
     }
-    if(g.rocket && S.mag[g.id]<=0 && S.ammo[g.ammo]>0 && !S.reloading && S.cool<=0 && S.switchT<=0) startReload();     // (a tube: the next one in as soon as this one is away)
+    if((g.rocket || g.bolt) && S.mag[g.id]<=0 && S.ammo[g.ammo]>0 && !S.reloading && S.cool<=0 && S.switchT<=0) startReload();     // (a tube or a bow: the next one in as soon as this one is away)
     const canFire=!Z.dead && !atGame() && S.switchT<=0 && S.melee<=0 && S.sprint<0.35 && !droneMode && !driving && !(typeof BOAT!=="undefined" && BOAT.on) && !seated;
     if(S.fireHeld && canFire && S.cool<=0 && (g.auto || !S.fired)) fire();
     if(!S.fireHeld) S.fired=false;
@@ -1178,11 +1304,11 @@ const ZOMBIE=(function(){
   const aimFov=g=>(g.zoom ? g.zoom : 0.62)/zoomOf(g);                       // (the view down the sights, as a part of the open one)
   const aiming=()=>S.aimHeld || S.aimOn;
   function aimToggle(on){
-    const g=G(); if(g.flame || Z.dead) return;
+    const g=G(); if(noSights(g) || Z.dead) return;
     S.aimOn=on===undefined ? !S.aimOn : on; S.zoomT=1.6; snd.tick();
   }
   function zoomStep(d){
-    const g=G(); if(g.flame || Z.dead) return;
+    const g=G(); if(noSights(g) || Z.dead) return;
     if(!aiming()){ if(d>0) aimToggle(true); return; }
     const i=ZOOMS.indexOf(zoomOf(g)), j=clamp((i<0 ? 0 : i)+d, 0, ZOOMS.length-1);
     if(ZOOMS[j]===zoomOf(g)){ if(d<0 && S.aimOn) aimToggle(false); return; }
@@ -1213,7 +1339,13 @@ const ZOMBIE=(function(){
              brass:new T.MeshStandardMaterial({color:0xb48c3c, metalness:0.6, roughness:0.35}),
              lens:new T.MeshStandardMaterial({color:0x1a2a3a, metalness:0.4, roughness:0.12}),
              olive:new T.MeshStandardMaterial({color:0x4c5434, roughness:0.72, metalness:0.05}),
-             dot:new T.MeshBasicMaterial({color:0xff2a1a, toneMapped:false})};
+             dot:new T.MeshBasicMaterial({color:0xff2a1a, toneMapped:false}),
+             bolt:new T.MeshStandardMaterial({color:0x8a8e86, metalness:0.5, roughness:0.35}),
+             fletch:new T.MeshStandardMaterial({color:0xc85a1e, roughness:0.8, side:T.DoubleSide}),
+             saw:new T.MeshStandardMaterial({color:0xc4641a, roughness:0.5, metalness:0.1}),
+             bar:new T.MeshStandardMaterial({color:0x8a8c88, metalness:0.6, roughness:0.3}),
+             limb:new T.MeshStandardMaterial({color:0x26282a, roughness:0.4, metalness:0.2}),
+             string:new T.MeshStandardMaterial({color:0x2a2622, roughness:0.9})};
   const BOX=(w,h,d)=>new T.BoxGeometry(w,h,d);
   const CYLZ=(r0,r1,L,s)=>{ const g=new T.CylinderGeometry(r0,r1,L,s||14); g.rotateX(Math.PI/2); return g; };
   function part(Gp, geo, mat, x,y,z, rx,ry,rz){ const m=new T.Mesh(geo, mat); m.position.set(x,y,z); m.rotation.set(rx||0,ry||0,rz||0); Gp.add(m); return m; }
@@ -1284,6 +1416,50 @@ const ZOMBIE=(function(){
       part(wh, CYLZ(0.045,0.004,0.17,16), M.olive, 0,0,-0.62); part(wh, CYLZ(0.045,0.045,0.04,16), M.dark, 0,0,-0.52);
       mz(0,0,-0.56); pt(0,0,0.40);
       if(hands){ arm(Gp, [0.004,-0.13,0.075], [0.06,-0.30,0.40], 0.3); arm(Gp, [0,-0.12,-0.20], [-0.16,-0.28,0.02], 0.05); }
+    }else if(id==="crossbow"){
+      // a hunting crossbow: the stock and its tiller, the pistol grip, the riser at the front and the two limbs swept back
+      // from it, the string (spanned back to the latch, or across the limbs' tips when it is loosed), the stirrup, a red-dot
+      // sight (two rings and the dot hung between them), and the bolt on the rail while there is one
+      part(Gp, BOX(0.04,0.065,0.24), M.wood, 0,-0.012,0.17, -0.06).userData.stock=true;
+      part(Gp, BOX(0.036,0.036,0.50), M.wood, 0,0.002,-0.18); part(Gp, BOX(0.012,0.008,0.42), M.dark, 0,0.0225,-0.20);
+      part(Gp, BOX(0.03,0.10,0.045), M.dark, 0,-0.06,0.05, 0.25); part(Gp, BOX(0.006,0.005,0.04), M.dark, 0,-0.026,0.0);
+      part(Gp, BOX(0.07,0.06,0.06), M.limb, 0,0.004,-0.43);
+      for(const sx of [-1,1]){ part(Gp, BOX(0.30,0.016,0.036), M.limb, sx*0.165,0.006,-0.405, 0, sx*0.22, 0);
+        part(Gp, new T.CylinderGeometry(0.012,0.012,0.022,10), M.dark, sx*0.31,0.006,-0.372); }
+      part(Gp, new T.TorusGeometry(0.05,0.006,6,16,Math.PI), M.dark, 0,0.004,-0.47, -Math.PI/2, 0, 0);
+      const st1=new T.Group(), st0=new T.Group(); Gp.add(st1, st0); Gp.userData.strings=[st1, st0];
+      for(const sx of [-1,1]){ const a=V3(sx*0.31,0.012,-0.372), b=V3(0,0.012,-0.08), L=a.distanceTo(b), m=new T.Mesh(CYLZ(0.0018,0.0018,L,4), M.string);
+        m.position.copy(a).add(b).multiplyScalar(0.5); m.lookAt(b.x, b.y, b.z); st1.add(m); }        // (CYLZ lies along z: turned to b)
+      part(st0, new T.CylinderGeometry(0.0018,0.0018,0.62,4), M.string, 0,0.012,-0.372, 0,0,Math.PI/2);
+      part(Gp, BOX(0.03,0.02,0.04), M.dark, 0,0.03,-0.08);
+      for(const z of [-0.02, -0.11]) part(Gp, new T.TorusGeometry(0.016,0.0028,8,18), M.dark, 0,0.071,z);
+      for(const sx of [-1,1]) part(Gp, BOX(0.003,0.006,0.09), M.dark, sx*0.017,0.071,-0.065);
+      part(Gp, BOX(0.012,0.032,0.012), M.dark, 0,0.045,-0.02); part(Gp, BOX(0.012,0.032,0.012), M.dark, 0,0.045,-0.11);
+      part(Gp, new T.SphereGeometry(0.0022,8,6), M.dot, 0,0.071,-0.11);
+      const bt=new T.Group(); Gp.add(bt); Gp.userData.warhead=bt;
+      part(bt, CYLZ(0.0042,0.0042,0.40,6), M.bolt, 0,0.031,-0.27); part(bt, CYLZ(0.0006,0.009,0.05,6), M.bolt, 0,0.031,-0.495);
+      for(const a of [0, 2.1, 4.2]) part(bt, BOX(0.002,0.022,0.045), M.fletch, Math.sin(a)*0.009,0.031+Math.cos(a)*0.009,-0.10, 0,0,-a);
+      mz(0,0.031,-0.52); pt(0,0.02,-0.1);
+      if(hands){ arm(Gp, [0.004,-0.06,0.08], [0.06,-0.24,0.40], 0.3); arm(Gp, [0,-0.035,-0.16], [-0.16,-0.25,0.06], 0.05); }
+    }else if(id==="saw"){
+      // a chainsaw: the engine in its orange housing, the rear handle (the right hand, the trigger), the wrap handle over the
+      // top (the left), the guard in front of it, the bar out the front with the chain running round its edges and its nose
+      part(Gp, BOX(0.12,0.16,0.27), M.saw, 0.0,0.07,-0.10); part(Gp, BOX(0.10,0.045,0.20), M.dark, 0.0,0.163,-0.10);
+      part(Gp, BOX(0.125,0.06,0.08), M.dark, 0.0,0.02,-0.02); part(Gp, new T.CylinderGeometry(0.028,0.028,0.13,12), M.dark, -0.07,0.07,-0.12, 0,0,Math.PI/2);
+      part(Gp, BOX(0.03,0.034,0.17), M.dark, 0,0.03,0.17); part(Gp, BOX(0.03,0.06,0.03), M.dark, 0,0.055,0.245); part(Gp, BOX(0.03,0.08,0.03), M.dark, 0,0.03,0.07);
+      part(Gp, BOX(0.012,0.022,0.018), M.saw, 0,0.006,0.14);
+      part(Gp, BOX(0.15,0.024,0.024), M.dark, 0,0.205,-0.02); for(const sx of [-1,1]) part(Gp, BOX(0.024,0.11,0.024), M.dark, sx*0.068,0.155,-0.02);
+      part(Gp, BOX(0.13,0.12,0.008), M.dark, 0,0.15,-0.075);
+      part(Gp, BOX(0.010,0.062,0.52), M.bar, 0.0,0.045,-0.47);
+      if(!PMAT.chainTex){ const tx=signTex(128, 16, (c,W,H)=>{ c.fillStyle="#3a3c3a"; c.fillRect(0,0,W,H);
+          for(let i=0;i<16;i++){ c.fillStyle=i%2 ? "#9a9c98" : "#6a6c68"; c.fillRect(i*8+1, 2, 6, H-4); c.fillStyle="#c8c8c0"; c.fillRect(i*8+1, 2, 3, 3); } });
+        tx.wrapS=T.RepeatWrapping; tx.repeat.set(5, 1); PMAT.chainTex=tx;
+        PMAT.chain=new T.MeshStandardMaterial({map:tx, metalness:0.5, roughness:0.45}); }
+      for(const y of [0.0115, 0.0785]) part(Gp, BOX(0.014,0.012,0.52), PMAT.chain, 0.0,y,-0.47);
+      part(Gp, new T.CylinderGeometry(0.039,0.039,0.014,16), PMAT.chain, 0.0,0.045,-0.73, 0,0,Math.PI/2);
+      part(Gp, new T.CylinderGeometry(0.031,0.031,0.016,16), M.bar, 0.0,0.045,-0.73, 0,0,Math.PI/2);
+      mz(0,0.045,-0.70); pt(0,0.08,-0.1);
+      if(hands){ arm(Gp, [0,0.03,0.17], [0.07,-0.20,0.42], 0.2); arm(Gp, [0,0.205,-0.02], [-0.17,-0.08,0.22], -0.3); }
     }else{
       part(Gp, BOX(0.04,0.05,0.5), M.wood, 0,-0.012,-0.17); part(Gp, BOX(0.04,0.10,0.24), M.wood, 0,-0.045,0.21, -0.1).userData.stock=true;
       part(Gp, CYLZ(0.016,0.016,0.2), M.metal, 0,0.02,-0.03); part(Gp, CYLZ(0.0095,0.011,0.5), M.metal, 0,0.024,-0.46);
@@ -1298,6 +1474,7 @@ const ZOMBIE=(function(){
     return Gp;
   }
   const vm={};
+  const spanned=g=>S.reloading ? S.reloadT<=g.reload*0.5 : S.mag[g.id]>0;          // (the crossbow's string: back at the latch, or loosed)
   function buildVM(){
     vm.scene=new T.Scene(); vm.cam=new T.PerspectiveCamera(54, innerWidth/innerHeight, 0.01, 10);
     vm.amb=new T.AmbientLight(0xffffff, 0.4); vm.dir=new T.DirectionalLight(0xffffff, 0.6); vm.dir.position.set(-0.5, 1, 0.4);
@@ -1311,7 +1488,7 @@ const ZOMBIE=(function(){
     vm.flash=new T.Sprite(new T.SpriteMaterial({map:ft, blending:T.AdditiveBlending, depthWrite:false, transparent:true})); vm.flash.visible=false; vm.scene.add(vm.flash);
     vm.shells=[]; for(let k=0;k<10;k++){ const m=new T.Mesh(new T.CylinderGeometry(0.0045,0.0045,0.02,8), MAT.brass); m.visible=false; vm.scene.add(m); vm.shells.push({m:m, v:new T.Vector3(), t:0}); }
     vm.show=id=>{ for(const k in vm.guns) vm.guns[k].visible=k===id; };
-    vm.eject=id=>{ if(id==="shotgun" || id==="rifle" || id==="rocket") return; const s=vm.shells.find(q=>q.t<=0)||vm.shells[0], g=vm.guns[S.cur];
+    vm.eject=id=>{ if(id==="shotgun" || id==="rifle" || id==="rocket" || id==="crossbow") return; const s=vm.shells.find(q=>q.t<=0)||vm.shells[0], g=vm.guns[S.cur];
       g.userData.port.getWorldPosition(s.m.position); s.v.set(0.9+Math.random()*0.4, 0.9+Math.random()*0.5, 0.2); s.t=0.7; s.m.visible=true; s.m.rotation.set(Math.random()*3, 0, Math.random()*3); };
     vm.show(S.cur);
   }
@@ -1332,6 +1509,8 @@ const ZOMBIE=(function(){
     m.position.set(lerp(H[0],A[0],a)+bx+S.swX-ml*0.05+S.sprint*0.03+th*0.06, lerp(H[1],A[1],a)+by+S.swY-S.rl*0.06-sw*0.3-S.sprint*0.06+ml*0.02-th*0.16, lerp(H[2],A[2],a)+S.kick*0.035-ml*0.12);
     m.rotation.set(S.kickR*0.09-S.rl*0.55-S.sprint*0.35+ml*0.25, S.swX*1.4+S.sprint*0.6+ml*0.5, S.sprint*0.3-S.rl*0.35);
     if(m.userData.warhead) m.userData.warhead.visible=S.reloading ? S.reloadT<=g.reload*0.45 : S.mag[g.id]>0;
+    if(m.userData.strings){ const sp=spanned(g); m.userData.strings[0].visible=sp; m.userData.strings[1].visible=!sp; }
+    if(g.saw && SAW.run){ const j=SAW.rev>0.6 ? (SAW.cut>0 ? 0.006 : 0.0035) : 0.0012; m.position.x+=(Math.random()-0.5)*j; m.position.y+=(Math.random()-0.5)*j; }
     if(m.userData.pump){ const c=g.rate>0 && S.cycle>0 ? Math.sin(clamp((g.rate-S.cycle-0.2)/0.45, 0, 1)*Math.PI) : 0; m.userData.pump.position.z=-0.25+c*0.075; }
     m.visible=!(g.zoom && S.ads>0.85);
     // the flash, the light it throws, the brass flying out
@@ -1379,7 +1558,9 @@ const ZOMBIE=(function(){
              carbine:{r:[0.004,-0.075,0.075], l:[0,-0.035,-0.22], hip:[-0.13,1.34,0.20], ads:[-0.10,1.50,0.20], mag:[0,-0.17,-0.06]},
              rifle:  {r:[0.004,-0.055,0.10], l:[0,-0.05,-0.26], hip:[-0.13,1.34,0.20], ads:[-0.10,1.50,0.20], mag:[0.03,0.04,0.0]},
              flamer: {r:[0.004,-0.075,0.12], l:[0,-0.075,-0.30], hip:[-0.15,1.22,0.26], ads:[-0.15,1.22,0.26], mag:[0,-0.13,0.03]},
-             rocket: {r:[0.004,-0.13,0.075], l:[0,-0.12,-0.20], hip:[-0.19,1.53,0.05], ads:[-0.17,1.54,0.03], mag:[0,0,-0.58]}};
+             rocket: {r:[0.004,-0.13,0.075], l:[0,-0.12,-0.20], hip:[-0.19,1.53,0.05], ads:[-0.17,1.54,0.03], mag:[0,0,-0.58]},
+             crossbow:{r:[0.004,-0.06,0.08], l:[0,-0.035,-0.16], hip:[-0.13,1.34,0.20], ads:[-0.10,1.50,0.20], mag:[0,0.02,-0.40]},
+             saw:    {r:[0,0.03,0.17], l:[0,0.135,-0.02], hip:[-0.16,1.02,0.30], ads:[-0.16,1.06,0.34], mag:[0.05,0.06,0.05]}};
   const TPG={guns:null, flash:null, shells:[], si:0, mw:new T.Vector3(), aim:new T.Vector3(), on:false, M:new T.Matrix4(), Mi:new T.Matrix4()};
   const _ta=new T.Vector3(), _tb=new T.Vector3(), _tc=new T.Vector3(), _tUp=new T.Vector3(0, 1, 0),
         _tPoleR=new T.Vector3(-1, -0.9, -0.25).normalize(), _tPoleL=new T.Vector3(0.7, -1, -0.15).normalize(), _tE=new T.Euler(), _tR=new T.Matrix4();
@@ -1391,7 +1572,7 @@ const ZOMBIE=(function(){
     const fm=vm.flash.material.clone(); fm.depthTest=false; TPG.flash=new T.Sprite(fm); TPG.flash.renderOrder=999; TPG.flash.visible=false; scene.add(TPG.flash);
     for(let k=0;k<8;k++){ const m=new T.Mesh(new T.CylinderGeometry(0.0045, 0.0045, 0.02, 8), MAT.brass); m.visible=false; scene.add(m); TPG.shells.push({m:m, v:new T.Vector3(), t:0}); }
   }
-  TPG.eject=function(id){ if(id==="shotgun" || id==="rifle" || id==="rocket" || id==="flamer") return; const gm=TPG.guns && TPG.guns[id]; if(!gm) return;
+  TPG.eject=function(id){ if(id==="shotgun" || id==="rifle" || id==="rocket" || id==="flamer" || id==="crossbow" || id==="saw") return; const gm=TPG.guns && TPG.guns[id]; if(!gm) return;
     const s=TPG.shells[TPG.si++%TPG.shells.length]; gm.userData.port.getWorldPosition(s.m.position);
     _tb.set(1, 0, 0).transformDirection(gm.matrixWorld); s.v.copy(_tb).multiplyScalar(1.6+Math.random()*0.6); s.v.y+=1.4+Math.random()*0.8; s.t=0.9; s.m.visible=true; };
   function tpPass(dt){
@@ -1435,6 +1616,7 @@ const ZOMBIE=(function(){
     TPG.Mi.copy(sp.matrixWorld).invert(); gm.matrix.multiplyMatrices(TPG.Mi, TPG.M); gm.matrixWorldNeedsUpdate=true;
     // the pump, the warhead, as in your view
     if(gm.userData.warhead) gm.userData.warhead.visible=S.reloading ? S.reloadT<=g.reload*0.45 : S.mag[g.id]>0;
+    if(gm.userData.strings){ const sp=spanned(g); gm.userData.strings[0].visible=sp; gm.userData.strings[1].visible=!sp; }
     if(gm.userData.pump){ const c=g.rate>0 && S.cycle>0 ? Math.sin(clamp((g.rate-S.cycle-0.2)/0.45, 0, 1)*Math.PI) : 0; gm.userData.pump.position.z=-0.25+c*0.075; gm.userData.pump.updateMatrix(); }
     gm.updateMatrixWorld(true);
     // the hands: the right on the grip, the left on the fore-end (or at the magazine through a reload); a throw is the
@@ -1560,7 +1742,7 @@ const ZOMBIE=(function(){
      PICKUPS
      ====================================================================== */
   const PK=[];
-  const LABEL={"ROCKETS":["ROCKETS","#4c5434","#e8e4c8"], "FUEL":["FUEL","#c42a1a","#f2e8d0"], "9MM":["9MM","#c8a040","#2a1a0a"], "12 GAUGE":["12 GA","#a8281c","#f2e8d0"], "5.56":["5.56","#4a5a32","#e8e4c8"], ".30-06":[".30-06","#2e4a2e","#e8dca8"]};
+  const LABEL={"ROCKETS":["ROCKETS","#4c5434","#e8e4c8"], "FUEL":["FUEL","#c42a1a","#f2e8d0"], "BOLTS":["BOLTS","#5e4428","#eedcbc"], "GAS":["MIX GAS","#d0781a","#1e1408"], "9MM":["9MM","#c8a040","#2a1a0a"], "12 GAUGE":["12 GA","#a8281c","#f2e8d0"], "5.56":["5.56","#4a5a32","#e8e4c8"], ".30-06":[".30-06","#2e4a2e","#e8dca8"]};
   const PMAT={};
   function labelMat(txt, bg, fg){ return new T.MeshStandardMaterial({roughness:0.7, map:signTex(128, 64, (c,W,H)=>{ c.fillStyle=bg; c.fillRect(0,0,W,H);
     c.strokeStyle=fg; c.lineWidth=4; c.strokeRect(6,6,W-12,H-12); c.fillStyle=fg; fitText(c, txt, W*0.8, H*0.6, W/2, H/2, "700", "Oswald, Arial"); })}); }
@@ -1571,10 +1753,18 @@ const ZOMBIE=(function(){
     const g=new T.Group(), item=new T.Group(); g.add(item);
     const [type, sub]=kind.split(":");
     let col=0xe8c050;
-    if(type==="ammo" && sub==="FUEL"){
-      // a red jerrycan: its body, the label, the handle, the spout
-      col=0xe86a2a; const L=LABEL.FUEL; if(!PMAT.aFUEL) PMAT.aFUEL=labelMat(L[0], L[1], L[2]); const rd=new T.MeshStandardMaterial({color:0xb02a1c, roughness:0.5, metalness:0.2});
-      item.add(new T.Mesh(new T.BoxGeometry(0.11, 0.26, 0.20), [rd, rd, rd, rd, PMAT.aFUEL, rd])); part(item, BOX(0.03, 0.03, 0.13), MAT.dark, 0, 0.145, 0.02);
+    if(type==="ammo" && sub==="BOLTS"){
+      // a bundle of bolts in a canvas quiver: the quiver, six shafts standing out of it, their fletching
+      col=0xe8c070; const L=LABEL.BOLTS; if(!PMAT.aBOLTS) PMAT.aBOLTS=labelMat(L[0], L[1], L[2]);
+      const cv=new T.MeshStandardMaterial({color:0x6a5a3a, roughness:0.9});
+      item.add(new T.Mesh(new T.BoxGeometry(0.10, 0.24, 0.07), [cv, cv, cv, cv, PMAT.aBOLTS, cv]));
+      for(let k=0;k<6;k++){ const x=-0.03+(k%3)*0.03, z=-0.015+((k/3)|0)*0.03;
+        part(item, new T.CylinderGeometry(0.0045, 0.0045, 0.16, 6), MAT.bolt, x, 0.19, z); part(item, BOX(0.002, 0.04, 0.016), MAT.fletch, x, 0.24, z); }
+    }else if(type==="ammo" && (sub==="FUEL" || sub==="GAS")){
+      // a jerrycan (red, the flame gun's; orange, the saw's mix): its body, the label, the handle, the spout
+      col=0xe86a2a; const L=LABEL[sub], ky="a"+sub; if(!PMAT[ky]) PMAT[ky]=labelMat(L[0], L[1], L[2]);
+      const rd=new T.MeshStandardMaterial({color:sub==="GAS" ? 0xc06a18 : 0xb02a1c, roughness:0.5, metalness:0.2});
+      item.add(new T.Mesh(new T.BoxGeometry(0.11, 0.26, 0.20), [rd, rd, rd, rd, PMAT[ky], rd])); part(item, BOX(0.03, 0.03, 0.13), MAT.dark, 0, 0.145, 0.02);
       part(item, new T.CylinderGeometry(0.014, 0.018, 0.07, 10), rd, 0, 0.15, -0.085, 0.5);
     }else if(type==="ammo" && sub==="ROCKETS"){
       // a wooden case, lid off, three rounds in it nose to tail
@@ -1654,7 +1844,12 @@ const ZOMBIE=(function(){
     ...[["ammo:9MM",87.0,-279.3],["ammo:12 GAUGE",87.8,-279.3],["ammo:5.56",88.6,-279.3],["ammo:.30-06",90.4,-279.3],["ammo:FUEL",91.2,-279.3],
         ["bombs",88.0,-278.2],["bombs",89.4,-278.2],["medkit",90.8,-278.2],["gun:flamer",92.0,-278.4],
         // (and a row more in front: the launcher and its rockets)
-        ["gun:rocket",88.6,-277.1],["ammo:ROCKETS",89.9,-277.1],["ammo:ROCKETS",91.2,-277.1]].map(([k,x,z])=>[x, z, SUBBASE.y-5.0, k]),
+        ["gun:rocket",88.6,-277.1],["ammo:ROCKETS",89.9,-277.1],["ammo:ROCKETS",91.2,-277.1],
+        // (and the crossbow and the saw, with a quiver and a can each)
+        ["gun:crossbow",88.6,-276.0],["ammo:BOLTS",89.9,-276.0],["gun:saw",91.2,-276.0],["ammo:GAS",92.4,-276.0]].map(([k,x,z])=>[x, z, SUBBASE.y-5.0, k]),
+    // the crossbow and its bolts in the farm's machine shed by the rifle; the saw in the garage, its mix by it and at the farm
+    [146, -1110, undefined, "gun:crossbow"], [154, -1116, undefined, "ammo:BOLTS"], [-50, -2964, undefined, "ammo:BOLTS"],
+    [31, 26, 0, "gun:saw"], [33, 38, 0, "ammo:GAS"], [161, -1121, undefined, "ammo:GAS"],
     // a launcher up on the substation's control house, and rockets up on the scale house, for whoever climbs the ladders (06's roofLadder)
     ...ROOF_WALKS.filter(w=>/CONTROL HOUSE|SCALE HOUSE/.test(w.label)).map(w=>[(w.x0+w.x1)/2, (w.z0+w.z1)/2, w.y+0.4, /CONTROL/.test(w.label) ? "gun:rocket" : "ammo:ROCKETS"])];
   let cachesBuilt=false;
@@ -1674,7 +1869,8 @@ const ZOMBIE=(function(){
     else if(type==="health" || type==="medkit"){ if(Z.hp>=100) return false; const n=type==="medkit" ? 60 : 25; Z.hp=Math.min(100, Z.hp+n); feed(type==="medkit" ? "FIRST AID KIT  +"+n : "BANDAGES  +"+n, "#f08080"); snd.pick(1); }
     else { const g=GUN(sub), had=S.have[sub]; S.have[sub]=true; if(!had) S.mag[sub]=g.mag;
       S.ammo[g.ammo]=Math.min(AMMO_MAX[g.ammo], S.ammo[g.ammo]+AMMO_BOX[g.ammo]*2);
-      feed(had ? g.name+" AMMO" : g.name+"  ·  "+g.slot, "#f2efd8"); snd.pick(2); if(!had){ select(g.slot); banner(g.name, "PRESS "+g.slot+" FOR IT"); } }
+      feed(had ? g.name+" AMMO" : g.name+"  ·  "+g.slot, "#f2efd8"); snd.pick(2);
+      if(!had){ select(g.slot); banner(g.name, g.bolt ? "PRESS "+g.slot+" · QUIET · WALK OVER A BOLT TO HAVE IT BACK" : g.saw ? "PRESS "+g.slot+" · HOLD TO CUT · R FILLS IT" : "PRESS "+g.slot+" FOR IT"); } }
     return true;
   }
   function updatePickups(dt){
@@ -1704,6 +1900,8 @@ const ZOMBIE=(function(){
     if(!S.have.shotgun && Z.t>70) return "gun:shotgun";
     if(!S.have.carbine && Z.t>190) return "gun:carbine";
     if(!S.have.rifle && Z.t>320) return "gun:rifle";
+    if(!S.have.crossbow && Z.t>260) return "gun:crossbow";
+    if(!S.have.saw && Z.t>380) return "gun:saw";
     if(!S.have.flamer && Z.t>440) return "gun:flamer";
     if(!S.have.rocket && Z.t>560) return "gun:rocket";
     const owned=GUNS.filter(g=>S.have[g.id]); let best=owned[0], low=1e9;
@@ -1739,6 +1937,10 @@ const ZOMBIE=(function(){
       const inside=indoorsAt(camera.position.x, camera.position.z, camera.position.y) || buriedAt(camera.position.x, camera.position.z, camera.position.y);
       if(!inside) noiseHit(c, t+0.3, 0.9, "lowpass", 500, 0.5, 0.12, 0, false, nb().brown);
       return; }
+    if(kind==="crossbow"){
+      // the string slapping home and the limbs' thrum: a short dry crack, a low twang under it, no echo to speak of
+      noiseHit(c, t, 0.05, "bandpass", 1400, 1.5, 0.3); osc(c, t, "triangle", 180, 120, 0.22, 0.16); osc(c, t, "sine", 92, 70, 0.3, 0.12);
+      noiseHit(c, t+0.02, 0.18, "highpass", 3500, 0.6, 0.05); return; }
     const P={pistol:[0.42,2600,0.14,150], shotgun:[0.62,1700,0.30,95], carbine:[0.36,3000,0.11,170], rifle:[0.7,2100,0.42,85]}[kind];
     const fl=noiseHit(c, t, P[2], "lowpass", P[1]*2, 0.7, P[0]); fl.frequency.exponentialRampToValueAtTime(P[1]*0.25, t+P[2]);
     osc(c, t, "sine", P[3], 34, 0.2, P[0]*0.9);
@@ -1752,6 +1954,13 @@ const ZOMBIE=(function(){
   snd.reload=(g, end)=>{ const c=AC(); if(!c) return; const t=c.currentTime;
     if(!end){ noiseHit(c, t+0.15, 0.05, "bandpass", 1800, 3, 0.16); noiseHit(c, t+g.reload*0.55, 0.06, "bandpass", 1400, 3, 0.18); }
     else { noiseHit(c, t, 0.05, "bandpass", 2200, 3, 0.2); noiseHit(c, t+0.08, 0.04, "bandpass", 2600, 4, 0.14); } };
+  // the crossbow spanned: a long creak of the limbs coming back, the latch's click at the end (snd.reload's 'end')
+  const _rl=snd.reload; snd.reload=(g, end)=>{ if(g.id==="saw"){ const c=AC(); if(!c) return; const t=c.currentTime;
+      if(!end){ noiseHit(c, t+0.1, 0.12, "bandpass", 600, 2, 0.12); noiseHit(c, t+0.6, 0.5, "bandpass", 300, 1.2, 0.08); }
+      else { noiseHit(c, t, 0.05, "bandpass", 1600, 3, 0.18); } return; }
+    if(g.id!=="crossbow") return _rl(g, end); const c=AC(); if(!c) return; const t=c.currentTime;
+    if(!end){ const fl=noiseHit(c, t+0.05, g.reload*0.8, "bandpass", 260, 4, 0.09); fl.frequency.exponentialRampToValueAtTime(520, t+g.reload*0.8); }
+    else { noiseHit(c, t, 0.04, "bandpass", 2600, 4, 0.22); osc(c, t, "triangle", 1400, 900, 0.05, 0.05); } };
   snd.shell=()=>{ const c=AC(); if(!c) return; noiseHit(c, c.currentTime, 0.05, "bandpass", 1600, 2.5, 0.14); };
   snd.pump=()=>{ const c=AC(); if(!c) return; const t=c.currentTime; noiseHit(c, t, 0.06, "bandpass", 1100, 2, 0.22); noiseHit(c, t+0.16, 0.06, "bandpass", 1500, 2, 0.2); };
   snd.swish=()=>{ const c=AC(); if(!c) return; const fl=noiseHit(c, c.currentTime, 0.22, "bandpass", 500, 1.2, 0.08); fl.frequency.exponentialRampToValueAtTime(1800, c.currentTime+0.2); };
@@ -1790,6 +1999,21 @@ const ZOMBIE=(function(){
       const g=c.createGain(); g.gain.value=0; s.connect(b); b.connect(g); h.connect(hb); hb.connect(hg); hg.connect(g); g.connect(AUDIO.master()); s.start(); h.start(); _roar={s:s, h:h, g:g, on:false}; }
     if(!_roar) return;
     if(on!==_roar.on){ _roar.on=on; _roar.g.gain.setTargetAtTime(on ? 0.5 : 0, c.currentTime, on ? 0.04 : 0.12); } };
+  // the saw's two-stroke: a sawtooth through a low filter, a buzz of noise over it, the pitch and the growl by what it is
+  // doing (0 off, 1 idle, 2 flat out, 3 in one of them: lower, rougher, labouring)
+  let _saw=null;
+  snd.saw=(st)=>{ const c=AC(); if(!c){ return; }
+    if(st && !_saw){ const o=c.createOscillator(); o.type="sawtooth"; o.frequency.value=48; const o2=c.createOscillator(); o2.type="square"; o2.frequency.value=96;
+      const f=c.createBiquadFilter(); f.type="lowpass"; f.frequency.value=700; f.Q.value=3;
+      const n=c.createBufferSource(); n.buffer=nb().white; n.loop=true; const nf=c.createBiquadFilter(); nf.type="bandpass"; nf.frequency.value=2400; nf.Q.value=0.8; const ng=c.createGain(); ng.gain.value=0;
+      const g=c.createGain(); g.gain.value=0; const g2=c.createGain(); g2.gain.value=0.35;
+      o.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); n.connect(nf); nf.connect(ng); ng.connect(g); g.connect(AUDIO.master()); o.start(); o2.start(); n.start();
+      _saw={o:o, o2:o2, f:f, ng:ng, g:g, n:n, st:0}; }
+    if(!_saw || st===_saw.st) return; _saw.st=st; const t=c.currentTime;
+    const F=[0, 46, 190, 150][st], cut=[0, 600, 2600, 1500][st], vol=[0, 0.09, 0.2, 0.24][st], nz=[0, 0.01, 0.05, 0.12][st];
+    if(st){ _saw.o.frequency.setTargetAtTime(F, t, st===2 ? 0.09 : 0.14); _saw.o2.frequency.setTargetAtTime(F*2.01, t, 0.12); _saw.f.frequency.setTargetAtTime(cut, t, 0.1); _saw.ng.gain.setTargetAtTime(nz, t, 0.06); }
+    _saw.g.gain.setTargetAtTime(vol, t, st ? 0.06 : 0.15);
+    if(!st){ const q=_saw; _saw=null; setTimeout(()=>{ try{ q.o.stop(); q.o2.stop(); q.n.stop(); }catch(e){} }, 900); } };
   snd.glassHit=(x,z)=>{ const c=AC(); if(!c) return; const q=pv(x, z, 300), t=c.currentTime;
     noiseHit(c, t, 0.06, "highpass", 3200, 0.8, 0.22*q.v+0.03, q.pan, true); osc(c, t, "triangle", 3100, 2600, 0.12, 0.05*q.v, q.pan, true); };
   snd.shatter=(x,z,k)=>{ const c=AC(); if(!c) return; const q=pv(x, z, 600), t=c.currentTime, v=(0.4*q.v+0.06)*k;
@@ -1935,7 +2159,7 @@ const ZOMBIE=(function(){
     hud.scope.style.display=g.zoom && S.ads>0.85 && !Z.dead ? "block" : "none";
     // the zoom, while you are down the sights (and a moment after you change it)
     S.zoomT=Math.max(0, S.zoomT-dt);
-    const zt=g.flame ? "" : (S.ads>0.5 || S.zoomT>0) ? (+(1/aimFov(g)).toFixed(1))+"×  ·  + AND − ZOOM  ·  X "+(aiming() ? "LOWERS" : "AIMS") : "";
+    const zt=noSights(g) ? "" : (S.ads>0.5 || S.zoomT>0) ? (+(1/aimFov(g)).toFixed(1))+"×  ·  + AND − ZOOM  ·  X "+(aiming() ? "LOWERS" : "AIMS") : "";
     if(L.zt!==zt){ L.zt=zt; hud.zoomEl.textContent=zt; } hud.zoomEl.style.opacity=zt ? (S.ads>0.5 ? 0.85 : 0.65) : 0;
     for(let i=FEED.length-1;i>=0;i--){ const f=FEED[i]; f.t-=dt; if(f.t<0.6) f.e.style.opacity=Math.max(0, f.t/0.6); if(f.t<=0){ f.e.remove(); FEED.splice(i,1); } }
     if(bannerT>0){ bannerT-=dt; if(bannerT<=0) hud.banner.style.opacity=0; }
@@ -1999,7 +2223,8 @@ const ZOMBIE=(function(){
     S.roofKit=false; S.belt=0; S.rgHeat=0; S.rgHot=false; S.rgCool=0; S.rgDry=false;
     S.bombs=1; S.throwT=0; S.streak=0; S.streakT=0; S.splat=0; S.tsT=0; S.horde=null; mendGlass(); S.cheated=!!(Z.god || Z.infAmmo || Z.arsenal);
     for(const b of BOMBS) scene.remove(b.g); BOMBS.length=0; BOOM.mod.v=0; stopRockets();
-    S.have={pistol:true}; S.mag={pistol:15, shotgun:0, carbine:0, rifle:0, flamer:0, rocket:0}; S.ammo={"9MM":45, "12 GAUGE":0, "5.56":0, ".30-06":0, "FUEL":0, "ROCKETS":0}; stopFlame();
+    S.have={pistol:true}; S.mag={pistol:15, shotgun:0, carbine:0, rifle:0, flamer:0, rocket:0, crossbow:0, saw:0};
+    S.ammo={"9MM":45, "12 GAUGE":0, "5.56":0, ".30-06":0, "FUEL":0, "ROCKETS":0, "BOLTS":0, "GAS":0}; stopFlame(); stopBolts(); stopSaw();
     S.cur="pistol"; S.next=null; S.reloading=false; S.switchT=0; S.cool=0; S.ads=0; S.aimOn=false; S.aimHeld=false; S.fired=false; S.melee=0; S.dmgFlash=0; S.spawnT=8; S.supplyT=20; S.levelShown=1;
     if(Z.arsenal) giveAll();                                                     // (ARSENAL: every run starts with all of it)
     for(const zb of ZS) recycle(zb);
@@ -2183,7 +2408,7 @@ const ZOMBIE=(function(){
     { const h=DayNight.state.hour; if(h>6.5 && h<17.2) DayNight.setHour(17.4); }
     renderer.domElement.style.filter="saturate(0.52) contrast(1.08) brightness(0.98)";        // (the colour out of it; the green is in the light and the fog)
     document.body.classList.add("zmode"); hud.el.classList.add("on");
-    _hudPanels=["mast","keys","cluster","plan"].map(id=>document.getElementById(id)).filter(Boolean);
+    _hudPanels=["mast","keys","keysBtn","cluster","plan"].map(id=>document.getElementById(id)).filter(Boolean);
     for(const el of _hudPanels) el.style.display="none";
     S.lastYaw=player.yaw; S.lastPitch=player.pitch;
     snd.ambience(true);
@@ -2194,7 +2419,7 @@ const ZOMBIE=(function(){
   Z.stop=function(){
     if(!Z.on) return;
     if(droneMode) setDrone(false); if(DG.g) DG.g.visible=false;
-    Z.on=false; Z.dead=false; stopCops(); mendGlass(); stopFlame(); stopRockets(); if(RG.g){ RG.g.visible=false; for(const T2 of RG.tr){ T2.ln.visible=false; T2.t=0; } }
+    Z.on=false; Z.dead=false; stopCops(); mendGlass(); stopFlame(); stopRockets(); stopBolts(); stopSaw(); if(RG.g){ RG.g.visible=false; for(const T2 of RG.tr){ T2.ln.visible=false; T2.t=0; } }
     for(const zb of ZS) recycle(zb);
     for(let i=PK.length-1;i>=0;i--){ PK[i].g.visible=false; if(PK[i].dyn){ dropMesh(PK[i].g); PK.splice(i,1); } }
     if(blood.decals) for(const m of blood.decals) m.visible=false;
@@ -2215,7 +2440,7 @@ const ZOMBIE=(function(){
     if(!Z.on) return false;
     if(Z.dead){ if(e.code==="Enter" || e.code==="Space"){ if(S.deadT>1.2){ resetRun(); banner("AGAIN", "THEY'RE STILL OUT THERE"); } } return e.code!=="KeyH" && e.code!=="KeyG"; }
     const k=e.code;
-    if(/^Digit[1-6]$/.test(k)){ select(+k.slice(5)); return true; }
+    if(/^Digit[1-8]$/.test(k)){ select(+k.slice(5)); return true; }
     if(k==="KeyR"){ startReload(); return true; }
     if(k==="Equal" || k==="NumpadAdd"){ zoomStep(1); return true; }
     if(k==="Minus" || k==="NumpadSubtract"){ zoomStep(-1); return true; }
@@ -2280,7 +2505,7 @@ const ZOMBIE=(function(){
     // a car through them
     if(driving) carVsDead(dt, L);
     // the pipe bombs, and a horde when one is coming
-    updateBombs(dt); updateRockets(dt, light); updateHorde(dt); updateCops(dt, now, dark); updateGlass(dt); updateFlame(dt, now);
+    updateBombs(dt); updateRockets(dt, light); updateBolts(dt); updateHorde(dt); updateCops(dt, now, dark); updateGlass(dt); updateFlame(dt, now); updateSaw(dt);
     S.streakT=Math.max(0, S.streakT-dt); if(S.streakT<=0) S.streak=0;
     updateGun(dt); updateRoofGun(dt); updateDroneGun(dt);
     updateVM(dt);
@@ -2361,7 +2586,7 @@ const ZOMBIE=(function(){
   // for tools and testing: put one down, and see what there is
   Z.debug={ZS:ZS, PK:PK, S:S, RG:RG, roofGun:updateRoofGun, take:take, place:(kind, x, z)=>{ const y=surfaceY(x, z, groundY(x,z)+0.6); return placePickup(kind, x, z, y, {dyn:true, life:600}); }, clear:()=>{ for(const zb of ZS) recycle(zb); if(blood.decals) for(const m of blood.decals) m.visible=false; }, spawnAt:(x, z, kind, yaw, alert)=>{ const y=surfaceY(x, z, groundY(x,z)+0.6), zb=spawnZombie(x, z, y, kind||"walker", yaw); if(zb && alert) zb.alert=true; return zb; },
            give:(id)=>{ const g=GUN(id); S.have[id]=true; S.mag[id]=g.mag; S.ammo[g.ammo]=AMMO_MAX[g.ammo]; select(g.slot); }, fire:fire, hurt:hurtPlayer, rayWorld:rayWorld, boom:BOOM, BOMBS:BOMBS, cops:COPS, copRun:copRun, glassRay:glassRay, broken:BROKEN,
-           code:enterCode, rockets:ROCKETS, TPG:TPG, zoomStep:zoomStep, bomb:(x, z, fuse)=>{ S.bombs++; S.throwT=0; throwBomb(); const b=BOMBS[BOMBS.length-1]; if(!b) return null; b.x=x; b.z=z; b.y=surfaceY(x, z, groundY(x,z)+0.6)+0.05;
+           code:enterCode, rockets:ROCKETS, bolts:BOLTS, TPG:TPG, zoomStep:zoomStep, bomb:(x, z, fuse)=>{ S.bombs++; S.throwT=0; throwBomb(); const b=BOMBS[BOMBS.length-1]; if(!b) return null; b.x=x; b.z=z; b.y=surfaceY(x, z, groundY(x,z)+0.6)+0.05;
              b.vx=b.vy=b.vz=0; b.fuse=fuse||3.5; return b; }, kill:(zb, head)=>{ _v2.set(0,0,-1); killZombie(zb, !!head, _v2); }};
   return Z;
 })();
