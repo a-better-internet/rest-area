@@ -731,7 +731,7 @@ const ZOMBIE=(function(){
   function hideCop(c){ c.on=false; c.V.g.visible=false; c.col.y0=-900; c.col.y1=-899; c.lamp.mod.v=0; }
   // a run: one, two or three of them, the same way, the same lane, thirty metres apart, coming up behind where you are
   function copRun(){
-    const px=player.pos.x, pz=player.pos.z, free=COPS.filter(c=>!c.on); if(!free.length) return;
+    const pz=player.pos.z, free=COPS.filter(c=>!c.on); if(!free.length) return;
     const n=Math.min(free.length, Math.random()<0.5 ? 1 : Math.random()<0.7 ? 2 : 3), dir=Math.random()<0.5 ? -1 : 1, lane=Math.random()<0.6 ? 1 : 0;
     const sp=36+Math.random()*8, z0=clamp(pz-dir*(460+Math.random()*80), HWY.endN+60, HWY.endS-60);
     for(let k=0;k<n;k++){ const c=free[k]; c.on=true; c.dir=dir; c.lane=lane; c.x=c.tx=laneX(dir, lane); c.z=z0-dir*k*(28+Math.random()*10);
@@ -1381,7 +1381,7 @@ const ZOMBIE=(function(){
              flamer: {r:[0.004,-0.075,0.12], l:[0,-0.075,-0.30], hip:[-0.15,1.22,0.26], ads:[-0.15,1.22,0.26], mag:[0,-0.13,0.03]},
              rocket: {r:[0.004,-0.13,0.075], l:[0,-0.12,-0.20], hip:[-0.19,1.53,0.05], ads:[-0.17,1.54,0.03], mag:[0,0,-0.58]}};
   const TPG={guns:null, flash:null, shells:[], si:0, mw:new T.Vector3(), aim:new T.Vector3(), on:false, M:new T.Matrix4(), Mi:new T.Matrix4()};
-  const _ta=new T.Vector3(), _tb=new T.Vector3(), _tc=new T.Vector3(), _tq=new T.Quaternion(), _tUp=new T.Vector3(0, 1, 0),
+  const _ta=new T.Vector3(), _tb=new T.Vector3(), _tc=new T.Vector3(), _tUp=new T.Vector3(0, 1, 0),
         _tPoleR=new T.Vector3(-1, -0.9, -0.25).normalize(), _tPoleL=new T.Vector3(0.7, -1, -0.15).normalize(), _tE=new T.Euler(), _tR=new T.Matrix4();
   function tpBuild(){
     if(TPG.guns || typeof YOU==="undefined") return;

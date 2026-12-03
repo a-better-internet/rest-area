@@ -28,7 +28,7 @@ function _cloud(N, tex, additive){
   g.setAttribute("size",     new T.BufferAttribute(A.size,1).setUsage(T.DynamicDrawUsage));
   g.setAttribute("alpha",    new T.BufferAttribute(A.alpha,1).setUsage(T.DynamicDrawUsage));
   g.setAttribute("tint",     new T.BufferAttribute(A.tint,3).setUsage(T.DynamicDrawUsage));
-  const mat=new T.ShaderMaterial({
+  const mtl=new T.ShaderMaterial({
     uniforms:T.UniformsUtils.merge([T.UniformsLib.fog, {map:{value:tex}, scale:{value:400}}]),
     vertexShader:
 `attribute float size; attribute float alpha; attribute vec3 tint;
@@ -54,7 +54,7 @@ void main(){
     transparent:true, depthWrite:false, fog:!additive, toneMapped:false,
     blending:additive ? T.AdditiveBlending : T.NormalBlending
   });
-  const pts=new T.Points(g, mat); pts.frustumCulled=false; pts.renderOrder=3; scene.add(pts);
+  const pts=new T.Points(g, mtl); pts.frustumCulled=false; pts.renderOrder=3; scene.add(pts);
   return Object.assign(A, {pts:pts, N:N, next:0,
     v:new Float32Array(N*3), age:new Float32Array(N), life:new Float32Array(N),
     s0:new Float32Array(N), s1:new Float32Array(N), a0:new Float32Array(N), glow:new Float32Array(N), shade:new Float32Array(N)});

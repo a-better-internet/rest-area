@@ -233,7 +233,7 @@ const DOCKZ=[-1906.2, -1903.8];                                   // (the Dive's
     const g=gyAt(DX0+3.2, DZ1+1.0), n=Math.max(1, Math.ceil((DY-g)/0.19));
     for(let k=0;k<n;k++){ const top=DY-(k+1)*(DY-g)/(n+0.001), z=DZ1+0.15+k*0.28; B(1.5, 0.05, 0.3, DX0+3.2, top-0.025, z, "#7a6448"); addFlat(DX0+2.45, DX0+3.95, z-0.15, z+0.15, top); B(1.46, Math.max(0.05, top-g), 0.04, DX0+3.2, (top+g)/2-0.03, z+0.115, "#5a4a36"); }
     // two chairs and a table between them, looking east at the lake; a string of lights from the eave out to a post
-    const adk=(x, z, yaw)=>{ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), q=(lx, lz)=>[x+lx*Math.cos(yaw)+lz*Math.sin(yaw), z-lx*Math.sin(yaw)+lz*Math.cos(yaw)];
+    const adk=(x, z, yaw)=>{ const q=(lx, lz)=>[x+lx*Math.cos(yaw)+lz*Math.sin(yaw), z-lx*Math.sin(yaw)+lz*Math.cos(yaw)];
       for(let k=0;k<5;k++){ const [sx, sz]=q(-0.25+k*0.125, -0.05); ent(boxGeo(0.1, 0.03, 0.62), sx, DY+0.36, sz, "#2a6a6a", 0.18, yaw, 0); }
       for(let k=0;k<6;k++){ const [sx, sz]=q(-0.3+k*0.12, 0.34); ent(boxGeo(0.1, 0.9, 0.025), sx, DY+0.72, sz, "#2a6a6a", -0.35, yaw, 0); }
       for(const s of [-1, 1]){ const [ax, az]=q(s*0.36, 0.0); B(0.12, 0.025, 0.78, ax, DY+0.6, az, "#2a6a6a", yaw); for(const lz of [-0.32, 0.25]){ const [lx2, lz2]=q(s*0.36, lz); B(0.05, 0.6, 0.05, lx2, DY+0.3, lz2, "#2a5a5a", yaw); } }
@@ -252,13 +252,13 @@ const DOCKZ=[-1906.2, -1903.8];                                   // (the Dive's
     const [c0x, c0z]=q(-0.95, -0.95), [c1x, c1z]=q(0.95, 0.95); addCol(Math.min(c0x, c1x), Math.max(c0x, c1x), Math.min(c0z, c1z), Math.max(c0z, c1z), g-0.05, g+0.47);
     for(const s of [-1, 1]) for(const lx of [-0.45, 0.45]){ const [sx, sz]=q(lx, s*0.68); addSeat(sx, sz, g, yaw+(s>0 ? 0 : Math.PI), lbl); }
     return g; };
-  const PICNIC=[[940.5, -1892.0],[946.5, -1888.5],[942.0, -1883.0],[948.5, -1896.0]];
-  for(const [x, z] of PICNIC) picnic(x, z, 0, "A PICNIC TABLE BY THE FOOD TRUCK");
+  const PICNICS=[[940.5, -1892.0],[946.5, -1888.5],[942.0, -1883.0],[948.5, -1896.0]];
+  for(const [x, z] of PICNICS) picnic(x, z, 0, "A PICNIC TABLE BY THE FOOD TRUCK");
   // the lights: poles at the corners of the tables, a string between them and back to the deck's corner, bulbs that glow after dark
   { const POLES=[[937.0, -1898.5],[952.0, -1898.5],[952.0, -1880.0],[937.0, -1880.0]], H=3.2, bulbs=[];
     for(const [x, z] of POLES){ const g=gyAt(x, z); C(0.06, H+0.3, x, g+(H+0.3)/2-0.3, z, "#4a3a2a", 8); addCol(x-0.07, x+0.07, z-0.07, z+0.07, g-0.5, g+H); }
     const lines=POLES.map((p, i)=>[p, POLES[(i+1)%POLES.length]]).concat([[[DX1-0.05, DZ0+0.05], POLES[0]]]);
-    for(const [a, b] of lines){ const ga=gyAt(a[0], a[1])+H-0.05, gb=(b===POLES[0] && a[0]===DX1-0.05) ? 0 : 0, yA=a[0]===DX1-0.05 ? DY+1.0+1.2 : ga, yB=gyAt(b[0], b[1])+H-0.05;
+    for(const [a, b] of lines){ const ga=gyAt(a[0], a[1])+H-0.05, yA=a[0]===DX1-0.05 ? DY+1.0+1.2 : ga, yB=gyAt(b[0], b[1])+H-0.05;
       const n=Math.max(4, Math.round(Math.hypot(b[0]-a[0], b[1]-a[1])/0.9)), P=[];
       for(let k=0;k<=n;k++){ const t=k/n, sag=Math.sin(Math.PI*t)*0.45; P.push(V3(a[0]+(b[0]-a[0])*t, yA+(yB-yA)*t-sag, a[1]+(b[1]-a[1])*t)); }
       for(let k=0;k<n;k++){ const d=P[k+1].clone().sub(P[k]), L=d.length(); ME.push({geo:new T.CylinderGeometry(0.006, 0.006, L, 4), matrix:new T.Matrix4().compose(P[k].clone().add(P[k+1]).multiplyScalar(0.5), new T.Quaternion().setFromUnitVectors(V3(0,1,0), d.normalize()), V3(1,1,1)), color:new T.Color("#1a1a1a")});
@@ -274,34 +274,34 @@ const DOCKZ=[-1906.2, -1903.8];                                   // (the Dive's
   { const yaw=0, q=(lx, lz)=>[TX+lx*Math.cos(yaw)+lz*Math.sin(yaw), TZ-lx*Math.sin(yaw)+lz*Math.cos(yaw)];
     const b=(w, h, d, lx, ly, lz, c, list)=>{ const [x, z]=q(lx, lz); B(w, h, d, x, TG+ly, z, c, yaw, list); };
     const rb=(w, h, d, lx, ly, lz, c, rad, list)=>{ const [x, z]=q(lx, lz); RB(w, h, d, x, TG+ly, z, c, yaw, rad, list); };
-    const cyl=(rr, h, lx, ly, lz, c, seg, rx, rz, list)=>{ const [x, z]=q(lx, lz); C(rr, h, x, TG+ly, z, c, seg, rx||0, yaw, rz||0, list); };
-    const CREAM="#d8ccae", TEALV="#2a7a7a", STEELV="#b8bcc0";
+    const cylAt=(rr, h, lx, ly, lz, c, seg, rx, rz, list)=>{ const [x, z]=q(lx, lz); C(rr, h, x, TG+ly, z, c, seg, rx||0, yaw, rz||0, list); };
+    const CREAMC="#d8ccae", TEALV="#2a7a7a", STEELV="#b8bcc0";
     const Y0=1.0, Y1=3.3, HW=1.17, ZR=-3.4, ZF=1.5;                     // (the box: floor to roof, half width, rear and front ends)
     // the frame and the running gear: rails, axles, six wheels (duals behind), mud flaps, the fuel tank
     for(const s of [-1, 1]) b(0.12, 0.22, 6.3, s*0.48, 0.72, -0.6, "#1a1a1a");
-    const wheel=(lx, lz)=>{ cyl(0.46, 0.27, lx, 0.46, lz, "#1a1a1a", 20, 0, Math.PI/2); cyl(0.27, 0.285, lx, 0.46, lz, "#8a8e92", 14, 0, Math.PI/2, CH); cyl(0.09, 0.3, lx, 0.46, lz, "#c8ccd0", 10, 0, Math.PI/2, CH); };
+    const wheel=(lx, lz)=>{ cylAt(0.46, 0.27, lx, 0.46, lz, "#1a1a1a", 20, 0, Math.PI/2); cylAt(0.27, 0.285, lx, 0.46, lz, "#8a8e92", 14, 0, Math.PI/2, CH); cylAt(0.09, 0.3, lx, 0.46, lz, "#c8ccd0", 10, 0, Math.PI/2, CH); };
     for(const s of [-1, 1]){ wheel(s*0.98, 0.95); wheel(s*0.98, -2.15); wheel(s*0.68, -2.15); b(0.02, 0.5, 0.36, s*1.04, 0.4, -2.75, "#1a1a1a"); }
-    for(const lz of [0.95, -2.15]) cyl(0.06, 2.0, 0, 0.46, lz, "#2a2a2a", 8, 0, Math.PI/2);
-    cyl(0.25, 0.9, -0.85, 0.72, -0.6, "#8a8e92", 14, Math.PI/2, 0, CH);
+    for(const lz of [0.95, -2.15]) cylAt(0.06, 2.0, 0, 0.46, lz, "#2a2a2a", 8, 0, Math.PI/2);
+    cylAt(0.25, 0.9, -0.85, 0.72, -0.6, "#8a8e92", 14, Math.PI/2, 0, CH);
     // the box: a floor pan, the street side whole, the curb side round its window, the back with its door, the roof
     b(2*HW-0.03, 0.12, ZF-ZR, 0, Y0+0.06, (ZF+ZR)/2, "#3a3a3a");      // (inside the sides, not in their faces)
-    rb(0.06, Y1-Y0, ZF-ZR, -HW+0.03, (Y0+Y1)/2, (ZF+ZR)/2, CREAM, 0.02);
+    rb(0.06, Y1-Y0, ZF-ZR, -HW+0.03, (Y0+Y1)/2, (ZF+ZR)/2, CREAMC, 0.02);
     const WZ0=-2.4, WZ1=-0.2, WY0=2.0, WY1=2.95;                   // (the serving window in the curb side)
-    rb(0.06, WY0-Y0, ZF-ZR, HW-0.03, (Y0+WY0)/2, (ZF+ZR)/2, CREAM, 0.02);
-    rb(0.06, Y1-WY1, ZF-ZR, HW-0.03, (WY1+Y1)/2, (ZF+ZR)/2, CREAM, 0.02);
-    rb(0.06, WY1-WY0, WZ0-ZR, HW-0.03, (WY0+WY1)/2, (ZR+WZ0)/2, CREAM, 0.02); rb(0.06, WY1-WY0, ZF-WZ1, HW-0.03, (WY0+WY1)/2, (WZ1+ZF)/2, CREAM, 0.02);
-    rb(2*HW-0.12, Y1-Y0, 0.06, 0, (Y0+Y1)/2, ZR+0.03, CREAM, 0.02); rb(2*HW+0.04, 0.1, ZF-ZR+0.06, 0, Y1+0.04, (ZF+ZR)/2, "#c8c0a8", 0.04);
+    rb(0.06, WY0-Y0, ZF-ZR, HW-0.03, (Y0+WY0)/2, (ZF+ZR)/2, CREAMC, 0.02);
+    rb(0.06, Y1-WY1, ZF-ZR, HW-0.03, (WY1+Y1)/2, (ZF+ZR)/2, CREAMC, 0.02);
+    rb(0.06, WY1-WY0, WZ0-ZR, HW-0.03, (WY0+WY1)/2, (ZR+WZ0)/2, CREAMC, 0.02); rb(0.06, WY1-WY0, ZF-WZ1, HW-0.03, (WY0+WY1)/2, (WZ1+ZF)/2, CREAMC, 0.02);
+    rb(2*HW-0.12, Y1-Y0, 0.06, 0, (Y0+Y1)/2, ZR+0.03, CREAMC, 0.02); rb(2*HW+0.04, 0.1, ZF-ZR+0.06, 0, Y1+0.04, (ZF+ZR)/2, "#c8c0a8", 0.04);
     // the paint: a teal skirt, a pinstripe, along both sides and round the back
     for(const s of [-1, 1]){ b(0.012, 0.62, ZF-ZR-0.02, s*(HW+0.006), Y0+0.33, (ZF+ZR)/2, TEALV); b(0.012, 0.05, ZF-ZR-0.02, s*(HW+0.008), Y0+0.7, (ZF+ZR)/2, "#c84a3a"); }
     b(2*HW-0.04, 0.62, 0.012, 0, Y0+0.33, ZR-0.006, TEALV);
     // the cab: a step van's flat face, the windshield in two panes, the grille, the lamps, the bumper, the mirrors, the door's step
     const CF=ZF+1.15;
-    rb(2*HW, 1.05, CF-ZF, 0, 1.45, (ZF+CF)/2, CREAM, 0.04); rb(2*HW-0.04, Y1-1.95, CF-ZF-0.25, 0, (1.95+Y1)/2, (ZF+CF-0.25)/2, CREAM, 0.05);
+    rb(2*HW, 1.05, CF-ZF, 0, 1.45, (ZF+CF)/2, CREAMC, 0.04); rb(2*HW-0.04, Y1-1.95, CF-ZF-0.25, 0, (1.95+Y1)/2, (ZF+CF-0.25)/2, CREAMC, 0.05);
     b(2*HW-0.06, 0.6, 0.012, 0, 1.25, CF+0.006, TEALV);
     { const [x, z]=q(0, CF-0.24); for(const s of [-1, 1]) push("glass", planeGeo(0.98, 0.9, 0), x+s*0.53, TG+2.45, z+0.005, 0, "#ffffff"); }
     b(0.08, 0.95, 0.04, 0, 2.45, CF-0.22, "#2a2a2a");
     b(1.1, 0.42, 0.04, 0, 1.4, CF+0.02, "#2a2a2a"); for(let k=0;k<5;k++) b(1.04, 0.025, 0.02, 0, 1.24+k*0.08, CF+0.045, "#c8ccd0", CH);
-    for(const s of [-1, 1]){ cyl(0.11, 0.05, s*0.82, 1.4, CF+0.02, "#c8ccd0", 14, Math.PI/2, 0, CH); cyl(0.085, 0.02, s*0.82, 1.4, CF+0.048, "#e8e0c0", 14, Math.PI/2); b(0.14, 0.08, 0.02, s*0.82, 1.62, CF+0.015, "#e8962a"); }
+    for(const s of [-1, 1]){ cylAt(0.11, 0.05, s*0.82, 1.4, CF+0.02, "#c8ccd0", 14, Math.PI/2, 0, CH); cylAt(0.085, 0.02, s*0.82, 1.4, CF+0.048, "#e8e0c0", 14, Math.PI/2); b(0.14, 0.08, 0.02, s*0.82, 1.62, CF+0.015, "#e8962a"); }
     b(2*HW+0.1, 0.2, 0.16, 0, 0.78, CF+0.1, "#c8ccd0", CH); b(0.32, 0.16, 0.02, 0, 0.78, CF+0.19, "#d8d0c0");
     for(const s of [-1, 1]){ b(0.05, 0.05, 0.4, s*(HW+0.2), 2.3, CF-0.4, "#2a2a2a"); b(0.04, 0.38, 0.2, s*(HW+0.38), 2.3, CF-0.45, "#1a1a1a"); b(0.006, 0.34, 0.16, s*(HW+0.36), 2.3, CF-0.45, "#8a9aa8", CH); }
     b(0.5, 0.06, 0.3, HW-0.3, 0.55, ZF+0.6, "#5a5e62", CH);
@@ -314,7 +314,7 @@ const DOCKZ=[-1906.2, -1903.8];                                   // (the Dive's
     { const [x, z]=q(HW-0.05, WZ0+(WZ1-WZ0)*0.3); push("glass", planeGeo((WZ1-WZ0)*0.55, WY1-WY0-0.06, 0), x, TG+(WY0+WY1)/2, z, Math.PI/2, "#ffffff"); }
     { // (hinged along the window's head, swung out and up till it slopes a little down and away; two struts hold it from the shelf)
       const th=0.22, len=1.2, hy=TG+WY1+0.06, ox=Math.cos(th)*len, oy=-Math.sin(th)*len, [x, z]=q(HW+0.03+ox/2, (WZ0+WZ1)/2), y=hy+oy/2;
-      ent(boxGeo(WZ1-WZ0+0.3, 0.04, len), x, y, z, CREAM, th, yaw+Math.PI/2, 0);
+      ent(boxGeo(WZ1-WZ0+0.3, 0.04, len), x, y, z, CREAMC, th, yaw+Math.PI/2, 0);
       ent(boxGeo(WZ1-WZ0+0.3, 0.012, len-0.02), x, y-0.027, z, TEALV, th, yaw+Math.PI/2, 0);
       for(const lz of [WZ0+0.1, WZ1-0.1]){ const [sx, sz]=q(HW+0.36, lz), [ex, ez]=q(HW+0.03+ox*0.92, lz); const A=V3(sx, TG+WY0-0.02, sz), Bp=V3(ex, hy+oy*0.92-0.05, ez), d=Bp.clone().sub(A);
         CH.push({geo:new T.CylinderGeometry(0.012, 0.012, d.length(), 6), matrix:new T.Matrix4().compose(A.clone().add(Bp).multiplyScalar(0.5), new T.Quaternion().setFromUnitVectors(V3(0,1,0), d.normalize()), V3(1,1,1)), color:new T.Color("#8a8e92")}); }
@@ -336,7 +336,7 @@ const DOCKZ=[-1906.2, -1903.8];                                   // (the Dive's
           items.forEach(([n, p], i)=>{ say(c, n, W*0.4, H*(0.2+i*0.095), W*0.62, H*0.06, "#e8e8d8", "700", "Arial"); say(c, p, W*0.86, H*(0.2+i*0.095), W*0.14, H*0.06, "#f2c46a", "700", "Arial"); }); },
         x+0.011, TG+2.2, z, Math.PI/2, false, 240); }
     for(const s of [-1, 1]){ const [x, z]=q(s*(HW+0.02), (ZR+ZF)/2-0.4);
-      sign(3.6, 0.42, (c, W, H)=>{ c.fillStyle=CREAM; c.fillRect(0, 0, W, H); c.shadowColor="rgba(0,0,0,0.3)"; c.shadowBlur=4; say(c, "LAKE EFFECT EATS", W*0.38, H/2, W*0.62, H*0.7, TEALV, "800", "'Cooper Black', Georgia, serif");
+      sign(3.6, 0.42, (c, W, H)=>{ c.fillStyle=CREAMC; c.fillRect(0, 0, W, H); c.shadowColor="rgba(0,0,0,0.3)"; c.shadowBlur=4; say(c, "LAKE EFFECT EATS", W*0.38, H/2, W*0.62, H*0.7, TEALV, "800", "'Cooper Black', Georgia, serif");
           c.shadowBlur=0; say(c, "PERCH · PIEROGIES · BURGERS", W*0.83, H/2, W*0.3, H*0.36, "#c84a3a", "700", "Arial"); }, x+s*0.003, TG+3.05, z, s>0 ? Math.PI/2 : -Math.PI/2, false, 900); }
     // the back: its door and window, tail lamps, the bumper and plate, a ladder up the corner; a generator on the hitch
     b(0.86, 1.95, 0.012, 0.35, Y0+1.05, ZR-0.012, "#c8c0a8"); { const [x, z]=q(0.35, ZR-0.02); push("glass", planeGeo(0.5, 0.45, 0), x, TG+2.55, z, Math.PI, "#ffffff"); }
@@ -344,13 +344,13 @@ const DOCKZ=[-1906.2, -1903.8];                                   // (the Dive's
     b(2*HW, 0.16, 0.18, 0, 0.82, ZR-0.12, "#2a2a2a"); b(0.32, 0.16, 0.012, -0.5, 1.1, ZR-0.008, "#d8d0c0");
     for(const s of [0, 1]) b(0.03, 2.4, 0.03, -HW+0.12+s*0.36, 2.1, ZR-0.05, "#8a8e92", CH); for(let k=0;k<7;k++) b(0.36, 0.025, 0.025, -HW+0.3, 1.2+k*0.3, ZR-0.05, "#8a8e92", CH);
     b(0.9, 0.06, 0.6, 0, 0.62, ZR-0.62, "#2a2a2a"); rb(0.8, 0.5, 0.5, 0, 0.9, ZR-0.62, "#c8b82a", 0.04); for(let k=0;k<4;k++) b(0.5, 0.02, 0.012, 0.0, 0.82+k*0.06, ZR-0.37, "#2a2a2a");
-    cyl(0.025, 0.4, 0.3, 1.2, ZR-0.62, "#3a3a3a", 6);
+    cylAt(0.025, 0.4, 0.3, 1.2, ZR-0.62, "#3a3a3a", 6);
     // the propane: two tanks on a rack ahead of the curb side's wheels
-    for(const s of [0, 1]) cyl(0.16, 0.6, HW+0.2, 0.62, -0.35+s*0.36, "#d8d0c0", 14);
+    for(const s of [0, 1]) cylAt(0.16, 0.6, HW+0.2, 0.62, -0.35+s*0.36, "#d8d0c0", 14);
     for(const s of [0, 1]){ const [x, z]=q(HW+0.2, -0.35+s*0.36); S(0.155, x, TG+0.92, z, "#d8d0c0"); C(0.05, 0.12, x, TG+1.1, z, "#8a8e92", 8, 0, 0, 0, CH); }
     b(0.08, 0.04, 0.9, HW+0.2, 0.3, -0.17, "#2a2a2a");
     // on the roof: a vent fan, the hood's stack, the air conditioner
-    rb(0.9, 0.3, 0.7, -0.3, Y1+0.24, 0.3, "#c8c0a8", 0.05); cyl(0.14, 0.6, -0.6, Y1+0.38, -1.4, "#8a8e92", 12, 0, 0, CH); cyl(0.22, 0.04, -0.6, Y1+0.7, -1.4, "#8a8e92", 12, 0, 0, CH);
+    rb(0.9, 0.3, 0.7, -0.3, Y1+0.24, 0.3, "#c8c0a8", 0.05); cylAt(0.14, 0.6, -0.6, Y1+0.38, -1.4, "#8a8e92", 12, 0, 0, CH); cylAt(0.22, 0.04, -0.6, Y1+0.7, -1.4, "#8a8e92", 12, 0, 0, CH);
     b(0.5, 0.14, 0.5, 0.5, Y1+0.16, -2.6, "#9a9ea2", CH);
     // the jacks down at the corners, chocks at the front wheels, a cord off to the bar
     for(const [lx, lz] of [[-HW+0.2, ZR+0.3],[HW-0.2, ZR+0.3],[-HW+0.2, ZF-0.3],[HW-0.2, ZF-0.3]]){ b(0.08, 0.9, 0.08, lx, 0.5, lz, "#c8b82a"); b(0.25, 0.04, 0.25, lx, 0.02, lz, "#5a5e62"); }
@@ -385,18 +385,17 @@ const DOCKZ=[-1906.2, -1903.8];                                   // (the Dive's
     crowdAdd(G, {look:L({shirt:"#7a2a2a", cap:"#2a3a5a"}), x:916.55, z:BZF+0.62, y:FL, yaw:Math.PI, mode:"sit", sitY:0.815, held:"pint", drink:true, sway:0.3});
     crowdAdd(G, {look:L({female:true, shirt:"#3a5a7a", long:true}), x:919.55, z:BZF+0.62, y:FL, yaw:Math.PI, mode:"sit", sitY:0.815, held:"can", drink:true, sway:0.3});
     crowdAdd(G, {look:L({shirt:"#d8d0c0", cap:"#c84a3a"}), x:TX+0.2, z:TZ-1.3, y:TG+1.12, yaw:Math.PI/2, mode:"stand", sway:0.3, yAt:()=>TG+1.12, inside:true});      // (inside: the cook in the truck, whose collider is all of it)
-    { const [x, z]=[PICNIC[0][0]-0.45, PICNIC[0][1]+0.68], g=gyAt(x, z); crowdAdd(G, {look:L({shirt:"#4a6a3a"}), x:x, z:z, y:g, yaw:Math.PI, mode:"sit", sitY:0.515, held:"can", drink:true, sway:0.3}); }
-    { const [x, z]=[PICNIC[0][0]+0.45, PICNIC[0][1]-0.68], g=gyAt(x, z); crowdAdd(G, {look:L({female:true, shirt:"#c88a5a"}), x:x, z:z, y:g, yaw:0, mode:"sit", sitY:0.515, held:"cup", drink:true, sway:0.3}); }
-    { const [x, z]=[PICNIC[1][0]+0.45, PICNIC[1][1]+0.68], g=gyAt(x, z); crowdAdd(G, {look:L({shirt:"#2a4a6a", cap:"#2a2a2a"}), x:x, z:z, y:g, yaw:Math.PI, mode:"sit", sitY:0.515, sway:0.3}); }
+    { const [x, z]=[PICNICS[0][0]-0.45, PICNICS[0][1]+0.68], g=gyAt(x, z); crowdAdd(G, {look:L({shirt:"#4a6a3a"}), x:x, z:z, y:g, yaw:Math.PI, mode:"sit", sitY:0.515, held:"can", drink:true, sway:0.3}); }
+    { const [x, z]=[PICNICS[0][0]+0.45, PICNICS[0][1]-0.68], g=gyAt(x, z); crowdAdd(G, {look:L({female:true, shirt:"#c88a5a"}), x:x, z:z, y:g, yaw:0, mode:"sit", sitY:0.515, held:"cup", drink:true, sway:0.3}); }
+    { const [x, z]=[PICNICS[1][0]+0.45, PICNICS[1][1]+0.68], g=gyAt(x, z); crowdAdd(G, {look:L({shirt:"#2a4a6a", cap:"#2a2a2a"}), x:x, z:z, y:g, yaw:Math.PI, mode:"sit", sitY:0.515, sway:0.3}); }
     crowdAdd(G, {look:L({shirt:"#8a7a5a"}), x:DX1-1.0, z:-1901.2, y:DY, yaw:Math.PI/2, mode:"sit", sitY:0.42, held:"pint", drink:true, sway:0.2}); }
 
   /* ---- what is built ---- */
-  const mat=new T.MeshStandardMaterial({vertexColors:true, roughness:0.75, metalness:0.05});
-  detailMesh(ME, mat, "lakeside-dive", true);
+  const mtl=new T.MeshStandardMaterial({vertexColors:true, roughness:0.75, metalness:0.05});
+  detailMesh(ME, mtl, "lakeside-dive", true);
   detailMesh(CH, new T.MeshStandardMaterial({vertexColors:true, roughness:0.3, metalness:0.75}), "lakeside-dive-metal", true);
 
   /* ---- the ways round it, for tools/walk.js ---- */
-  const LG=DIVE.LG;
   DIVE.routes={
     "lakeside dive: down the service drive from the office lot":[[801, -1850, ], [801, -1858.5], [850, -1858.5], [919, -1858.5], [919, -1870], [919, -1880]],
     "lakeside dive: across the gravel and in the front door":[[919, -1880], [917.1, -1890], [917.1, -1894.0], [917.1, -1895.8], [917.1, -1897.0], [917.2, -1900.0]],

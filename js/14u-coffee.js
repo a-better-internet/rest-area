@@ -41,10 +41,10 @@
 const COFFEE={};
 (function perkyLoon(){
   const Y=EDIN.y, Z=EDIN.z, HW=EDIN.hw, gy=(x,z)=>Terrain.groundAt(x,z), r=_trng(7373);
-  const CX0=1433.5, CX1=1441.5, CZ0=-1186.5, CZ1=-1179.5, WT=0.2, FF=Y+0.24, EAVE=FF+2.7, RIDGE=FF+4.4, CEIL=FF+2.6, XM=(CX0+CX1)/2;
+  const CX0=1433.5, CX1=1441.5, CZ0=-1186.5, CZ1=-1179.5, WT=0.2, FF=Y+0.24, EAVE=FF+2.7, RIDGE_Y=FF+4.4, CEILH=FF+2.6, XM=(CX0+CX1)/2;
   const IX0=CX0+WT, IX1=CX1-WT, IZ0=CZ0+WT, IZ1=CZ1-WT;               // (the room's inner faces)
   Object.assign(COFFEE, {x0:CX0, x1:CX1, z0:CZ0, z1:CZ1, FF:FF});
-  const SEA="#9fd2bf", CORAL="#e8705e", TRIM="#d8d2c4", CREAM="#d8ccb0";      // (never plain white: a warm off-white trim)
+  const SEA="#9fd2bf", CORAL="#e8705e", TRIM="#d8d2c4", CREAMC="#d8ccb0";      // (never plain white: a warm off-white trim)
   const ME=[];
   const ent=(geo,x,y,z,c,rx,ry,rz)=>ME.push({geo:geo, matrix:new T.Matrix4().compose(V3(x,y,z),
     new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0,"YXZ")), V3(1,1,1)), color:new T.Color(c)});
@@ -71,8 +71,8 @@ const COFFEE={};
   runZ("lk_lap", CX0+WT/2, WT, IZ0, IZ1, FF-0.3, EAVE, west, SEA, 1/1.28);
   runZ("lk_lap", CX1-WT/2, WT, IZ0, IZ1, FF-0.3, EAVE, east, SEA, 1/1.28);
   // the room's walls: warm white, the back wall (behind the counter) sea green
-  lineX("plaster", IZ0, 1, IX0, IX1, FF, CEIL, front, CREAM, 0.6); lineX("plaster", IZ1, -1, IX0, IX1, FF, CEIL, back, "#7fbfaa", 0.6);
-  lineZ("plaster", IX0, 1, IZ0, IZ1, FF, CEIL, west, CREAM, 0.6); lineZ("plaster", IX1, -1, IZ0, IZ1, FF, CEIL, east, CREAM, 0.6);
+  lineX("plaster", IZ0, 1, IX0, IX1, FF, CEILH, front, CREAMC, 0.6); lineX("plaster", IZ1, -1, IX0, IX1, FF, CEILH, back, "#7fbfaa", 0.6);
+  lineZ("plaster", IX0, 1, IZ0, IZ1, FF, CEILH, west, CREAMC, 0.6); lineZ("plaster", IX1, -1, IZ0, IZ1, FF, CEILH, east, CREAMC, 0.6);
   // the foundation under it, a coral band at the sill line, the corner boards
   bx("concrete", CX1-CX0+0.1, FF-Y+0.2, CZ1-CZ0+0.1, XM, Y-0.1+(FF-Y)/2-0.006, (CZ0+CZ1)/2, 0.6, 0, "#b8b2a6");
   for(const [x, z] of [[CX0, CZ0],[CX1, CZ0],[CX0, CZ1],[CX1, CZ1]]) B(0.16, EAVE-FF+0.04, 0.16, x, (FF+EAVE)/2, z, TRIM);
@@ -80,8 +80,8 @@ const COFFEE={};
   addCol(CX0, D0, CZ0, CZ0+WT, FF-1, EAVE); addCol(D1, CX1, CZ0, CZ0+WT, FF-1, EAVE); addCol(D0, D1, CZ0, CZ0+WT, DH, EAVE);
   // the floor, the ceiling, the doorway's threshold
   floorAt("wood", IX0, IX1, IZ0, IZ1, FF+0.004, "#8a5a3a", 0.6); addFlat(IX0, IX1, IZ0, IZ1, FF);
-  addFlat(D0, D1, CZ0-0.02, IZ0+0.02, FF); ceilAt("brw_pine", IX0, IX1, IZ0, IZ1, CEIL, "#ffffff", 0.5);
-  addZone(CX0, CX1, CZ0, CZ1, FF-0.5, CEIL, "THE PERKY LOON", true);
+  addFlat(D0, D1, CZ0-0.02, IZ0+0.02, FF); ceilAt("brw_pine", IX0, IX1, IZ0, IZ1, CEILH, "#ffffff", 0.5);
+  addZone(CX0, CX1, CZ0, CZ1, FF-0.5, CEILH, "THE PERKY LOON", true);
   // the glass, white sash and casings round each window, a coral box of flowers under the two in front
   const pane=(ax, c, o)=>{ const w=o.b-o.a, h=o.head-o.sill, mid=(o.a+o.b)/2, y=(o.sill+o.head)/2;
     if(ax==="x"){ push("glass", planeGeo(w-0.02, h-0.02, 0), mid, y, c, 0, "#ffffff");
@@ -101,16 +101,16 @@ const COFFEE={};
   for(const sd of [-1,1]){ const f=CZ0+WT/2+sd*(WT/2+0.009); B(0.1, DH-FF+0.05, 0.024, D0-0.045, (FF+DH)/2+0.025, f, TRIM); B(0.1, DH-FF+0.05, 0.024, D1+0.045, (FF+DH)/2+0.025, f, TRIM); B(1.2, 0.1, 0.024, (D0+D1)/2, DH+0.045, f, TRIM); }
 
   /* ---- the roof: a shingled gable, its ends on the street and the back; the porthole; the cup on the ridge ---------------- */
-  { const ov=0.45, xa=CX0-ov, xb=CX1+ov, za=CZ0-0.35, zb=CZ1+0.35, k=(RIDGE-EAVE)/((CX1-CX0)/2), ye=EAVE-ov*k;
-    push("shingle", new FaceGeo().slab([V3(xa, ye, za), V3(xa, ye, zb), V3(XM, RIDGE, zb), V3(XM, RIDGE, za)], 0.14, 0.5).geo(), 0,0,0, 0, "#4e5256");
-    push("shingle", new FaceGeo().slab([V3(xb, ye, zb+0.005), V3(xb, ye, za-0.005), V3(XM, RIDGE-0.004, za-0.005), V3(XM, RIDGE-0.004, zb+0.005)], 0.14, 0.5).geo(), 0,0,0, 0, "#4e5256");
-    B(0.12, 0.10, zb-za+0.02, XM, RIDGE+0.02, (za+zb)/2, "#3e4246");
+  { const ov=0.45, xa=CX0-ov, xb=CX1+ov, za=CZ0-0.35, zb=CZ1+0.35, k=(RIDGE_Y-EAVE)/((CX1-CX0)/2), ye=EAVE-ov*k;
+    push("shingle", new FaceGeo().slab([V3(xa, ye, za), V3(xa, ye, zb), V3(XM, RIDGE_Y, zb), V3(XM, RIDGE_Y, za)], 0.14, 0.5).geo(), 0,0,0, 0, "#4e5256");
+    push("shingle", new FaceGeo().slab([V3(xb, ye, zb+0.005), V3(xb, ye, za-0.005), V3(XM, RIDGE_Y-0.004, za-0.005), V3(XM, RIDGE_Y-0.004, zb+0.005)], 0.14, 0.5).geo(), 0,0,0, 0, "#4e5256");
+    B(0.12, 0.10, zb-za+0.02, XM, RIDGE_Y+0.02, (za+zb)/2, "#3e4246");
     for(const [z, fwd] of [[CZ0+0.004, true],[CZ1-0.004, false]]){                 // (4 mm inside the walls' outer faces, as 14r's)
-      const pts=fwd ? [V3(CX1, EAVE-0.006, z), V3(CX0, EAVE-0.006, z), V3(XM, RIDGE-0.14, z)] : [V3(CX0, EAVE-0.006, z), V3(CX1, EAVE-0.006, z), V3(XM, RIDGE-0.14, z)];
+      const pts=fwd ? [V3(CX1, EAVE-0.006, z), V3(CX0, EAVE-0.006, z), V3(XM, RIDGE_Y-0.14, z)] : [V3(CX0, EAVE-0.006, z), V3(CX1, EAVE-0.006, z), V3(XM, RIDGE_Y-0.14, z)];
       push("lk_lap", new FaceGeo().slab(pts, WT, 1/1.28).geo(), 0,0,0, 0, SEA); }
     // white bargeboards along the gables' edges
-    for(const z of [za+0.03, zb-0.03]) for(const sd of [-1,1]){ const xo=sd<0 ? xa : xb, L=Math.hypot(XM-xo, RIDGE-ye);
-      B(L, 0.16, 0.04, (xo+XM)/2, (ye+RIDGE)/2-0.1, z, TRIM, 0, 0, sd<0 ? Math.atan2(RIDGE-ye, XM-xo) : -Math.atan2(RIDGE-ye, xo-XM)); }
+    for(const z of [za+0.03, zb-0.03]) for(const sd of [-1,1]){ const xo=sd<0 ? xa : xb, L=Math.hypot(XM-xo, RIDGE_Y-ye);
+      B(L, 0.16, 0.04, (xo+XM)/2, (ye+RIDGE_Y)/2-0.1, z, TRIM, 0, 0, sd<0 ? Math.atan2(RIDGE_Y-ye, XM-xo) : -Math.atan2(RIDGE_Y-ye, xo-XM)); }
     addRoof(xa, xb, za, zb, EAVE-0.2);
     // the porthole in the front gable (on its face; the attic's behind it), a brass ring round dark glass
     { const py=EAVE+0.95, z=CZ0-0.012; ent(new T.CylinderGeometry(0.30, 0.30, 0.02, 28), XM, py, z, "#2a3a44", Math.PI/2);
@@ -135,7 +135,7 @@ const COFFEE={};
           say(c, "COFFEE · PASTRY · GOOD COMPANY", W*0.6, H*0.74, W*0.58, H*0.13, CORAL, "800", "Arial"); }, XM, sy, z-0.032, Math.PI, false, 1120); }        // (1.2 cm proud of its board)
     // the cup on the ridge, toward the street: a saddle over the ridge, the saucer, the cup with a coral band, the handle,
     // the coffee in it; steam off it (updateCoffee)
-    { const cz=CZ0+1.0, base=RIDGE+0.06;
+    { const cz=CZ0+1.0, base=RIDGE_Y+0.06;
       for(const sd of [-1,1]) B(0.9, 0.12, 0.95, XM+sd*0.36, base-0.16, cz, "#3e4246", 0, 0, sd*-Math.atan(k));
       C(0.85, 0.07, XM, base+0.025, cz, TRIM, 32); CT(0.6, 0.45, 1.0, XM, base+0.56, cz, TRIM, 32); CT(0.578, 0.548, 0.2, XM, base+0.76, cz, CORAL, 32);
       C(0.56, 0.02, XM, base+1.05, cz, "#5a3216", 28); ent(new T.TorusGeometry(0.24, 0.07, 10, 20), XM+0.6, base+0.58, cz, TRIM);
@@ -179,7 +179,7 @@ const COFFEE={};
   picket(PX0, PZ0, GA, PZ0); picket(GB, PZ0, PX1, PZ0); picket(PX0, PZ0, PX0, CZ0+0.6); picket(PX1, PZ0, PX1, CZ0+0.6);
   // the bistro tables, round and black, two chairs at each that do not match
   COFFEE.patio=[];
-  const bistroChair=(x, z, ry, col)=>{ const f=XF(x, z, ry), y=gy(x,z);
+  const bistroChair=(x, z, ry, col)=>{ const f=XF(x, z, ry);
     C(0.2, 0.03, x, Y+0.46, z, col, 16); for(const [lx, lz] of [[-0.14,-0.14],[0.14,-0.14],[-0.14,0.14],[0.14,0.14]]) tubeE(V3(f.x(lx*1.15,lz*1.15), Y+0.012, f.z(lx*1.15,lz*1.15)), V3(f.x(lx*0.8,lz*0.8), Y+0.45, f.z(lx*0.8,lz*0.8)), 0.012, col, 5);
     ent(new T.TorusGeometry(0.17, 0.016, 6, 14, Math.PI), f.x(0, -0.17), Y+0.62, f.z(0, -0.17), col, 0, ry, 0);
     for(const sd of [-1,1]) tubeE(V3(f.x(sd*0.17, -0.17), Y+0.47, f.z(sd*0.17, -0.17)), V3(f.x(sd*0.17, -0.17), Y+0.62, f.z(sd*0.17, -0.17)), 0.012, col, 5); };
@@ -327,9 +327,9 @@ const COFFEE={};
     addCol(IX1-0.5, IX1-0.1, IZ0+0.15, IZ0+0.55, FF-0.5, FF+0.8); }
   // the pendant bulbs over the counter and the tables; the lamps that light the room; OPEN in the window
   for(const [x, z] of [[1437.2, -1181.9],[1438.8, -1181.9],[1440.4, -1181.9],[1435.0, -1185.3],[1435.0, -1183.4]]){
-    tubeE(V3(x, CEIL, z), V3(x, FF+1.95, z), 0.005, "#1a1a1a", 4); CT(0.04, 0.13, 0.12, x, FF+1.9, z, "#2a4a44", 14); push("cafe_bulb", new T.SphereGeometry(0.045, 10, 8), x, FF+1.82, z, 0, "#ffffff"); }
+    tubeE(V3(x, CEILH, z), V3(x, FF+1.95, z), 0.005, "#1a1a1a", 4); CT(0.04, 0.13, 0.12, x, FF+1.9, z, "#2a4a44", 14); push("cafe_bulb", new T.SphereGeometry(0.045, 10, 8), x, FF+1.82, z, 0, "#ffffff"); }
   for(const [x, z, i] of [[1438.8, -1182.6, 0.55],[1435.0, -1184.4, 0.5],[1439.7, -1185.2, 0.4]])
-    LAMPS.push({x:x, y:FF+1.8, z:z, color:0xffd2a0, intensity:i, dist:6, decay:1.6, indoor:true, vol:[CX0, CX1, CZ0-2, CZ1, FF-0.5, CEIL+0.5]});
+    LAMPS.push({x:x, y:FF+1.8, z:z, color:0xffd2a0, intensity:i, dist:6, decay:1.6, indoor:true, vol:[CX0, CX1, CZ0-2, CZ1, FF-0.5, CEILH+0.5]});
   { const t=signTex(256, 96, (c,W,H)=>{ c.save(); c.shadowColor="#ff5a8a"; c.shadowBlur=16; c.strokeStyle="#ffd8e4"; c.lineWidth=7; c.beginPath(); c.ellipse(W/2, H/2, W*0.44, H*0.38, 0, 0, Math.PI*2); c.stroke();
       c.fillStyle="#fff0f4"; fitText(c, "OPEN", W*0.6, H*0.55, W/2, H/2+2, "800", "Arial"); c.restore(); });
     const m=new T.Mesh(new T.PlaneGeometry(0.6, 0.225), new T.MeshBasicMaterial({map:t, transparent:true, depthWrite:false, toneMapped:false}));
@@ -412,15 +412,15 @@ const COFFEE={};
     C(0.115, 0.03, 1440.98, t+0.42, bz+0.02, "#c8ccd0", 18); C(0.12, 0.012, 1440.98, t+0.006, bz+0.02, "#c8ccd0", 18);
     B(0.03, 0.03, 0.07, 1440.98, t+0.06, bz-0.12, "#c8ccd0"); B(0.03, 0.05, 0.02, 1440.98, t+0.09, bz-0.15, "#1d1d1e"); }
   // the fan: a downrod, the motor, five blades (turned in updateCoffee)
-  { const fx=1437.6, fz=-1184.3, fy=CEIL-0.42;
-    tubeE(V3(fx, CEIL+0.01, fz), V3(fx, fy+0.08, fz), 0.015, "#3a2a1c"); CT(0.07, 0.05, 0.04, fx, CEIL-0.02, fz, "#3a2a1c", 14); CT(0.10, 0.13, 0.12, fx, fy+0.02, fz, "#3a2a1c", 18);
+  { const fx=1437.6, fz=-1184.3, fy=CEILH-0.42;
+    tubeE(V3(fx, CEILH+0.01, fz), V3(fx, fy+0.08, fz), 0.015, "#3a2a1c"); CT(0.07, 0.05, 0.04, fx, CEILH-0.02, fz, "#3a2a1c", 14); CT(0.10, 0.13, 0.12, fx, fy+0.02, fz, "#3a2a1c", 18);
     const FB=[]; for(let k=0;k<5;k++){ const a=k*Math.PI*2/5;
       FB.push({geo:boxGeo(0.56, 0.012, 0.13), matrix:new T.Matrix4().compose(V3(Math.cos(a)*0.43, 0, -Math.sin(a)*0.43), new T.Quaternion().setFromEuler(new T.Euler(0.08, a, 0, "YXZ")), V3(1,1,1)), color:new T.Color("#8a5a3a")});
       FB.push({geo:boxGeo(0.12, 0.02, 0.04), matrix:new T.Matrix4().compose(V3(Math.cos(a)*0.13, 0.005, -Math.sin(a)*0.13), new T.Quaternion().setFromEuler(new T.Euler(0, a, 0)), V3(1,1,1)), color:new T.Color("#2a2a2c")}); }
     const fan=new T.Mesh(mergeEntries(FB), new T.MeshStandardMaterial({vertexColors:true, roughness:0.6})); fan.position.set(fx, fy-0.045, fz); fan.castShadow=true; scene.add(fan); COFFEE.fan=fan; }
   // the ferns hanging in the front windows, in macramé
   for(const [hx, hz] of [[1435.95, -1185.92],[1440.5, -1185.92]]){ const py=FF+1.98;
-    for(let k=0;k<3;k++){ const a=k*Math.PI*2/3; tubeE(V3(hx, CEIL, hz), V3(hx+Math.cos(a)*0.11, py+0.06, hz+Math.sin(a)*0.11), 0.004, "#e8dcc0", 4); }
+    for(let k=0;k<3;k++){ const a=k*Math.PI*2/3; tubeE(V3(hx, CEILH, hz), V3(hx+Math.cos(a)*0.11, py+0.06, hz+Math.sin(a)*0.11), 0.004, "#e8dcc0", 4); }
     CT(0.12, 0.09, 0.14, hx, py, hz, "#d8c8a8", 16);
     for(let k=0;k<14;k++){ const a=k*0.45; ent(new T.ConeGeometry(0.035, 0.42, 4), hx+Math.cos(a)*0.12, py-0.02, hz+Math.sin(a)*0.12, k%2 ? "#4a8a3a" : "#3a7a2a", Math.sin(a)*2.3, 0, -Math.cos(a)*2.3); } }
   // the bin by the door
@@ -651,9 +651,9 @@ const COFFEE={};
 (function perkyLoonFolk(){
   if(typeof crowdGroup!=="function" || !COFFEE.tables) return;
   const G=crowdGroup("the Perky Loon", 1438, -1186, 150), FF=COFFEE.FF, Y=EDIN.y, q=_trng(5151);
-  const pick=a=>a[(q()*a.length)|0];
-  const guest=(o)=>Object.assign({h:0.96+q()*0.08, skin:pick(SKINS), hair:pick(HAIRS), shirt:pick(["#2f5f8f","#e8e4d8","#3d6e44","#c99a2a","#7a4f8a","#5d6a73","#d77a3a","#8aa8c8","#e8c8a0","#a83a4a"]),
-    pants:pick(PANTS), shoes:pick(["#f2f0ea","#1d1d1f","#6b4a2b"]), long:q()<0.4}, o);
+  const pickOf=a=>a[(q()*a.length)|0];
+  const guest=(o)=>Object.assign({h:0.96+q()*0.08, skin:pickOf(SKINS), hair:pickOf(HAIRS), shirt:pickOf(["#2f5f8f","#e8e4d8","#3d6e44","#c99a2a","#7a4f8a","#5d6a73","#d77a3a","#8aa8c8","#e8c8a0","#a83a4a"]),
+    pants:pickOf(PANTS), shoes:pickOf(["#f2f0ea","#1d1d1f","#6b4a2b"]), long:q()<0.4}, o);
   crowdAdd(G, {look:{h:0.95, female:true, skin:SKINS[2], hair:HAIRS[0], shirt:"#2a4a44", pants:"#1d1f22", shoes:"#1d1d1f", beanie:"#e8705e"}, x:1438.4, z:-1180.85, y:FF, yaw:Math.PI, mode:"stand", job:"pour"});
   // in the armchair with a paperback; at the window bar looking out at the street
   { const [ax, az, ry]=COFFEE.armchair; crowdAdd(G, {look:guest({long:true}), x:ax, z:az, y:FF, yaw:ry, mode:"sit", sitY:0.50, held:"paper", heldL:true}); }

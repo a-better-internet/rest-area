@@ -112,7 +112,7 @@ function blowerParts(){
   _gt(F, V3(0,0,0), V3(-0.02,-0.06,0.40), 0.045, "#6b6d70");
   _gt(F, V3(-0.02,-0.06,0.40), V3(-0.02,-0.32,1.00), 0.040, "#e8e4d8");
   _ge(F, boxGeo(0.05,0.10,0.10,0), 0.04, 0.0, 0.35, K);                          // the throttle grip
-  const tube=_garMesh(F); tube.position.set(-0.24,-0.30,-0.05); m.add(tube); m.userData.tube=tube;
+  const tubeMesh=_garMesh(F); tubeMesh.position.set(-0.24,-0.30,-0.05); m.add(tubeMesh); m.userData.tube=tubeMesh;
   return m;
 }
 
@@ -123,7 +123,6 @@ function blowerParts(){
   const BLK="#cbbd98", TRIM="#5b4a3a", ROOF="#5d4a3a";
   const r=_trng(4479);
   GARAGE.GF=GF; GARAGE.EV=EV;
-  const gy=(x,z)=>Terrain.groundAt(x,z);
 
   /* ---- the yard ---------------------------------------------------------- */
   push("gravelbed", planeGeo(Y.x1-Y.x0, Y.z1-Y.z0, 0.5), (Y.x0+Y.x1)/2, 0.012, (Y.z0+Y.z1)/2, 0, "#a29d92", -Math.PI/2, 0);
@@ -237,14 +236,14 @@ function blowerParts(){
     for(const k of [0,1,2]) bx("paintm", 0.02, 0.04, 0.04, X0+T2+0.075, GF+1.32-k*0.065, o.b+0.25, 0, 0, ["#2a8a3a","#b02a1a","#d9a520"][k]);
     // the curtain: its own mesh, cut to however much of it is down
     const tex=setSRGB(new T.CanvasTexture(slat)); tex.wrapS=tex.wrapT=T.RepeatWrapping;
-    const mat=new T.MeshStandardMaterial({map:tex, roughness:0.55, metalness:0.25});
-    const cur=new T.Mesh(new T.BoxGeometry(0.035, 1, w), mat); cur.castShadow=true; cur.receiveShadow=true;
-    const bar=new T.Mesh(new T.BoxGeometry(0.06, 0.05, w-0.012), new T.MeshStandardMaterial({color:0x2a2a2a, roughness:0.8}));
-    const g=new T.Group(); g.add(cur); g.add(bar); scene.add(g);
+    const mtl=new T.MeshStandardMaterial({map:tex, roughness:0.55, metalness:0.25});
+    const cur=new T.Mesh(new T.BoxGeometry(0.035, 1, w), mtl); cur.castShadow=true; cur.receiveShadow=true;
+    const barMesh=new T.Mesh(new T.BoxGeometry(0.06, 0.05, w-0.012), new T.MeshStandardMaterial({color:0x2a2a2a, roughness:0.8}));
+    const g=new T.Group(); g.add(cur); g.add(barMesh); scene.add(g);
     const col={x0:X0+0.02, x1:X0+0.12, z0:o.a, z1:o.b, y0:top, y1:top};
     COL_DYN.push(col);
-    const D={o:o, top:top, h:0.14, want:0.14, cur:cur, bar:bar, tex:tex, col:col, x:X0+0.07, label:lab, moving:false};
-    D.set=function(h){ D.h=h; cur.scale.y=h; cur.position.set(D.x, top-h/2, (o.a+o.b)/2); bar.position.set(D.x, top-h, (o.a+o.b)/2);
+    const D={o:o, top:top, h:0.14, want:0.14, cur:cur, bar:barMesh, tex:tex, col:col, x:X0+0.07, label:lab, moving:false};
+    D.set=function(h){ D.h=h; cur.scale.y=h; cur.position.set(D.x, top-h/2, (o.a+o.b)/2); barMesh.position.set(D.x, top-h, (o.a+o.b)/2);
       tex.repeat.set(1, h/0.075); col.y0=top-h; col.y1=top+0.1; };
     D.set(0.14);
     GARAGE_RT.doors.push(D);

@@ -437,20 +437,11 @@ const FOREST=(function(){
       return g;
     }
   }
-  const UP=new T.Vector3(0,1,0);
   // a random unit vector, biased towards `out`
   function randDir(r, out, bias){
     const v=new T.Vector3(r()*2-1, r()*2-1, r()*2-1).normalize();
     if(out) v.addScaledVector(out, bias).normalize();
     return v;
-  }
-  function cardAxes(n, spin){
-    let ex=new T.Vector3().crossVectors(n, UP);
-    if(ex.lengthSq()<1e-4) ex.set(1,0,0);
-    ex.normalize();
-    const ey=new T.Vector3().crossVectors(ex, n).normalize();
-    const c=Math.cos(spin), s=Math.sin(spin);
-    return [ex.clone().multiplyScalar(c).addScaledVector(ey,s), ey.clone().multiplyScalar(c).addScaledVector(ex,-s)];
   }
   const BARK=new T.Color(0x8a8378), BARK_D=new T.Color(0x6d675e), BARK_BEECH=new T.Color(0x8f8c85);
   function leafTone(r){ const k=0.86+r()*0.14; return new T.Color(k, k, k*(0.96+r()*0.06)); }

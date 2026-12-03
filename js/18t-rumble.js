@@ -55,7 +55,7 @@
 const _RB=(function(){
   const W=_CB.W, H=_CB.H, Y0=26, GY0=182, ZD=84, GRAV=640;           // the street: its far edge on the screen, how deep it is
   const snd=(i, k)=>_cbSnd(i, k);
-  const rnd=(G)=>{ G.seed=(G.seed*1664525+1013904223)>>>0; return G.seed/4294967296; };
+  const rng01=(G)=>{ G.seed=(G.seed*1664525+1013904223)>>>0; return G.seed/4294967296; };
 
   /* ---- who is who ---- */
   const KIND={
@@ -209,7 +209,7 @@ const _RB=(function(){
     if(e.st==="idle" || e.st==="walk"){
       e.dir=dx>=0 ? 1 : -1;
       // Big Earl's run: from a way off, when he has his wind back
-      if(Kd.boss && e.cool<=0 && adx>70 && !pOut && e.rage<=0){ e.st="tell"; e.t=0.75; e.rage=4.2+rnd(G)*2.5; snd(i, "wall"); return; }
+      if(Kd.boss && e.cool<=0 && adx>70 && !pOut && e.rage<=0){ e.st="tell"; e.t=0.75; e.rage=4.2+rng01(G)*2.5; snd(i, "wall"); return; }
       if(Kd.boss && e.rage>0) e.rage-=dt;
       const inReach=adx<Kd.reach+2 && adx>6 && Math.abs(dz)<6;
       if(inReach && e.cool<=0 && !pOut && e.turn){ e.st="windup"; e.t=Kd.wind; e.throwing=false; return; }
@@ -224,7 +224,7 @@ const _RB=(function(){
       if(!e.hitDone){ e.hitDone=true;
         if(e.throwing){ G.shots.push({x:e.x+e.dir*10, z:e.z, y:25, dir:e.dir, v:150*G.fast, foe:true, dmg:8, t:0}); snd(i, "whoosh"); }
         else if(!swing(G, e, Kd.reach, Kd.dmg, Kd.boss || Kd.floor || e.kind==="bruiser" ? 2 : 1, i)) snd(i, "whoosh"); }
-      if(e.t<=0){ e.st="idle"; e.cool=(e.throwing ? 1.5+rnd(G) : 0.7+rnd(G)*0.9)/G.fast; }
+      if(e.t<=0){ e.st="idle"; e.cool=(e.throwing ? 1.5+rng01(G) : 0.7+rng01(G)*0.9)/G.fast; }
     }else if(e.st==="tell"){ e.t-=dt; if(e.t<=0){ e.st="charge"; e.t=1.25; e.hitDone=false; e.dir=dx>=0 ? 1 : -1; }
     }else if(e.st==="charge"){ e.t-=dt; e.x+=e.dir*205*dt; e.walk+=dt*16;
       if(!e.hitDone && Math.abs(p.x-e.x)<18 && Math.abs(p.z-e.z)<11 && p.y<16 && land(G, e, p, 18, 2, i)) e.hitDone=true;
@@ -234,7 +234,7 @@ const _RB=(function(){
     }else if(e.st==="fall"){ e.x+=e.vx*dt; e.vy-=GRAV*dt; e.y+=e.vy*dt;
       if(e.y<=0){ e.y=0; snd(i, "thump");
         if(e.hp<=0){ e.st="dead"; e.t=1.1; const v=SCORE[e.kind]||200; G.score+=v; G.pops.push({x:e.x, z:e.z, txt:String(v), t:0}); if(Kd.boss){ G.bossDown=true; snd(i, "boom"); }
-          if(Kd.drop && rnd(G)<0.7) G.loot.push({x:e.x, z:e.z, t:0, kind:Kd.drop, n:Kd.drop==="bat" ? 5 : 3}); }
+          if(Kd.drop && rng01(G)<0.7) G.loot.push({x:e.x, z:e.z, t:0, kind:Kd.drop, n:Kd.drop==="bat" ? 5 : 3}); }
         else { e.st="down"; e.t=Kd.boss ? 0.9 : 0.8; } }
     }else if(e.st==="down"){ e.t-=dt; if(e.t<=0){ e.st="getup"; e.t=0.35; }
     }else if(e.st==="getup"){ e.t-=dt; if(e.t<=0){ e.st="idle"; e.inv=0.25; e.cool=0.5; }
@@ -672,7 +672,7 @@ const _RB=(function(){
     x.drawImage(B.near, cam, 0, W, H, 0, 0, W, H);
     if(S.live) S.live(x, cam, t, 1); }
 
-  function scene(x, G, t){
+  function drawScene(x, G, t){
     const cam=Math.round(G.cam);
     back(x, G.stage, cam, t);
     const L=[]; for(const q of G.props) L.push({z:q.z, q:q}); for(const e of G.ents) L.push({z:e.z+(e.st==="down" || e.st==="dead" ? -3 : 0), e:e}); for(const l of G.loot) L.push({z:l.z-1, l:l});
@@ -686,14 +686,14 @@ const _RB=(function(){
     x.textAlign="center"; x.textBaseline="middle"; _cbFont(x, 9);
     for(const o of G.pops){ x.fillStyle="#f2e23a"; x.globalAlpha=Math.max(0, 1-o.t/1.1); x.fillText(o.txt, clamp(o.x-cam, 40, W-40), GY0+o.z-44-o.t*16); x.globalAlpha=1; }
   }
-  function bar(x, X, Y, w, v, col){ x.fillStyle="#2a0c0c"; x.fillRect(X, Y, w, 6); x.fillStyle=col; x.fillRect(X, Y, Math.max(0, Math.round(w*clamp(v, 0, 1))), 6); x.strokeStyle="#e8e8e0"; x.lineWidth=1; x.strokeRect(X-0.5, Y-0.5, w+1, 7); }
-  function hud(x, G, i, t){
+  function drawBar(x, X, Y, w, v, col){ x.fillStyle="#2a0c0c"; x.fillRect(X, Y, w, 6); x.fillStyle=col; x.fillRect(X, Y, Math.max(0, Math.round(w*clamp(v, 0, 1))), 6); x.strokeStyle="#e8e8e0"; x.lineWidth=1; x.strokeRect(X-0.5, Y-0.5, w+1, 7); }
+  function drawHud(x, G, i, t){
     x.fillStyle="#000"; x.fillRect(0, 0, W, Y0-2); x.textBaseline="middle"; _cbFont(x, 10);
-    x.textAlign="left"; x.fillStyle="#ff8a6a"; x.fillText("DALE", 12, 9); bar(x, 12, 15, 78, G.p.hp/KIND.dale.hp, G.p.hp>30 ? "#f2c418" : "#e8402a");
+    x.textAlign="left"; x.fillStyle="#ff8a6a"; x.fillText("DALE", 12, 9); drawBar(x, 12, 15, 78, G.p.hp/KIND.dale.hp, G.p.hp>30 ? "#f2c418" : "#e8402a");
     x.fillStyle="#1f4e8c"; for(let k=0;k<Math.min(4, G.lives-1);k++){ x.fillRect(46+k*11, 6, 7, 4); x.fillRect(46+k*11+4, 9, 5, 1.5); }
     if(G.p.wpn){ x.textAlign="left"; x.fillStyle=G.p.wpn.kind==="bat" ? "#e0bc7c" : "#d8dce0"; x.fillText((G.p.wpn.kind==="bat" ? "BAT " : "KNIFE ")+G.p.wpn.n, 96, 9); }
     x.textAlign="center"; x.fillStyle="#e8e8e0"; x.fillText(String(G.score).padStart(6, "0"), W/2, 9); x.fillStyle="#9a9aaa"; x.fillText("HI "+String(Math.max(G.score, CABS.hi[i]||0)).padStart(6, "0"), W/2, 19);
-    if(G.tgt && G.tgtT>0 && G.tgt.hp>0){ x.textAlign="right"; x.fillStyle="#8ad0ff"; x.fillText(G.tgt.K.name, W-12, 9); bar(x, W-90, 15, 78, G.tgt.hp/G.tgt.K.hp, "#5ac8ff"); }
+    if(G.tgt && G.tgtT>0 && G.tgt.hp>0){ x.textAlign="right"; x.fillStyle="#8ad0ff"; x.fillText(G.tgt.K.name, W-12, 9); drawBar(x, W-90, 15, 78, G.tgt.hp/G.tgt.K.hp, "#5ac8ff"); }
     if(G.go>0 && ((t*5)|0)%2){ x.fillStyle="#f2e23a"; _cbFont(x, 16); x.textAlign="right"; x.fillText("GO", W-34, 52); x.beginPath(); x.moveTo(W-30, 44); x.lineTo(W-14, 52); x.lineTo(W-30, 60); x.closePath(); x.fill(); }
   }
   // the attract mode's own little fight: Dale and a punk on the first street, going through the moves
@@ -720,7 +720,7 @@ const _RB=(function(){
     step(G, dt, K, i){ if(G.over || G.won) return; G.acc+=dt; while(G.acc>=1/120){ G.acc-=1/120; frame(G, K, i, 1/120); if(G.over || G.won) break; } },
     done(G){ if(!G.saved){ G.saved=true; _cbAddTop("rumble", G.score, G.won ? "GOT IT BACK" : "STAGE "+(G.stage+1)); } },
     draw(x, G, t){
-      scene(x, G, t); hud(x, G, 14, t);
+      drawScene(x, G, t); drawHud(x, G, 14, t);
       const S=STAGES[G.stage];
       if(G.won) _cbMid(x, "YOU GOT YOUR DIESEL BACK", "FORTY GALLONS · "+G.score+" · SPACE TO PLAY AGAIN");
       else if(G.over) _cbMid(x, "GAME OVER", S.n+" · SPACE TO PLAY AGAIN");

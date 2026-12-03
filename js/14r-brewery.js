@@ -30,7 +30,7 @@ const BREWERY={bulbs:null, fans:[], screens:null, scrT:0, fire:null};
 (function brewery(){
   const Y=EDIN.y, Z=EDIN.z, HW=EDIN.hw, WY=EAST.wy, SH=EAST.shore, r=_trng(5150);
   const X0=1422, X1=1468, LOTZ=-1226;                                        // the lot, from the road's edge back to LOTZ
-  const BL={x0:1430, x1:1460, z0:-1243, z1:-1229}, FF=Y+0.17, WT=0.24, EAVE=FF+3.6, RIDGE=FF+5.7, CEIL=FF+3.4;
+  const BL={x0:1430, x1:1460, z0:-1243, z1:-1229}, FF=Y+0.17, WT=0.24, EAVE=FF+3.6, RIDGE=FF+5.7, CEILH=FF+3.4;
   const DK={x0:1423, x1:1467, z0:-1299, z1:-1266}, D=Terrain.groundAt(1445, DK.z1)+0.03;      // the deck, its top level with the lawn's foot
   BREWERY.deck=DK; BREWERY.D=D; BREWERY.bl=BL; BREWERY.FF=FF;
   const ME=[];
@@ -107,9 +107,9 @@ const BREWERY={bulbs:null, fans:[], screens:null, scrT:0, fire:null};
   floorAt("wood", BL.x0+WT, BL.x1-WT, BL.z0+WT, BL.z1-WT, FF+0.004, "#6a4a32", 0.6);
   addFlat(BL.x0+WT, BL.x1-WT, BL.z0+WT-0.01, BL.z1-WT+0.01, FF);
   addFlat(1444.0, 1446.0, BL.z1-WT-0.02, BL.z1+0.02, FF); for(const o of GD) if(o.open) addFlat(o.a, o.b, BL.z0-0.02, BL.z0+WT+0.02, FF);
-  ceilAt("brw_pine", BL.x0+WT, BL.x1-WT, BL.z0+WT, BL.z1-WT, CEIL, "#ffffff", 0.5);
-  for(let x=BL.x0+2.5; x<BL.x1-1; x+=3.0) B(0.16, 0.26, BL.z1-BL.z0-2*WT+0.04, x, CEIL-0.13, (BL.z0+BL.z1)/2, "#1e1c1a");          // (2 cm into the walls)
-  addZone(BL.x0, BL.x1, BL.z0, BL.z1, FF-0.5, CEIL, "LAKESHORE BREWING CO.", true);
+  ceilAt("brw_pine", BL.x0+WT, BL.x1-WT, BL.z0+WT, BL.z1-WT, CEILH, "#ffffff", 0.5);
+  for(let x=BL.x0+2.5; x<BL.x1-1; x+=3.0) B(0.16, 0.26, BL.z1-BL.z0-2*WT+0.04, x, CEILH-0.13, (BL.z0+BL.z1)/2, "#1e1c1a");          // (2 cm into the walls)
+  addZone(BL.x0, BL.x1, BL.z0, BL.z1, FF-0.5, CEILH, "LAKESHORE BREWING CO.", true);
   // the windows: glass in a black frame; the front door, glass in a black frame too
   const glassPane=(ax, c, a, b, y0, y1)=>{ const mid=(a+b)/2, w=b-a, h=y1-y0;
     if(ax==="x"){ push("glass", planeGeo(w-0.02, h-0.02, 0), mid, (y0+y1)/2, c, 0, "#ffffff"); for(const u of [a+0.03, b-0.03]) B(0.06, h, 0.10, u, (y0+y1)/2, c, "#1a1a1a"); B(w, 0.06, 0.10, mid, y0+0.03, c, "#1a1a1a"); B(w, 0.06, 0.10, mid, y1-0.03, c, "#1a1a1a"); }
@@ -127,8 +127,8 @@ const BREWERY={bulbs:null, fans:[], screens:null, scrT:0, fire:null};
     gl.push({geo:new T.PlaneGeometry(w-0.06, h-0.06), matrix:new T.Matrix4().makeTranslation(0, h/2, 0), color:new T.Color("#ffffff")});
     const grp=new T.Group(); grp.add(new T.Mesh(mergeEntries(G), new T.MeshStandardMaterial({vertexColors:true, roughness:0.4, metalness:0.5})));
     grp.add(new T.Mesh(mergeEntries(gl), DOOR_GLASS_MAT));
-    if(o.open){ grp.position.set(mid, CEIL-0.12, BL.z0+WT+0.04); grp.rotation.x=Math.PI/2;
-      for(const sx of [o.a+0.08, o.b-0.08]) B(0.05, 0.05, 3.3, sx, CEIL-0.06, BL.z0+WT+1.65, "#2a2a2c"); }
+    if(o.open){ grp.position.set(mid, CEILH-0.12, BL.z0+WT+0.04); grp.rotation.x=Math.PI/2;
+      for(const sx of [o.a+0.08, o.b-0.08]) B(0.05, 0.05, 3.3, sx, CEILH-0.06, BL.z0+WT+1.65, "#2a2a2c"); }
     else grp.position.set(mid, FF+0.004, BL.z0+WT/2);
     scene.add(grp); };
   for(const o of GD) garage(o);
@@ -153,10 +153,10 @@ const BREWERY={bulbs:null, fans:[], screens:null, scrT:0, fire:null};
 
   /* ---- the brewhouse behind its glass ------------------------------------------- */
   { const gx=1438.4;
-    for(let z=BL.z0+WT+0.04; z<BL.z1-WT-0.1; z+=1.6){ const z1=Math.min(z+1.6, BL.z1-WT-0.04); B(0.08, CEIL-FF, 0.06, gx, (FF+CEIL)/2, z, "#141414");
-      push("glass", planeGeo(z1-z-0.06, CEIL-FF-0.06, 0), gx, (FF+CEIL)/2, (z+z1)/2, Math.PI/2, "#ffffff"); }
-    B(0.08, CEIL-FF, 0.06, gx, (FF+CEIL)/2, BL.z1-WT-0.04, "#141414"); B(0.08, 0.08, BL.z1-BL.z0-2*WT, gx, FF+1.1, (BL.z0+BL.z1)/2, "#141414");
-    addCol(BL.x0, gx+0.06, BL.z0, BL.z1, FF-1, CEIL);
+    for(let z=BL.z0+WT+0.04; z<BL.z1-WT-0.1; z+=1.6){ const z1=Math.min(z+1.6, BL.z1-WT-0.04); B(0.08, CEILH-FF, 0.06, gx, (FF+CEILH)/2, z, "#141414");
+      push("glass", planeGeo(z1-z-0.06, CEILH-FF-0.06, 0), gx, (FF+CEILH)/2, (z+z1)/2, Math.PI/2, "#ffffff"); }
+    B(0.08, CEILH-FF, 0.06, gx, (FF+CEILH)/2, BL.z1-WT-0.04, "#141414"); B(0.08, 0.08, BL.z1-BL.z0-2*WT, gx, FF+1.1, (BL.z0+BL.z1)/2, "#141414");
+    addCol(BL.x0, gx+0.06, BL.z0, BL.z1, FF-1, CEILH);
     const tank=(x, z, rr, h, col)=>{ C(rr, h, x, FF+0.7+h/2, z, col||"#c8ccd0", 28); ent(new T.ConeGeometry(rr, 0.5, 28), x, FF+0.45, z, col||"#c8ccd0", Math.PI, 0, 0);
       ent(new T.SphereGeometry(rr, 24, 10, 0, Math.PI*2, 0, Math.PI/2), x, FF+0.7+h, z, col||"#c8ccd0");
       for(let k=0;k<3;k++){ const a=k*2.09; tubeE(V3(x+Math.cos(a)*rr*0.85, FF, z+Math.sin(a)*rr*0.85), V3(x+Math.cos(a)*rr*0.85, FF+0.8, z+Math.sin(a)*rr*0.85), 0.03, "#9a9ea2"); }
@@ -174,7 +174,7 @@ const BREWERY={bulbs:null, fans:[], screens:null, scrT:0, fire:null};
   tubeE(V3(BX-0.86, FF+0.22, BZ0+0.2), V3(BX-0.86, FF+0.22, BZ1-0.2), 0.025, "#b8a050");
   addCol(BX-0.88, BX, BZ0-0.05, BZ1+0.05, FF-1, FF+1.1);
   // the back bar: a cabinet, the barnwood wall, the taps on it, the bottles on two shelves, the TVs over them
-  bx("brw_barn", 0.03, CEIL-FF-0.02, BL.z1-BL.z0-2*WT-0.04, BL.x1-WT-0.025, (FF+CEIL)/2, (BL.z0+BL.z1)/2, 0.5, 0, "#ffffff");
+  bx("brw_barn", 0.03, CEILH-FF-0.02, BL.z1-BL.z0-2*WT-0.04, BL.x1-WT-0.025, (FF+CEILH)/2, (BL.z0+BL.z1)/2, 0.5, 0, "#ffffff");
   B(0.70, 0.94, 8.6, BL.x1-WT-0.40, FF+0.47, -1236.0, "#3a2a20"); bx("brw_marble", 0.74, 0.04, 8.64, BL.x1-WT-0.42, FF+0.96, -1236.0, 0.5, 0, "#ffffff");
   addCol(BL.x1-WT-0.78, BL.x1, -1240.4, -1231.6, FF-1, FF+1.0);
   B(0.06, 0.16, 3.2, BL.x1-WT-0.08, FF+1.35, -1236.0, "#8a8d90");
@@ -212,13 +212,13 @@ const BREWERY={bulbs:null, fans:[], screens:null, scrT:0, fire:null};
   for(const x of [1444.85, 1453.15]){ B(0.7, 0.04, 0.7, x, FF+1.04, -1241.6, "#2a2018"); C(0.04, 1.02, x, FF+0.51, -1241.6, "#2a2a2c", 8); C(0.26, 0.02, x, FF+0.01, -1241.6, "#2a2a2c", 16);
     addCol(x-0.36, x+0.36, -1241.96, -1241.24, FF-0.5, FF+1.06); }
   bucketOf("brw_bulb", ()=>emitMat(0xffd9a0, 1.0, "indoor", null));
-  for(let k=0;k<5;k++){ const z=BZ0+0.8+k*2.0; tubeE(V3(BX-0.6, CEIL, z), V3(BX-0.6, FF+2.35, z), 0.005, "#1a1a1a", 4); push("brw_bulb", new T.SphereGeometry(0.055, 12, 10), BX-0.6, FF+2.30, z, 0, "#ffffff"); }
-  for(const [x,z] of [[1442.2,-1232.6],[1449.0,-1232.6],[1442.2,-1237.2],[1449.0,-1237.2]]){ tubeE(V3(x, CEIL, z), V3(x, FF+2.25, z), 0.005, "#1a1a1a", 4);
+  for(let k=0;k<5;k++){ const z=BZ0+0.8+k*2.0; tubeE(V3(BX-0.6, CEILH, z), V3(BX-0.6, FF+2.35, z), 0.005, "#1a1a1a", 4); push("brw_bulb", new T.SphereGeometry(0.055, 12, 10), BX-0.6, FF+2.30, z, 0, "#ffffff"); }
+  for(const [x,z] of [[1442.2,-1232.6],[1449.0,-1232.6],[1442.2,-1237.2],[1449.0,-1237.2]]){ tubeE(V3(x, CEILH, z), V3(x, FF+2.25, z), 0.005, "#1a1a1a", 4);
     ent(new T.ConeGeometry(0.20, 0.22, 16, 1, true), x, FF+2.20, z, "#1a1a1a"); push("brw_bulb", new T.SphereGeometry(0.06, 12, 10), x, FF+2.13, z, 0, "#ffffff"); }
   for(const [x,z,i] of [[1445.6,-1234.9,0.62],[1451.4,-1234.9,0.62],[1449.0,-1240.0,0.55],[1456.8,-1236.0,0.5]])
-    LAMPS.push({x:x, y:FF+2.3, z:z, color:0xffd2a0, intensity:i, dist:8, decay:1.6, indoor:true, vol:[BL.x0, BL.x1, BL.z0-3, BL.z1, FF-1, CEIL+0.5]});
-  for(const [x,z] of [[1445.6,-1234.9],[1451.4,-1234.9]]){ C(0.02, 0.35, x, CEIL-0.18, z, "#1a1a1a", 6); C(0.11, 0.12, x, CEIL-0.40, z, "#1a1a1a", 12);
-    const g=new T.Group(); g.position.set(x, CEIL-0.43, z); scene.add(g); BREWERY.fans.push(g);
+    LAMPS.push({x:x, y:FF+2.3, z:z, color:0xffd2a0, intensity:i, dist:8, decay:1.6, indoor:true, vol:[BL.x0, BL.x1, BL.z0-3, BL.z1, FF-1, CEILH+0.5]});
+  for(const [x,z] of [[1445.6,-1234.9],[1451.4,-1234.9]]){ C(0.02, 0.35, x, CEILH-0.18, z, "#1a1a1a", 6); C(0.11, 0.12, x, CEILH-0.40, z, "#1a1a1a", 12);
+    const g=new T.Group(); g.position.set(x, CEILH-0.43, z); scene.add(g); BREWERY.fans.push(g);
     for(let k=0;k<5;k++){ const m=new T.Mesh(boxGeo(0.62, 0.012, 0.13), _heldMat("#4a3020")); m.position.set(Math.cos(k*1.2566)*0.38, k*0.003, Math.sin(k*1.2566)*0.38); m.rotation.y=-k*1.2566; g.add(m); } }
   // a chalkboard by the door: today's taps
   sign(0.9, 1.3, (c,W,H)=>{ c.fillStyle="#1e2420"; c.fillRect(0,0,W,H); c.strokeStyle="#8a6a44"; c.lineWidth=10; c.strokeRect(5,5,W-10,H-10);
@@ -613,10 +613,10 @@ const BREWERY={bulbs:null, fans:[], screens:null, scrT:0, fire:null};
   const G=crowdGroup("the brewery", 1445, -1258, 175), D=BREWERY.D, FF=BREWERY.FF, DK=BREWERY.deck, q=_trng(7171);
   G.bounds={x0:DK.x0+0.3, x1:DK.x1-0.3, z0:DK.z0+0.3, z1:-1206};          // (its staff keep to its ground: the lot, the taproom, the garden, the deck)
   const yAt=(x,z)=>(x>DK.x0 && x<DK.x1 && z>DK.z0 && z<DK.z1) ? D : (x>BREWERY.bl.x0 && x<BREWERY.bl.x1 && z>BREWERY.bl.z0 && z<BREWERY.bl.z1) ? FF : Terrain.groundAt(x,z);
-  const pick=a=>a[(q()*a.length)|0];
-  const guest=(o)=>Object.assign({h:0.96+q()*0.1, skin:pick(SKINS), hair:pick(HAIRS), shirt:pick(["#2f5f8f","#b33a3a","#e8e4d8","#3d6e44","#1d1f22","#c99a2a","#7a4f8a","#5d6a73","#d77a3a","#2b3d63","#8aa8c8","#e8c8a0"]),
-    pants:pick(PANTS), shoes:pick(["#f2f0ea","#1d1d1f","#6b4a2b"]), shorts:q()<0.35, cap:q()<0.25 ? pick(["#b3151b","#1f3b6e","#2f5a35","#c8b890"]) : null, shades:q()<0.2}, o);
-  const staff=(o)=>Object.assign({h:1.0, skin:pick(SKINS), hair:pick(HAIRS), shirt:"#1d1f22", pants:"#1d1f22", shoes:"#1d1d1f"}, o);
+  const pickOf=a=>a[(q()*a.length)|0];
+  const guest=(o)=>Object.assign({h:0.96+q()*0.1, skin:pickOf(SKINS), hair:pickOf(HAIRS), shirt:pickOf(["#2f5f8f","#b33a3a","#e8e4d8","#3d6e44","#1d1f22","#c99a2a","#7a4f8a","#5d6a73","#d77a3a","#2b3d63","#8aa8c8","#e8c8a0"]),
+    pants:pickOf(PANTS), shoes:pickOf(["#f2f0ea","#1d1d1f","#6b4a2b"]), shorts:q()<0.35, cap:q()<0.25 ? pickOf(["#b3151b","#1f3b6e","#2f5a35","#c8b890"]) : null, shades:q()<0.2}, o);
+  const staff=(o)=>Object.assign({h:1.0, skin:pickOf(SKINS), hair:pickOf(HAIRS), shirt:"#1d1f22", pants:"#1d1f22", shoes:"#1d1d1f"}, o);
   // the bartenders: two in the taproom, one in the hut
   crowdAdd(G, {look:staff({female:true, h:0.96}), x:1457.0, z:-1238.2, y:FF, yaw:-Math.PI/2, mode:"stand", job:"pour"});
   crowdAdd(G, {look:staff({beard:"#4a3020"}), x:1457.1, z:-1233.6, y:FF, yaw:-Math.PI/2, mode:"stand", job:"pour"});

@@ -80,7 +80,7 @@ const RIDGE={routes:{}, lamps:[], look:null};
     for(const dz of [-w/2-0.12, w/2+0.12]){ B(0.14, 2.6, 0.14, x, g+1.3, z+dz, POST); addCol(x-0.08, x+0.08, z+dz-0.08, z+dz+0.08, g-0.5, g+2.6); }
     B(0.06, h+0.1, w+0.1, x-0.03, yc, z, BROWN);
     for(const s of [-1, 1]) ent(boxGeo(0.9, 0.06, w+0.8+(s>0 ? 0.02 : 0)), x+s*0.38, g+2.72+(s>0 ? 0.004 : 0), z, "#3a3634", 0, 0, -s*0.45);
-    const MW=512, MH=Math.round(512*h/w);
+    const MW=512;
     sign(w-0.08, h-0.08, (c, W, H)=>{ c.fillStyle="#d4c8a8"; c.fillRect(0, 0, W, H); c.strokeStyle="#4a3422"; c.lineWidth=4; c.strokeRect(6, 6, W-12, H-12);
         say(c, "HOLLOW RIDGE TRAIL", W/2, H*0.12, W*0.8, H*0.11, "#3a2a1a", "800", "Georgia, serif");
         // the map: the trail itself, its foot and its top, drawn to scale in the board's middle

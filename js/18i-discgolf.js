@@ -60,7 +60,7 @@ const DGOLF={on:false, hole:0, throws:0, card:[], state:"hand", lie:null, at:nul
            {t:[1364.0,-1270.0], b:[1360.0,-1236.0], par:3},
            {t:[1346.0,-1226.0], b:[1305.0,-1232.0], par:3},
            {t:[1304.0,-1266.0], b:[1252.0,-1264.0], par:4}];        // (the last along the low lawn, well clear of the first's basket)
-  const COL="#f2c418", STEEL="#9aa0a4";
+  const DISC_COL="#f2c418", STEEL="#9aa0a4";
   H.forEach((h, i)=>{
     const [tx, tz]=h.t, [bxx, bzz]=h.b, dx=bxx-tx, dz=bzz-tz, L=Math.hypot(dx, dz), ry=Math.atan2(dx, dz), ty=gy(tx, tz), byy=gy(bxx, bzz);
     h.len=Math.round(L); h.ry=ry; h.ty=ty+0.06; h.by=byy; h.n=i+1;
@@ -79,10 +79,10 @@ const DGOLF={on:false, hole:0, throws:0, card:[], state:"hand", lie:null, at:nul
       sx-fx*0.092, sg+1.18, sz-fz*0.092, ry+Math.PI, 224);
     // the basket: the pole, the tray, the band and the chains hanging from it to the collar on the pole
     const g0=byy, P=(a,y,r)=>V3(bxx+Math.cos(a)*r, g0+y, bzz+Math.sin(a)*r);
-    C(0.028, 1.56, bxx, g0+0.78, bzz, STEEL, 10); C(0.05, 0.05, bxx, g0+1.58, bzz, COL, 12);
+    C(0.028, 1.56, bxx, g0+0.78, bzz, STEEL, 10); C(0.05, 0.05, bxx, g0+1.58, bzz, DISC_COL, 12);
     ent(new T.CylinderGeometry(0.31, 0.29, 0.20, 24, 1, true), bxx, g0+0.73, bzz, STEEL); C(0.29, 0.012, bxx, g0+0.635, bzz, STEEL, 24);
     ent(new T.TorusGeometry(0.31, 0.012, 6, 28), bxx, g0+0.83, bzz, STEEL, Math.PI/2);
-    ent(new T.CylinderGeometry(0.31, 0.31, 0.08, 24, 1, true), bxx, g0+1.44, bzz, COL); ent(new T.TorusGeometry(0.31, 0.01, 6, 28), bxx, g0+1.48, bzz, COL, Math.PI/2);
+    ent(new T.CylinderGeometry(0.31, 0.31, 0.08, 24, 1, true), bxx, g0+1.44, bzz, DISC_COL); ent(new T.TorusGeometry(0.31, 0.01, 6, 28), bxx, g0+1.48, bzz, DISC_COL, Math.PI/2);
     // (the chains are their own, below: they swing when a disc goes into them)
     h.chains=[]; for(let k=0;k<12;k++){ const a=k*Math.PI/6; h.chains.push([P(a, 1.40, 0.29), P(a+0.15, 0.90, 0.16)]); }
     for(let k=0;k<8;k++){ const a=k*Math.PI/4+0.2; h.chains.push([P(a, 1.40, 0.13), P(a, 0.92, 0.035)]); }
@@ -94,7 +94,7 @@ const DGOLF={on:false, hole:0, throws:0, card:[], state:"hand", lie:null, at:nul
      A disc into them sets that basket's swinging (DGOLF.swing), and they settle. */
   { const n=H.length*20, cm=new T.InstancedMesh(new T.CylinderGeometry(0.0045, 0.0045, 1, 5).translate(0, -0.5, 0),
       new T.MeshStandardMaterial({color:0xc8ccd0, metalness:0.75, roughness:0.32}), n);
-    const down=V3(0, -1, 0), q=new T.Quaternion(), m=new T.Matrix4(), sc=new T.Vector3();
+    const down=V3(0, -1, 0), m=new T.Matrix4(), sc=new T.Vector3();
     H.forEach((h, i)=>{ h.ci=i*20; h.sw={amp:0, t:0, k:V3(1, 0, 0)};
       h.rest=h.chains.map(([a, b])=>{ const d=new T.Vector3().subVectors(b, a), L=d.length(); return {a:a, L:L, q:new T.Quaternion().setFromUnitVectors(down, d.normalize())}; });
       h.rest.forEach((c, k)=>cm.setMatrixAt(h.ci+k, m.compose(c.a, c.q, sc.set(1, c.L, 1)))); });

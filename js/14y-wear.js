@@ -134,17 +134,17 @@ const WEAR={leaves:[], autumn:null};
         for(let k=-3;k<=3;k++) if(k){ c.beginPath(); c.moveTo(ox,oy+k*12); c.lineTo(ox+20,oy+k*12-10); c.moveTo(ox,oy+k*12); c.lineTo(ox-20,oy+k*12-10); c.stroke(); } }
       { const ox=192, oy=192; c.fillStyle="#d8ccb4"; c.beginPath(); c.ellipse(ox,oy,36,30,0.6,0,7); c.fill(); c.fillStyle="rgba(80,60,40,0.5)"; c.beginPath(); c.ellipse(ox+8,oy-4,18,10,0.6,0,7); c.fill(); } });
     tex.wrapS=tex.wrapT=T.ClampToEdgeWrapping;
-    const mat=new T.MeshStandardMaterial(Object.assign({map:tex, alphaTest:0.45, roughness:0.85, side:T.FrontSide}, _po(-6)));
+    const mtl=new T.MeshStandardMaterial(Object.assign({map:tex, alphaTest:0.45, roughness:0.85, side:T.FrontSide}, _po(-6)));
     const cols=["#c8641a","#b03018","#d8a020","#9a5a22","#c87a28","#8a3018","#d0b040"].map(h=>new T.Color(h));
     const dry=["#7a5a3a","#6a4a2a","#8a6a44","#5a4630"].map(h=>new T.Color(h));
     const LV=[[],[],[],[]], hard={hard:1, beech:1, edge:1, lawn:1};
     const open=(x,z)=>Terrain.siteDist(x,z)<=0.3 || (x>EDIN.farm.x0 && x<EDIN.farm.x1 && z>EDIN.farm.z0 && z<EDIN.farm.z1);
     // (the colliders and the floors on a two-metre grid, so each leaf tests only its own few)
-    const G=new Map(), key=(i,j)=>i*100003+j, idx=(list, keep)=>{ for(const c of list){ if(!keep(c)) continue;
-      for(let i=Math.floor(c.x0/2); i<=Math.floor(c.x1/2); i++) for(let j=Math.floor(c.z0/2); j<=Math.floor(c.z1/2); j++){ const k=key(i,j); let L=G.get(k); if(!L) G.set(k, L=[]); L.push(c); } } };
+    const G=new Map(), ky=(i,j)=>i*100003+j, idx=(list, keep)=>{ for(const c of list){ if(!keep(c)) continue;
+      for(let i=Math.floor(c.x0/2); i<=Math.floor(c.x1/2); i++) for(let j=Math.floor(c.z0/2); j<=Math.floor(c.z1/2); j++){ const k=ky(i,j); let L=G.get(k); if(!L) G.set(k, L=[]); L.push(c); } } };
     idx(COL, c=>c.x1-c.x0<80 && c.z1-c.z0<80); idx(SURF, s2=>s2.flat && s2.x1-s2.x0<80 && s2.z1-s2.z0<80);
     const INDOOR=ZONES.filter(q=>q.indoor);
-    const place=(x,z,gy)=>{ let y=gy; const L=G.get(key(Math.floor(x/2), Math.floor(z/2)))||[];
+    const place=(x,z,gy)=>{ let y=gy; const L=G.get(ky(Math.floor(x/2), Math.floor(z/2)))||[];
       for(const c of L) if(c.flat && x>c.x0 && x<c.x1 && z>c.z0 && z<c.z1 && c.y>y && c.y<=gy+0.4) y=c.y;
       const pv=pavedY(x,z); if(pv!==null && pv>y && pv<=gy+0.4) y=pv;
       if(y-gy>0.3) return null;
@@ -195,7 +195,7 @@ const WEAR={leaves:[], autumn:null};
       const g=new T.PlaneGeometry(0.11, 0.11), U=g.attributes.uv;
       for(let k=0;k<U.count;k++) U.setXY(k, ((cell%2)+U.getX(k))*0.5, ((1-((cell/2)|0))+U.getY(k))*0.5);       // (the sheet's top row is its upper half)
       g.rotateX(-Math.PI/2);
-      const im=new T.InstancedMesh(g, mat, L.length);
+      const im=new T.InstancedMesh(g, mtl, L.length);
       L.forEach((t,i)=>{ e.set(t[4], t[3], t[5], "YXZ"); q.setFromEuler(e); m4.compose(V3(t[0],t[1],t[2]), q, V3(t[6],1,t[6]*(0.8+((i*37)%10)*0.04))); im.setMatrixAt(i, m4);
         col.copy(i<L.length*0.12 ? dry[i%dry.length] : t[7]).multiplyScalar(t[8]); im.setColorAt(i, col); });     // (the ones down all year are last year's, dry)
       im.frustumCulled=false; im.receiveShadow=true; im.name="leaves"; scene.add(im);

@@ -109,7 +109,7 @@ const _AA=(function(){
     x.fillStyle="#c8d8f0"; x.beginPath(); x.moveTo(14, 0); x.lineTo(-6, -5); x.lineTo(-10, -5); x.lineTo(-10, 4); x.lineTo(-4, 4); x.closePath(); x.fill();
     x.fillStyle="#3a6ab8"; x.fillRect(-10, -9, 5, 5); x.fillRect(-4, 1, 9, 3); x.fillStyle="#8af0ff"; x.fillRect(2, -3, 5, 2);
     x.fillStyle=((t*20)|0)%2 ? "#ffd84a" : "#ff6a2a"; x.fillRect(-15, -2, 5, 4); x.restore(); }
-  function scene(x, G, t){
+  function drawScene(x, G, t){
     const g=x.createLinearGradient(0, TOP, 0, H); g.addColorStop(0, "#04030c"); g.addColorStop(0.7, "#101a34"); g.addColorStop(1, "#1a2a3a"); x.fillStyle=g; x.fillRect(0, 0, W, H);
     for(const s of STARS){ const X=wrap(s[0]-G.cam*0.2), xx=X<W ? X : -10; if(xx>=0){ x.fillStyle=s[2]===3 ? "#f2f0ff" : "#8a8aaa"; x.fillRect(xx, s[1], 1, 1); } }
     x.fillStyle="#f2ecd0"; x.beginPath(); x.arc(W-60, TOP+40, 12, 0, 7); x.fill(); x.fillStyle="#101a34"; x.beginPath(); x.arc(W-55, TOP+36, 11, 0, 7); x.fill();
@@ -155,13 +155,13 @@ const _AA=(function(){
     step(G, dt, K, i){ if(G.over) return; if(K.Space && ((G.t*8)|0)!==G._f){ G._f=(G.t*8)|0; G.fire=true; }
       G.acc+=Math.min(dt, 0.1); while(G.acc>=DT){ G.acc-=DT; frame(G, K, i, DT); if(G.over) break; } },
     done(G){ if(!G.saved){ G.saved=true; _cbAddTop("abductionacres", G.score, "WAVE "+G.wave); } },
-    draw(x, G, t){ scene(x, G, t);
+    draw(x, G, t){ drawScene(x, G, t);
       if(G.over) _cbMid(x, "GAME OVER", "WAVE "+G.wave+" · SPACE TO PLAY AGAIN");
       else if(G.msgT>0) _cbMid(x, G.herdGone ? "THE HERD IS GONE" : "WAVE "+G.wave, G.herdGone ? "THEY ALL COME FOR YOU NOW" : (G.bonus ? "COWS SAVED · "+G.bonus+"  ·  " : "")+"SAVE THE COWS");
       _cbTube(x); },
     attract(x, t, i){ const G=demo(); G.acc=(G.acc||0)+1/12; let n=0; while(G.acc>=DT && n++<12){ G.acc-=DT; frame(G, {}, -1, DT); }
       if(G.over || G.lives<1){ D=null; }
-      scene(x, G, t);
+      drawScene(x, G, t);
       if(((t/7)|0)%2===0){ x.fillStyle="rgba(0,0,0,0.62)"; x.fillRect(30, 96, W-60, 70);
         x.textAlign="center"; x.textBaseline="middle"; _cbFont(x, 26); x.fillStyle="#8affa0"; x.fillText("ABDUCTION", W/2, 116); x.fillStyle="#f2f0ea"; x.fillText("ACRES", W/2, 146); }
       else { x.fillStyle="rgba(0,0,0,0.75)"; x.fillRect(40, 70, W-80, 110); _cbTopDraw(x, "abductionacres", 86, "#8affa0"); }

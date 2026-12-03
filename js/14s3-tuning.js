@@ -35,7 +35,7 @@ const TUNE={};
   const B=(w,h,d,x,y,z,c,ry)=>ent(boxGeo(w,h,d),x,y,z,c,0,ry||0,0);
   const RB=(w,h,d,x,y,z,c,ry,rad)=>ent(rboxGeo(w,h,d,Math.min(rad||0.03,Math.min(w,h,d)*0.32),2),x,y,z,c,0,ry||0,0);
   const C=(r,h,x,y,z,c,seg,rx,ry,rz)=>ent(new T.CylinderGeometry(r,r,h,seg||12),x,y,z,c,rx,ry,rz);
-  const tube=(a,b,rad,c,seg)=>{ const d=new T.Vector3().subVectors(b,a), L=d.length(); if(L<1e-4) return;
+  const tubeSeg=(a,b,rad,c,seg)=>{ const d=new T.Vector3().subVectors(b,a), L=d.length(); if(L<1e-4) return;
     ME.push({geo:new T.CylinderGeometry(rad,rad,L,seg||6,1,true), matrix:new T.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5),
       new T.Quaternion().setFromUnitVectors(V3(0,1,0), d.normalize()), V3(1,1,1)), color:new T.Color(c)}); };
   const say=(c, s, cx, cy, w, h, col, weight, family)=>{ c.fillStyle=col; fitText(c, s, w, h, cx, cy, weight||"700", family); };
@@ -45,16 +45,16 @@ const TUNE={};
   const lamp=(x, y, z, k, col, dist, under)=>{ const o={x:x, y:y, z:z, color:col||0xffe2b0, intensity:k, dist:dist||6, decay:1.5, indoor:true}; if(under) o.under=true; LAMPS.push(o); return o; };
   const bulb=(x, y, z)=>{ C(0.006, 0.3, x, y+0.15, z, "#2a2a2c", 6); C(0.045, 0.05, x, y-0.02, z, "#3a3a3c", 10);
     push("rn_glow", new T.SphereGeometry(0.045, 10, 8), x, y-0.08, z, 0, "#ffffff");
-    for(let k=0;k<4;k++){ const a=k*Math.PI/2; tube(V3(x+Math.cos(a)*0.06, y-0.03, z+Math.sin(a)*0.06), V3(x+Math.cos(a)*0.02, y-0.15, z+Math.sin(a)*0.02), 0.004, "#3a3a3c", 4); } };
+    for(let k=0;k<4;k++){ const a=k*Math.PI/2; tubeSeg(V3(x+Math.cos(a)*0.06, y-0.03, z+Math.sin(a)*0.06), V3(x+Math.cos(a)*0.02, y-0.15, z+Math.sin(a)*0.02), 0.004, "#3a3a3c", 4); } };
 
-  const T0=RADIO.tower, TY=Terrain.groundAt(T0.x, T0.z), FL=TY+0.2, CEIL=TY+3.2, BCL=FL-0.25, BF=FL-3.0, SF=BF-3.0, SCL=SF+2.6;
+  const T0=RADIO.tower, TY=Terrain.groundAt(T0.x, T0.z), FL=TY+0.2, CEILH=TY+3.2, BCL=FL-0.25, BF=FL-3.0, SF=BF-3.0, SCL=SF+2.6;
   const X0=85.8, X1=94.2, Z0=-1520.2, Z1=-1513.8, TW=0.25, IX0=X0+TW, IX1=X1-TW, IZ0=Z0+TW, IZ1=Z1-TW;
-  const BRICK="#d8c8bc", BLOCK="#9e9a90", PAINT="#d6c9ae", STEEL="#6a6e70", COPPER="#b8703a";
+  const BRICK_C="#d8c8bc", BLOCK="#9e9a90", PAINT="#d6c9ae", STEEL="#6a6e70", COPPER="#b8703a";
   Object.assign(TUNE, {FL:FL, BF:BF, SF:SF, TY:TY});
 
   /* ---- the shell: brick walls from the cellar's ceiling up past the roof to a parapet, block below them down to the cellar's floor.
      The walls along x run the whole length; those along z stand exactly between them (their outer faces never meet the x walls' ends). Each piece round an opening is its own box. */
-  const brick=(w, h, d, x, y, z)=>push("brick", boxGeo(w, h, d, 0.83), x, y, z, 0, BRICK);
+  const brick=(w, h, d, x, y, z)=>push("brick", boxGeo(w, h, d, 0.83), x, y, z, 0, BRICK_C);
   const wall=(ax, c0, c1, a, b, y0, y1, ops, put, col)=>{
     const piece=(p, q, h0, h1)=>{ if(q-p<0.005 || h1-h0<0.005) return;
       if(ax==="x"){ put(q-p, h1-h0, c1-c0, (p+q)/2, (h0+h1)/2, (c0+c1)/2); addCol(p, q, c0, c1, h0<=FL+0.05 && h0>=FL-0.3 ? h0-0.5 : h0, h1); }
@@ -62,14 +62,14 @@ const TUNE={};
     let u=a; for(const o of ops.slice().sort((m, n)=>m.a-n.a)){ piece(u, o.a, y0, y1); piece(o.a, o.b, y0, o.sill); piece(o.a, o.b, o.head, y1); u=o.b; } piece(u, b, y0, y1); };
   const blk=(w, h, d, x, y, z)=>B(w, h, d, x, y, z, BLOCK);
   const DOOR={a:86.88, b:87.88, sill:FL-0.02, head:FL+2.1}, WIN={a:-1517.4, b:-1516.4, sill:FL+1.0, head:FL+2.0};
-  wall("x", Z0, Z0+TW, X0, X1, BCL, CEIL+0.55, [], brick); wall("x", Z1-TW, Z1, X0, X1, BCL, CEIL+0.55, [DOOR], brick);
-  wall("z", X0, X0+TW, Z0+TW, Z1-TW, BCL, CEIL+0.55, [WIN], brick); wall("z", X1-TW, X1, Z0+TW, Z1-TW, BCL, CEIL+0.55, [], brick);
+  wall("x", Z0, Z0+TW, X0, X1, BCL, CEILH+0.55, [], brick); wall("x", Z1-TW, Z1, X0, X1, BCL, CEILH+0.55, [DOOR], brick);
+  wall("z", X0, X0+TW, Z0+TW, Z1-TW, BCL, CEILH+0.55, [WIN], brick); wall("z", X1-TW, X1, Z0+TW, Z1-TW, BCL, CEILH+0.55, [], brick);
   wall("x", Z0, Z0+TW, X0, X1, BF-0.25, BCL, [], blk); wall("x", Z1-TW, Z1, X0, X1, BF-0.25, BCL, [], blk);
   wall("z", X0, X0+TW, Z0+TW, Z1-TW, BF-0.25, BCL, [], blk); wall("z", X1-TW, X1, Z0+TW, Z1-TW, BF-0.25, BCL, [], blk);
   // the roof: a deck between the walls, its underside the ceiling, the membrane on it; a coping on the parapet (those along z 1 cm in from those along x)
-  B(IX1-IX0+0.04, 0.2, IZ1-IZ0+0.04, (IX0+IX1)/2, CEIL+0.1, (IZ0+IZ1)/2, PAINT); B(IX1-IX0, 0.02, IZ1-IZ0, (IX0+IX1)/2, CEIL+0.21, (IZ0+IZ1)/2, "#4a4a4c");
-  for(const zc of [Z0+TW/2, Z1-TW/2]) B(X1-X0+0.08, 0.06, TW+0.08, (X0+X1)/2, CEIL+0.58, zc, "#b8b4aa");
-  for(const xc of [X0+TW/2, X1-TW/2]) B(TW+0.06, 0.06, Z1-Z0-2*TW-0.08, xc, CEIL+0.58, (Z0+Z1)/2, "#b8b4aa");
+  B(IX1-IX0+0.04, 0.2, IZ1-IZ0+0.04, (IX0+IX1)/2, CEILH+0.1, (IZ0+IZ1)/2, PAINT); B(IX1-IX0, 0.02, IZ1-IZ0, (IX0+IX1)/2, CEILH+0.21, (IZ0+IZ1)/2, "#4a4a4c");
+  for(const zc of [Z0+TW/2, Z1-TW/2]) B(X1-X0+0.08, 0.06, TW+0.08, (X0+X1)/2, CEILH+0.58, zc, "#b8b4aa");
+  for(const xc of [X0+TW/2, X1-TW/2]) B(TW+0.06, 0.06, Z1-Z0-2*TW-0.08, xc, CEILH+0.58, (Z0+Z1)/2, "#b8b4aa");
   // the stoop and its step, the door (steel, painted green), a lamp over it; a cast name plate by it
   B(1.6, 0.36, 1.0, 87.38, TY-0.02, Z1+0.5, "#a8a49a"); addFlat(86.58, 88.18, Z1, Z1+1.0, TY+0.16); addFlat(DOOR.a, DOOR.b, Z1-TW-0.02, Z1+0.02, FL);
   makeDoor(XF(86.9, Z1-TW/2, 0), 0, FL+0.01, 0, "THE TUNING HOUSE", true, 0, "steel", 0x5a6a5a);
@@ -96,10 +96,10 @@ const TUNE={};
   addRamp(UA-0.02, UB+0.02, U0, U1, "x", UA, UB, FL, BF);                                         // (2 cm onto the floors at each end, so no seam drops you)
   { const rail=(x0, z0, x1, z1)=>{ const L=Math.hypot(x1-x0, z1-z0), n=Math.max(2, Math.round(L/0.12));
       for(let k=0;k<=n;k++){ const x=x0+(x1-x0)*k/n, z=z0+(z1-z0)*k/n; B(0.024, 0.9, 0.024, x, FL+0.45, z, STEEL); }
-      tube(V3(x0, FL+0.92, z0), V3(x1, FL+0.92, z1), 0.022, "#3a3a3c", 8); };
+      tubeSeg(V3(x0, FL+0.92, z0), V3(x1, FL+0.92, z1), 0.022, "#3a3a3c", 8); };
     rail(UA+0.05, U1+0.03, UB, U1+0.03); rail(UB+0.03, U1+0.03, UB+0.03, U0+0.02);
     addCol(UA, UB+0.06, U1, U1+0.06, FL-0.1, FL+1.0); addCol(UB, UB+0.06, U0, U1+0.06, FL-0.1, FL+1.0);
-    tube(V3(UA+0.2, FL+0.9, U0+0.05), V3(UB, BF+0.9, U0+0.05), 0.02, "#3a3a3c", 8); }               // (a pipe rail on the north wall, the whole way down)
+    tubeSeg(V3(UA+0.2, FL+0.9, U0+0.05), V3(UB, BF+0.9, U0+0.05), 0.02, "#3a3a3c", 8); }               // (a pipe rail on the north wall, the whole way down)
   // the tuning unit, in a cage of wire on a steel frame against the east wall: the coil on its standoffs, the vacuum capacitors, the straps
   { const cx0=92.3, cz0=-1518.6, cz1=-1515.6, H=2.1;
     for(const [x, z] of [[cx0, cz0],[cx0, cz1],[IX1-0.03, cz0],[IX1-0.03, cz1]]) B(0.04, H, 0.04, x, FL+H/2, z, STEEL);
@@ -119,11 +119,11 @@ const TUNE={};
     B(0.05, 0.003, 3.6, 93.75, FL+0.012, -1516.9, COPPER); B(0.02, 0.3, 0.05, 93.92, FL+0.15, -1518.6, COPPER); }
   // the coax and the strap through the east wall: the feed line in from the last pole, the strap out to the mast
   { const pg=Terrain.groundAt(85.0, -1511.6), top=V3(85.0, pg+3.3, -1511.6);                        // (the feed line's last pole, 14s2, by the hut's south-west corner)
-    tube(top, V3(86.3, FL+2.65, Z1+0.04), 0.018, "#2a2a2c", 6); C(0.05, 0.12, 86.3, FL+2.65, Z1+0.06, "#ece6d8", 10, Math.PI/2);
-    tube(V3(86.3, FL+2.65, Z1+0.02), V3(86.3, FL+2.65, IZ1-0.12), 0.04, "#2a2a2c", 8);                   // (in through the south wall, and along under the ceiling to the cage)
-    tube(V3(86.3, FL+2.65, IZ1-0.12), V3(93.4, FL+2.65, IZ1-0.12), 0.04, "#2a2a2c", 8); tube(V3(93.4, FL+2.65, IZ1-0.12), V3(93.4, FL+2.65, -1515.8), 0.04, "#2a2a2c", 8);
-    tube(V3(93.4, FL+2.65, -1515.8), V3(93.4, FL+2.14, -1515.8), 0.04, "#2a2a2c", 8); for(let x=87.0; x<93.3; x+=1.2) B(0.03, 0.08, 0.12, x, FL+2.67, IZ1-0.07, STEEL); }
-  tube(V3(X1, FL+2.35, -1517.6), V3(T0.x-0.2, TY+3.0, T0.z+0.3), 0.03, "#b8bcc0", 6); C(0.06, 0.14, X1+0.07, FL+2.35, -1517.6, "#ece6d8", 10, 0, 0, Math.PI/2);
+    tubeSeg(top, V3(86.3, FL+2.65, Z1+0.04), 0.018, "#2a2a2c", 6); C(0.05, 0.12, 86.3, FL+2.65, Z1+0.06, "#ece6d8", 10, Math.PI/2);
+    tubeSeg(V3(86.3, FL+2.65, Z1+0.02), V3(86.3, FL+2.65, IZ1-0.12), 0.04, "#2a2a2c", 8);                   // (in through the south wall, and along under the ceiling to the cage)
+    tubeSeg(V3(86.3, FL+2.65, IZ1-0.12), V3(93.4, FL+2.65, IZ1-0.12), 0.04, "#2a2a2c", 8); tubeSeg(V3(93.4, FL+2.65, IZ1-0.12), V3(93.4, FL+2.65, -1515.8), 0.04, "#2a2a2c", 8);
+    tubeSeg(V3(93.4, FL+2.65, -1515.8), V3(93.4, FL+2.14, -1515.8), 0.04, "#2a2a2c", 8); for(let x=87.0; x<93.3; x+=1.2) B(0.03, 0.08, 0.12, x, FL+2.67, IZ1-0.07, STEEL); }
+  tubeSeg(V3(X1, FL+2.35, -1517.6), V3(T0.x-0.2, TY+3.0, T0.z+0.3), 0.03, "#b8bcc0", 6); C(0.06, 0.14, X1+0.07, FL+2.35, -1517.6, "#ece6d8", 10, 0, 0, Math.PI/2);
   // the meter panel on the east wall: the common-point and the antenna current, the plate; a knife switch under them
   { const pz=-1514.85; B(0.04, 0.9, 1.1, IX1-0.02, FL+1.6, pz, "#1a1a1c");
     sign(1.04, 0.84, (c, W, H)=>{ c.fillStyle="#1a1a1c"; c.fillRect(0, 0, W, H);
@@ -154,9 +154,9 @@ const TUNE={};
         c.strokeStyle="#8a8a80"; c.lineWidth=1; for(let i=0;i<6;i++) for(let j=0;j<7;j++) c.strokeRect(W*0.1+j*W*0.114, H*0.6+i*H*0.06, W*0.114, H*0.06); },
       88.7, FL+1.6, IZ1-0.035, Math.PI, false, 200);
     C(0.08, 0.5, IX0+0.15, FL+0.3, IZ1-0.15, "#c82a1a", 12); C(0.03, 0.06, IX0+0.15, FL+0.58, IZ1-0.15, "#1a1a1a", 8); }
-  bulb(89.0, CEIL-0.3, -1516.8); bulb(92.0, CEIL-0.3, -1515.2);
-  lamp(89.0, CEIL-0.5, -1516.8, 0.55, 0xffdcaa, 6); lamp(92.0, CEIL-0.5, -1515.2, 0.45, 0xffdcaa, 5);
-  addZone(X0, X1, Z0, Z1, FL-0.5, CEIL, "THE TUNING HOUSE", true);
+  bulb(89.0, CEILH-0.3, -1516.8); bulb(92.0, CEILH-0.3, -1515.2);
+  lamp(89.0, CEILH-0.5, -1516.8, 0.55, 0xffdcaa, 6); lamp(92.0, CEILH-0.5, -1515.2, 0.45, 0xffdcaa, 5);
+  addZone(X0, X1, Z0, Z1, FL-0.5, CEILH, "THE TUNING HOUSE", true);
   addVoid(X0, X1, Z0, Z1, SF-1, FL+2.0, SF);                                                     // (to head height: over the well the ground is not under you)
 
   /* ---- the cellar: block walls, a concrete floor round the lower stair's well, the ground floor's slab its ceiling ---- */
@@ -169,7 +169,7 @@ const TUNE={};
   addRamp(LB-0.02, LA+0.02, L0, L1, "x", LA, LB, BF, SF);
   { const rail=(x0, z0, x1, z1)=>{ const L=Math.hypot(x1-x0, z1-z0), n=Math.max(2, Math.round(L/0.6));
       for(let k=0;k<=n;k++){ const x=x0+(x1-x0)*k/n, z=z0+(z1-z0)*k/n; B(0.04, 0.95, 0.04, x, BF+0.475, z, "#c8a018"); }
-      tube(V3(x0, BF+0.95, z0), V3(x1, BF+0.95, z1), 0.022, "#c8a018", 8); tube(V3(x0, BF+0.5, z0), V3(x1, BF+0.5, z1), 0.018, "#c8a018", 8); };
+      tubeSeg(V3(x0, BF+0.95, z0), V3(x1, BF+0.95, z1), 0.022, "#c8a018", 8); tubeSeg(V3(x0, BF+0.5, z0), V3(x1, BF+0.5, z1), 0.018, "#c8a018", 8); };
     rail(LB-0.03, L0-0.03, LA, L0-0.03); rail(LB-0.03, L0-0.03, LB-0.03, L1-0.02);
     addCol(LB-0.06, LA, L0-0.06, L0, BF-0.1, BF+1.0); addCol(LB-0.06, LB, L0-0.06, L1, BF-0.1, BF+1.0);
     B(0.62, 0.3, 0.03, 90.8, BF+0.75, L0-0.065, "#1a1a1c");
@@ -302,8 +302,8 @@ const TUNE={};
       [89.5, -1519.45],[91.6, -1519.45],[91.6, -1518.2],[93.25, -1516.6],[93.25, -1515.7]],
     "the tuning house: down to the shelter and the bunks":{gate:true, y0:BF, pts:[[91.6, -1517.6],[93.25, -1516.0],[93.25, -1514.65],[92.4, -1514.65],[90.6, -1514.65],[89.4, -1514.65],[88.5, -1514.65],
       [86.6, -1514.7],[85.5, -1515.6],[83.96, -1514.0],[83.96, -1512.6],[84.0, -1511.0]]}});
-  const mat=new T.MeshStandardMaterial({vertexColors:true, roughness:0.75, metalness:0.05});
-  detailMesh(ME, mat, "tuning-house", true);
+  const mtl=new T.MeshStandardMaterial({vertexColors:true, roughness:0.75, metalness:0.05});
+  detailMesh(ME, mtl, "tuning-house", true);
 })();
 /* its porch lamp comes on after dark */
 function updateTuningHouse(dark){ if(TUNE.porch) TUNE.porch.intensity=0.8*smoothstep(0.3, 0.6, dark); }

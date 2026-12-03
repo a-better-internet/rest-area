@@ -19,7 +19,7 @@
    ---------------------------------------------------------------------- */
 const VENDHUT_RT={brew:0, pour:0, mugUnder:false, board:null, flick:null, lamp:null, t:0};
 (function vendHut(){
-  const V=VENDHUT, WT=0.2, FLV=0.17, CEIL=FLV+2.90, ROOF=3.35;
+  const V=VENDHUT, WT=0.2, FLV=0.17, CEILH=FLV+2.90, ROOF=3.35;
   const IX0=V.x0+WT, IX1=V.x1-WT, IZ0=V.z0+WT, IZ1=V.z1-WT, DZ0=-0.05, DZ1=1.05;
   const BRK="#a8624a", INW="#cdc8bd", BRZ="#3e332b";             // (the block inside painted a dull cream, not white: under two tubes a metre and a half off it, white glared)
   const E=[];
@@ -46,10 +46,10 @@ const VENDHUT_RT={brew:0, pour:0, mugUnder:false, board:null, flick:null, lamp:n
   runX("brick", V.z0+WT/2, WT, V.x0, V.x1, 0, ROOF, [], BRK, 0.83);
   runX("brick", V.z1-WT/2, WT, V.x0, V.x1, 0, ROOF, [], BRK, 0.83);
   // inside, painted block
-  lineZ("block", IX0, 1, IZ0, IZ1, FLV, CEIL, [{a:IZ0+0.35, b:DZ0, sill:GL.sill, head:GL.head},{a:DZ0, b:DZ1, sill:FLV, head:FLV+2.22},{a:DZ1, b:IZ1-0.35, sill:GL.sill, head:GL.head}], INW, 0.6);
-  lineZ("block", IX1, -1, IZ0, IZ1, FLV, CEIL, [{a:DZ0, b:DZ1, sill:FLV, head:FLV+2.22}], INW, 0.6);
-  lineX("block", IZ0, 1, IX0, IX1, FLV, CEIL, [], INW, 0.6);
-  lineX("block", IZ1, -1, IX0, IX1, FLV, CEIL, [], INW, 0.6);
+  lineZ("block", IX0, 1, IZ0, IZ1, FLV, CEILH, [{a:IZ0+0.35, b:DZ0, sill:GL.sill, head:GL.head},{a:DZ0, b:DZ1, sill:FLV, head:FLV+2.22},{a:DZ1, b:IZ1-0.35, sill:GL.sill, head:GL.head}], INW, 0.6);
+  lineZ("block", IX1, -1, IZ0, IZ1, FLV, CEILH, [{a:DZ0, b:DZ1, sill:FLV, head:FLV+2.22}], INW, 0.6);
+  lineX("block", IZ0, 1, IX0, IX1, FLV, CEILH, [], INW, 0.6);
+  lineX("block", IZ1, -1, IX0, IX1, FLV, CEILH, [], INW, 0.6);
   bx("paintm", IX1-IX0, 0.10, 0.012, (IX0+IX1)/2, FLV+0.05, IZ0+0.012, 0, 0, "#3a3a38");
   bx("paintm", IX1-IX0, 0.10, 0.012, (IX0+IX1)/2, FLV+0.05, IZ1-0.012, 0, 0, "#3a3a38");
   // the storefront: bronze frame, glass, a mullion every metre or so, its own solid line for you
@@ -68,7 +68,7 @@ const VENDHUT_RT={brew:0, pour:0, mugUnder:false, board:null, flick:null, lamp:n
     makeDoor(XF(x, hz, ry), 0, FLV+0.01, 0, "VENDING", true, 0, "store");
     push("mat", planeGeo(1.1, 0.8, 1.0), x+(ry<0?0.65:-0.65), FLV+0.006, (DZ0+DZ1)/2, Math.PI/2, "#2a2a2a", -Math.PI/2, 0);
   }
-  ceilAt("plaster", IX0, IX1, IZ0, IZ1, CEIL, "#ebe9e2", 0.5);
+  ceilAt("plaster", IX0, IX1, IZ0, IZ1, CEILH, "#ebe9e2", 0.5);
   // the roof: a flat slab and its bronze fascia, run out over the front as a canopy on two posts
   const RX0=V.x0-1.5, SX0=RX0-0.15, SX1=V.x1+0.15, SZ0=V.z0-0.3, SZ1=V.z1+0.3;
   bx("concrete", SX1-SX0, 0.26, SZ1-SZ0, (SX0+SX1)/2, ROOF+0.13, (SZ0+SZ1)/2, 0.5, 0, "#8d8b86");
@@ -93,16 +93,16 @@ const VENDHUT_RT={brew:0, pour:0, mugUnder:false, board:null, flick:null, lamp:n
   // and across the truck aisle to its door, a crosswalk
   for(let x=TRUCKLOT.aisle0+0.5; x<TRUCKLOT.aisle1-0.2; x+=0.9)
     push("paint", planeGeo(0.45, 2.2, 0), x, PAVE_T+0.004, 0.5, 0, "#eceae2", -Math.PI/2, 0);
-  addZone(IX0, IX1, IZ0, IZ1, FLV-0.5, CEIL, "VENDING", true);
+  addZone(IX0, IX1, IZ0, IZ1, FLV-0.5, CEILH, "VENDING", true);
 
   /* ---- the light: two flat fixtures, cold, and one tube in them going ---- */
   // (behind prismatic lenses, and no brighter than a room this size wants: at full strength a metre and a half
   // over a pale floor they burned the walls and the tile out to flat white and orange)
   for(const z of [-1.3, 2.3]){
-    B(0.64, 0.06, 1.24, (IX0+IX1)/2, CEIL-0.03, z, "#d9dbd8");
-    push("vendlens", planeGeo(0.56, 1.16, 0), (IX0+IX1)/2, CEIL-0.062, z, 0, "#ffffff", Math.PI/2, 0);
-    LAMPS.push({x:(IX0+IX1)/2, y:CEIL-0.3, z:z, color:0xf2f0e8, intensity:0.52, dist:7, decay:1.7, indoor:true, circ:"bldg",
-                vol:[IX0-0.2, IX1+0.2, IZ0-0.2, IZ1+0.2, FLV-1, CEIL+0.5]});
+    B(0.64, 0.06, 1.24, (IX0+IX1)/2, CEILH-0.03, z, "#d9dbd8");
+    push("vendlens", planeGeo(0.56, 1.16, 0), (IX0+IX1)/2, CEILH-0.062, z, 0, "#ffffff", Math.PI/2, 0);
+    LAMPS.push({x:(IX0+IX1)/2, y:CEILH-0.3, z:z, color:0xf2f0e8, intensity:0.52, dist:7, decay:1.7, indoor:true, circ:"bldg",
+                vol:[IX0-0.2, IX1+0.2, IZ0-0.2, IZ1+0.2, FLV-1, CEILH+0.5]});
   }
   bucketOf("vendlens", ()=>emitMat(0xe8ecea, 0.52, "indoor"));
   // and at night the glass throws it out over the walk, the way a lit room does (from just outside the glass,
@@ -110,7 +110,7 @@ const VENDHUT_RT={brew:0, pour:0, mugUnder:false, board:null, flick:null, lamp:n
   LAMPS.push({x:IX0-0.9, y:FLV+2.0, z:0.5, color:0xeaf0f4, intensity:0.40, dist:6, decay:1.8, circ:"bldg"});
   // the one with the bad ballast: a tube of its own that the update flickers
   { const m=new T.MeshBasicMaterial({color:0xeaf2ff, toneMapped:false});
-    const t=new T.Mesh(new T.PlaneGeometry(0.12, 1.12), m); t.position.set((IX0+IX1)/2+0.20, CEIL-0.064, 2.3); t.rotation.x=Math.PI/2; scene.add(t);
+    const t=new T.Mesh(new T.PlaneGeometry(0.12, 1.12), m); t.position.set((IX0+IX1)/2+0.20, CEILH-0.064, 2.3); t.rotation.x=Math.PI/2; scene.add(t);
     VENDHUT_RT.flick=m; }
 
   /* ---- the machines ------------------------------------------------------ */
@@ -228,9 +228,9 @@ const VENDHUT_RT={brew:0, pour:0, mugUnder:false, board:null, flick:null, lamp:n
   { const W=512, H=384, c=cvs(W,H), x=c.getContext("2d"), tex=setSRGB(new T.CanvasTexture(c));
     x.fillStyle="#0e1a2b"; x.fillRect(0,0,W,H);
     B(0.06, 0.66, 1.06, IX1-0.03, FLV+1.86, -1.55, "#151618");
-    const mat=new T.MeshBasicMaterial({map:tex, toneMapped:false});
-    const s=new T.Mesh(new T.PlaneGeometry(0.98, 0.60), mat); s.position.set(IX1-0.062, FLV+1.86, -1.55); s.rotation.y=-Math.PI/2; scene.add(s);
-    VENDHUT_RT.board={c:c, x:x, tex:tex, mat:mat, seg:0, t:0, acc:1, crawl:0};
+    const mtl=new T.MeshBasicMaterial({map:tex, toneMapped:false});
+    const s=new T.Mesh(new T.PlaneGeometry(0.98, 0.60), mtl); s.position.set(IX1-0.062, FLV+1.86, -1.55); s.rotation.y=-Math.PI/2; scene.add(s);
+    VENDHUT_RT.board={c:c, x:x, tex:tex, mat:mtl, seg:0, t:0, acc:1, crawl:0};
     addUse(IX1-0.9, -1.55, FLV, "WATCH THE BOARD", ()=>{ const b=VENDHUT_RT.board; b.seg=(b.seg+1)%2; b.t=0; b.acc=1; }, 1.0); }
 
   // the pay phone, south of the back door, under its little hood, the book on its chain
@@ -257,8 +257,8 @@ const VENDHUT_RT={brew:0, pour:0, mugUnder:false, board:null, flick:null, lamp:n
     c.fillStyle="#fff"; fitHwy(c,"NOTICE",W*0.6,H*0.20,W/2,H*0.16); c.fillStyle="#1a1a1a";
     fitHwy(c,"NO LOITERING",W*0.84,H*0.18,W/2,H*0.50); fitText(c,"NO SLEEPING ON BENCHES · 24 HR VIDEO",W*0.9,H*0.10,W/2,H*0.78,"600"); },
     IX1-0.012, FLV+2.45, -1.55, -Math.PI/2);
-  ent(new T.SphereGeometry(0.07, 12, 8, 0, Math.PI*2, Math.PI/2, Math.PI/2), IX0+0.5, CEIL, IZ1-0.5, "#1a1c1e");
-  B(0.18, 0.02, 0.18, IX0+0.5, CEIL-0.01, IZ1-0.5, "#d8d8d4");
+  ent(new T.SphereGeometry(0.07, 12, 8, 0, Math.PI*2, Math.PI/2, Math.PI/2), IX0+0.5, CEILH, IZ1-0.5, "#1a1c1e");
+  B(0.18, 0.02, 0.18, IX0+0.5, CEILH-0.01, IZ1-0.5, "#d8d8d4");
 
   detailMesh(E, new T.MeshStandardMaterial({vertexColors:true, roughness:0.55, metalness:0.15}), "13b-vendhut");
 })();

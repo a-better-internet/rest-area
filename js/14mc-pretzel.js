@@ -36,7 +36,7 @@
 const PRETZ={routes:{}, lamps:[], bulbs:null, belt:null, lines:null};
 (function pretzelWorks(){
   if(typeof EAST==="undefined" || !EAST.pretz) return;
-  const E=EDIN, Y=E.y, P=EAST.pretz.site, M=EAST.pretz.mouth, Bq=EAST.beer, RX=Bq.rx, RW=3.4, END=Bq.end, PEND=-1338, LY=Y+PAVE_T+0.015;
+  const E=EDIN, Y=E.y, P=EAST.pretz.site, M=EAST.pretz.mouth, Bq=EAST.beer, RX=Bq.rx, RW=3.4, PEND=-1338, LY=Y+PAVE_T+0.015;
   const ME=[], ST=[], r=_trng(4410);
   const ent=(geo,x,y,z,c,rx,ry,rz,list)=>(list||ME).push({geo:geo, matrix:new T.Matrix4().compose(V3(x,y,z),
     new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0,"YXZ")), V3(1,1,1)), color:new T.Color(c)});

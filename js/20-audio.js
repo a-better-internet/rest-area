@@ -19,7 +19,7 @@
    * Indoors the outdoors is muffled and the tubes hum at 120 Hz.
    ---------------------------------------------------------------------- */
 const AUDIO=(function(){
-  let ctx=null, master=null, outBus=null, outLP=null, enabled=true, started=false;
+  let ctx=null, master=null, outBus=null, outLP=null, enabled=true, audioOn=false;
   let road={}, wind={}, night={}, hum={}, gen={}, rain={}, dsl={};
   let birdT=1.5, clankT=3, flushT=12, jakeT=40, barkT=15, reefer={}, creakT=3;
   // the camp out back: the fire, a phone speaker, four kids talking
@@ -44,9 +44,9 @@ const AUDIO=(function(){
   }
   function loop(buf){ const s=ctx.createBufferSource(); s.buffer=buf; s.loop=true; s.start(); return s; }
   function start(){
-    if(started) return;
+    if(audioOn) return;
     try{ ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
-    started=true;
+    audioOn=true;
     master=ctx.createGain(); master.gain.value=enabled?0.75:0; master.connect(ctx.destination);
     // everything outdoors goes through one low-pass, which closes when you go inside
     outLP=ctx.createBiquadFilter(); outLP.type="lowpass"; outLP.frequency.value=16000;
@@ -430,15 +430,15 @@ const AUDIO=(function(){
           const st=60/104/4;
           if(!rBeat || rBeat.next<t || rBeat.st!==0) rBeat={next:t+0.05, i:0, st:0};
           while(rBeat.next<t+0.25){
-            const at=rBeat.next, i=rBeat.i%160, s=i%16, bar=Math.floor(i/16);
-            if(bar<8){ const [root,ch]=RCHORD[bar%4];
+            const at=rBeat.next, i=rBeat.i%160, s=i%16, barN=Math.floor(i/16);
+            if(barN<8){ const [root,ch]=RCHORD[barN%4];
               if(s===0) tone("triangle", hz(root), null, st*3.2, 0.55, at, undefined, radio.in);
               if(s===8) tone("triangle", hz(root+7), null, st*3.2, 0.5, at, undefined, radio.in);
               if(s===4||s===12) for(const m of ch) tone("sawtooth", hz(m), null, st*1.2, 0.05, at+(m-ch[0])*0.004, undefined, radio.in);
               if(s===4||s===12) burst(at, 0.05, 2600, 1.2, 0.25, radio.in);
-              if(s===2 && bar%2===0) tone("sine", hz(ch[2]+12)*0.96, hz(ch[2]+12), st*6, 0.10, at, undefined, radio.in);
+              if(s===2 && barN%2===0) tone("sine", hz(ch[2]+12)*0.96, hz(ch[2]+12), st*6, 0.10, at, undefined, radio.in);
               if(s===10) tone("sine", hz(ch[1]+12), hz(ch[0]+12), st*5, 0.07, at, undefined, radio.in);
-            }else if(s===0 && (bar===8||bar===9)) phrase(at, radio.in, 108, 1.1);
+            }else if(s===0 && (barN===8||barN===9)) phrase(at, radio.in, 108, 1.1);
             rBeat.next+=st; rBeat.i++;
           }
         }else if(R.station===3){
@@ -446,18 +446,18 @@ const AUDIO=(function(){
           const bt=60/132;
           if(!rBeat || rBeat.next<t || rBeat.st!==3) rBeat={next:t+0.05, i:0, st:3};
           while(rBeat.next<t+0.3){
-            const at=rBeat.next, i=rBeat.i%64, e=i%8, bar=Math.floor(i/8), beat=Math.floor(e/2), off=e%2;
-            const [root, ch]=JAZZ[bar];
+            const at=rBeat.next, i=rBeat.i%64, e=i%8, barN=Math.floor(i/8), beat=Math.floor(e/2), off=e%2;
+            const [root, ch]=JAZZ[barN];
             if(!off){
               // the bass: root on one, then a walk toward the next bar's root
-              const nxt=JAZZ[(bar+1)%8][0], walk=[root, root+4, root+7, nxt+(nxt>root ? -1 : 1)][beat];
+              const nxt=JAZZ[(barN+1)%8][0], walk=[root, root+4, root+7, nxt+(nxt>root ? -1 : 1)][beat];
               tone("triangle", hz(walk-12), null, bt*0.82, 0.42, at, undefined, radio.in); tone("sine", hz(walk), null, bt*0.5, 0.10, at, undefined, radio.in);
               burst(at, 0.16, 6800, 2.2, 0.08, radio.in);                                           // the ride
               if(beat===1 || beat===3) burst(at, 0.035, 3400, 1.0, 0.10, radio.in);                   // the hat, two and four
             }else{
               if(beat===1 || beat===3) burst(at, 0.10, 6800, 2.2, 0.05, radio.in);                    // the skip of the ride
               // the piano: a short rootless voicing on the and of two, now and then on the and of four too
-              if(beat===1 || (beat===3 && (bar%2))) for(const m of ch) tone("sine", hz(m), null, bt*0.45, 0.045, at+(m-ch[0])*0.003, undefined, radio.in);
+              if(beat===1 || (beat===3 && (barN%2))) for(const m of ch) tone("sine", hz(m), null, bt*0.45, 0.045, at+(m-ch[0])*0.003, undefined, radio.in);
             }
             rBeat.next+=off ? bt/3 : bt*2/3; rBeat.i++;
           }
@@ -514,7 +514,7 @@ const AUDIO=(function(){
     const S=SONGS[song], st=60/S.bpm/4;
     if(!beat || beat.next<t) beat={next:t+0.05, i:0};
     while(beat.next<t+0.25){
-      const at=beat.next, i=beat.i%64, bar=Math.floor(i/16), s=i%16, root=S.roots[bar], third=S.third[bar];
+      const at=beat.next, i=beat.i%64, barN=Math.floor(i/16), s=i%16, root=S.roots[barN], third=S.third[barN];
       if(s===0 || s===8 || s===11) { tone("sine", 110, 48, 0.16, 0.9, at, undefined, camp.musIn); }              // kick
       if(s===4 || s===12) burst(at, 0.09, 1900, 0.9, 0.8, camp.musIn);                                         // snare
       if(s%2===0) burst(at, 0.025, 7500, 2, 0.18, camp.musIn);                                                 // hat
@@ -848,6 +848,6 @@ const AUDIO=(function(){
            start:start, update:update, blip:blip, flush:flush, creak:()=>{ if(ctx && enabled) creak(); }, on:()=>enabled,
            thunder:thunder, outage:outage, genCrank:genCrank, genCatch:genCatch, genStop:genStop, ats:ats,
            campLaugh:campLaugh, campPop:campPop, campSong:()=>{ song=(song+1)%SONGS.length; beat=null; },
-           toggle:()=>{ enabled=!enabled; if(!started && enabled) start();
+           toggle:()=>{ enabled=!enabled; if(!audioOn && enabled) start();
                         if(master) master.gain.value=enabled?0.75:0; } };
 })();

@@ -34,7 +34,7 @@ const TRAILER_RT={open:0, target:0, told:false, leaves:[], ladder:null, steps:[]
   const D=new T.Group(); W.g.add(D); RT.d=D;                  // the doors and the step: always there
   const ent=(A, geo, x,y,z, c, rx,ry,rz)=>A.push({geo:geo, matrix:new T.Matrix4().compose(V3(x,y,z),
     new T.Quaternion().setFromEuler(new T.Euler(rx||0, ry||0, rz||0, "YXZ")), V3(1,1,1)), color:(c instanceof T.Color)?c:new T.Color(c)});
-  const rep=t=>{ t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=8; return setSRGB(t); };
+  const repeatTex=t=>{ t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=8; return setSRGB(t); };
 
   /* ---- the surfaces ------------------------------------------------------ */
   // laminated oak, in strips that run the length of the trailer: 256 px is 0.62 m across, 1024 is 2.4 m along
@@ -62,7 +62,7 @@ const TRAILER_RT={open:0, target:0, told:false, leaves:[], ladder:null, steps:[]
     for(let i=0;i<40;i++){ x.fillStyle="rgba(40,36,30,"+(0.04+R()*0.08)+")"; x.beginPath(); x.ellipse(R()*256,R()*1024,6+R()*30,10+R()*60,R()*3,0,7); x.fill(); }
     for(let i=0;i<26;i++){ x.strokeStyle="rgba(12,12,12,"+(0.15+R()*0.3)+")"; x.lineWidth=1+R()*3; x.beginPath();
       const sx=R()*256, sy=R()*1024; x.moveTo(sx,sy); x.quadraticCurveTo(sx+(R()-0.5)*40, sy+60, sx+(R()-0.5)*30, sy+80+R()*160); x.stroke(); }
-    const t=rep(new T.CanvasTexture(c)); return t;
+    const t=repeatTex(new T.CanvasTexture(c)); return t;
   })();
   // the wall: white composite, a seam every 1.22 m, the scuff band, E-track at 1.1 and 2.0 m: 256 px across, 512 up 2.6 m
   const wallTex=(function(){
@@ -85,7 +85,7 @@ const TRAILER_RT={open:0, target:0, told:false, leaves:[], ladder:null, steps:[]
       for(let i=2;i<256;i+=10.7){ x.fillStyle="#2a2d2e"; x.fillRect(i,ty+6,4,13); x.fillStyle="rgba(255,255,255,0.35)"; x.fillRect(i,ty+19,4,1); }
       x.fillStyle="rgba(0,0,0,0.3)"; x.fillRect(0,ty+25,256,2);
     }
-    return rep(new T.CanvasTexture(c));
+    return repeatTex(new T.CanvasTexture(c));
   })();
   // the roof sheet: fibreglass, the light coming through it mottled
   const roofTex=(function(){
@@ -94,7 +94,7 @@ const TRAILER_RT={open:0, target:0, told:false, leaves:[], ladder:null, steps:[]
     for(let i=0;i<260;i++){ x.fillStyle="rgba("+(R()<0.5?"200,196,170":"255,255,250")+","+(0.08+R()*0.12)+")";
       x.beginPath(); x.ellipse(R()*256,R()*256,2+R()*14,1+R()*6,R()*3,0,7); x.fill(); }
     for(let i=0;i<30;i++){ x.strokeStyle="rgba(160,150,120,0.12)"; x.beginPath(); x.moveTo(R()*256,R()*256); x.lineTo(R()*256,R()*256); x.stroke(); }
-    return rep(new T.CanvasTexture(c));
+    return repeatTex(new T.CanvasTexture(c));
   })();
   /* the cartons: one sheet, eight faces. 0 a top with its tape; 1 a freight
      label; 2 this way up; 3 fragile; 4 paper towels; 5 keep dry; 6 a white

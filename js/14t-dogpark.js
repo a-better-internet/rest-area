@@ -62,9 +62,9 @@ const DOGBALL={held:false, key:()=>false, keyup:()=>{}, frame:()=>{}};
   // the mesh from five centimetres off the grass to the rail, the rail over the posts' tops; solid along its length
   const run=(ax, az, bx, bz)=>{ const L=Math.hypot(bx-ax, bz-az), n=Math.max(1, Math.ceil(L/2.4));
     let gmin=1e9, gmax=-1e9;
-    for(let k=0;k<=n;k++){ const t=k/n, x=ax+(bx-ax)*t, z=az+(bz-az)*t, g=gy(x,z), key=x.toFixed(2)+","+z.toFixed(2);
+    for(let k=0;k<=n;k++){ const t=k/n, x=ax+(bx-ax)*t, z=az+(bz-az)*t, g=gy(x,z), ky=x.toFixed(2)+","+z.toFixed(2);
       gmin=Math.min(gmin, g); gmax=Math.max(gmax, g);
-      if(!posts.has(key)){ posts.add(key); const big=k===0 || k===n;
+      if(!posts.has(ky)){ posts.add(ky); const big=k===0 || k===n;
         C(big ? 0.036 : 0.026, FH+0.38, x, g+(FH+0.08-0.30)/2, z, GALV, 10); C(big ? 0.044 : 0.032, 0.03, x, g+FH+0.09, z, "#8a9094", 10); }
       if(k<n){ const t1=(k+1)/n, xb=ax+(bx-ax)*t1, zb=az+(bz-az)*t1, g1=gy(xb,zb), u0=L*t/LS, u1=L*t1/LS, o=LP.length/3;
         LP.push(x, g+0.05, z,  xb, g1+0.05, zb,  xb, g1+FH, zb,  x, g+FH, z);
@@ -210,7 +210,7 @@ const DOGBALL={held:false, key:()=>false, keyup:()=>{}, frame:()=>{}};
 /* ---- the dogs and their people ------------------------------------------------------------------------------------------ */
 (function dogParkLife(){
   if(typeof crowdGroup!=="function") return;
-  const P=DOGPARK, gy=(x,z)=>Terrain.groundAt(x,z), q=_trng(4747), rnd=()=>Math.random();
+  const P=DOGPARK, gy=(x,z)=>Terrain.groundAt(x,z), q=_trng(4747);
   const G=crowdGroup("the dog park", 1082, -1282, 150);
   const look=(o)=>Object.assign({h:1.0, skin:SKINS[1], hair:HAIRS[1], shirt:"#4a6a8a", pants:"#3b4a66", shoes:"#f2f0ea"}, o);
   const bark=(D, k)=>{ if(typeof AUDIO!=="undefined") AUDIO.blip(k||"bark", D.x, D.z); };
@@ -342,7 +342,7 @@ const DOGBALL={held:false, key:()=>false, keyup:()=>{}, frame:()=>{}};
      coming back, the other alongside), "drop" (on the grass at your feet, them waiting) */
   const pball=new T.Mesh(new T.SphereGeometry(0.033, 12, 8), new T.MeshStandardMaterial({color:0xd8f040, roughness:0.85}));
   pball.castShadow=true; pball.visible=false; scene.add(pball);
-  const PV=new T.Vector3(), _pw=new T.Vector3(), _po=new T.Vector3();
+  const PV=new T.Vector3(), _pw=new T.Vector3(), _pO=new T.Vector3();
   const PF={on:false, st:"none", t:0, idle:0, carrier:null, charge:-1, power:0, shown:false};
   DOGBALL.PF=PF;
   const pack=[blk, brn];
@@ -363,7 +363,7 @@ const DOGBALL={held:false, key:()=>false, keyup:()=>{}, frame:()=>{}};
   const canThrow=()=>DOGBALL.held && playerIn() && !droneMode && view==="fp";
   const throwIt=()=>{ const pw=PF.power; PF.charge=-1; PF.power=0; if(!canThrow()) return;
     const yaw=player.yaw, el=clamp(player.pitch+0.32, 0.06, 1.15), v=5.5+10*pw, fx=-Math.sin(yaw), fz=-Math.cos(yaw);
-    pball.position.copy(camera.position).add(_po.set(fx*0.45, -0.25, fz*0.45)); pball.visible=true;
+    pball.position.copy(camera.position).add(_pO.set(fx*0.45, -0.25, fz*0.45)); pball.visible=true;
     PV.set(fx*Math.cos(el)*v, Math.sin(el)*v, fz*Math.cos(el)*v);
     DOGBALL.held=false; PF.st="fly"; PF.on=true; PF.idle=0; PF.carrier=null; bark(blk); };
   DOGBALL.take=take;

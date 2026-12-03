@@ -52,14 +52,13 @@
 const LAKE_HOUSES={routes:{}, stairs:[], fridges:[], clocks:[], radios:[], cats:[], pics:[], tick:null};
 (function lakeHouses(){
   const Hs=(typeof LAKESIDE!=="undefined" && LAKESIDE.houses) || []; if(!Hs.length) return;
-  const Y=EDIN.y, Z=EDIN.z, HW=EDIN.hw, r=_trng(4343);
+  const Y=EDIN.y, r=_trng(4343);
   const ME=[];
   // the house being built (its TV, its beds), and counters that vary the throws, the tables' things
   let cur=null, _sk=0, _dk=0; const TVGLOW={v:0};
   const ent=(geo,x,y,z,c,rx,ry,rz)=>ME.push({geo:geo, matrix:new T.Matrix4().compose(V3(x,y,z),
     new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0,"YXZ")), V3(1,1,1)), color:new T.Color(c)});
   const B=(w,h,d,x,y,z,c,ry,rx,rz)=>ent(boxGeo(w,h,d),x,y,z,c,rx,ry,rz);
-  const C=(rad,h,x,y,z,c,seg,rx,ry,rz)=>ent(new T.CylinderGeometry(rad,rad,h,seg||roundSegs(rad)),x,y,z,c,rx,ry,rz);
   const tubeE=(a,b,rad,c)=>{ const d=new T.Vector3().subVectors(b,a), L=d.length();
     ME.push({geo:new T.CylinderGeometry(rad,rad,L,10), matrix:new T.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5),
       new T.Quaternion().setFromUnitVectors(V3(0,1,0), d.normalize()), V3(1,1,1)), color:new T.Color(c)}); };
@@ -162,13 +161,13 @@ const LAKE_HOUSES={routes:{}, stairs:[], fridges:[], clocks:[], radios:[], cats:
   // a slab from the plane at c, t thick toward dir, over each piece; uvs anchored to the world, so siding and
   // brick run on from one piece to the next
   function vslab(bk, ax, c, pcs, t, dir, col, uvs){
-    const G={P:[],N:[],U:[]}, Nn=NRM(ax), s=uvs||0.5, key=(a,b)=>a[0].toFixed(4)+","+a[1].toFixed(4)+">"+b[0].toFixed(4)+","+b[1].toFixed(4);
-    const edges=new Set(); for(const pc of pcs) for(let i=0;i<pc.length;i++) edges.add(key(pc[i], pc[(i+1)%pc.length]));
+    const G={P:[],N:[],U:[]}, Nn=NRM(ax), s=uvs||0.5, ky=(a,b)=>a[0].toFixed(4)+","+a[1].toFixed(4)+">"+b[0].toFixed(4)+","+b[1].toFixed(4);
+    const edges=new Set(); for(const pc of pcs) for(let i=0;i<pc.length;i++) edges.add(ky(pc[i], pc[(i+1)%pc.length]));
     for(const pc of pcs){ const front=pc.map(q=>P3(ax, c, q[0], q[1])), back=pc.map(q=>P3(ax, c+dir*t, q[0], q[1]));
       addFace(G, front, Nn.clone().multiplyScalar(-dir), q=>[(ax==="x" ? q.x : q.z)*s*-dir, q.y*s]);
       addFace(G, back, Nn.clone().multiplyScalar(dir), q=>[(ax==="x" ? q.x : q.z)*s*dir, q.y*s]);
       const cx=pc.reduce((a,q)=>a+q[0],0)/pc.length, cy=pc.reduce((a,q)=>a+q[1],0)/pc.length;
-      for(let i=0;i<pc.length;i++){ const a=pc[i], b=pc[(i+1)%pc.length], es=b[0]-a[0], ey=b[1]-a[1], L=Math.hypot(es,ey); if(L<1e-5 || edges.has(key(b, a))) continue;
+      for(let i=0;i<pc.length;i++){ const a=pc[i], b=pc[(i+1)%pc.length], es=b[0]-a[0], ey=b[1]-a[1], L=Math.hypot(es,ey); if(L<1e-5 || edges.has(ky(b, a))) continue;
         let ns=ey/L, ny=-es/L; if((a[0]-cx)*ns+(a[1]-cy)*ny<0){ ns=-ns; ny=-ny; }
         const n=ax==="x" ? V3(ns, ny, 0) : V3(0, ny, ns);
         const dq=q=>ax==="x" ? q.z : q.x, sq=q=>ax==="x" ? q.x : q.z;
@@ -462,7 +461,7 @@ const LAKE_HOUSES={routes:{}, stairs:[], fridges:[], clocks:[], radios:[], cats:
     tubeE(V3(RX, railY(st.d0-0.06), pl.Zd(st.d0-0.06)), V3(RX, railY(dTop), pl.Zd(dTop+0.02)), 0.028, "#7a5230");
     for(let k=1;k<st.n;k++){ const dc=st.d0+(k-0.5)*st.run; tubeE(V3(RX, y0+k*R, pl.Zd(dc)), V3(RX, railY(dc)-0.01, pl.Zd(dc)), 0.014, "#f4f0e6"); }
     // the well: its edges boxed in between the ceiling below and the floor above, and railed round upstairs
-    const W=pl.rectW(st.p0, st.p1, st.dw0, dTop), sideZ=(z)=>[W.z0, W.z1].indexOf(z);
+    const W=pl.rectW(st.p0, st.p1, st.dw0, dTop);
     const eb=(x0,x1,z0,z1)=>bx("plaster", x1-x0, y1-0.004-(cl0-0.02), z1-z0, (x0+x1)/2, (y1-0.004+cl0-0.02)/2, (z0+z1)/2, 0.5, 0, PLASTER);
     const front=pl.Zd(st.dw0), fz0=h.f>0 ? front : front-0.06, wx0=W.x0, wx1=W.x1;
     eb(wx0-0.06, wx1+0.06, fz0, fz0+0.06);                                 // (across its front end)
@@ -587,9 +586,6 @@ const LAKE_HOUSES={routes:{}, stairs:[], fridges:[], clocks:[], radios:[], cats:
   const piano=(o, col)=>{ o.w(1.48, 1.18, 0.58, 0, 0.59, 0, col, 0.02); o.w(1.40, 0.05, 0.32, 0, 0.74, 0.40, col, 0.01);
     o.b(1.22, 0.025, 0.16, 0, 0.775, 0.42, "#f4f2ea"); for(let k=0;k<25;k++) o.b(0.012, 0.012, 0.09, -0.57+k*0.0475, 0.792, 0.385, "#141414");
     o.b(0.06, 0.70, 0.40, -0.70, 0.354, 0.40, col); o.b(0.06, 0.70, 0.40, 0.70, 0.354, 0.40, col); o.col(1.5, 0.95, 0, 0.2, 1.2); };
-  const coveredCar=(o)=>{ o.f(1.86, 0.80, 4.40, 0, 0.62, 0, "#7a7e78", 0.36); o.f(1.50, 0.50, 2.20, 0, 1.18, -0.25, "#7a7e78", 0.24);
-    for(const sx of [-1,1]) for(const sz of [-1.35, 1.35]) o.g(new T.CylinderGeometry(0.31, 0.31, 0.22, 16), sx*0.80, 0.31, sz, "#1a1a1a", 0, Math.PI/2);
-    o.col(1.9, 4.4, 0, 0, 1.4); };
   const PALS=[{sofa:"#6a7a5a", q:"#7a2a2a", wood:"#8a6a44", liv:"#e8dcc4", kit:"#f2ecd0", bed:"#dfe6d8", bed2:"#e6dcea", carpet:"#b8ad98"},
               {sofa:"#7a4a3a", q:"#2a4a7a", wood:"#6a4a2e", liv:"#e4e0d2", kit:"#eef0dc", bed:"#d8e2ec", bed2:"#f0e0d0", carpet:"#a8a8a0"},
               {sofa:"#3a4a6a", q:"#c8a86a", wood:"#a8845a", liv:"#ece2cc", kit:"#f4ead4", bed:"#e8dcc8", bed2:"#dce8dc", carpet:"#c0b49c"},
@@ -602,12 +598,12 @@ const LAKE_HOUSES={routes:{}, stairs:[], fridges:[], clocks:[], radios:[], cats:
 
   /* ---- THE CAPE COD ---- */
   function cape(h){
-    const pl=plan(h, 1), FF=h.FF, CL1=FF+2.38, FF2=FF+2.52, rT=0.14*Math.sqrt(1+h.pitch*h.pitch)+0.02, P=palOf(h);
+    const pl=plan(h, 1), FF=h.FF, CL1Y=FF+2.38, FF2=FF+2.52, rT=0.14*Math.sqrt(1+h.pitch*h.pitch)+0.02, P=palOf(h);
     h.FF2=FF2; h.slope=d=>h.EAV+h.pitch*Math.min(d, h.D-d)-rT; h.slopeAt=y=>(y-h.EAV+rT)/h.pitch; h.span=h.D;
     h.dK=h.slopeAt(FF2+1.14); h.kA=h.dK; h.kB=h.D-h.dK;
     shell(h);
     const st={p0:0.0, p1:0.902, d0:1.9, n:14, run:0.25, dw0:2.3}, well=pl.rectW(st.p0, st.p1, st.dw0, st.d0+(st.n-1)*st.run);
-    storey(h, pl, {y:FF, cl:CL1, rooms:[
+    storey(h, pl, {y:FF, cl:CL1Y, rooms:[
         {n:"THE LIVING ROOM", p:[-5.2,-1.0], d:[0.2,8.2], fl:"wood", wall:P.liv},
         {n:"THE KITCHEN", p:[1.0,5.2], d:[0.2,8.2], fl:"lino", wall:P.kit},
         {n:"THE FRONT HALL", p:[-1.0,1.0], d:[0.2,6.4], fl:"wood", wall:HALL, hole:well},
@@ -615,7 +611,7 @@ const LAKE_HOUSES={routes:{}, stairs:[], fridges:[], clocks:[], radios:[], cats:
       parts:[{ax:"p", at:-1.0, from:0.2, to:8.2, doors:[{c:1.1, w:1.2}]},
              {ax:"p", at:1.0, from:0.2, to:8.2, doors:[{c:1.1, w:1.2},{c:5.7, w:1.0}]},
              {ax:"d", at:6.4, from:-1.0, to:1.0, doors:[{c:-0.4, leaf:true, into:1, ajar:0.35, label:"THE BATHROOM"}]}]});
-    stair(h, pl, st, FF, FF2, CL1, false);
+    stair(h, pl, st, FF, FF2, CL1Y, false);
     attic(h, pl, {y:FF2, cl:FF2+2.40, rooms:[
         {n:"THE WEST BEDROOM", p:[-5.2,-1.0], fl:"carpet", carpet:P.carpet, wall:P.bed},
         {n:"THE UPSTAIRS HALL", p:[-1.0,1.0], fl:"wood", wall:HALL, well:well},
@@ -679,7 +675,7 @@ const LAKE_HOUSES={routes:{}, stairs:[], fridges:[], clocks:[], radios:[], cats:
              {ax:"p", at:-3.6, from:5.6, to:8.8},
              {ax:"p", at:-1.2, from:4.4, to:8.8, doors:[{c:5.0, w:0.95}]},
              {ax:"p", at:2.2, from:0.2, to:8.8, doors:[{c:6.6, leaf:true, into:-1, ajar:0, label:"THE GARAGE"}]}]});
-    const A=(p,d,dp,dd,y)=>pl.at(p, d, dp, dd, y===undefined ? FF : y), m=h.f*pl.sx;
+    const A=(p,d,dp,dd,y)=>pl.at(p, d, dp, dd, y===undefined ? FF : y);
     // the living room: the set on the bedroom wall, the sofa facing it, the armchair at the back
     tvStand(A(-5.4+0.098+0.24, 2.3, 1, 0), P.wood); sofa(A(-2.75, 2.3, -1, 0), 2.0, P.sofa); coffee(A(-3.9, 2.3, -1, 0), 1.0, 0.5, 0.44, P.wood);
     rug(A(-3.9, 2.3, 1, 0), 2.2, 1.8, "#6a5a4a", "#3a2a1e"); endTable(A(-2.9, 3.75, -1, 0), P.wood, "#f4e6c8"); chair(A(-4.1, 3.85, 0, -1), P.sofa);
@@ -736,12 +732,12 @@ const LAKE_HOUSES={routes:{}, stairs:[], fridges:[], clocks:[], radios:[], cats:
 
   /* ---- THE BUNGALOW ---- */
   function bungalow(h){
-    const pl=plan(h, 1), FF=h.FF, CL1=FF+2.40, FF2=FF+2.55, rT=0.14*Math.sqrt(1+h.pitch*h.pitch)+0.02, P=palOf(h), hw=h.W/2;
+    const pl=plan(h, 1), FF=h.FF, CL1Y=FF+2.40, FF2=FF+2.55, rT=0.14*Math.sqrt(1+h.pitch*h.pitch)+0.02, P=palOf(h), hw=h.W/2;
     h.FF2=FF2; h.slope=p=>h.EAV+h.pitch*(hw-Math.abs(p))-rT; h.slopeAt=y=>-(hw-(y-h.EAV+rT)/h.pitch); h.span=0;
     const uK=-h.slopeAt(FF2+1.15); h.kA=-uK; h.kB=uK;
     shell(h);
     const st={p0:0.0, p1:0.902, d0:5.0, n:14, run:0.25, dw0:5.5}, well=pl.rectW(st.p0, st.p1, st.dw0, st.d0+(st.n-1)*st.run);
-    storey(h, pl, {y:FF, cl:CL1, rooms:[
+    storey(h, pl, {y:FF, cl:CL1Y, rooms:[
         {n:"THE LIVING ROOM", p:[-4.3,4.3], d:[0.2,4.4], fl:"wood", wall:P.liv, lamp:0.75},
         {n:"THE HALL", p:[-1.0,1.0], d:[4.4,9.0], fl:"wood", wall:HALL, hole:well, lamp:0.5},
         {n:"THE BATHROOM", p:[-1.0,1.0], d:[9.0,10.8], fl:"tile", wall:"#d4e4e0", lamp:0.5},
@@ -755,7 +751,7 @@ const LAKE_HOUSES={routes:{}, stairs:[], fridges:[], clocks:[], radios:[], cats:
              {ax:"d", at:7.4, from:-4.3, to:-1.0},
              {ax:"d", at:7.0, from:1.0, to:4.3, doors:[{c:2.65, w:1.6}]},
              {ax:"d", at:9.0, from:-1.0, to:1.0, doors:[{c:-0.4, leaf:true, into:1, ajar:0.4, label:"THE BATHROOM"}]}]});
-    stair(h, pl, st, FF, FF2, CL1, true);
+    stair(h, pl, st, FF, FF2, CL1Y, true);
     attic(h, pl, {y:FF2, cl:FF2+2.40, rooms:[
         {n:"THE ATTIC BEDROOM", d:[0.2,5.2], fl:"carpet", carpet:P.carpet, wall:P.bed2},
         {n:"THE ATTIC", d:[5.2,10.8], fl:"wood", wall:"#ece8dc", well:well}],
@@ -798,10 +794,10 @@ const LAKE_HOUSES={routes:{}, stairs:[], fridges:[], clocks:[], radios:[], cats:
 
   /* ---- THE TWO-STOREY ---- */
   function twoStorey(h){
-    const pl=plan(h, h.cSide), FF=h.FF, CL1=FF+2.45, FF2=FF+2.62, CL2=h.EAV-0.12, P=palOf(h);
+    const pl=plan(h, h.cSide), FF=h.FF, CL1Y=FF+2.45, FF2=FF+2.62, CL2=h.EAV-0.12, P=palOf(h);
     h.FF2=FF2; shell(h);
     const st={p0:0.0, p1:0.902, d0:1.6, n:15, run:0.25, dw0:2.2}, well=pl.rectW(st.p0, st.p1, st.dw0, st.d0+(st.n-1)*st.run);
-    storey(h, pl, {y:FF, cl:CL1, rooms:[
+    storey(h, pl, {y:FF, cl:CL1Y, rooms:[
         {n:"THE LIVING ROOM", p:[-4.5,-1.0], d:[0.2,8.0], fl:"wood", wall:P.liv, lamp:0.75},
         {n:"THE DINING ROOM", p:[1.0,4.5], d:[0.2,3.3], fl:"oak", wall:P.liv},
         {n:"THE KITCHEN", p:[1.0,4.5], d:[3.3,8.0], fl:"lino", wall:P.kit},
@@ -818,7 +814,7 @@ const LAKE_HOUSES={routes:{}, stairs:[], fridges:[], clocks:[], radios:[], cats:
       parts:[{ax:"p", at:-1.0, from:0.2, to:8.0, doors:[{c:3.0, leaf:true, into:-1, ajar:0.5, label:"THE FRONT BEDROOM"},{c:5.8, leaf:true, into:-1, ajar:0.5, label:"THE BACK BEDROOM"}]},
              {ax:"p", at:1.0, from:0.2, to:8.0, doors:[{c:1.3, leaf:true, into:1, ajar:0.5, label:"THE KIDS' ROOM"},{c:6.0, leaf:true, into:1, ajar:0.4, label:"THE BATHROOM"}]},
              {ax:"d", at:4.1, from:-4.5, to:-1.0}, {ax:"d", at:4.1, from:1.0, to:4.5}]});
-    stair(h, pl, st, FF, FF2, CL1, false);
+    stair(h, pl, st, FF, FF2, CL1Y, false);
     const A=(p,d,dp,dd,y)=>pl.at(p, d, dp, dd, y===undefined ? FF : y);
     // the living room: the sofa between the side windows, the set on the hall wall, a piano at the front
     sofa(A(-4.5+0.03+0.43, 4.1, 1, 0), 2.0, P.sofa); tvStand(A(-1.0-0.098-0.24, 4.1, -1, 0), P.wood); coffee(A(-2.6, 4.1, 1, 0), 1.0, 0.5, 0.44, P.wood);

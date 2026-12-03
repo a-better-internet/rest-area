@@ -124,8 +124,8 @@ const PLANT_RT={arm:null, foamTex:null, creekTex:null, trickleTex:null, beacon:n
   const posts=new Set();                              // a corner post two rails share is put up once
   const rail=(x0,z0,x1,z1,y,noCol)=>{
     const L=Math.hypot(x1-x0,z1-z0), n=Math.max(1,Math.ceil(L/1.5));
-    for(let k=0;k<=n;k++){ const px=x0+(x1-x0)*k/n, pz=z0+(z1-z0)*k/n, key=px.toFixed(2)+","+pz.toFixed(2)+","+y.toFixed(2);
-      if(posts.has(key)) continue; posts.add(key); tube("paintm", V3(px,y,pz), V3(px,y+1.07,pz), 0.022, 6, RAIL); }
+    for(let k=0;k<=n;k++){ const px=x0+(x1-x0)*k/n, pz=z0+(z1-z0)*k/n, ky=px.toFixed(2)+","+pz.toFixed(2)+","+y.toFixed(2);
+      if(posts.has(ky)) continue; posts.add(ky); tube("paintm", V3(px,y,pz), V3(px,y+1.07,pz), 0.022, 6, RAIL); }
     tube("paintm", V3(x0,y+1.07,z0), V3(x1,y+1.07,z1), 0.024, 6, RAIL);
     tube("paintm", V3(x0,y+0.55,z0), V3(x1,y+0.55,z1), 0.018, 6, RAIL);
     if(!noCol) addCol(Math.min(x0,x1)-0.05, Math.max(x0,x1)+0.05, Math.min(z0,z1)-0.05, Math.max(z0,z1)+0.05, y-0.1, y+1.1);
@@ -222,11 +222,11 @@ const PLANT_RT={arm:null, foamTex:null, creekTex:null, trickleTex:null, beacon:n
     addCol(CL.x-0.45, CL.x+0.45, CL.z+0.6, CL.z+CL.r, Y-0.5, TOP-0.1);   // (under the bridge: the water, not a way through)
     // the arm: a truss out to the wall, a skimmer blade on the water, turning (updatePlant)
     const arm=new T.Group(), am=new T.MeshStandardMaterial({color:0x6d7376, roughness:0.55, metalness:0.4});
-    const bar=(w,h,d,x,y,z)=>{ const m=new T.Mesh(new T.BoxGeometry(w,h,d), am); m.position.set(x,y,z); arm.add(m); };
-    bar(0.08, 0.08, CL.r-0.9, 0, 0.08, (CL.r-0.9)/2+0.78);
-    bar(0.05, 0.05, CL.r-0.9, 0, -0.12, (CL.r-0.9)/2+0.78);
-    for(let z=0.9; z<CL.r-0.1; z+=0.6) bar(0.03, 0.22, 0.03, 0, -0.02, z);
-    bar(0.02, 0.18, CL.r-1.0, 0.10, -0.06, (CL.r-1.0)/2+0.85);
+    const addBar=(w,h,d,x,y,z)=>{ const m=new T.Mesh(new T.BoxGeometry(w,h,d), am); m.position.set(x,y,z); arm.add(m); };
+    addBar(0.08, 0.08, CL.r-0.9, 0, 0.08, (CL.r-0.9)/2+0.78);
+    addBar(0.05, 0.05, CL.r-0.9, 0, -0.12, (CL.r-0.9)/2+0.78);
+    for(let z=0.9; z<CL.r-0.1; z+=0.6) addBar(0.03, 0.22, 0.03, 0, -0.02, z);
+    addBar(0.02, 0.18, CL.r-1.0, 0.10, -0.06, (CL.r-1.0)/2+0.85);
     arm.position.set(CL.x, CL.wl+0.06, CL.z); scene.add(arm); PLANT_RT.arm=arm;
   }
 

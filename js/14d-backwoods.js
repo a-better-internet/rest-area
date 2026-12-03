@@ -119,17 +119,17 @@ const BACKWOODS={teens:[], flames:[], deep:[], left:new Set(), leftItems:[], pre
     const C=[]; for(const a of A) C.push(a,a,a);
     g.setAttribute("color", new T.Float32BufferAttribute(C,3));
     g.setIndex(IDX); g.computeVertexNormals();
-    const mat=new T.MeshStandardMaterial({map:tex, transparent:true, depthWrite:false, roughness:1, metalness:0,
+    const mtl=new T.MeshStandardMaterial({map:tex, transparent:true, depthWrite:false, roughness:1, metalness:0,
       polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-6});
     // the colour attribute carries the fade at the path's two ends: it scales
     // alpha only, never the dirt's colour
-    mat.onBeforeCompile=sh=>{
+    mtl.onBeforeCompile=sh=>{
       sh.vertexShader=sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 color;\nvarying float vFade;")
                                      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvFade=color.r;");
       sh.fragmentShader=sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vFade;")
                                          .replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.a*=vFade;");
     };
-    const m=new T.Mesh(g, mat); m.receiveShadow=true; m.renderOrder=1; m.name="trail";
+    const m=new T.Mesh(g, mtl); m.receiveShadow=true; m.renderOrder=1; m.name="trail";
     scene.add(m);
   })();
 
@@ -567,7 +567,7 @@ const BACKWOODS={teens:[], flames:[], deep:[], left:new Set(), leftItems:[], pre
      and lying there until the next night. And a note, held down with a
      stone on the chopping block, for whoever comes by. (Not baked: these
      come and go. Out of updateDeep's list: their own visibility rules.) */
-  { const L=BACKWOODS.leftItems, mat=c=>new T.MeshStandardMaterial({color:c, roughness:0.8});
+  { const L=BACKWOODS.leftItems, mtl=c=>new T.MeshStandardMaterial({color:c, roughness:0.8});
     const item=(deg, r, build, line, season)=>{
       const p=at(deg, r), y=gy(p.x,p.z), g=new T.Group(); g.position.set(p.x, y, p.z); g.rotation.y=faceF(p.x,p.z)+rng()*0.6-0.3;
       build(g); g.visible=false; scene.add(g);
@@ -580,21 +580,21 @@ const BACKWOODS={teens:[], flames:[], deep:[], left:new Set(), leftItems:[], pre
       const it={g:g, i:L.length, x:x, z:z}; addUse(x, z, lg.y-0.4, line[0], ()=>toast(line[1], "#cfe0d4"), 1.0, ()=>BACKWOODS.left.has(it.i));
       L.push(it); return it; };
     // a hoodie thrown over the west log
-    onLog(logW, 0.95, g=>{ const m=mat(["#7a2a3a","#3b3f45","#2b4a6a"][(rng()*3)|0]);
+    onLog(logW, 0.95, g=>{ const m=mtl(["#7a2a3a","#3b3f45","#2b4a6a"][(rng()*3)|0]);
       const b=new T.Mesh(new T.BoxGeometry(0.46,0.05,0.40), m); b.position.y=0.03; g.add(b);
       for(const sd of [-1,1]){ const sl=new T.Mesh(new T.CylinderGeometry(0.055,0.05,0.42,8), m); sl.position.set(sd*0.2,-0.12,0.16); sl.rotation.x=0.9; g.add(sl); }
       const hd=new T.Mesh(new T.SphereGeometry(0.13,10,6,0,Math.PI*2,0,Math.PI/2), m); hd.position.set(0,0.0,-0.24); hd.scale.y=0.4; g.add(hd); },
       ["PICK UP THE HOODIE","A HOODIE. IT SMELLS LIKE THE FIRE. 'EDINBORO XC' ON THE BACK"]);
     // a phone face up on the cooler lid, still getting messages
     { const g=new T.Group(), x=coolP.x, z=coolP.z; g.position.set(x, coolY+0.415, z); g.rotation.y=coolR+0.5;
-      g.add(new T.Mesh(new T.BoxGeometry(0.075,0.008,0.155), mat("#151515")));
+      g.add(new T.Mesh(new T.BoxGeometry(0.075,0.008,0.155), mtl("#151515")));
       const scr=new T.Mesh(new T.PlaneGeometry(0.068,0.146), new T.MeshBasicMaterial({color:0x101418, toneMapped:false}));
       scr.rotation.x=-Math.PI/2; scr.position.y=0.0045; g.add(scr); g.visible=false; scene.add(g);
       const it={g:g, i:L.length, x:x, z:z, scr:scr}; BACKWOODS.phone=it;
       addUse(x, z, coolY, "LOOK AT THE PHONE", ()=>toast(["14 MESSAGES. 'WHERE IS MY PHONE' · 'IS IT AT THE FIRE' · 'PLEASE BE AT THE FIRE'","LOCKED. THE WALLPAPER IS A DOG IN SUNGLASSES","3% BATTERY. 'MOM' IS CALLING"][(Math.random()*3)|0],"#cfe0d4"), 1.0, ()=>BACKWOODS.left.has(it.i));
       L.push(it); }
     // a guitar leaned on the chopping block
-    item(18, 4.4, g=>{ const w=mat("#b57a3a"), dk=mat("#3a2a1a");
+    item(18, 4.4, g=>{ const w=mtl("#b57a3a"), dk=mtl("#3a2a1a");
       const b1=new T.Mesh(new T.SphereGeometry(0.17,14,10), w); b1.scale.set(1,1,0.32); b1.position.set(0,0.22,0); g.add(b1);
       const b2=new T.Mesh(new T.SphereGeometry(0.13,14,10), w); b2.scale.set(1,1,0.32); b2.position.set(0,0.44,0); g.add(b2);
       const hole=new T.Mesh(new T.CircleGeometry(0.045,12), dk); hole.position.set(0,0.36,0.045); g.add(hole);
@@ -602,64 +602,64 @@ const BACKWOODS={teens:[], flames:[], deep:[], left:new Set(), leftItems:[], pre
       const hd=new T.Mesh(new T.BoxGeometry(0.07,0.13,0.03), dk); hd.position.set(0,1.06,0); g.add(hd);
       g.rotation.x=-0.28; }, ["LOOK AT THE GUITAR","AN OLD ACOUSTIC. THE LOW E IS MISSING. SOMEBODY CARVED 'J+T' IN THE BACK"]);
     // a skateboard upside down in the leaves
-    item(250, 3.4, g=>{ const d=new T.Mesh(new T.BoxGeometry(0.21,0.018,0.80), mat("#1d1d1f")); d.position.y=0.10; g.add(d);
-      for(const [x,z] of [[-0.07,0.26],[0.07,0.26],[-0.07,-0.26],[0.07,-0.26]]){ const w=new T.Mesh(new T.CylinderGeometry(0.027,0.027,0.035,10), mat("#e8e2c8"));
+    item(250, 3.4, g=>{ const d=new T.Mesh(new T.BoxGeometry(0.21,0.018,0.80), mtl("#1d1d1f")); d.position.y=0.10; g.add(d);
+      for(const [x,z] of [[-0.07,0.26],[0.07,0.26],[-0.07,-0.26],[0.07,-0.26]]){ const w=new T.Mesh(new T.CylinderGeometry(0.027,0.027,0.035,10), mtl("#e8e2c8"));
         w.rotation.z=Math.PI/2; w.position.set(x,0.135,z); g.add(w); }
-      const gfx=new T.Mesh(new T.PlaneGeometry(0.17,0.5), mat("#c8202a")); gfx.rotation.x=-Math.PI/2; gfx.position.y=0.11; g.add(gfx); },
+      const gfx=new T.Mesh(new T.PlaneGeometry(0.17,0.5), mtl("#c8202a")); gfx.rotation.x=-Math.PI/2; gfx.position.y=0.11; g.add(gfx); },
       ["LOOK AT THE SKATEBOARD","A SKATEBOARD. NOWHERE TO RIDE IT FOR MILES"]);
     // a sketchbook open on the north log
-    onLog(logNE, -0.95, g=>{ for(const sd of [-1,1]){ const pg=new T.Mesh(new T.BoxGeometry(0.15,0.008,0.21), mat("#f2efe6"));
+    onLog(logNE, -0.95, g=>{ for(const sd of [-1,1]){ const pg=new T.Mesh(new T.BoxGeometry(0.15,0.008,0.21), mtl("#f2efe6"));
         pg.position.set(sd*0.077,0.006,0); pg.rotation.z=sd*0.06; g.add(pg); }
-      const sk=new T.Mesh(new T.PlaneGeometry(0.11,0.15), mat("#6a6a6a")); sk.rotation.x=-Math.PI/2; sk.position.set(0.08,0.012,0); g.add(sk); },
+      const sk=new T.Mesh(new T.PlaneGeometry(0.11,0.15), mtl("#6a6a6a")); sk.rotation.x=-Math.PI/2; sk.position.set(0.08,0.012,0); g.add(sk); },
       ["LOOK AT THE SKETCHBOOK","A SKETCHBOOK. TRUCKS, MOSTLY. ONE OF THE REST STOP AT NIGHT, AND IT'S GOOD"]);
     // one shoe
-    item(150, 3.1, g=>{ const m=mat("#e8e6de"); const b=new T.Mesh(new T.BoxGeometry(0.10,0.07,0.27), m); b.position.y=0.035; g.add(b);
+    item(150, 3.1, g=>{ const m=mtl("#e8e6de"); const b=new T.Mesh(new T.BoxGeometry(0.10,0.07,0.27), m); b.position.y=0.035; g.add(b);
       const t=new T.Mesh(new T.BoxGeometry(0.10,0.05,0.12), m); t.position.set(0,0.08,-0.07); g.add(t); g.rotation.z=0.5; },
       ["LOOK AT THE SHOE","ONE SNEAKER. JUST THE ONE. HOW DO YOU GO HOME IN ONE SHOE"]);
     // a pizza box
-    item(70, 3.3, g=>{ const b=new T.Mesh(new T.BoxGeometry(0.42,0.05,0.42), mat("#c8b28a")); b.position.y=0.025; g.add(b);
-      const t=new T.Mesh(new T.PlaneGeometry(0.30,0.20), mat("#b3151b")); t.rotation.x=-Math.PI/2; t.position.y=0.052; g.add(t); },
+    item(70, 3.3, g=>{ const b=new T.Mesh(new T.BoxGeometry(0.42,0.05,0.42), mtl("#c8b28a")); b.position.y=0.025; g.add(b);
+      const t=new T.Mesh(new T.PlaneGeometry(0.30,0.20), mtl("#b3151b")); t.rotation.x=-Math.PI/2; t.position.y=0.052; g.add(t); },
       ["OPEN THE PIZZA BOX","ONE SLICE LEFT, AND IT'S THE ONE WITH THE OLIVES"]);
     // a frisbee
-    item(300, 4.1, g=>{ const f=new T.Mesh(new T.CylinderGeometry(0.13,0.12,0.025,18), mat("#f28a1a")); f.position.y=0.013; g.add(f); },
+    item(300, 4.1, g=>{ const f=new T.Mesh(new T.CylinderGeometry(0.13,0.12,0.025,18), mtl("#f28a1a")); f.position.y=0.013; g.add(f); },
       ["PICK UP THE FRISBEE","A FRISBEE WITH TEETH MARKS. SOMEBODY HAS A DOG"]);
     // a plaid blanket folded on the cooler's end
-    item(130, 2.9, g=>{ const b=new T.Mesh(new T.BoxGeometry(0.50,0.10,0.38), mat("#8a2a24")); b.position.y=0.05; g.add(b);
-      for(let k=0;k<3;k++){ const st=new T.Mesh(new T.BoxGeometry(0.505,0.104,0.03), mat("#2a2a2a")); st.position.set(0,0.05,-0.12+k*0.12); g.add(st); } },
+    item(130, 2.9, g=>{ const b=new T.Mesh(new T.BoxGeometry(0.50,0.10,0.38), mtl("#8a2a24")); b.position.y=0.05; g.add(b);
+      for(let k=0;k<3;k++){ const st=new T.Mesh(new T.BoxGeometry(0.505,0.104,0.03), mtl("#2a2a2a")); st.position.set(0,0.05,-0.12+k*0.12); g.add(st); } },
       ["LOOK AT THE BLANKET","A FLANNEL BLANKET, FOLDED. SOMEBODY'S MOM IS GOING TO ASK"]);
     // a lantern, left on
-    { const it=item(338, 3.2, g=>{ const b=new T.Mesh(new T.CylinderGeometry(0.07,0.08,0.05,12), mat("#2b4a2a")); b.position.y=0.025; g.add(b);
+    { const it=item(338, 3.2, g=>{ const b=new T.Mesh(new T.CylinderGeometry(0.07,0.08,0.05,12), mtl("#2b4a2a")); b.position.y=0.025; g.add(b);
         const gl=new T.Mesh(new T.CylinderGeometry(0.06,0.06,0.14,12), new T.MeshBasicMaterial({color:0xfff0c8, toneMapped:false})); gl.position.y=0.12; g.add(gl);
-        const tp=new T.Mesh(new T.CylinderGeometry(0.05,0.07,0.04,12), mat("#2b4a2a")); tp.position.y=0.21; g.add(tp);
+        const tp=new T.Mesh(new T.CylinderGeometry(0.05,0.07,0.04,12), mtl("#2b4a2a")); tp.position.y=0.21; g.add(tp);
         const h=new T.Sprite(new T.SpriteMaterial({map:GLOW_TEX, color:0xffe2a0, transparent:true, opacity:0.6, depthWrite:false, blending:T.AdditiveBlending, toneMapped:false}));
         h.scale.set(0.9,0.9,1); h.position.y=0.12; g.add(h); },
       ["LOOK AT THE LANTERN","A CAMP LANTERN, STILL ON. THE BATTERY'S NEARLY GONE"]); BACKWOODS.lantern=it; }
     // a ball
-    item(230, 4.6, g=>{ const b=new T.Mesh(new T.SphereGeometry(0.11,14,10), mat("#f2f0ea")); b.position.y=0.11; g.add(b);
-      for(let k=0;k<5;k++){ const pt=new T.Mesh(new T.CircleGeometry(0.035,5), mat("#1a1a1a")); const a=k*1.256;
+    item(230, 4.6, g=>{ const b=new T.Mesh(new T.SphereGeometry(0.11,14,10), mtl("#f2f0ea")); b.position.y=0.11; g.add(b);
+      for(let k=0;k<5;k++){ const pt=new T.Mesh(new T.CircleGeometry(0.035,5), mtl("#1a1a1a")); const a=k*1.256;
         pt.position.set(Math.cos(a)*0.104, 0.11+Math.sin(a)*0.05, Math.sin(a)*0.06); pt.lookAt(pt.position.clone().multiplyScalar(2).setY(pt.position.y*2-0.11)); g.add(pt); } },
       ["KICK THE BALL","YOU KICK IT INTO THE WOODS. THEY'LL FIND IT"]);
     // a thermos
-    item(95, 2.7, g=>{ const t=new T.Mesh(new T.CylinderGeometry(0.04,0.04,0.26,12), mat("#3a6a3a")); t.position.y=0.13; g.add(t);
-      const c=new T.Mesh(new T.CylinderGeometry(0.043,0.043,0.06,12), mat("#9a9a9a")); c.position.y=0.29; g.add(c); },
+    item(95, 2.7, g=>{ const t=new T.Mesh(new T.CylinderGeometry(0.04,0.04,0.26,12), mtl("#3a6a3a")); t.position.y=0.13; g.add(t);
+      const c=new T.Mesh(new T.CylinderGeometry(0.043,0.043,0.06,12), mtl("#9a9a9a")); c.position.y=0.29; g.add(c); },
       ["OPEN THE THERMOS","HOT CHOCOLATE, STONE COLD. A LITTLE SOMETHING ELSE IN IT TOO"]);
     // summer: a jar of fireflies with holes in the lid; October: a jack-o'-lantern
     { const it=item(205, 3.3, g=>{ const j=new T.Mesh(new T.CylinderGeometry(0.06,0.06,0.15,12), new T.MeshStandardMaterial({color:0xdfeee8, transparent:true, opacity:0.35, roughness:0.1}));
         j.position.y=0.075; g.add(j);
-        const lid=new T.Mesh(new T.CylinderGeometry(0.062,0.062,0.02,12), mat("#b8b8b8")); lid.position.y=0.16; g.add(lid);
+        const lid=new T.Mesh(new T.CylinderGeometry(0.062,0.062,0.02,12), mtl("#b8b8b8")); lid.position.y=0.16; g.add(lid);
         const h=new T.Sprite(new T.SpriteMaterial({map:GLOW_TEX, color:0xc8ff60, transparent:true, opacity:0, depthWrite:false, blending:T.AdditiveBlending, toneMapped:false}));
         h.scale.set(0.25,0.25,1); h.position.y=0.08; g.add(h); g.userData.glow=h; },
       ["LOOK AT THE JAR","A JAR OF FIREFLIES, HOLES PUNCHED IN THE LID. YOU LET THEM GO"], "summer"); BACKWOODS.jar=it; }
-    { const it=item(205, 3.3, g=>{ const p=new T.Mesh(new T.SphereGeometry(0.17,14,10), mat("#e0701a")); p.scale.y=0.82; p.position.y=0.14; g.add(p);
-        const st=new T.Mesh(new T.CylinderGeometry(0.018,0.022,0.06,6), mat("#4a5a2a")); st.position.y=0.29; g.add(st);
+    { const it=item(205, 3.3, g=>{ const p=new T.Mesh(new T.SphereGeometry(0.17,14,10), mtl("#e0701a")); p.scale.y=0.82; p.position.y=0.14; g.add(p);
+        const st=new T.Mesh(new T.CylinderGeometry(0.018,0.022,0.06,6), mtl("#4a5a2a")); st.position.y=0.29; g.add(st);
         const face=new T.Sprite(new T.SpriteMaterial({map:GLOW_TEX, color:0xffa030, transparent:true, opacity:0, depthWrite:false, blending:T.AdditiveBlending, toneMapped:false}));
         face.scale.set(0.5,0.5,1); face.position.y=0.15; g.add(face); g.userData.glow=face; },
       ["LOOK AT THE PUMPKIN","A JACK-O'-LANTERN WITH THE CANDLE STILL GOING. IT'S GOT TEETH"], "autumn"); BACKWOODS.pumpkin=it; }
     // and the note, under a stone on the chopping block
-    { const b=at(14, 4.9), by=gy(b.x,b.z)+0.455, c=cvs(256,192), x2=c.getContext("2d"), tex=setSRGB(new T.CanvasTexture(c));
+    { const b=at(14, 4.9), by=gy(b.x,b.z)+0.455, c=cvs(256,192), tex=setSRGB(new T.CanvasTexture(c));
       const g=new T.Group(); g.position.set(b.x-0.05, by, b.z+0.04); g.rotation.y=faceF(b.x,b.z)+Math.PI;
       const pg=new T.Mesh(new T.PlaneGeometry(0.20,0.15), new T.MeshStandardMaterial({map:tex, roughness:0.9})); pg.rotation.x=-Math.PI/2; pg.rotation.z=0.2; g.add(pg);
-      const st=new T.Mesh(new T.SphereGeometry(0.035,8,6), mat("#7a776e")); st.scale.y=0.55; st.position.set(0.06,0.012,-0.04); g.add(st);
+      const st=new T.Mesh(new T.SphereGeometry(0.035,8,6), mtl("#7a776e")); st.scale.y=0.55; st.position.set(0.06,0.012,-0.04); g.add(st);
       g.visible=false; scene.add(g);
       const it={g:g, i:L.length, x:b.x, z:b.z, c:c, tex:tex, note:true}; L.push(it); BACKWOODS.note=it;
       addUse(b.x, b.z+0.5, by-0.45, "READ THE NOTE", ()=>toast("A NOTE: '"+BACKWOODS.noteText+"'", "#f2efe6"), 1.1, ()=>BACKWOODS.left.has(it.i)); }

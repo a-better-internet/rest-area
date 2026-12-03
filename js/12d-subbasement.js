@@ -30,7 +30,7 @@
 const SUBBASE={drip:2.5, vols:[]};
 (function subbasement(){
   const K=ARCADE.corr; if(!K) return;
-  const FH=K.y, WT=0.25, XW=K.x1+K.wt, CEIL=K.ceil;                 // XW: the corridor wall's back face
+  const FH=K.y, WT=0.25, XW=K.x1+K.wt, CEILH=K.ceil;                 // XW: the corridor wall's back face
   const RS=0.19, NS=18, SB=FH-NS*RS, SH=2.4;                        // eighteen risers down; the hallways' height
   const DIM=0.22;                                                   // the sub-basement's share of underground's fill light
   const E=[];
@@ -59,7 +59,7 @@ const SUBBASE={drip:2.5, vols:[]};
     if(state) lamp({x:x, y:y0-0.45, z:z, color:col||0xffc888, intensity:state===3?0.8:0.62, dist:7.5, decay:1.8, flicker:state===2}); };
 
   /* ---- MECH 2 ------------------------------------------------------------- */
-  { const M={x0:XW, x1:78.25, z0:-193.75, z1:-188.25}, WC="#8a8c88", top=CEIL;
+  { const M={x0:XW, x1:78.25, z0:-193.75, z1:-188.25}, WC="#8a8c88", top=CEILH;
     // (the north and south walls start 5 mm into the corridor's, the east one between them)
     wallBox("block", XW-0.005, M.x1+WT, M.z0-WT, M.z0, FH-0.1, top+0.1, WC, 0.6, FH);
     wallBox("block", XW-0.005, M.x1+WT, M.z1, M.z1+WT, FH-0.1, top+0.1, WC, 0.6, FH);
@@ -114,16 +114,16 @@ const SUBBASE={drip:2.5, vols:[]};
   /* ---- the storeroom and the stair ---------------------------------------- */
   const V={x0:XW, x1:75.4, z0:-205.4, z1:-201.6}, S={x0:75.4, x1:80.2, z0:-204.4, z1:-202.8}, VC="#7a786e";
   { // the room's walls: north and south, and its east side either side of the stairwell's mouth
-    wallBox("block", XW-0.005, V.x1+WT, V.z0-WT, V.z0, FH-0.1, CEIL+0.1, VC, 0.6, FH);
-    wallBox("block", XW-0.005, V.x1+WT, V.z1, V.z1+WT, FH-0.1, CEIL+0.1, VC, 0.6, FH);
-    wallBox("block", V.x1, V.x1+WT, V.z0, S.z0, FH-0.1, CEIL+0.1, VC, 0.6, FH);
-    wallBox("block", V.x1, V.x1+WT, S.z1, V.z1, FH-0.1, CEIL+0.1, VC, 0.6, FH);
-    lineZ("block", XW, 1, V.z0, V.z1, FH, CEIL, [K.stair], "#8a877c", 0.6);
+    wallBox("block", XW-0.005, V.x1+WT, V.z0-WT, V.z0, FH-0.1, CEILH+0.1, VC, 0.6, FH);
+    wallBox("block", XW-0.005, V.x1+WT, V.z1, V.z1+WT, FH-0.1, CEILH+0.1, VC, 0.6, FH);
+    wallBox("block", V.x1, V.x1+WT, V.z0, S.z0, FH-0.1, CEILH+0.1, VC, 0.6, FH);
+    wallBox("block", V.x1, V.x1+WT, S.z1, V.z1, FH-0.1, CEILH+0.1, VC, 0.6, FH);
+    lineZ("block", XW, 1, V.z0, V.z1, FH, CEILH, [K.stair], "#8a877c", 0.6);
     floorAt("concrete", V.x0, V.x1, V.z0, V.z1, FH+0.004, "#6e6c66", 0.5); addFlat(V.x0, V.x1, V.z0, V.z1, FH);
-    ceilAt("plaster", V.x0, V.x1, V.z0, V.z1, CEIL, "#8a867c", 0.5);
+    ceilAt("plaster", V.x0, V.x1, V.z0, V.z1, CEILH, "#8a867c", 0.5);
     // the stairwell's walls, from the bottom of the stair up past the room's ceiling (abutting the stubs, not in them)
-    wallBox("block", V.x1+WT, S.x1, S.z0-WT, S.z0, SB-0.1, CEIL+0.1, VC, 0.6, SB);
-    wallBox("block", V.x1+WT, S.x1, S.z1, S.z1+WT, SB-0.1, CEIL+0.1, VC, 0.6, SB);
+    wallBox("block", V.x1+WT, S.x1, S.z0-WT, S.z0, SB-0.1, CEILH+0.1, VC, 0.6, SB);
+    wallBox("block", V.x1+WT, S.x1, S.z1, S.z1+WT, SB-0.1, CEILH+0.1, VC, 0.6, SB);
     // the treads: seventeen of them between the room and the floor below, each a block down to the bottom,
     // a yellow nosing a few millimetres proud on each; the ceiling over them a slab falling with them
     const RUN=(S.x1-S.x0)/(NS-1);
@@ -134,14 +134,14 @@ const SUBBASE={drip:2.5, vols:[]};
       addFlat(xa, xb, S.z0, S.z1, y); }
     bx("paint", 0.05, 0.004, S.z1-S.z0-0.03, S.x0-0.025, FH+0.006, (S.z0+S.z1)/2, 0, 0, "#c9a21c");
     bx("concrete", 0.31, 0.40, S.z1-S.z0-0.008, S.x0-0.145, FH-0.202, (S.z0+S.z1)/2, 0.5, 0, "#8a877e");      // the first riser, under the floor's edge
-    push("plaster", new FaceGeo().slab([V3(S.x0, CEIL+0.15, S.z0+0.002), V3(S.x1, SB+SH+0.15, S.z0+0.002), V3(S.x1, SB+SH+0.15, S.z1-0.002), V3(S.x0, CEIL+0.15, S.z1-0.002)], 0.15, 0.5).geo(), 0,0,0, 0, "#6a665c");
+    push("plaster", new FaceGeo().slab([V3(S.x0, CEILH+0.15, S.z0+0.002), V3(S.x1, SB+SH+0.15, S.z0+0.002), V3(S.x1, SB+SH+0.15, S.z1-0.002), V3(S.x0, CEILH+0.15, S.z1-0.002)], 0.15, 0.5).geo(), 0,0,0, 0, "#6a665c");
     // a pipe rail down the south wall on brackets
     { const a=V3(S.x0-0.2, FH+0.92, S.z1-0.07), b=V3(S.x1+0.3, SB+0.92, S.z1-0.07); tubeE(a, b, 0.021, "#2a2c2e");
       for(const t of [0.1, 0.5, 0.9]){ const p=a.clone().lerp(b,t); tubeE(p, V3(p.x, p.y-0.07, S.z1-0.005), 0.012, "#2a2c2e"); } }
     addVoid(K.x1, V.x1+0.05, V.z0, V.z1, FH-3, SUB_G-0.15, FH);
     addVoid(S.x0, S.x1+0.05, S.z0, S.z1, SB-3, SUB_G-0.15, SB);
-    const vb={x0:K.x1-0.05, x1:S.x1, z0:V.z0, z1:V.z1, y0:SB-0.5, y1:CEIL+0.05}; addBuried(vb.x0, vb.x1, vb.z0, vb.z1, vb.y0, vb.y1, 0.5);
-    addZone(V.x0, S.x1, V.z0, V.z1, SB-0.5, CEIL, "THE STAIR DOWN", true);
+    const vb={x0:K.x1-0.05, x1:S.x1, z0:V.z0, z1:V.z1, y0:SB-0.5, y1:CEILH+0.05}; addBuried(vb.x0, vb.x1, vb.z0, vb.z1, vb.y0, vb.y1, 0.5);
+    addZone(V.x0, S.x1, V.z0, V.z1, SB-0.5, CEILH, "THE STAIR DOWN", true);
     // the shelter's stores: a steel shelf of cracker tins, the water drums, a broom
     for(const y of [0.42, 1.02, 1.62]) B(1.60, 0.03, 0.42, 74.3, FH+y, V.z0+0.24, "#6e7275");
     for(const xx of [73.52, 75.08]) for(const zz of [V.z0+0.04, V.z0+0.44]) B(0.03, 1.66, 0.03, xx, FH+0.83, zz, "#4a4e50");
@@ -156,8 +156,8 @@ const SUBBASE={drip:2.5, vols:[]};
         say(c, "CIVIL DEFENSE", W/2, Hh*0.72, W*0.84, Hh*0.22, "#e8e4c8", "700", "Arial"); }, 74.4, FH+0.62, -202.236, Math.PI, false, 180);
     addCol(74.1, 75.25, -202.25, V.z1, FH-0.5, FH+0.9);
     tubeE(V3(73.32, FH+0.02, -202.3), V3(73.38, FH+1.4, -202.38), 0.014, "#8a6a44");
-    bulb(74.3, -203.5, CEIL, 1);
-    bulb((S.x0+S.x1)/2, (S.z0+S.z1)/2, (CEIL+SB+SH)/2+0.05, 1);
+    bulb(74.3, -203.5, CEILH, 1);
+    bulb((S.x0+S.x1)/2, (S.z0+S.z1)/2, (CEILH+SB+SH)/2+0.05, 1);
   }
 
   /* ---- the hallways ------------------------------------------------------------ */

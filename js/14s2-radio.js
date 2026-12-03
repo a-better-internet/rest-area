@@ -36,7 +36,7 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
   const B=(w,h,d,x,y,z,c,ry)=>ent(boxGeo(w,h,d),x,y,z,c,0,ry||0,0);
   const RB=(w,h,d,x,y,z,c,ry,rad)=>ent(rboxGeo(w,h,d,Math.min(rad||0.03,Math.min(w,h,d)*0.32),2),x,y,z,c,0,ry||0,0);
   const C=(r,h,x,y,z,c,seg,rx,ry,rz)=>ent(new T.CylinderGeometry(r,r,h,seg||12),x,y,z,c,rx,ry,rz);
-  const tube=(a,b,rad,c,seg,list)=>{ const d=new T.Vector3().subVectors(b,a), L=d.length(); if(L<1e-4) return;
+  const tubeSeg=(a,b,rad,c,seg,list)=>{ const d=new T.Vector3().subVectors(b,a), L=d.length(); if(L<1e-4) return;
     (list||ME).push({geo:new T.CylinderGeometry(rad,rad,L,seg||6,1,true), matrix:new T.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5),
       new T.Quaternion().setFromUnitVectors(V3(0,1,0), d.normalize()), V3(1,1,1)), color:new T.Color(c)}); };
   const say=(c, s, cx, cy, w, h, col, weight, family)=>{ c.fillStyle=col; fitText(c, s, w, h, cx, cy, weight||"700", family); };
@@ -47,10 +47,9 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
   const X0=2, XR=20, R=6, ZC=-1480, FZ=ZC+R, HT=5.0, WALL="#d2c3a2";               // (cream stucco gone a little golden: never plain white)
   // its plan (x across, -z up the shape), grown by o: a rectangle with a half round on its east end
   const plan=(o)=>{ const s=new T.Shape(); s.moveTo(X0-o, -(ZC+R+o)+ZC); s.lineTo(XR, -(ZC+R+o)+ZC); s.absarc(XR, 0, R+o, -Math.PI/2, Math.PI/2, false); s.lineTo(X0-o, R+o); s.closePath(); return s; };
-  const slab=(o, y0, y1, c)=>{ const gg=new T.ExtrudeGeometry(plan(o), {depth:y1-y0, bevelEnabled:false, curveSegments:28}); gg.rotateX(-Math.PI/2); ent(gg, 0, y0, ZC, c); };
   // the shell: walls a quarter metre thick round a hollow, the round end a ring; the base, the speed lines and the coping are rings too
   // (outside the wall's face and a little into it), so nothing of them is in the rooms
-  const TW=0.25, FL=Y+0.2, CEIL=Y+3.6;
+  const TW=0.25, FL=Y+0.2, CEILH=Y+3.6;
   const ring=(o, i, y0, y1, c)=>{ const sh=plan(o); sh.holes.push(new T.Path(plan(i).getPoints(28).reverse())); const gg=new T.ExtrudeGeometry(sh, {depth:y1-y0, bevelEnabled:false, curveSegments:28});
     gg.rotateX(-Math.PI/2); ent(gg, 0, y0, ZC, c); };
   ring(0.06, -0.1, Y-0.3, Y+0.5, "#1f3a3c");                           // (the polished base, dark green granite)
@@ -74,7 +73,7 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
   wallZ(X0, X0+TW, ZC-R+TW, FZ-TW, Y-0.3, Y+HT, [], WALL);                                          // the west end
   // the floor slab and the roof's deck, inside the walls; the deck's underside the ceiling; the membrane on top, inside the parapet
   { const inner=plan(-TW+0.005), ex=(y0, y1, c)=>{ const gg=new T.ExtrudeGeometry(inner, {depth:y1-y0, bevelEnabled:false, curveSegments:28}); gg.rotateX(-Math.PI/2); ent(gg, 0, y0, ZC, c); };
-    ex(Y-0.3, FL-0.004, "#8a8678"); ex(CEIL, Y+3.95, "#f2eee4"); ex(Y+3.95, Y+3.99, "#5a5a5e"); }
+    ex(Y-0.3, FL-0.004, "#8a8678"); ex(CEILH, Y+3.95, "#f2eee4"); ex(Y+3.95, Y+3.99, "#5a5a5e"); }
   addFlat(X0+TW, XR+R-TW, ZC-R+TW, FZ-TW, FL); addFlat(7.04, 8.96, FZ-TW-0.02, FZ+0.02, FL);
   // the glass block: a texture of blocks, lit from inside at night; the ribbon along the front and round the end, the panel west of the door
   const gbTex=(()=>{ const c=cvs(256, 128), x=c.getContext("2d"); x.fillStyle="#c8ccc4"; x.fillRect(0, 0, 256, 128);
@@ -93,7 +92,7 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
     for(let i=0;i<U.count;i++) U.setXY(i, U.getX(i)*arc*R/1.28, U.getY(i)*(WY1-WY0)/0.64);
     const m=new T.Mesh(gg, gbMat); m.position.set(XR, (WY0+WY1)/2, ZC); scene.add(m); }
   // the doors: a pair of steel and glass doors in a chrome frame, set in a little; the round-nosed canopy over them; the step
-  { const dx=8.0, dw=1.8, dh=2.4;
+  { const dx=8.0;
     // (a chrome frame round the opening; the door you go in by, glass in steel, and a fixed light of the same beside it)
     for(const xx of [7.0, 9.0]) B(0.08, 2.66, 0.3, xx, FL+1.31, FZ-0.125, "#b8bcc0"); B(2.08, 0.08, 0.3, dx, Y+2.66, FZ-0.125, "#b8bcc0");
     makeDoor(XF(7.06, FZ-0.125, 0), 0, FL+0.01, 0, "THE STATION'S DOOR", true, 0, "store", 0x8a8d90);
@@ -131,7 +130,7 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
       6.4, Y+2.25, FZ+0.125, 0, true, 260); }
   // on the roof: a vent, a little aerial for the remote pickups
   RB(1.2, 0.7, 0.9, 6, Y+3.99+0.35, ZC-2, "#b8bcc0", 0, 0.05); C(0.03, 4.2, 15, Y+3.99+2.1, ZC-3, "#8a8d90", 6);
-  for(let k=0;k<4;k++) tube(V3(15, Y+3.99+3.9, ZC-3), V3(15+Math.cos(k*1.57)*2.2, Y+HT+0.33, ZC-3+Math.sin(k*1.57)*2.2), 0.008, "#6a6d70");
+  for(let k=0;k<4;k++) tubeSeg(V3(15, Y+3.99+3.9, ZC-3), V3(15+Math.cos(k*1.57)*2.2, Y+HT+0.33, ZC-3+Math.sin(k*1.57)*2.2), 0.008, "#6a6d70");
   // the lot: gravel in front, wheel stops, the manager's car, a flagpole; the drive round the substation's east fence
   { const pl=(x0,x1,z0,z1,y,c)=>{ const gg=new T.PlaneGeometry(x1-x0, z1-z0), U=gg.attributes.uv;
       for(let k=0;k<U.count;k++) U.setXY(k, (x0+U.getX(k)*(x1-x0))*0.5, (z0+U.getY(k)*(z1-z0))*0.5);
@@ -153,7 +152,7 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
      PLAN (world): the lobby x 2.25..10, z -1480..-1474.25; the studio x 2.25..12, z -1485.75..-1480; the control room x 12..16,
      z -1485.75..-1480; the office x 10..16, z -1480..-1474.25; the transmitter room x 16 to the round end
      ====================================================================== */
-  { const PT=0.12, PH=CEIL, IN=FZ-TW, BK=ZC-R+TW, PC="#e8e2d2";
+  { const PT=0.12, PH=CEILH, IN=FZ-TW, BK=ZC-R+TW, PC="#e8e2d2";
     const pane=(x, y, z, w, h, ry)=>push("glass", planeGeo(w-0.04, h-0.04, 0), x, y, z, ry, "#ffffff");
     // the partitions (their pieces round their doors and windows), the doors hung in them, the glass in the windows
     wallX(-1480-PT/2, -1480+PT/2, X0+TW, 16-PT/2+0.004, FL-0.004, PH, [op(4.2, 5.1, FL-0.02, FL+2.06), op(5.8, 8.2, FL+0.95, FL+2.05), op(13.2, 14.1, FL-0.02, FL+2.06)], PC);
@@ -194,9 +193,9 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
       const arc=Math.PI*0.62, gg=new T.CylinderGeometry(R-TW-0.012, R-TW-0.012, WY1-WY0, 40, 1, true, 0, arc), U=gg.attributes.uv; for(let i=0;i<U.count;i++) U.setXY(i, U.getX(i)*arc*R/1.28, U.getY(i)*(WY1-WY0)/0.64);
       const bm=gbMat.clone(); bm.side=T.BackSide; RADIO_ST.glowIn=bm; const m=new T.Mesh(gg, bm); m.position.set(XR, (WY0+WY1)/2, ZC); scene.add(m); }
     const lamp=(x, y, z, k, vol, col)=>{ const o={x:x, y:y, z:z, color:col||0xffe2b8, intensity:k, dist:7, decay:1.5, indoor:true, vol:vol}; LAMPS.push(o); return o; };
-    const pend=(x, z, r)=>{ C(0.01, 0.5, x, CEIL-0.25, z, "#b8902a", 6); ent(new T.CylinderGeometry(r*0.5, r, 0.18, 20, 1, true), x, CEIL-0.58, z, "#f2ecd8");
-      push("rn_glow", new T.CircleGeometry(r*0.95, 20), x, CEIL-0.665, z, 0, "#ffffff", Math.PI/2, 0); C(r*0.52, 0.02, x, CEIL-0.49, z, "#b8902a", 20); };
-    const VB=(x0, x1, z0, z1)=>[x0, x1, z0, z1, FL-0.5, CEIL+0.2];
+    const pend=(x, z, r)=>{ C(0.01, 0.5, x, CEILH-0.25, z, "#b8902a", 6); ent(new T.CylinderGeometry(r*0.5, r, 0.18, 20, 1, true), x, CEILH-0.58, z, "#f2ecd8");
+      push("rn_glow", new T.CircleGeometry(r*0.95, 20), x, CEILH-0.665, z, 0, "#ffffff", Math.PI/2, 0); C(r*0.52, 0.02, x, CEILH-0.49, z, "#b8902a", 20); };
+    const VB=(x0, x1, z0, z1)=>[x0, x1, z0, z1, FL-0.5, CEILH+0.2];
 
     /* -- the lobby: a reception desk in the corner by the studio, a settee on the west wall, a console radio, the station's photographs,
        a clock, ON AIR over the studio's door, a palm, the call sign on the wall behind the desk -- */
@@ -242,10 +241,10 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
       sign(0.62, 0.18, (c, W, H)=>{ c.fillStyle="#3a0606"; c.fillRect(0, 0, W, H); c.shadowColor="#ff3a2a"; c.shadowBlur=10; say(c, "ON AIR", W/2, H/2, W*0.78, H*0.6, "#ff5a3a", "900", "'Arial Black', Arial"); c.shadowBlur=0; },
         4.65, FL+2.3, -1479.835, 0, true, 300);
       // a palm in a brass pot by the doors; an ashtray stand
-      { const px=6.4, pz=IN-0.4; CT_(0.2, 0.16, 0.42, px, FL+0.21, pz, "#b8902a"); for(let k=0;k<7;k++){ const a=k*0.9; tube(V3(px, FL+0.45, pz), V3(px+Math.cos(a)*0.55, FL+1.25+(k%3)*0.15, pz+Math.sin(a)*0.55), 0.03, "#3a6a2e", 4); S2(0.12, px+Math.cos(a)*0.55, FL+1.28+(k%3)*0.15, pz+Math.sin(a)*0.55, "#2e5a26"); }
+      { const px=6.4, pz=IN-0.4; CT_(0.2, 0.16, 0.42, px, FL+0.21, pz, "#b8902a"); for(let k=0;k<7;k++){ const a=k*0.9; tubeSeg(V3(px, FL+0.45, pz), V3(px+Math.cos(a)*0.55, FL+1.25+(k%3)*0.15, pz+Math.sin(a)*0.55), 0.03, "#3a6a2e", 4); S2(0.12, px+Math.cos(a)*0.55, FL+1.28+(k%3)*0.15, pz+Math.sin(a)*0.55, "#2e5a26"); }
         addCol(px-0.22, px+0.22, pz-0.22, pz+0.22, FL-0.5, FL+0.8); C(0.02, 0.62, 9.5, FL+0.31, IN-0.4, "#c8ccd0", 8); C(0.14, 0.04, 9.5, FL+0.64, IN-0.4, "#c8ccd0", 14); C(0.15, 0.02, 9.5, FL+0.01, IN-0.4, "#2a2a2c", 14); }
       pend(5.4, -1477.1, 0.32); pend(8.6, -1477.1, 0.32);
-      lamp(7.0, CEIL-0.8, -1477.1, 0.7, V); lamp(9.05, CEIL-0.8, -1478.8, 0.35, V, 0xffd8a8);
+      lamp(7.0, CEILH-0.8, -1477.1, 0.7, V); lamp(9.05, CEILH-0.8, -1478.8, 0.35, V, 0xffd8a8);
       RADIO_ST.radios.push({x:9.6, y:FL+2.2, z:-1479.8, station:3, house:"FRENCH CREEK BROADCASTING", zone:"FRENCH CREEK BROADCASTING · THE LOBBY", vol:0.45, reach:20});
       RB(0.3, 0.3, 0.14, 9.6, FL+2.95, -1479.86, "#5a3a22", 0, 0.03); B(0.24, 0.24, 0.01, 9.6, FL+2.95, -1479.785, "#c8b48a"); }
 
@@ -265,7 +264,7 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
         //  straight side and propped up on its stick)
         const pg=new T.ExtrudeGeometry(sh, {depth:0.3, bevelEnabled:true, bevelThickness:0.02, bevelSize:0.02, bevelSegments:2, curveSegments:12}); pg.rotateX(-Math.PI/2); ent(pg, px, FL+0.7, pz+0.85, "#141414");
         const lg=new T.ExtrudeGeometry(sh, {depth:0.025, bevelEnabled:false, curveSegments:12}); lg.rotateX(-Math.PI/2); lg.translate(0.75, 0, 0);
-        ent(lg, px-0.75, FL+1.045, pz+0.85, "#1a1a1a", 0, 0, 0.55); tube(V3(px+0.45, FL+1.03, pz-0.25), V3(px+0.45, FL+1.6, pz-0.25), 0.012, "#2a2a2a", 4);
+        ent(lg, px-0.75, FL+1.045, pz+0.85, "#1a1a1a", 0, 0, 0.55); tubeSeg(V3(px+0.45, FL+1.03, pz-0.25), V3(px+0.45, FL+1.6, pz-0.25), 0.012, "#2a2a2a", 4);
         B(1.42, 0.03, 0.16, px, FL+0.73, pz+0.93, "#f2eee2"); for(let k=0;k<36;k++) if([1,3,6,8,10].includes(k%12)) B(0.022, 0.02, 0.09, px-0.7+k*0.04, FL+0.75, pz+0.9, "#141414");
         for(const [lx, lz] of [[-0.62, 0.75],[0.62, 0.75],[0.0, -0.75]]) RB(0.1, 0.7, 0.1, px+lx, FL+0.35, pz+lz, "#141414", 0, 0.02);
         addCol(px-0.8, px+0.8, pz-0.97, pz+0.9, FL-0.5, FL+1.05);
@@ -274,7 +273,7 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
       // a ribbon microphone: the capsule in its rounded grille, the yoke, the stand (on a table or on the floor)
       const mic=(x, y, z, ry, floor)=>{ if(floor){ C(0.18, 0.03, x, y+0.015, z, "#2a2a2c", 16); C(0.012, 1.45, x, y+0.75, z, "#c8ccd0", 8); y+=1.5; } else { C(0.07, 0.03, x, y+0.015, z, "#2a2a2c", 14); C(0.01, 0.28, x, y+0.17, z, "#c8ccd0", 6); y+=0.32; }
         RB(0.1, 0.16, 0.06, x, y+0.08, z, "#9a9da0", ry, 0.03); for(let k=0;k<5;k++) B(0.102, 0.004, 0.062, x, y+0.02+k*0.03, z, "#5a5d60", ry);
-        tube(V3(x-0.065*Math.cos(ry), y+0.08, z+0.065*Math.sin(ry)), V3(x-0.065*Math.cos(ry), y, z+0.065*Math.sin(ry)), 0.006, "#5a5d60", 4); tube(V3(x+0.065*Math.cos(ry), y+0.08, z-0.065*Math.sin(ry)), V3(x+0.065*Math.cos(ry), y, z-0.065*Math.sin(ry)), 0.006, "#5a5d60", 4); };
+        tubeSeg(V3(x-0.065*Math.cos(ry), y+0.08, z+0.065*Math.sin(ry)), V3(x-0.065*Math.cos(ry), y, z+0.065*Math.sin(ry)), 0.006, "#5a5d60", 4); tubeSeg(V3(x+0.065*Math.cos(ry), y+0.08, z-0.065*Math.sin(ry)), V3(x+0.065*Math.cos(ry), y, z-0.065*Math.sin(ry)), 0.006, "#5a5d60", 4); };
       // the announcer's table: walnut, the two microphones facing each other across it, a script, a glass of water; two chairs
       { const tx=8.6, tz=-1483.0; RB(1.4, 0.05, 0.8, tx, FL+0.75, tz, "#5a3a22", 0, 0.015); for(const a of [-0.62, 0.62]) for(const b of [-0.32, 0.32]) RB(0.05, 0.72, 0.05, tx+a, FL+0.36, tz+b, "#4a3020", 0, 0.01);
         B(1.3, 0.02, 0.7, tx, FL+0.785, tz, "#3a5a3a"); addCol(tx-0.72, tx+0.72, tz-0.42, tz+0.42, FL-0.5, FL+0.78);
@@ -291,9 +290,9 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
         8.6, FL+2.7, BK+0.07, 0, false, 200);
       RB(0.6, 0.2, 0.1, 6.6, FL+2.9, BK+0.06, "#2a2a30", 0, 0.02); sign(0.52, 0.15, (c, W, H)=>{ c.fillStyle="#3a0606"; c.fillRect(0, 0, W, H); c.shadowColor="#ff3a2a"; c.shadowBlur=10; say(c, "ON AIR", W/2, H/2, W*0.78, H*0.6, "#ff5a3a", "900", "'Arial Black', Arial"); c.shadowBlur=0; },
         6.6, FL+2.9, BK+0.115, 0, true, 300);
-      RB(0.5, 0.6, 0.3, X0+TW+0.4, CEIL-0.5, BK+0.3, "#5a3a22", 0, 0.03); B(0.4, 0.46, 0.01, X0+TW+0.4, CEIL-0.5, BK+0.455, "#c8b48a");
+      RB(0.5, 0.6, 0.3, X0+TW+0.4, CEILH-0.5, BK+0.3, "#5a3a22", 0, 0.03); B(0.4, 0.46, 0.01, X0+TW+0.4, CEILH-0.5, BK+0.455, "#c8b48a");
       pend(4.6, -1483.2, 0.36); pend(8.6, -1483.2, 0.36);
-      lamp(4.6, CEIL-0.8, -1483.0, 0.6, V); lamp(8.6, CEIL-0.8, -1483.0, 0.6, V); }
+      lamp(4.6, CEILH-0.8, -1483.0, 0.6, V); lamp(8.6, CEILH-0.8, -1483.0, 0.6, V); }
 
     /* -- the control room: the board under the window to the studio (its knobs, its keys, its VU meters lit), the operator's chair,
        two transcription turntables in their cabinets on the back wall, the rack of amplifiers by the door to the transmitter -- */
@@ -312,13 +311,13 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
         C(0.025, 0.4, cx, FL+0.22, cz, "#c8ccd0", 8); C(0.24, 0.03, cx, FL+0.02, cz, "#c8ccd0", 14); addCol(cx-0.26, cx+0.26, cz-0.26, cz+0.26, FL-0.5, FL+0.5);
         RADIO_ST.dj={x:cx, z:cz, y:FL, yaw:ry}; }                                   // (the night man's, 14q: never empty)
       for(const tx of [13.35, 14.75]){ RB(1.0, 0.82, 0.86, tx, FL+0.41, BK+0.45, "#4a4a46", 0, 0.03); C(0.4, 0.03, tx, FL+0.835, BK+0.45, "#1a1a1a", 28); C(0.38, 0.006, tx, FL+0.855, BK+0.45, "#3a2a2a", 28);
-        C(0.05, 0.02, tx, FL+0.865, BK+0.45, "#c8b48a", 12); tube(V3(tx+0.4, FL+0.9, BK+0.2), V3(tx+0.1, FL+0.88, BK+0.5), 0.012, "#c8ccd0", 4);
+        C(0.05, 0.02, tx, FL+0.865, BK+0.45, "#c8b48a", 12); tubeSeg(V3(tx+0.4, FL+0.9, BK+0.2), V3(tx+0.1, FL+0.88, BK+0.5), 0.012, "#c8ccd0", 4);
         addCol(tx-0.5, tx+0.5, BK, BK+0.88, FL-0.5, FL+0.9); }
       { const rx=16-PT/2-0.32, rz=-1481.2; RB(0.6, 2.0, 0.55, rx, FL+1.0, rz, "#3a3d3a", 0, 0.02);
         for(let k=0;k<6;k++){ B(0.02, 0.26, 0.5, rx-0.31, FL+0.3+k*0.3, rz, "#5a5d5a"); push("rn_glow", planeGeo(0.06, 0.04, 0), rx-0.325, FL+0.35+k*0.3, rz-0.15, -Math.PI/2, "#ffffff");
           for(let j=0;j<3;j++) C(0.02, 0.03, rx-0.33, FL+0.3+k*0.3, rz+0.05+j*0.08, "#141414", 8, 0, 0, Math.PI/2); }
         addCol(rx-0.31, 16-PT/2, rz-0.3, rz+0.3, FL-0.5, FL+2.0); }
-      pend(14.1, -1482.9, 0.28); lamp(14.1, CEIL-0.8, -1482.9, 0.55, V); }
+      pend(14.1, -1482.9, 0.28); lamp(14.1, CEILH-0.8, -1482.9, 0.55, V); }
 
     /* -- the office: the manager's desk by the window with its typewriter and telephone, a filing cabinet, the record library on the
        studio wall (shelves of transcription discs and records in their sleeves), the program log on a clipboard -- */
@@ -344,7 +343,7 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
           say(c, "PROGRAM LOG", W/2, H*0.14, W*0.70, H*0.12, "#1a1a1a", "800", "'Courier New', monospace");
           c.fillStyle="#3a3a3a"; for(let k=0;k<10;k++){ c.fillRect(W*0.1, H*(0.26+k*0.065), W*0.14, 2); c.fillRect(W*0.3, H*(0.26+k*0.065), W*(0.3+((k*7)%5)*0.06), 2); } },
         16-PT/2-0.012, FL+1.7, -1475.9, -Math.PI/2, false, 300);
-      pend(13.0, -1477.1, 0.3); lamp(13.0, CEIL-0.8, -1477.1, 0.55, V); }
+      pend(13.0, -1477.1, 0.3); lamp(13.0, CEILH-0.8, -1477.1, 0.55, V); }
 
     /* -- the transmitter room, in the round end: the transmitter in three tall cabinets on the back wall (its meters, its tubes glowing
        through their windows), the phasing and the antenna tuning panel, the engineer's desk in the round with the log, the coax going
@@ -356,9 +355,9 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
         B(0.84, 0.03, 0.02, cx, FL+0.55, cz+0.405, "#c8ccd0"); for(let j=0;j<4;j++) C(0.025, 0.03, cx-0.3+j*0.2, FL+0.75, cz+0.42, "#141414", 10, Math.PI/2); }
       sign(2.7, 0.18, (c, W, H)=>{ c.fillStyle="#2a2d2a"; c.fillRect(0, 0, W, H); say(c, "1 KW · 1340 KC · FRENCH CREEK BROADCASTING", W/2, H/2, W*0.84, H*0.6, "#d8dce0", "700", "Arial"); }, 17.88, FL+1.88, BK+0.858, 0, false, 900);
       addCol(16.4, 19.4, BK, BK+0.86, FL-0.5, FL+1.95);
-      tube(V3(18.86, FL+1.95, BK+0.45), V3(18.86, CEIL-0.1, BK+0.45), 0.06, "#b87a3a", 8); tube(V3(18.86, CEIL-0.1, BK+0.45), V3(XR+R*0.9, CEIL-0.1, BK+2.0), 0.06, "#b87a3a", 8);
+      tubeSeg(V3(18.86, FL+1.95, BK+0.45), V3(18.86, CEILH-0.1, BK+0.45), 0.06, "#b87a3a", 8); tubeSeg(V3(18.86, CEILH-0.1, BK+0.45), V3(XR+R*0.9, CEILH-0.1, BK+2.0), 0.06, "#b87a3a", 8);
       // the tuning panel on the partition, a big knife switch on it
-      RB(0.04, 1.2, 0.9, 16+PT/2+0.02, FL+1.5, -1483.6, "#2a2d2a", 0, 0.01); B(0.06, 0.04, 0.5, 16+PT/2+0.06, FL+1.7, -1483.6, "#b87a3a"); tube(V3(16+PT/2+0.08, FL+1.7, -1483.4), V3(16+PT/2+0.3, FL+1.4, -1483.4), 0.012, "#c8ccd0", 4);
+      RB(0.04, 1.2, 0.9, 16+PT/2+0.02, FL+1.5, -1483.6, "#2a2d2a", 0, 0.01); B(0.06, 0.04, 0.5, 16+PT/2+0.06, FL+1.7, -1483.6, "#b87a3a"); tubeSeg(V3(16+PT/2+0.08, FL+1.7, -1483.4), V3(16+PT/2+0.3, FL+1.4, -1483.4), 0.012, "#c8ccd0", 4);
       // the engineer's desk in the round, the log open on it, a lamp, his chair
       { const dx=XR+2.3, dz=ZC-0.2; RB(0.7, 0.05, 1.5, dx, FL+0.76, dz, "#6a5a42", 0, 0.02); RB(0.6, 0.7, 0.4, dx, FL+0.37, dz-0.5, "#5a4a32", 0, 0.02); for(const b of [0.65]) RB(0.05, 0.72, 0.05, dx-0.3, FL+0.36, dz+b, "#5a4a32", 0, 0.01);
         addCol(dx-0.37, dx+0.37, dz-0.77, dz+0.77, FL-0.5, FL+0.8); B(0.5, 0.01, 0.36, dx, FL+0.79, dz+0.2, "#f2eee2"); CT_(0.06, 0.1, 0.14, dx+0.2, FL+0.98, dz-0.4, "#2f6a48");
@@ -368,7 +367,7 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
       // a fan on a stand, the fire extinguisher by the door
       C(0.012, 1.2, 17.0, FL+0.6, IN-0.6, "#2a2a2c", 6); C(0.18, 0.02, 17.0, FL+0.01, IN-0.6, "#2a2a2c", 14); C(0.22, 0.12, 17.0, FL+1.3, IN-0.6, "#5a6a62", 18, Math.PI/2); addCol(16.8, 17.2, IN-0.8, IN-0.4, FL-0.5, FL+1.4);
       C(0.08, 0.5, 16+PT/2+0.12, FL+0.6, -1476.5, "#c8281e", 12);
-      pend(18.0, -1481.2, 0.3); pend(XR+1.5, ZC, 0.3); lamp(18.0, CEIL-0.8, -1481.2, 0.55, V); lamp(XR+1.5, CEIL-0.8, ZC, 0.5, V); }
+      pend(18.0, -1481.2, 0.3); pend(XR+1.5, ZC, 0.3); lamp(18.0, CEILH-0.8, -1481.2, 0.55, V); lamp(XR+1.5, CEILH-0.8, ZC, 0.5, V); }
 
     // the rooms, each its own zone (indoor), after the lot's
     for(const [x0, x1, z0, z1, n] of [[X0, 10, -1480, FZ, "THE LOBBY"],[X0, 12, ZC-R, -1480, "STUDIO A"],[12, 16, ZC-R, -1480, "THE CONTROL ROOM"],[10, 16, -1480, FZ, "THE OFFICE"],[16, XR+R, ZC-R, FZ, "THE TRANSMITTER ROOM"]])
@@ -384,7 +383,7 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
       B(0.09, 0.09, 1.0, x, top, z, "#4a3a2a", Math.atan2(ox, oz)); pts.push([V3(x+ox*0.38, top+0.1, z+oz*0.38), V3(x-ox*0.38, top+0.1, z-oz*0.38)]);
       for(const sd of [-1,1]) C(0.035, 0.12, x+sd*ox*0.38, top+0.08, z+sd*oz*0.38, "#e8e4dc", 8); }
     for(let k=0;k<n;k++) for(const sd of [0,1]){ const p=pts[k][sd], q=pts[k+1][sd], m=p.clone().lerp(q, 0.5); m.y-=0.25;
-      tube(p, m, 0.008, "#3a3a3c", 4); tube(m, q, 0.008, "#3a3a3c", 4); } }
+      tubeSeg(p, m, 0.008, "#3a3a3c", 4); tubeSeg(m, q, 0.008, "#3a3a3c", 4); } }
 
   /* ---- at the tower's foot: the pier and its insulator, the tuning house, a fence round the square ---- */
   { const x=T0.x, z=T0.z;
@@ -418,21 +417,21 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
   const H=124, FW=1.8, RI=FW/Math.sqrt(3), x=T0.x, z=T0.z, y0=TY+2.7, PAN=1.5, BASE=3.0;
   const ORANGE="#d9501e", WHITE="#d8d0c0";
   const band=y=>Math.min(6, Math.floor(y/(H/7)))%2 ? WHITE : ORANGE;
-  const TL=[], GL=[], FL2=[], GB=RADIO.guys;                           // (the guys' bearings from north, clockwise: 04)
+  const TL=[], GL=[], GB=RADIO.guys;                           // (the guys' bearings from north, clockwise: 04)
   // leg k points out toward guy k
   const leg=(k, y)=>{ const a=GB[k], r=y<BASE ? RI*y/BASE : RI; return V3(x+Math.sin(a)*r, y0+y, z-Math.cos(a)*r); };
-  for(let k=0;k<3;k++) tube(V3(x, y0, z), leg(k, BASE), 0.08, band(1), 6, TL);
-  for(let k=0;k<3;k++) tube(leg(k, BASE*0.5), leg((k+1)%3, BASE*0.5), 0.03, band(1), 4, TL);
+  for(let k=0;k<3;k++) tubeSeg(V3(x, y0, z), leg(k, BASE), 0.08, band(1), 6, TL);
+  for(let k=0;k<3;k++) tubeSeg(leg(k, BASE*0.5), leg((k+1)%3, BASE*0.5), 0.03, band(1), 4, TL);
   const NP=Math.floor((H-BASE)/PAN);
   for(let i=0;i<NP;i++){ const ya=BASE+i*PAN, yb=ya+PAN, col=band((ya+yb)/2);
     for(let k=0;k<3;k++){ const k2=(k+1)%3;
-      tube(leg(k, ya), leg(k, yb), 0.07, col, 6, TL);                                   // (the leg)
-      tube(leg(k, yb), leg(k2, yb), 0.028, col, 4, TL);                                 // (the panel's horizontal)
-      i%2 ? tube(leg(k, ya), leg(k2, yb), 0.024, col, 4, TL) : tube(leg(k2, ya), leg(k, yb), 0.024, col, 4, TL); } }   // (the zig-zag)
+      tubeSeg(leg(k, ya), leg(k, yb), 0.07, col, 6, TL);                                   // (the leg)
+      tubeSeg(leg(k, yb), leg(k2, yb), 0.028, col, 4, TL);                                 // (the panel's horizontal)
+      i%2 ? tubeSeg(leg(k, ya), leg(k2, yb), 0.024, col, 4, TL) : tubeSeg(leg(k2, ya), leg(k, yb), 0.024, col, 4, TL); } }   // (the zig-zag)
   const yTop=BASE+NP*PAN;
-  tube(V3(x, y0+yTop, z), V3(x, y0+yTop+3.4, z), 0.03, "#2a2a2c", 6, TL);           // (the lightning rod, over the beacon)
-  for(let k=0;k<3;k++) tube(leg(k, yTop), V3(x, y0+yTop+0.6, z), 0.03, band(H-1), 4, TL);
-  { const c=leg(0, BASE), d=leg(0, yTop); c.x+=0.09; d.x+=0.09; tube(c, d, 0.022, "#8a8d90", 4, TL); }     // (the lights' conduit, up one leg)
+  tubeSeg(V3(x, y0+yTop, z), V3(x, y0+yTop+3.4, z), 0.03, "#2a2a2c", 6, TL);           // (the lightning rod, over the beacon)
+  for(let k=0;k<3;k++) tubeSeg(leg(k, yTop), V3(x, y0+yTop+0.6, z), 0.03, band(H-1), 4, TL);
+  { const c=leg(0, BASE), d=leg(0, yTop); c.x+=0.09; d.x+=0.09; tubeSeg(c, d, 0.022, "#8a8d90", 4, TL); }     // (the lights' conduit, up one leg)
   // the far sheets: one to a face and a band, a hair inside the lattice
   { const yb=[BASE]; for(let i=1;i<7;i++) yb.push(H*i/7); yb.push(yTop);
     const P=[], C2=[], I=[], cc=new T.Color();
@@ -454,7 +453,7 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
     ent(new T.CylinderGeometry(r*0.8, r*0.8, r*0.7, 10), p.x, p.y-r*(flash ? 1.75 : 1.3), p.z, "#2a2a2c"); };
   lampAt(V3(x, y0+yTop+1.15, z), 0.30, true);                                              // the top beacon, a 300 mm code beacon
   for(const sd of [0, Math.PI]){ const a=GB[0]+sd+Math.PI/6, p=V3(x+Math.sin(a)*(RI+0.55), y0+yTop*0.5, z-Math.cos(a)*(RI+0.55));
-    tube(V3(x+Math.sin(a)*RI*0.5, p.y-0.5, z-Math.cos(a)*RI*0.5), V3(p.x, p.y-0.5, p.z), 0.03, "#2a2a2c", 4, TL); lampAt(p, 0.27, true); }   // the pair half way up, on their arms
+    tubeSeg(V3(x+Math.sin(a)*RI*0.5, p.y-0.5, z-Math.cos(a)*RI*0.5), V3(p.x, p.y-0.5, p.z), 0.03, "#2a2a2c", 4, TL); lampAt(p, 0.27, true); }   // the pair half way up, on their arms
   for(const f of [0.25, 0.75]) for(let k=0;k<3;k++){ const p=leg(k, yTop*f), a=GB[k]; p.x+=Math.sin(a)*0.28; p.z-=Math.cos(a)*0.28; lampAt(p, 0.12, false); }   // the side lights
   const dots=(arr, size)=>{ const gg=new T.BufferGeometry(); gg.setAttribute("position", new T.Float32BufferAttribute(arr, 3));
     const pm=new T.PointsMaterial({color:0x000000, size:size, sizeAttenuation:false, toneMapped:false, depthWrite:false, transparent:true, opacity:0});
@@ -465,8 +464,8 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
   // strain insulators (a white egg every twenty-two metres or so, the first close in by the mast); the anchor a block of
   // concrete, the guys' turnbuckles on it
   for(let k=0;k<3;k++){ const a=GB[k], ax=x+Math.sin(a)*RADIO.gr, az=z-Math.cos(a)*RADIO.gr, ag=g(ax, az), A=V3(ax, ag+0.9, az);
-    for(const f of [0.27, 0.52, 0.76, 0.97]){ const from=leg(k, yTop*f), L=from.distanceTo(A), n=Math.max(2, Math.round(L/22)); tube(from, A, 0.016, "#3e3e40", 4, GL);
-      for(let j=0;j<n;j++){ const t=j===0 ? 2.5/L : j/n, p=from.clone().lerp(A, t), q=from.clone().lerp(A, t+0.42/L); tube(p, q, 0.075, "#e8e2d4", 8, GL); } }
+    for(const f of [0.27, 0.52, 0.76, 0.97]){ const from=leg(k, yTop*f), L=from.distanceTo(A), n=Math.max(2, Math.round(L/22)); tubeSeg(from, A, 0.016, "#3e3e40", 4, GL);
+      for(let j=0;j<n;j++){ const t=j===0 ? 2.5/L : j/n, p=from.clone().lerp(A, t), q=from.clone().lerp(A, t+0.42/L); tubeSeg(p, q, 0.075, "#e8e2d4", 8, GL); } }
     B(2.2, 1.4, 2.2, ax, ag+0.2, az, "#9a968c"); addCol(ax-1.1, ax+1.1, az-1.1, az+1.1, ag-1, ag+1.0);
     for(let j=0;j<4;j++){ const d=V3(x-ax, 0, z-az).normalize(); C(0.03, 0.5, ax+d.x*0.9+(j-1.5)*0.12*d.z, ag+1.0, az+d.z*0.9-(j-1.5)*0.12*d.x, "#6a6d70", 6); } }
   { const gm=new T.MeshStandardMaterial({vertexColors:true, roughness:0.6, metalness:0.2, transparent:true});
@@ -475,7 +474,7 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
     gm.customProgramCacheKey=()=>"tower-guys";
     const guys=new T.Mesh(mergeEntries(GL), gm); guys.name="radio-guys"; guys.userData.noCull=true; scene.add(guys); }
   // across the base insulator, the ball gap a lightning stroke jumps instead of going through the porcelain
-  for(const sd of [-1, 1]){ ent(new T.SphereGeometry(0.07, 12, 9), x+0.62, TY+2.0+sd*0.16, z+0.55, "#b8902a"); tube(V3(x+0.62, TY+2.0+sd*0.16, z+0.55), V3(x+0.30, TY+2.0+sd*0.62, z+0.27), 0.012, "#b8902a", 4, TL); }
+  for(const sd of [-1, 1]){ ent(new T.SphereGeometry(0.07, 12, 9), x+0.62, TY+2.0+sd*0.16, z+0.55, "#b8902a"); tubeSeg(V3(x+0.62, TY+2.0+sd*0.16, z+0.55), V3(x+0.30, TY+2.0+sd*0.62, z+0.27), 0.012, "#b8902a", 4, TL); }
   // at the foot, the lighting choke: a grey box the lamps' power crosses the insulator by, on a stand
   B(0.6, 0.8, 0.5, x+2.6, TY+1.0, z-1.5, "#8a8d90"); for(const sd of [-0.22, 0.22]) C(0.03, 0.6, x+2.6+sd, TY+0.3, z-1.5, "#5a5d60", 6);
   addCol(x+2.25, x+2.95, z-1.8, z-1.2, TY-1, TY+1.4);
@@ -497,8 +496,8 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
     "the radio station: the studio and the control room":[[7.55, -1472.6],[7.55, -1475.4],[4.65, -1477.6],[4.65, -1480.9],[6.0, -1481.2],[9.8, -1481.4],[6.0, -1481.2],[4.65, -1480.9],[4.65, -1477.6],
       [8.0, -1477.15],[11.2, -1477.15],[13.65, -1478.4],[13.65, -1481.1],[14.6, -1481.5]],
     "the radio station: up to the tower":[[24, -1467],[34, -1468],[60, -1482],[88, -1503],[100, -1509],[100, -1516],[96, -1518]]};
-  const mat=new T.MeshStandardMaterial({vertexColors:true, roughness:0.72, metalness:0.05});
-  detailMesh(ME, mat, "radio", true);
+  const mtl=new T.MeshStandardMaterial({vertexColors:true, roughness:0.72, metalness:0.05});
+  detailMesh(ME, mtl, "radio", true);
 })();
 /* the tower's beacons flash after dark and its side lights burn; the glass block glows warm from inside, the door's lamp comes on */
 function updateRadioStation(dt, dark){

@@ -143,7 +143,7 @@ const ARCADE={puck:null, t:0, games:[], room:null, cabs:[]};
   wallBox("block", CX0, CX1, A.z1, A.z1+WT, A.y+2.45, ATOP, WALLC, 0.6, A.y);
   // the way in: a pair of sliding glass doors that part as you come up to them, each running into a pocket
   // in the wall either side (the two leaves a few centimetres apart in depth, so they lap in the middle)
-  { const zc=A.z1+WT/2, H2=2.42, half=(CX1-CX0)/2+0.02, gl=[], panels=[];
+  { const zc=A.z1+WT/2, H2=2.42, half=(CX1-CX0)/2+0.02, panels=[];
     for(const [sd, dz] of [[-1, -0.03], [1, 0.03]]){
       const E2=[], G2=[], w=half, add=(w2,h,d,x,y,z,c)=>E2.push({geo:boxGeo(w2,h,d), matrix:new T.Matrix4().makeTranslation(x,y,z), color:new T.Color(c)});
       add(0.06, H2, 0.045, -w/2+0.03, H2/2, 0, "#1c1c20"); add(0.06, H2, 0.045, w/2-0.03, H2/2, 0, "#1c1c20");
@@ -252,7 +252,7 @@ const ARCADE={puck:null, t:0, games:[], room:null, cabs:[]};
     mx.shadowBlur=0; mx.letterSpacing="0px"; });
   const marTex=setSRGB(new T.CanvasTexture(marC));
   const marM=new T.MeshBasicMaterial({map:marTex, toneMapped:false});
-  const cellGeo=(w,h,i,rows,cols)=>{ const g=new T.PlaneGeometry(w,h), U=g.attributes.uv, cu=i%cols, cv=(i/cols)|0;
+  const cellG=(w,h,i,rows,cols)=>{ const g=new T.PlaneGeometry(w,h), U=g.attributes.uv, cu=i%cols, cv=(i/cols)|0;
     for(let k=0;k<U.count;k++) U.setXY(k, (cu+0.02+U.getX(k)*0.96)/cols, 1-(cv+1)/rows+(0.02+U.getY(k)*0.96)/rows); return g; };
   const marG=[];
   const cab=(i, x, z, ry, id)=>{
@@ -285,7 +285,7 @@ const ARCADE={puck:null, t:0, games:[], room:null, cabs:[]};
       ARCADE.cabs[id]={name:NAMES[i], c:c, x:c.getContext("2d"), tex:tex, mesh:m, stick:st, stand:{x:pf[0], z:pf[1]}, ry:ry,
                       screenY:A.y+1.30, screen:{x:ps[0], z:ps[1]}, floor:A.y};
       if(id===0) ARCADE.raiders=ARCADE.cabs[0]; }
-    marG.push({geo:cellGeo(0.56, 0.16, i, MR, MC), matrix:new T.Matrix4().compose(V3(pm[0], A.y+1.68, pm[1]), new T.Quaternion().setFromEuler(new T.Euler(0, ry, 0, "YXZ")), V3(1,1,1)), color:new T.Color(0xffffff)});
+    marG.push({geo:cellG(0.56, 0.16, i, MR, MC), matrix:new T.Matrix4().compose(V3(pm[0], A.y+1.68, pm[1]), new T.Quaternion().setFromEuler(new T.Euler(0, ry, 0, "YXZ")), V3(1,1,1)), color:new T.Color(0xffffff)});
     const a0=L(-0.34,-0.42), a1=L(0.34,0.62);
     addCol(Math.min(a0[0],a1[0]), Math.max(a0[0],a1[0]), Math.min(a0[1],a1[1]), Math.max(a0[1],a1[1]), A.y-0.5, A.y+1.86);
     const pu=L(0, 1.15);
@@ -368,7 +368,7 @@ const ARCADE={puck:null, t:0, games:[], room:null, cabs:[]};
   // a long ramp running back to a backboard, nets down both sides, the balls rolling back to you
   { const X=74.4, ZF=-216.75, LEN=2.70, ZB=ZF-LEN, HW=0.50;
     const yF=A.y+0.80, yB=A.y+1.04, rampY=(z)=>yF+(ZF-z)/LEN*(yB-yF);             // the ramp: down toward you
-    const RIM={x:X, y:A.y+2.08, z:ZB+0.45, r:0.16}, BOARD={z:ZB+0.20, x0:X-0.45, x1:X+0.45, y0:A.y+1.86, y1:A.y+2.52};
+    const RIM={x:X, y:A.y+2.08, z:ZB+0.45, r:0.16}, BOARD_R={z:ZB+0.20, x0:X-0.45, x1:X+0.45, y0:A.y+1.86, y1:A.y+2.52};
     // the cabinet under the ramp, its side skirts, the front with the tray
     for(const sd of [-1,1]){ const xs=X+sd*(HW+0.015), ang=Math.atan2(yB-yF, LEN);
       // a side skirt cut to the ramp: a wedge, the ramp's height at each end, three centimetres thick
@@ -408,19 +408,19 @@ const ARCADE={puck:null, t:0, games:[], room:null, cabs:[]};
       netPlane(HW*2+0.04, -(roofZ-(ZB+0.04)), X, frameY-0.01, (roofZ+ZB+0.04)/2, 0, -Math.PI/2);
       tubeE(V3(X-HW-0.035, frameY, roofZ), V3(X+HW+0.035, frameY, roofZ), 0.015, "#2a2a2e"); }
     // the backboard: white, an orange square, on the frame; the scoreboard over it
-    B(0.92, 0.68, 0.035, X, (BOARD.y0+BOARD.y1)/2, BOARD.z-0.018, "#f2f0e8");
+    B(0.92, 0.68, 0.035, X, (BOARD_R.y0+BOARD_R.y1)/2, BOARD_R.z-0.018, "#f2f0e8");
     // the square on it: its four bars meeting edge to edge, not lapping, each 6 mm proud of the board
-    for(const dy of [0.10,-0.10]) B(0.30, 0.02, 0.008, X, RIM.y+0.13+dy, BOARD.z+0.0055, "#e86a1a");
-    for(const sd of [-1,1]) B(0.02, 0.18, 0.008, X+sd*0.14, RIM.y+0.13, BOARD.z+0.0055, "#e86a1a");
-    B(0.92, 0.06, 0.20, X, BOARD.y1+0.03, BOARD.z-0.06, "#1a1a1c");
+    for(const dy of [0.10,-0.10]) B(0.30, 0.02, 0.008, X, RIM.y+0.13+dy, BOARD_R.z+0.0055, "#e86a1a");
+    for(const sd of [-1,1]) B(0.02, 0.18, 0.008, X+sd*0.14, RIM.y+0.13, BOARD_R.z+0.0055, "#e86a1a");
+    B(0.92, 0.06, 0.20, X, BOARD_R.y1+0.03, BOARD_R.z-0.06, "#1a1a1c");
     // the scoreboard sits on the board's top rail, under the frame
-    B(0.94, 0.20, 0.12, X, BOARD.y1+0.16, BOARD.z-0.08, "#141416");
+    B(0.94, 0.20, 0.12, X, BOARD_R.y1+0.16, BOARD_R.z-0.08, "#141416");
     const hoopsC=cvs(256,64), hoopsTex=setSRGB(new T.CanvasTexture(hoopsC));
     { const m=new T.Mesh(new T.PlaneGeometry(0.88, 0.18), new T.MeshBasicMaterial({map:hoopsTex, toneMapped:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4}));
-      m.position.set(X, BOARD.y1+0.16, BOARD.z-0.08+0.066); scene.add(m); }
+      m.position.set(X, BOARD_R.y1+0.16, BOARD_R.z-0.08+0.066); scene.add(m); }
     // the rim on its bracket, the net hanging off it
     ent(new T.TorusGeometry(RIM.r, 0.009, 8, 32), RIM.x, RIM.y, RIM.z, "#e8581a", Math.PI/2, 0, 0);
-    B(0.06, 0.02, RIM.z-RIM.r-BOARD.z+0.01, X, RIM.y-0.01, (RIM.z-RIM.r+BOARD.z)/2, "#e8581a");
+    B(0.06, 0.02, RIM.z-RIM.r-BOARD_R.z+0.01, X, RIM.y-0.01, (RIM.z-RIM.r+BOARD_R.z)/2, "#e8581a");
     // the net: a cord mesh round a tapering sleeve, narrower at its foot than a ball, so a ball going
     // through stretches it; 18e moves its rings (the bulge round the ball, the snap down, the sway after)
     const NET={rows:7, segs:18, len:0.30, r0:RIM.r-0.006, r1:0.082};
@@ -440,7 +440,7 @@ const ARCADE={puck:null, t:0, games:[], room:null, cabs:[]};
     const ballM=new T.MeshStandardMaterial({map:ballTex, roughness:0.65}), BR=0.089, balls=[];
     for(let k=0;k<4;k++){ const m=new T.Mesh(new T.SphereGeometry(BR, 20, 14), ballM); m.castShadow=true;
       m.position.set(X-0.30+k*0.20, yF+0.05+BR, ZF-0.14); scene.add(m); balls.push(m); }
-    ARCADE.hoops={x:X, zf:ZF, zb:ZB, hw:HW, len:LEN, yF:yF, yB:yB, rampY:rampY, rim:RIM, board:BOARD, top:frameY, roofZ:roofZ, netZ0:fz0, net:NET,
+    ARCADE.hoops={x:X, zf:ZF, zb:ZB, hw:HW, len:LEN, yF:yF, yB:yB, rampY:rampY, rim:RIM, board:BOARD_R, top:frameY, roofZ:roofZ, netZ0:fz0, net:NET,
                   balls:balls, br:BR, tray:{y:yF+0.05+BR, z:ZF-0.14}, score:{c:hoopsC, tex:hoopsTex}, floor:A.y};
     addCol(X-HW-0.05, X+HW+0.05, ZB, ZF+0.07, A.y-0.5, frameY+0.4);
     addUse(X, ZF+0.70, A.y, "PLAY HOOPS", ()=>{ if(typeof HOOPS!=="undefined") HOOPS.start(); }, 0.9).game=true; }

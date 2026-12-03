@@ -513,8 +513,8 @@ const ADA_SIGNS=[], ADA_TEX={};
     c.fillStyle="#222"; fitText(c,"Violators towed",W*0.7,H*0.05,W/2,H*0.89,"500"); });
   const van=signTex(240,90,(c,W,H)=>{ c.fillStyle="#1f4fa0"; c.fillRect(0,0,W,H); c.fillStyle="#f4f3ee";
     fitText(c,"VAN",W*0.6,H*0.38,W/2,H*0.30,"700"); fitText(c,"ACCESSIBLE",W*0.86,H*0.34,W/2,H*0.72,"700"); });
-  for(const key in C.ada){
-    const k=+key, kind=C.ada[k], za=zLine(k)+0.07, zb=zLine(k+1)-0.07, zc=(za+zb)/2;
+  for(const ky in C.ada){
+    const k=+ky, kind=C.ada[k], za=zLine(k)+0.07, zb=zLine(k+1)-0.07, zc=(za+zb)/2;
     if(kind==="aisle"){
       // diagonal hatching clipped to the aisle, and the words across it
       // (held 4 cm inside the stall lines and the end bar, so the 45-degree

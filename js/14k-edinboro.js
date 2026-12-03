@@ -33,7 +33,7 @@ const frZ=(c, t, a, b, y0, head, col)=>{ for(const z of [a-0.031, b+0.031]) bx("
 // a car parked, as drivable as the lot's (10's parkCar): E gets you in. y is the ground's height less PAVE_T
 const parked=(kind, paint, x, z, yaw, y)=>parkCar(x, z, yaw, kind, paint, y+PAVE_T);
 (function edinboroPlaces(){
-  const E=EDIN, Z=E.z, Y=E.y, HW=E.hw, r=_trng(6611);
+  const E=EDIN, Z=E.z, Y=E.y, r=_trng(6611);
   const ME=[];                                                     // the small stuff, vertex-coloured, one mesh
   const ent=(geo,x,y,z,c,rx,ry,rz)=>ME.push({geo:geo, matrix:new T.Matrix4().compose(V3(x,y,z),
     new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0,"YXZ")), V3(1,1,1)), color:new T.Color(c)});
@@ -63,7 +63,7 @@ const parked=(kind, paint, x, z, yaw, y)=>parkCar(x, z, yaw, kind, paint, y+PAVE
   for(let x=-8; x<=L.x1-2; x+=2.8) bx("paint", 0.11, 0.004, 5.2, x, LY+0.008, Z-58.0, 0, 0, "#eceae2");
 
   /* ---- the store ---- */
-  const S={x0:-40, x1:-12, z0:Z-64, z1:Z-50}, WT=0.25, FLS=Y+0.18, CEIL=FLS+3.0, TOPW=FLS+3.9;
+  const S={x0:-40, x1:-12, z0:Z-64, z1:Z-50}, WT=0.25, FLS=Y+0.18, CEILH=FLS+3.0, TOPW=FLS+3.9;
   const IX0=S.x0+WT, IX1=S.x1-WT, IZ0=S.z0+WT, IZ1=S.z1-WT;
   const D={a:-27.0, b:-25.0}, GL={sill:FLS+0.45, head:FLS+2.55};
   const front=[{a:IX0+0.45, b:D.a-0.12, sill:GL.sill, head:GL.head}, {a:D.a, b:D.b, sill:FLS-0.004, head:FLS+2.22}, {a:D.b+0.12, b:IX1-0.45, sill:GL.sill, head:GL.head}];
@@ -78,23 +78,23 @@ const parked=(kind, paint, x, z, yaw, y)=>parkCar(x, z, yaw, kind, paint, y+PAVE
   runX("brick", S.z0+WT/2, WT, S.x0, S.x1, Y-0.1, TOPW, [], "#9a5a44", 0.83);
   runZ("brick", S.x0+WT/2, WT, IZ0, IZ1, Y-0.1, TOPW, [], "#9a5a44", 0.83);
   runZ("brick", S.x1-WT/2, WT, IZ0, IZ1, Y-0.1, TOPW, [{a:REST.a, b:REST.b, sill:FLS-0.004, head:FLS+2.12}], "#9a5a44", 0.83);
-  lineX("block", IZ1, -1, IX0, IX1, FLS, CEIL, front, "#e8e4da", 0.6);
-  lineX("block", IZ0, 1, IX0, IX1, FLS, CEIL, [], "#e8e4da", 0.6);
-  lineZ("block", IX0, 1, IZ0, IZ1, FLS, CEIL, [], "#e8e4da", 0.6);
-  lineZ("block", IX1, -1, IZ0, IZ1, FLS, CEIL, [{a:REST.a, b:REST.b, sill:FLS, head:FLS+2.12}], "#e8e4da", 0.6);
+  lineX("block", IZ1, -1, IX0, IX1, FLS, CEILH, front, "#e8e4da", 0.6);
+  lineX("block", IZ0, 1, IX0, IX1, FLS, CEILH, [], "#e8e4da", 0.6);
+  lineZ("block", IX0, 1, IZ0, IZ1, FLS, CEILH, [], "#e8e4da", 0.6);
+  lineZ("block", IX1, -1, IZ0, IZ1, FLS, CEILH, [{a:REST.a, b:REST.b, sill:FLS, head:FLS+2.12}], "#e8e4da", 0.6);
   floorAt("quarry", IX0, IX1, IZ0, IZ1, FLS+0.003, "#e6e0d6", 0.7);
   addFlat(IX0, IX1, IZ0, IZ1, FLS);
-  ceilAt("plaster", IX0, IX1, IZ0, IZ1, CEIL, "#efede6", 0.5);
+  ceilAt("plaster", IX0, IX1, IZ0, IZ1, CEILH, "#efede6", 0.5);
   // the roof: a slab inside the parapet, its coping; the band across the front with the name on it
-  bx("concrete", IX1-IX0-0.01, 0.20, IZ1-IZ0-0.01, (IX0+IX1)/2, CEIL+0.12, (IZ0+IZ1)/2, 0.5, 0, "#7d7b76");
+  bx("concrete", IX1-IX0-0.01, 0.20, IZ1-IZ0-0.01, (IX0+IX1)/2, CEILH+0.12, (IZ0+IZ1)/2, 0.5, 0, "#7d7b76");
   for(const [w,d,x,z] of [[S.x1-S.x0+0.10, 0.36, (S.x0+S.x1)/2, S.z0+WT/2],[S.x1-S.x0+0.10, 0.36, (S.x0+S.x1)/2, S.z1-WT/2],
                           [0.36, S.z1-S.z0-0.30, S.x0+WT/2, (S.z0+S.z1)/2],[0.36, S.z1-S.z0-0.30, S.x1-WT/2, (S.z0+S.z1)/2]])
     bx("paintm", w, 0.06, d, x, TOPW+0.03+(w<1?0.006:0), z, 0, 0, "#e8e4da");             // (the sides 6 mm over the ends where they cross)
   // the roof is walkable: a fixed ladder up the west wall near the back and over the parapet; on the roof the air
   // handlers on their curbs and the plumbing's vents
-  { const fx=S.x0, fz=S.z0+2.2, RT=CEIL+0.22;
+  { const fx=S.x0, fz=S.z0+2.2, RT=CEILH+0.22;
     roofLadder({x:fx, z:fz, nx:-1, nz:0, g:surfaceY(fx-0.6, fz, groundY(fx-0.6, fz)+0.6), edge:TOPW+0.066, roof:RT, land:-(WT+0.30), label:"THE FUEL STOP'S LADDER", walk:[IX0, IX1, IZ0, IZ1]});
-    addZone(IX0, IX1, IZ0, IZ1, CEIL+0.1, CEIL+4.5, "FRENCH CREEK FUEL · ROOF");
+    addZone(IX0, IX1, IZ0, IZ1, CEILH+0.1, CEILH+4.5, "FRENCH CREEK FUEL · ROOF");
     roofUnit(-22.0, S.z0+3.4, RT, 2.4, 1.5, 1.05, "#c9ccc8", 1); roofUnit(-31.0, S.z0+3.0, RT, 1.6, 1.2, 0.85, "#c9ccc8", 1);
     for(const [vx, vz] of [[-15.2, S.z0+6.0],[-15.8, S.z0+6.5]]) cyl("metal", 0.05, 0.05, 0.46, 10, vx, RT+0.22, vz, "#4a4c4c"); }
   B(18.0, 0.95, 0.10, (S.x0+S.x1)/2, FLS+3.32, S.z1+0.05, GRN);
@@ -121,10 +121,10 @@ const parked=(kind, paint, x, z, yaw, y)=>parkCar(x, z, yaw, kind, paint, y+PAVE
   /* ---- the inside ---- */
   // the light: flat panels in the ceiling, on all night
   for(const x of [-35, -26, -17]) for(const z of [Z-61.5, Z-55.5]){
-    B(0.62, 0.05, 1.22, x, CEIL-0.026, z, "#e2e2de");
-    push("tube", planeGeo(0.56, 1.16, 0), x, CEIL-0.058, z, 0, "#ffffff", Math.PI/2, 0); }        // (7 mm under the housing)
+    B(0.62, 0.05, 1.22, x, CEILH-0.026, z, "#e2e2de");
+    push("tube", planeGeo(0.56, 1.16, 0), x, CEILH-0.058, z, 0, "#ffffff", Math.PI/2, 0); }        // (7 mm under the housing)
   for(const [x,z] of [[-33, Z-58],[-20, Z-58]])
-    LAMPS.push({x:x, y:CEIL-0.4, z:z, color:0xf2f6ff, intensity:1.0, dist:12, decay:1.2, indoor:true, vol:[IX0-0.2, IX1+0.2, IZ0-0.2, IZ1+0.2, FLS-1, CEIL+0.5]});
+    LAMPS.push({x:x, y:CEILH-0.4, z:z, color:0xf2f6ff, intensity:1.0, dist:12, decay:1.2, indoor:true, vol:[IX0-0.2, IX1+0.2, IZ0-0.2, IZ1+0.2, FLS-1, CEILH+0.5]});
   LAMPS.push({x:(D.a+D.b)/2, y:FLS+2.3, z:IZ1-0.6, color:0xf2f6ff, intensity:0.55, dist:9, decay:1.6});      // out through the glass at night
   // the cooler wall across the back: a lit case of drinks behind glass doors
   { const x0=-34.2, x1=-14.0, d=0.95, zf=IZ0+d, nD=Math.round((x1-x0)/0.78), H=2.25;
@@ -245,7 +245,7 @@ const parked=(kind, paint, x, z, yaw, y)=>parkCar(x, z, yaw, kind, paint, y+PAVE
         lines.forEach(([t, cy, hh], k)=>{ x.fillStyle=shape==="bar" && k ? bg : fg;                  // (a bar's second line is on its band)
           fitText(x, t, tw, rh*hh, cx, ry+rh*cy, k ? "700" : "900", "Arial"); });
         slots.push({u0:rx/W2, u1:(rx+rw)/W2, v0:1-(ry+rh)/H2, v1:1-ry/H2, cu:(sx+3)/W2, cv:1-(sy+3)/H2, bu:(rx+rw*0.5)/W2, bv:1-(ry+rh*0.05)/H2, p:p}); }); });
-    const mat=new T.MeshStandardMaterial({map:tex, roughness:0.62});
+    const mtl=new T.MeshStandardMaterial({map:tex, roughness:0.62});
     const PR=[], _q=new T.Quaternion(), _y=V3(0,1,0), FACE={"+x":-Math.PI/2, "-x":Math.PI/2, "+z":Math.PI};
     // one good, its bottom middle at (x, y, z), its face to "+x", "-x" or "+z"
     const put=(i, x, y, z, face, flat)=>{ const S=slots[i], p=S.p, shape=p[5], w=p[6], h=p[7], d=p[8];
@@ -268,7 +268,7 @@ const parked=(kind, paint, x, z, yaw, y)=>parkCar(x, z, yaw, kind, paint, y+PAVE
         const cx2=(shape==="bottle" || shape==="jug") ? x+(face==="+x" ? -d*0.2 : face==="-x" ? d*0.2 : 0) : x;
         PR.push({geo:cg, matrix:new T.Matrix4().compose(V3(cx2, y+h+ch/2-0.001, z), new T.Quaternion(), V3(1,1,1))}); }
       return w; };
-    return {L:L0, put:put, done:()=>{ const m=new T.Mesh(mergeEntries(PR), mat); m.castShadow=true; m.receiveShadow=true; scene.add(m); return m; },
+    return {L:L0, put:put, done:()=>{ const m=new T.Mesh(mergeEntries(PR), mtl); m.castShadow=true; m.receiveShadow=true; scene.add(m); return m; },
       ids:(...names)=>L0.map((p,i)=>names.some(n=>p[5]===n || p[0]===n) ? i : -1).filter(i=>i>=0)}; })();
   // three aisles of shelving, double-sided, endcaps at the front. Each face of a gondola is a department, the goods in
   // facings of two to four of a kind; the heavy and the big low down, the candy and the small things at eye height
@@ -516,10 +516,10 @@ const parked=(kind, paint, x, z, yaw, y)=>parkCar(x, z, yaw, kind, paint, y+PAVE
     addCol(-32.05, -30.35, IZ1-0.40, IZ1, FLS-0.5, FLS+1.1);
     sign(0.80, 0.18, (c,W,Hh)=>{ c.fillStyle="#141414"; c.fillRect(0,0,W,Hh); say(c,"SMILE · YOU'RE ON CAMERA",W/2,Hh/2,W*0.84,Hh*0.56,"#f2c418","800","Arial"); },
       D.a-0.9, FLS+2.78, IZ1-0.014, Math.PI, false, 400);
-    ent(new T.SphereGeometry(0.09, 18, 10, 0, Math.PI*2, 0, Math.PI/2), -26.0, CEIL-0.006, Z-57.5, "#1a1a1c", Math.PI, 0, 0);
-    { const d=V3(1,-0.5,1).normalize(), p=V3(IX0+0.32, CEIL-0.45, IZ0+0.32);
+    ent(new T.SphereGeometry(0.09, 18, 10, 0, Math.PI*2, 0, Math.PI/2), -26.0, CEILH-0.006, Z-57.5, "#1a1a1c", Math.PI, 0, 0);
+    { const d=V3(1,-0.5,1).normalize(), p=V3(IX0+0.32, CEILH-0.45, IZ0+0.32);
       ME.push({geo:new T.SphereGeometry(0.26, 24, 10, 0, Math.PI*2, 0, Math.PI*0.32), matrix:new T.Matrix4().compose(p, new T.Quaternion().setFromUnitVectors(V3(0,1,0), d), V3(1,1,1)), color:new T.Color("#c8ccd0")});
-      tubeE(V3(IX0+0.02, CEIL-0.40, IZ0+0.02), V3(IX0+0.28, CEIL-0.44, IZ0+0.28), 0.012, "#3a3a3c"); }
+      tubeE(V3(IX0+0.02, CEILH-0.40, IZ0+0.02), V3(IX0+0.28, CEILH-0.44, IZ0+0.28), 0.012, "#3a3a3c"); }
     { const wx=-22.9, wz=Z-56.0;
       for(const t of [-1,1]) ent(boxGeo(0.32, 0.62, 0.012), wx, FLS+0.315, wz+t*0.07, "#f2c418", -t*0.22, 0, 0);       // (leaning together at the top)
       sign(0.24, 0.14, (c,W,Hh)=>{ c.fillStyle="#f2c418"; c.fillRect(0,0,W,Hh); say(c,"CAUTION",W/2,Hh*0.34,W*0.80,Hh*0.28,"#141414","900","Arial"); say(c,"WET FLOOR",W/2,Hh*0.70,W*0.80,Hh*0.24,"#141414","800","Arial"); },
@@ -585,7 +585,7 @@ const parked=(kind, paint, x, z, yaw, y)=>parkCar(x, z, yaw, kind, paint, y+PAVE
       addCol(1.6, 3.6, Z-65.35, Z-64.05, Y-0.5, Y+1.4); addCol(4.25, 5.55, Z-65.45, Z-64.35, Y-0.5, Y+1.3); } }
 
   // the store's zone
-  addZone(IX0, IX1, IZ0, IZ1, FLS-0.5, CEIL, "FRENCH CREEK FUEL · MART", true);
+  addZone(IX0, IX1, IZ0, IZ1, FLS-0.5, CEILH, "FRENCH CREEK FUEL · MART", true);
   EDIN_PLACES.store={x0:IX0, x1:IX1, z0:IZ0, z1:IZ1, y:FLS, door:(D.a+D.b)/2, zf:S.z1};
 
   detailMesh(ME, new T.MeshStandardMaterial({vertexColors:true, roughness:0.6, metalness:0.12}), "14k-edinboro");
@@ -684,7 +684,7 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
     const uo=r(), vo=r(), WUV=[0.06, 0.94];                           // (WUV: the hide's white corner, for the plain parts)
     const body=[], head=[], tail=[];
     // a tube through centres C with half widths a (sideways) and b (the other way) at each, its rings square to it
-    const tube=(L, C, A, Bb, seg, col, uv, shape)=>{
+    const tubeSeg=(L, C, A, Bb, seg, col, uv, shape)=>{
       const n=C.length, P=[], U=[], CO=[], I=[], cc=new T.Color(col);
       let sAcc=0;
       for(let i=0;i<n;i++){
@@ -721,7 +721,7 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
         const w=wid(zz); px+=Math.sign(c)*hipK(zz)/Math.max(0.05,w)*Math.exp(-Math.pow((py-0.80)/0.13,2));
         return [px, py]; };
       // (the tube's side axis is to the cow's left as it runs nose-ward, so the seam and the hide's u start on her right)
-      tube(body, C, A, Bb, 28, W, [uo, vo, 1], shape); }
+      tubeSeg(body, C, A, Bb, 28, W, [uo, vo, 1], shape); }
     // the legs: patched above the knee and the hock, white below, each segment over-lapping the next
     for(const sd of [-1,1]){
       const fr=[[0.19,1.00,0.52,0.09,0.15],[0.18,0.75,0.50,0.08,0.11],[0.17,0.46,0.53,0.056,0.062]];
@@ -729,7 +729,7 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
       const hr=[[0.22,1.06,-0.62,0.11,0.21],[0.22,0.80,-0.56,0.095,0.15],[0.19,0.52,-0.76,0.055,0.07]];
       const hl=[[0.19,0.56,-0.75,0.050,0.062],[0.19,0.50,-0.76,0.054,0.066],[0.18,0.13,-0.66,0.040,0.045],[0.18,0.075,-0.63,0.046,0.052]];
       for(const [Lg, uvOn] of [[fr,true],[fl,false],[hr,true],[hl,false]])
-        tube(body, Lg.map(q=>V3(sd*q[0], q[1], q[2])), Lg.map(q=>q[3]), Lg.map(q=>q[4]), 10, W, uvOn ? [uo+0.3+sd*0.2, vo+0.4, 0.22] : null);
+        tubeSeg(body, Lg.map(q=>V3(sd*q[0], q[1], q[2])), Lg.map(q=>q[3]), Lg.map(q=>q[4]), 10, W, uvOn ? [uo+0.3+sd*0.2, vo+0.4, 0.22] : null);
       for(const hz of [0.585, -0.615]){
         plain(body, new T.CylinderGeometry(0.048, 0.064, 0.08, 12), sd*(hz>0?0.17:0.18), 0.04, hz, HOOF);
         plain(body, new T.BoxGeometry(0.008, 0.06, 0.05), sd*(hz>0?0.17:0.18), 0.035, hz+0.045, "#141210"); }    // the cleft, in front
@@ -743,11 +743,11 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
     const HD={graze:[0.25,-1.0], stand:[0.62,-0.78], manger:[0.30,-0.95]}[pose];      // the face's direction (z, y) from the poll
     { const C=NK.map(q=>V3(q[0],q[1],q[2])), poll=C[2];
       // the neck, deep with the dewlap under it
-      tube(head, [V3(0,0.02,-0.12), C[0], C[1], poll], [0.17, 0.155, 0.115, 0.085], [0.27, 0.25, 0.18, 0.12], 16, W, [uo+0.5, vo+0.6, 0.6],
+      tubeSeg(head, [V3(0,0.02,-0.12), C[0], C[1], poll], [0.17, 0.155, 0.115, 0.085], [0.27, 0.25, 0.18, 0.12], 16, W, [uo+0.5, vo+0.6, 0.6],
            (th)=>{ const sn=Math.sin(th); return [Math.cos(th), sn<0 ? sn*1.25 : sn]; });
       // the head: forehead to muzzle, wide across the eyes, narrow at the face, the muzzle flaring
       const hd=V3(0, HD[1], HD[0]).normalize(), hp=[0, 0.07, 0.17, 0.30, 0.42, 0.47].map(t=>poll.clone().addScaledVector(hd, t));
-      tube(head, hp, [0.075, 0.105, 0.095, 0.072, 0.080, 0.05], [0.09, 0.10, 0.085, 0.07, 0.068, 0.04], 14, W, [uo+0.15, vo+0.2, 0.35]);
+      tubeSeg(head, hp, [0.075, 0.105, 0.095, 0.072, 0.080, 0.05], [0.09, 0.10, 0.085, 0.07, 0.068, 0.04], 14, W, [uo+0.15, vo+0.2, 0.35]);
       // the nose pad, the nostrils
       const nz=poll.clone().addScaledVector(hd, 0.465);
       plain(head, new T.SphereGeometry(1, 12, 8).scale(0.075, 0.05, 0.05), nz.x, nz.y, nz.z, "#8e6c66", Math.atan2(hd.y, hd.z)+Math.PI/2);
@@ -759,7 +759,7 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
     }
     // the tail from its head, hanging down the rump, the switch at its end; it swishes from the tailhead
     const pt=new T.Group(); pt.position.set(0, 1.36, -0.93); g.add(pt);
-    tube(tail, [V3(0,0.02,0.02), V3(0,0.05,-0.04), V3(0,-0.10,-0.08), V3(0,-0.40,-0.07), V3(0,-0.68,-0.05), V3(0,-0.86,-0.04)],
+    tubeSeg(tail, [V3(0,0.02,0.02), V3(0,0.05,-0.04), V3(0,-0.10,-0.08), V3(0,-0.40,-0.07), V3(0,-0.68,-0.05), V3(0,-0.86,-0.04)],
          [0.04,0.035,0.028,0.022,0.018,0.016], [0.04,0.035,0.028,0.022,0.018,0.016], 8, W, [uo+0.8, vo, 0.1]);
     plain(tail, new T.SphereGeometry(1, 10, 8).scale(0.032, 0.11, 0.032), 0, -0.93, -0.04, r()<0.5?"#e8e4da":"#1c1b1d");
     const mk=(L, parent)=>{ const m=new T.Mesh(mergeEntries(L), COW_MAT); m.castShadow=true; m.receiveShadow=true; parent.add(m); };
@@ -822,8 +822,8 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
                up(117.6,118.8), up(120.3,121.5), up(123.1,124.1), up(126.8,128.0), up(129.6,130.8)];
   const BACK =[win(118.6,119.8), win(120.6,121.8), win(123.1,124.1), BDOOR,
                up(117.8,119.0), up(120.4,121.6), up(123.1,124.1), up(126.6,127.5,1.10,2.0), up(129.8,131.0)];
-  const WEST =[win(Z+40.8,Z+42.0), up(Z+36.0,Z+37.2), up(Z+41.0,Z+42.2)];
-  const EAST =[{a:Z+35.6, b:Z+36.8, sill:FF+1.06, head:FF+2.10}, {a:Z+38.2, b:Z+39.4, sill:FF+1.06, head:FF+2.10}, up(Z+36.0,Z+37.2), up(Z+41.0,Z+42.2)];   // (the two downstairs clear the counter)
+  const WEST_WIN =[win(Z+40.8,Z+42.0), up(Z+36.0,Z+37.2), up(Z+41.0,Z+42.2)];
+  const EAST_WIN =[{a:Z+35.6, b:Z+36.8, sill:FF+1.06, head:FF+2.10}, {a:Z+38.2, b:Z+39.4, sill:FF+1.06, head:FF+2.10}, up(Z+36.0,Z+37.2), up(Z+41.0,Z+42.2)];   // (the two downstairs clear the counter)
   // the papers and the floors: their own maps, tiled, each in its own bucket
   const tileTex=(W,Hh,draw)=>{ const t=signTex(W,Hh,draw); t.wrapS=t.wrapT=T.RepeatWrapping; return t; };
   const paper=(name, bg, draw)=>bucketOf(name, ()=>new T.MeshStandardMaterial({map:tileTex(128,128,(c,W,Hh)=>{ c.fillStyle=bg; c.fillRect(0,0,W,Hh); draw(c,W,Hh); }), roughness:0.9}));
@@ -878,8 +878,8 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
   for(const [y0,y1,f] of [[FF-0.15, FF2, dn],[FF2, EAV, upr]]){
     runX("fh_clap", H.z0+WT/2, WT, H.x0, H.x1, y0, y1, f(FRONT), "#ffffff", 0.5);
     runX("fh_clap", H.z1-WT/2, WT, H.x0, H.x1, y0, y1, f(BACK), "#ffffff", 0.5);
-    runZ("fh_clap", H.x0+WT/2, WT, IZ0, IZ1, y0, y1, f(WEST), "#ffffff", 0.5);
-    runZ("fh_clap", H.x1-WT/2, WT, IZ0, IZ1, y0, y1, f(EAST), "#ffffff", 0.5); }
+    runZ("fh_clap", H.x0+WT/2, WT, IZ0, IZ1, y0, y1, f(WEST_WIN), "#ffffff", 0.5);
+    runZ("fh_clap", H.x1-WT/2, WT, IZ0, IZ1, y0, y1, f(EAST_WIN), "#ffffff", 0.5); }
   // corner boards, a pair at each corner standing proud of the clapboard, from the stone up into the roof's eave;
   // at the corner each one's edge is inside the other's, and they stop at different heights
   for(const [cx, sx] of [[H.x0, 1],[H.x1, -1]]) for(const [cz, sz] of [[H.z0, 1],[H.z1, -1]]){
@@ -898,21 +898,21 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
   runZ("plaster", BW, HT, ZM+HT/2+0.004, IZ1, FF2, UC, [], PLS, 0.5);
   // each room's faces, a paper or a paint (on a thin wall 12 mm proud, clear of its growth at the bake)
   const room=(bk, x0, x1, z0, z1, y0, y1, col, op)=>{
-    const pick=(L, lo, hi)=>(L||[]).filter(o=>o.b>lo && o.a<hi && o.sill<y1 && o.head>y0);
-    lineX(bk, z0, 1, x0, x1, y0, y1, pick(op.n, x0, x1), col, 1, op.inN);
-    lineX(bk, z1, -1, x0, x1, y0, y1, pick(op.s, x0, x1), col, 1, op.inS);
-    lineZ(bk, x0, 1, z0, z1, y0, y1, pick(op.w, z0, z1), col, 1, op.inW);
-    lineZ(bk, x1, -1, z0, z1, y0, y1, pick(op.e, z0, z1), col, 1, op.inE); };
+    const windowsIn=(L, lo, hi)=>(L||[]).filter(o=>o.b>lo && o.a<hi && o.sill<y1 && o.head>y0);
+    lineX(bk, z0, 1, x0, x1, y0, y1, windowsIn(op.n, x0, x1), col, 1, op.inN);
+    lineX(bk, z1, -1, x0, x1, y0, y1, windowsIn(op.s, x0, x1), col, 1, op.inS);
+    lineZ(bk, x0, 1, z0, z1, y0, y1, windowsIn(op.w, z0, z1), col, 1, op.inW);
+    lineZ(bk, x1, -1, z0, z1, y0, y1, windowsIn(op.e, z0, z1), col, 1, op.inE); };
   const HA=HW[0]+HT/2, HB=HW[1]-HT/2, KA=HW[1]+HT/2, PA=HW[0]-HT/2;      // the hall's two faces, the kitchen's west face, the parlour's east face
-  room("fh_sage",   IX0, PA, IZ0, IZ1, FF, CL, "#ffffff", {n:FRONT, s:BACK, w:WEST, e:[PARL], inE:PIN});
+  room("fh_sage",   IX0, PA, IZ0, IZ1, FF, CL, "#ffffff", {n:FRONT, s:BACK, w:WEST_WIN, e:[PARL], inE:PIN});
   room("plaster",   HA, HB, IZ0, IZ1, FF, CL, "#efe6d2", {n:FRONT, s:BACK, w:[PARL], e:[KITO], inW:PIN, inE:PIN});
-  room("plaster",   KA, IX1, IZ0, IZ1, FF, CL, "#f0e2b0", {n:FRONT, s:BACK, w:[KITO], e:EAST, inW:PIN});
-  room("fh_rose",   IX0, PA, IZ0, ZM-HT/2, FF2, UC, "#ffffff", {n:FRONT, w:WEST, e:[D_NW], inE:PIN, inS:PIN});
-  room("fh_kids",   IX0, PA, ZM+HT/2, IZ1, FF2, UC, "#ffffff", {s:BACK, w:WEST, e:[D_SW], inE:PIN, inN:PIN});
+  room("plaster",   KA, IX1, IZ0, IZ1, FF, CL, "#f0e2b0", {n:FRONT, s:BACK, w:[KITO], e:EAST_WIN, inW:PIN});
+  room("fh_rose",   IX0, PA, IZ0, ZM-HT/2, FF2, UC, "#ffffff", {n:FRONT, w:WEST_WIN, e:[D_NW], inE:PIN, inS:PIN});
+  room("fh_kids",   IX0, PA, ZM+HT/2, IZ1, FF2, UC, "#ffffff", {s:BACK, w:WEST_WIN, e:[D_SW], inE:PIN, inN:PIN});
   room("plaster",   HA, HB, IZ0, IZ1, FF2, UC, "#efe6d2", {n:FRONT, s:BACK, w:[D_NW, D_SW], e:[D_NE, D_BA], inW:PIN, inE:PIN});
-  room("fh_stripe", KA, IX1, IZ0, ZM-HT/2, FF2, UC, "#ffffff", {n:FRONT, e:EAST, w:[D_NE], s:[D_ST], inW:PIN, inS:PIN});
+  room("fh_stripe", KA, IX1, IZ0, ZM-HT/2, FF2, UC, "#ffffff", {n:FRONT, e:EAST_WIN, w:[D_NE], s:[D_ST], inW:PIN, inS:PIN});
   room("plaster",   KA, BW-HT/2, ZM+HT/2, IZ1, FF2, UC, "#e2ecec", {s:BACK, w:[D_BA], inW:PIN, inN:PIN, inE:PIN});
-  room("plaster",   BW+HT/2, IX1, ZM+HT/2, IZ1, FF2, UC, "#e8e2d4", {s:BACK, e:EAST, n:[D_ST], inW:PIN, inN:PIN});
+  room("plaster",   BW+HT/2, IX1, ZM+HT/2, IZ1, FF2, UC, "#e8e2d4", {s:BACK, e:EAST_WIN, n:[D_ST], inW:PIN, inN:PIN});
   // trim round every room: a painted baseboard, broken at the doors (into their casings) and carried on under
   // the windows, and a crown along the ceiling; each sunk into its wall, proud of the paper; the north and
   // south runs a few millimetres lower than the east and west, so where they cross at a corner no faces meet
@@ -929,15 +929,15 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
       for(const [a,b] of runs(z0+0.005, z1-0.005, L)) B(0.035, 0.149, b-a, f+dir*0.0125, y0+0.0705, (a+b)/2, TRM);
       B(0.05, 0.075, z1-z0-0.01, f+dir*0.02, y1-0.0365, (z0+z1)/2, TRM); } };
   const WELL={a:ST.z0-0.10, b:ST.z1+0.10, sill:FF2-1};                     // (no baseboard along the stairwell's edge upstairs)
-  trimRoom(IX0, PA, IZ0, IZ1, FF, CL, {n:FRONT, s:BACK, w:WEST, e:[PARL]});
+  trimRoom(IX0, PA, IZ0, IZ1, FF, CL, {n:FRONT, s:BACK, w:WEST_WIN, e:[PARL]});
   trimRoom(HA, HB, IZ0, IZ1, FF, CL, {n:FRONT, s:BACK, w:[PARL], e:[KITO]});
-  trimRoom(KA, IX1, IZ0, IZ1, FF, CL, {n:FRONT, s:BACK, w:[KITO], e:EAST});
-  trimRoom(IX0, PA, IZ0, ZM-HT/2, FF2, UC, {n:FRONT, w:WEST, e:[D_NW]});
-  trimRoom(IX0, PA, ZM+HT/2, IZ1, FF2, UC, {s:BACK, w:WEST, e:[D_SW]});
+  trimRoom(KA, IX1, IZ0, IZ1, FF, CL, {n:FRONT, s:BACK, w:[KITO], e:EAST_WIN});
+  trimRoom(IX0, PA, IZ0, ZM-HT/2, FF2, UC, {n:FRONT, w:WEST_WIN, e:[D_NW]});
+  trimRoom(IX0, PA, ZM+HT/2, IZ1, FF2, UC, {s:BACK, w:WEST_WIN, e:[D_SW]});
   trimRoom(HA, HB, IZ0, IZ1, FF2, UC, {n:FRONT, s:BACK, w:[D_NW, D_SW], e:[D_NE, D_BA, WELL]});
-  trimRoom(KA, IX1, IZ0, ZM-HT/2, FF2, UC, {n:FRONT, e:EAST, w:[D_NE], s:[D_ST]});
+  trimRoom(KA, IX1, IZ0, ZM-HT/2, FF2, UC, {n:FRONT, e:EAST_WIN, w:[D_NE], s:[D_ST]});
   trimRoom(KA, BW-HT/2, ZM+HT/2, IZ1, FF2, UC, {s:BACK, w:[D_BA]});
-  trimRoom(BW+HT/2, IX1, ZM+HT/2, IZ1, FF2, UC, {s:BACK, e:EAST, n:[D_ST]});
+  trimRoom(BW+HT/2, IX1, ZM+HT/2, IZ1, FF2, UC, {s:BACK, e:EAST_WIN, n:[D_ST]});
   // the floors and ceilings; between the storeys a deck round the stairwell, plastered where it shows
   floorAt("fh_floor", IX0, PA, IZ0, IZ1, FF+0.004, "#ffffff", 0.9);
   floorAt("fh_floor", HA, HB, IZ0, IZ1, FF+0.004, "#e8dccc", 0.9);
@@ -1011,8 +1011,8 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
     for(const x of [o.a-0.48, o.b+0.48]){ B(0.40, o.head-o.sill+0.06, 0.035, x, (o.sill+o.head)/2, H.z0-0.03, SHUT);
       for(let y=o.sill+0.12; y<o.head-0.06; y+=0.09) B(0.34, 0.012, 0.012, x, y, H.z0-0.050, "#263c30"); } }
   for(const o of BACK)  if(o.sill>FF) glaze("x", H.z1-WT/2, o, 1);
-  for(const o of WEST)  glaze("z", H.x0+WT/2, o, -1);
-  for(const o of EAST)  glaze("z", H.x1-WT/2, o, 1);
+  for(const o of WEST_WIN)  glaze("z", H.x0+WT/2, o, -1);
+  for(const o of EAST_WIN)  glaze("z", H.x1-WT/2, o, 1);
   // curtains inside every window, a panel drawn back either side of it on a rod, in the room's colour:
   // gold in the parlour, lace in the hall, red in the kitchen; upstairs each bedroom its own
   { const col=(x, z, upst)=>!upst ? (x<PA ? "#b89a6a" : x<HB ? "#e2dccf" : "#c25a4a")
@@ -1027,10 +1027,10 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
       tubeE(a, b, 0.011, "#5a4a36"); for(const e of [a,b]) ent(new T.SphereGeometry(0.022, 10, 8), e.x, e.y, e.z, "#5a4a36"); };
     for(const o of FRONT) if(o.sill>FF) drape("x", IZ0, 1, o, col((o.a+o.b)/2, H.z0, o.sill>CL));
     for(const o of BACK)  if(o.sill>FF) drape("x", IZ1, -1, o, col((o.a+o.b)/2, H.z1, o.sill>CL));
-    for(const o of WEST)  drape("z", IX0, 1, o, col(H.x0, (o.a+o.b)/2, o.sill>CL));
-    for(const o of EAST)  drape("z", IX1, -1, o, col(H.x1, (o.a+o.b)/2, o.sill>CL)); }
+    for(const o of WEST_WIN)  drape("z", IX0, 1, o, col(H.x0, (o.a+o.b)/2, o.sill>CL));
+    for(const o of EAST_WIN)  drape("z", IX1, -1, o, col(H.x1, (o.a+o.b)/2, o.sill>CL)); }
   for(const o of [...FRONT, ...BACK]) if(o.sill>FF) addCol(o.a, o.b, (FRONT.includes(o)?H.z0:H.z1-WT), (FRONT.includes(o)?H.z0+WT:H.z1), o.sill, o.head);
-  for(const o of [...WEST, ...EAST]) addCol((WEST.includes(o)?H.x0:H.x1-WT), (WEST.includes(o)?H.x0+WT:H.x1), o.a, o.b, o.sill, o.head);
+  for(const o of [...WEST_WIN, ...EAST_WIN]) addCol((WEST_WIN.includes(o)?H.x0:H.x1-WT), (WEST_WIN.includes(o)?H.x0+WT:H.x1), o.a, o.b, o.sill, o.head);
   // at night, a lamp left on in two of the rooms upstairs, seen from the road
   for(const [o,f,ry] of [[FRONT[6], H.z0+WT+0.18, Math.PI],[FRONT[8], H.z0+WT+0.18, Math.PI]])
     push("winwarm", planeGeo(o.b-o.a-0.08, o.head-o.sill-0.08, 0), (o.a+o.b)/2, (o.sill+o.head)/2, f, ry, "#ffffff");
@@ -1245,14 +1245,14 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
     addZone(HA, HB, IZ0, IZ1, FF-0.5, CL, "THE WEIRS' HALL", true); }
 
   /* ---- downstairs: the kitchen ---- */
-  { const KC="#c9b98a", TOPC="#e8e2d2", cz0=Z+35.2, cz1=Z+42.2, kx=IX1-0.31, SZ=(EAST[1].a+EAST[1].b)/2;
+  { const KC="#c9b98a", TOPC="#e8e2d2", cz0=Z+35.2, cz1=Z+42.2, kx=IX1-0.31, SZ=(EAST_WIN[1].a+EAST_WIN[1].b)/2;
     // counters down the east wall, the sink under the window, upper cabinets either side of the windows
     B(0.62, 0.88, cz1-cz0, kx, FF+0.44, (cz0+cz1)/2, KC); B(0.66, 0.04, cz1-cz0+0.02, kx-0.02, FF+0.90, (cz0+cz1)/2, TOPC);
     for(let z=cz0+0.30; z<cz1-0.2; z+=0.60){ B(0.02, 0.70, 0.54, kx-0.32, FF+0.45, z, "#b9a87a"); B(0.03, 0.02, 0.10, kx-0.345, FF+0.72, z, "#8a8d90"); }
     B(0.50, 0.02, 0.84, kx-0.04, FF+0.915, SZ, "#c9cbcc");
     for(const dz of [-0.2,0.2]) B(0.40, 0.012, 0.36, kx-0.04, FF+0.924, SZ+dz, "#6a6d70");
     C(0.012, 0.26, kx+0.20, FF+1.05, SZ, "#c9cbcc", 10); C(0.012, 0.18, kx+0.12, FF+1.17, SZ, "#c9cbcc", 10, 0, 0, Math.PI/2);
-    for(const [a,b] of [[cz0, EAST[0].a-0.12],[EAST[0].b+0.12, EAST[1].a-0.12],[EAST[1].b+0.12, cz1]]) if(b-a>0.3){
+    for(const [a,b] of [[cz0, EAST_WIN[0].a-0.12],[EAST_WIN[0].b+0.12, EAST_WIN[1].a-0.12],[EAST_WIN[1].b+0.12, cz1]]) if(b-a>0.3){
       B(0.34, 0.72, b-a, IX1-0.185, FF+1.80, (a+b)/2, KC);
       const n=Math.max(1, Math.round((b-a)/0.5)), dw=(b-a)/n;
       for(let i=0;i<n;i++) B(0.02, 0.66, dw-0.03, IX1-0.365, FF+1.80, a+dw*(i+0.5), "#b9a87a"); }
@@ -1260,10 +1260,10 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
     B(0.30, 0.10, 0.44, kx-0.02, FF+0.975, SZ-0.75, "#e8e8e4");
     for(let k=0;k<4;k++) C(0.07-k*0.008, 0.20-k*0.03, kx+0.12, FF+0.925+(0.20-k*0.03)/2, cz0+0.3+k*0.17, "#d8d0b8", 16);
     C(0.10, 0.22, kx+0.05, FF+1.035, cz1-0.4, "#8a5a8a", 18); C(0.05, 0.28, IX1-0.10, FF+1.38, cz1-0.9, "#f4f2ec", 14, Math.PI/2);
-    B(0.12, 0.18, 0.32, IX1-0.12, FF+1.015, EAST[1].b+0.30, "#7a1a12");
+    B(0.12, 0.18, 0.32, IX1-0.12, FF+1.015, EAST_WIN[1].b+0.30, "#7a1a12");
     addCol(kx-0.33, IX1, cz0, cz1, FF-0.5, FF+0.92);
     // gingham valances over the two windows
-    for(const o of [EAST[0], EAST[1]]){ const t=signTex(64,64,(c,W,Hh)=>{ c.fillStyle="#f4f0e8"; c.fillRect(0,0,W,Hh); c.fillStyle="rgba(196,42,26,0.5)"; for(let k=0;k<W;k+=16){ c.fillRect(k,0,8,Hh); c.fillRect(0,k,W,8); } });
+    for(const o of [EAST_WIN[0], EAST_WIN[1]]){ const t=signTex(64,64,(c,W,Hh)=>{ c.fillStyle="#f4f0e8"; c.fillRect(0,0,W,Hh); c.fillStyle="rgba(196,42,26,0.5)"; for(let k=0;k<W;k+=16){ c.fillRect(k,0,8,Hh); c.fillRect(0,k,W,8); } });
       const m=new T.Mesh(new T.PlaneGeometry(o.b-o.a+0.10, 0.40), new T.MeshStandardMaterial({map:t, roughness:1, side:T.DoubleSide})); m.position.set(IX1-0.06, o.head-0.22, (o.a+o.b)/2); m.rotation.y=-Math.PI/2; scene.add(m);
       tubeE(V3(IX1-0.05, o.head-0.02, o.a-0.08), V3(IX1-0.05, o.head-0.02, o.b+0.08), 0.008, "#c9cbcc"); }
     // the range under its hood, and the fridge, on the back wall
@@ -1398,7 +1398,7 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
     { const DX=KA+PIN;
       bed(DX+0.52, Z+36.9, 0.92, 1.95, 0, ["#e8dcc0","#8aa8c8","#c8a86a","#f2f0ea"], "#e8e2d4");
       addSeat(DX+0.92, Z+37.1, FF2+0.08, -Math.PI/2, "THE DAYBED");
-      const mx=IX1-0.30, mz=(EAST[2].a+EAST[2].b)/2;
+      const mx=IX1-0.30, mz=(EAST_WIN[2].a+EAST_WIN[2].b)/2;
       B(0.46, 0.04, 0.90, mx, FF2+0.76, mz, "#5a3a22"); for(const dz of [-0.40,0.40]) B(0.40, 0.70, 0.04, mx, FF2+0.38, mz+dz, "#2a2a2c");
       B(0.30, 0.04, 0.50, mx, FF2+0.10, mz, "#2a2a2c"); B(0.22, 0.24, 0.40, mx+0.02, FF2+0.905, mz, "#1a1a1c"); B(0.08, 0.18, 0.10, mx+0.02, FF2+1.115, mz-0.12, "#1a1a1c");
       C(0.04, 0.03, mx+0.02, FF2+1.0, mz+0.22, "#c8b88a", 14, 0, 0, Math.PI/2);
@@ -1433,9 +1433,9 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
       LAMPS.push({x:127.0, y:UC-0.3, z:Z+41.6, color:0xfff4e8, intensity:0.5, dist:6, decay:1.5, indoor:true, vol:[HW[1], BW, ZM, IZ1, FF2-0.5, UC]});
       addZone(KA, BW-HT/2, ZM+HT/2, IZ1, FF2-0.5, UC, "THE BATHROOM", true); }
     // the storeroom through the sewing room: boxes, the crib, a trunk, a bare bulb
-    { const sx0=BW+HT/2+PIN, rnd=_trng(808);
-      for(let k=0;k<14;k++){ const w=0.40+rnd()*0.25, h=0.30+rnd()*0.22, x=sx0+0.35+(k%4)*0.62, z=IZ1-0.35-((k/4)|0)*0.62;
-        B(w, h, w*0.9, x, FF2+h/2+0.004, z, ["#b8946a","#a88a62","#c8a87a"][k%3], rnd()*0.4-0.2); }
+    { const sx0=BW+HT/2+PIN, rng01=_trng(808);
+      for(let k=0;k<14;k++){ const w=0.40+rng01()*0.25, h=0.30+rng01()*0.22, x=sx0+0.35+(k%4)*0.62, z=IZ1-0.35-((k/4)|0)*0.62;
+        B(w, h, w*0.9, x, FF2+h/2+0.004, z, ["#b8946a","#a88a62","#c8a87a"][k%3], rng01()*0.4-0.2); }
       addCol(sx0, IX1, IZ1-2.55, IZ1, FF2-0.5, FF2+0.6);
       { const cx=sx0+0.33; B(0.55, 0.06, 1.00, cx, FF2+0.45, ZM+HT/2+1.1, "#e8e2d4");
         for(const dx of [-0.26,0.26]) for(let k=0;k<9;k++) B(0.02, 0.50, 0.02, cx+dx, FF2+0.70, ZM+HT/2+0.65+k*0.11, "#e8e2d4");

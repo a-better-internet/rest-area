@@ -30,13 +30,11 @@ const MARINA={routes:{}, lamps:[], radios:[]};
   const B=(w,h,d,x,y,z,c,ry,list)=>ent(boxGeo(w,h,d),x,y,z,c,0,ry||0,0,list);
   const RB=(w,h,d,x,y,z,c,ry,rad,list)=>ent(rboxGeo(w,h,d,Math.min(rad||0.03,Math.min(w,h,d)*0.32),2),x,y,z,c,0,ry||0,0,list);
   const C=(r0,h,x,y,z,c,seg,rx,ry,rz,list)=>ent(new T.CylinderGeometry(r0,r0,h,seg||12),x,y,z,c,rx,ry,rz,list);
-  const S=(r0,x,y,z,c,list)=>ent(new T.SphereGeometry(r0,10,8),x,y,z,c,0,0,0,list);
   const say=(c, s, cx, cy, w, h, col, weight, family)=>{ c.fillStyle=col; fitText(c, s, w, h, cx, cy, weight||"800", family||"'Arial Black', Arial"); };
   const sign=(w,h,draw,px,py,pz,ry,lit,cw)=>signPanel(w,h, signTex(cw||Math.round(w*240), Math.round((cw||w*240)*h/w), draw), px,py,pz,ry,lit);
   const gy=(x, z)=>Terrain.groundAt(x, z);
   const shoreX=(z)=>{ let x=930; while(x<S0.x1+60 && Terrain.lakeSD(x, z)>1.5) x+=0.25; return x; };
-  const RX=EAST.beer.rx, RW=3.4, MZ=(MA.mouth.z0+MA.mouth.z1)/2;
-  const NAVY="#1e3a5a", RED="#a8281e", SIDE="#3a6a7a";
+  const NAVY="#1e3a5a", SIDE="#3a6a7a";
 
   /* ---- the sign by the road: a board on two posts beyond its ends, read both ways along the road ---- */
   { const x=742.6, z=MA.mouth.z0-3.4, g=gy(x, z), W2=2.6, H2=1.3, top=g+2.5;
@@ -170,7 +168,7 @@ const MARINA={routes:{}, lamps:[], radios:[]};
   addZone(PIER[0], TEE[1], TEE[2], TEE[3], WY-1, WY+6, "HOLLOW RUN MARINA · THE PIER");
 
   /* ---- the rental pontoons, tied along the pier and the T (14n's, moored by 14p: TAKE THIS BOAT) ---- */
-  { const SEATS=["#2a4a6a","#7a2a2a","#2a6a5a","#6a5a2a"], put=(x, z, ry, k)=>{ const n=LAKESIDE.boats.length; LAKESIDE.pontoon(x, z, ry, SEATS[k%4]); const Sb=LAKESIDE.boats[n];
+  { const SEAT_COLS=["#2a4a6a","#7a2a2a","#2a6a5a","#6a5a2a"], put=(x, z, ry, k)=>{ const n=LAKESIDE.boats.length; LAKESIDE.pontoon(x, z, ry, SEAT_COLS[k%4]); const Sb=LAKESIDE.boats[n];
       if(Sb && typeof BOAT!=="undefined" && BOAT.moor) BOAT.moor(Sb); };
     put(968.5, PZ0-1.52, Math.PI/2, 0); put(979.0, PZ0-1.52, Math.PI/2, 1); put(974.0, PZ1+1.52, Math.PI/2, 2);
     put(TEE[1]+1.52, -1431.0, 0, 3); put(TEE[1]+1.52, -1409.0, Math.PI, 0);
@@ -184,7 +182,7 @@ const MARINA={routes:{}, lamps:[], radios:[]};
     push("concrete", boxGeo(L, 0.2, z1-z0), (xa+xb)/2, (ya+yb)/2-0.1, (z0+z1)/2, 0, "#8a867e", 0, -th); }
   { const x=946.0, z=-1446.0, g=gy(x, z); for(const dx of [-1.2, 1.2]){ B(0.08, 1.4, 0.08, x+dx, g+0.7, z-0.5, "#5a4a36"); B(0.08, 1.4, 0.08, x+dx, g+0.7, z+0.5, "#5a4a36"); }
     for(const y of [0.5, 1.1]) for(const dz of [-0.5, 0.5]) B(2.5, 0.06, 0.06, x, g+y, z+dz, "#5a4a36");
-    for(let k=0;k<4;k++){ const y=g+0.58+((k/2)|0)*0.6, dx=(k%2)*0.0; ent(new T.SphereGeometry(0.3, 12, 8).scale(5.4, 0.55, 1), x, y+0.2, z+(k%2 ? 0.25 : -0.25), ["#e8762a","#c8281a","#2a8ab8","#e8c03a"][k]); }
+    for(let k=0;k<4;k++){ const y=g+0.58+((k/2)|0)*0.6; ent(new T.SphereGeometry(0.3, 12, 8).scale(5.4, 0.55, 1), x, y+0.2, z+(k%2 ? 0.25 : -0.25), ["#e8762a","#c8281a","#2a8ab8","#e8c03a"][k]); }
     addCol(x-1.7, x+1.7, z-0.6, z+0.6, g-0.5, g+1.5); }
   { const x=950.0, z=-1405.0, g=gy(x, z); B(0.46, 0.06, 1.8, x, g+0.45, z, "#8a6a4a"); B(0.06, 0.4, 1.8, x-0.22, g+0.7, z, "#8a6a4a"); for(const dz of [-0.75, 0.75]) B(0.42, 0.42, 0.06, x, g+0.21, z+dz, "#2a2a2e");
     addCol(x-0.26, x+0.26, z-0.9, z+0.9, g-0.5, g+0.9); for(const dz of [-0.45, 0.45]) addSeat(x, z+dz, g, -Math.PI/2, "A BENCH LOOKING OUT OVER THE MARINA"); }
@@ -238,7 +236,7 @@ const MARINA={routes:{}, lamps:[], radios:[]};
    the no-wake buoys out past the pier ---- */
 (function marinaExtras(){
   if(typeof EAST==="undefined" || !EAST.marina || typeof LAKESIDE==="undefined" || !LAKESIDE.WY) return;
-  const WY=LAKESIDE.WY, Y=EDIN.y, ME=[], CH=[], r=_trng(1991);
+  const WY=LAKESIDE.WY, ME=[], CH=[], r=_trng(1991);
   const ent=(geo,x,y,z,c,rx,ry,rz,list)=>(list||ME).push({geo:geo, matrix:new T.Matrix4().compose(V3(x,y,z),
     new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0,"YXZ")), V3(1,1,1)), color:new T.Color(c)});
   const B=(w,h,d,x,y,z,c,ry,list)=>ent(boxGeo(w,h,d),x,y,z,c,0,ry||0,0,list);
@@ -256,7 +254,7 @@ const MARINA={routes:{}, lamps:[], radios:[]};
       for(const s of [1, -1]){ const mz=ZM+s*run/2, my=FL+H+0.04+Math.tan(th)*run/2; push("metal", boxGeo(x1-x0+1.2+(s<0 ? 0.014 : 0), 0.06, L), (x0+x1)/2, my, mz, 0, "#2e5a3e", s*th); }
       B(x1-x0+1.24, 0.08, 0.2, (x0+x1)/2, FL+H+0.06+Math.tan(th)*run, ZM, "#24442e");
       addRoof(x0-0.6, x1+0.6, z0-0.6, z1+0.6, FL+H); }
-    for(const x of [925.6, 928.0, 930.4]){ const yaw=Math.PI/2;
+    for(const x of [925.6, 928.0, 930.4]){ 
       for(let k=0;k<4;k++) B(0.16, 0.04, 1.8, x-0.27+k*0.18, FL+0.76, (z0+z1)/2, "#7a6448");
       for(const sd of [-1, 1]){ B(0.26, 0.04, 1.8, x+sd*0.66, FL+0.45, (z0+z1)/2, "#7a6448"); for(const dz of [-0.65, 0.65]) B(0.06, 0.44, 0.08, x+sd*0.66, FL+0.22, (z0+z1)/2+dz, "#5e4c36");
         for(const dz of [-0.45, 0.45]) addSeat(x+sd*0.66, (z0+z1)/2+dz, FL, sd<0 ? Math.PI/2 : -Math.PI/2, "A PICNIC TABLE UNDER THE PAVILION"); }

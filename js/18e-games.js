@@ -348,7 +348,7 @@ function _hpNet(dt){
   if(!N || !N.mesh) return;
   if(S.live<=0 && !HOOPS.balls.some(b=>b.net)) return;
   S.live-=dt;
-  const rows=N.rows, segs=N.segs;
+  const rows=N.rows;
   if(!S.bulge){ S.bulge=new Float32Array(rows); S.cx=new Float32Array(rows); S.cz=new Float32Array(rows); }
   // springs: the stretch (down), the swing (x, z), each with its damping
   const k=Math.exp(-6*dt);

@@ -90,7 +90,7 @@ const _DU=(function(){
     x.fillStyle=wing; x.fillRect(-14, -3, 28, 5); x.fillRect(-12, -9, 24, 3);
     x.fillStyle=body; x.fillRect(-2.5, -12, 5, 22); x.fillRect(-7, 7, 14, 3);
     x.fillStyle="#2a2a2a"; x.fillRect(-1, -6, 2, 3); x.fillStyle="rgba(200,200,200,0.6)"; x.fillRect(-7+((t*40)|0)%2*2, -14, 12, 1.5); x.restore(); }
-  function scene(x, G, t){
+  function drawScene(x, G, t){
     const off=G.dist%SH, base=Math.floor(G.dist/SH);
     for(let r0=-1;r0<Math.ceil(H/SH)+1;r0++){ const n=base+r0, y=H-(r0+1)*SH+off;
       let S=G.strips[n]; if(!S){ S=G.strips[n]=strip(n, G.stage); }
@@ -138,14 +138,14 @@ const _DU=(function(){
     step(G, dt, K, i){ if(G.over) return; if(K.Space && ((G.t*9)|0)!==G._f){ G._f=(G.t*9)|0; G.fire=true; }
       G.acc+=Math.min(dt, 0.1); while(G.acc>=DT){ G.acc-=DT; frame(G, K, i, DT); if(G.over) break; } },
     done(G){ if(!G.saved){ G.saved=true; _cbAddTop("cropdusterace", G.score, "STAGE "+G.stage); } },
-    draw(x, G, t){ scene(x, G, t);
+    draw(x, G, t){ drawScene(x, G, t);
       if(G.over) _cbMid(x, "GAME OVER", "STAGE "+G.stage+" · SPACE TO PLAY AGAIN");
       else if(G.clearT>0) _cbMid(x, "AIRSHIP DOWN", "+5000 · ON NORTH");
       else if(G.msgT>0) _cbMid(x, G.boss ? "THE AIRSHIP" : "STAGE "+G.stage, G.boss ? "SHOOT OUT ITS GUNS" : (G.stage%2===0 ? "OUT OVER THE LAKE" : "UP OVER THE FARMS"));
       _cbTube(x); },
     attract(x, t, i){ const G=demo(); G.acc=(G.acc||0)+1/12; let n=0; while(G.acc>=DT && n++<12){ G.acc-=DT; frame(G, {}, -1, DT); }
       if(G.over) D=null;
-      scene(x, G, t);
+      drawScene(x, G, t);
       if(((t/7)|0)%2===0){ x.fillStyle="rgba(0,0,0,0.62)"; x.fillRect(30, 96, W-60, 70);
         x.textAlign="center"; x.textBaseline="middle"; _cbFont(x, 26); x.fillStyle="#f2c41c"; x.fillText("CROPDUSTER", W/2, 116); x.fillStyle="#c82a2a"; x.fillText("ACE", W/2, 146); }
       else { x.fillStyle="rgba(0,0,0,0.75)"; x.fillRect(40, 70, W-80, 110); _cbTopDraw(x, "cropdusterace", 86, "#f2c41c"); }

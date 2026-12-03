@@ -194,7 +194,7 @@ let GATE_SIGN=null;          // where the drive gate's sign stands (set with the
   const rg=new FaceGeo().slab([V3(H.x0-0.4,FY+H.h+0.32,H.z1+0.4), V3(H.x1+0.4,FY+H.h+0.32,H.z1+0.4),
                                V3(H.x1+0.4,FY+H.h+0.05,H.z0-0.4), V3(H.x0-0.4,FY+H.h+0.05,H.z0-0.4)], 0.12, 0.8).geo();
   push("roofmetal", rg, 0,0,0, 0, "#9ea3a3");
-  for(const sg of [1]) bx("paintm", H.x1-H.x0+0.9, 0.12, 0.08, (H.x0+H.x1)/2, FY+H.h+0.26, H.z1+0.42, 0, 0, "#7d8282");
+  bx("paintm", H.x1-H.x0+0.9, 0.12, 0.08, (H.x0+H.x1)/2, FY+H.h+0.26, H.z1+0.42, 0, 0, "#7d8282");
   // the door, the light over it, the signs on it
   frameX(H.z1-T2/2, T2, DR.a, DR.b, DR.head, "#6e7474", FY-0.02);          // (standing on the house's floor: run down to the yard's level it showed in the poker room under it)
   makeDoor(XF(DR.a+0.0, H.z1-T2/2, 0), 0, FY+0.02, 0, "GENERATOR HOUSE", true, 0, "steel");
@@ -255,7 +255,7 @@ let GATE_SIGN=null;          // where the drive gate's sign stands (set with the
     for(let x=77.8;x<86.2;x+=0.30) bx("paintm", 0.03, 0.02, 0.44, x, ty-0.025, tz, 0, 0, "#8d9194");
     for(let k=0;k<5;k++) cyl("paintm", 0.025,0.025, 8.5, 8, 81.9, ty+0.01, tz-0.16+k*0.08, "#161616", 0, 0, Math.PI/2);
     for(let k=0;k<6;k++) cyl("paintm", 0.035,0.035, ty-(FY+2.20), 8, 78.0+k*0.92, (ty+FY+2.20)/2, tz-0.1, "#7d8386");
-    for(const y of [ty+0.35]) for(const x of [78.5,81.9,85.3]) bx("paintm", 0.03, 0.40, 0.03, x, ty+0.2, tz, 0, 0, "#7d8386");
+    for(const x of [78.5,81.9,85.3]) bx("paintm", 0.03, 0.40, 0.03, x, ty+0.2, tz, 0, 0, "#7d8386");
     // arc-flash labels on the gear, and the yellow line in front of it
     for(let k=0;k<6;k++) bx("paintm", 0.20, 0.13, 0.01, 78.0+k*0.92, FY+1.35, H.z0+T2+0.83, 0, 0, k%2?"#f28a1f":"#f2f0e8");
     for(const [x0,x1,z] of [[77.5,83.9,-180.15]]) bx("paint", x1-x0, 0.006, 0.08, (x0+x1)/2, FY+0.006, z, 0, 0, "#e2b31c");

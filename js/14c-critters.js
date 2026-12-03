@@ -30,8 +30,8 @@ const CRITTERS={bflies:[], squirrels:[], mist:[]};
   const tex=setSRGB(new T.CanvasTexture(c));
   const geo=new T.PlaneGeometry(0.075,0.075); geo.translate(0.0375,0,0);       // hinged at its root
   geo.rotateX(-Math.PI/2);
-  const mat=new T.MeshLambertMaterial({map:tex, transparent:true, alphaTest:0.4, side:T.DoubleSide});
-  const N=14, mesh=new T.InstancedMesh(geo, mat, N*2);
+  const mtl=new T.MeshLambertMaterial({map:tex, transparent:true, alphaTest:0.4, side:T.DoubleSide});
+  const N=14, mesh=new T.InstancedMesh(geo, mtl, N*2);
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); mesh.frustumCulled=false;
   const cols=[0xf4f2e6,0xf2d84a,0xe8892a,0xf4f2e6,0xe9e3c8];
   const anchors=[[-7.6,-3.8],[-7.6,3.8],[-17.8,-11],[-17.8,11],[-2,-40],[11,-46],[-14,-58],[16,72],[22,84],[-50,-20],[-50,30],[6,-70],[-4,-56],[24,-60]];

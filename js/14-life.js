@@ -302,10 +302,10 @@ const DEER=[];
   const C=h=>new T.Color(h);
   const BACK=C(0x4a3524), COAT=C(0x6e5036), FLANK=C(0x7c5d40), BELLY=C(0xe6e0d2), DARK=C(0x2a2018),
         NOSE=C(0x161210), WHITE=C(0xf2eee4), EARIN=C(0xc9b6a2), HOOF=C(0x2b241e);
-  const mat=new T.MeshStandardMaterial({vertexColors:true, roughness:0.88});
+  const mtl=new T.MeshStandardMaterial({vertexColors:true, roughness:0.88});
   const E=(geo,x,y,z,c,rx,ry,rz,sx,sy,sz)=>({geo:geo, matrix:new T.Matrix4().compose(V3(x,y,z),
       new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0)), V3(sx||1,sy||1,sz||1)), color:c});
-  const mk=(list)=>{ const m=new T.Mesh(mergeEntries(list), mat); m.castShadow=true; return m; };
+  const mk=(list)=>{ const m=new T.Mesh(mergeEntries(list), mtl); m.castShadow=true; return m; };
   // a loft of ellipses along +z, coloured by where on the ring a vertex is
   const loft=(zs, sec, colr, M)=>{
     const rings=zs.map(z=>{ const s=sec(z), r=[];

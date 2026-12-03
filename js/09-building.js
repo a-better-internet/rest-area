@@ -551,7 +551,6 @@ const LOBBY={x0:-5.70, x1:5.70, z0:-5.35, z1:5.35};
 const BOARD={};                       // where the bulletin board's cork is (16c pins things to it)
 (function lobby(){
   const R=LOBBY, top=CL0;
-  const LANE=[-5.7, 5.7, -1.2, 2.4];              // front door to back door
   // floor: red quarry tile, with mats at both doors
   floorAt("quarry", R.x0, R.x1, R.z0, R.z1, FL+0.004, "#ffffff", 0.75);
   for(const sg of [-1,1]) floorAt("quarry", -1.0, 0.2, sg>0?R.z1:-5.65, sg>0?5.65:R.z0, FL+0.003, "#d9cfc6", 0.75);
@@ -644,8 +643,8 @@ const BOARD={};                       // where the bulletin board's cork is (16c
   const vend=(z, kind)=>{
     const x=R.x1-0.46;
     bx("paintm", 0.86, 1.86, 0.98, x, FL+0.93, z, 0, 0, "#1d1e21");
-    const key=kind==="snack" ? "pic:vend:snack" : "pic:vend:soda";
-    push(key, planeGeo(0.80, 1.50, 0), x-0.432, FL+1.04, z, -Math.PI/2, "#ffffff");
+    const ky=kind==="snack" ? "pic:vend:snack" : "pic:vend:soda";
+    push(ky, planeGeo(0.80, 1.50, 0), x-0.432, FL+1.04, z, -Math.PI/2, "#ffffff");
     bx("paintm", 0.06, 0.20, 0.30, x-0.44, FL+1.10, z+0.33, 0, 0, "#3a3b3e");       // coin panel
     bx("paintm", 0.04, 0.14, 0.62, x-0.44, FL+0.18, z-0.06, 0, 0, "#0e0e10");       // the flap
     addCol(x-0.48, x+0.48, z-0.50, z+0.50, FL-0.5, FL+1.9);

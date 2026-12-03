@@ -769,7 +769,7 @@ function makeDoor(xf, lx, ly, lz, label, opensIn, ajar, style, tint){
   const rot=(x,y,z,rx,ry,rz)=>new T.Matrix4().compose(new T.Vector3(x,y,z),
     new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0)), new T.Vector3(1,1,1));
   const C=h=>new T.Color(h);
-  const chrome=C(0xb8bcbc), dk=C(0x3a3a38);
+  const chrome=C(0xb8bcbc);
   if(style==="store"){
     const fr=C(0x3b3029), bar=C(0x9a9a94);
     const stile=0.11, rail=0.12, kick=0.26;
@@ -835,7 +835,7 @@ function makeDoor(xf, lx, ly, lz, label, opensIn, ajar, style, tint){
     ent.push({geo:boxGeo(0.10,0.17,0.05,0.5), matrix:m4(leafW-0.02, leafH*0.52+0.10, 0.045), color:d3});
     ent.push({geo:new T.TorusGeometry(0.038,0.011,5,10), matrix:rot(leafW-0.02, leafH*0.52+0.21, 0.045, 0, 0, 0), color:chrome});
   }else if(style==="stall"||style==="stallw"){
-    const bg=C(tint||0xb9ab8c), d4=C(0x8a8a86), edge=C(0x9a8e72), chr=C(0xc9cbcc);
+    const bg=C(tint||0xb9ab8c), edge=C(0x9a8e72), chr=C(0xc9cbcc);
     ent.push({geo:boxGeo(leafW,leafH,leafT,0.5), matrix:m4(leafW/2, leafH/2, 0), color:bg});
     // the laminate's edge banding, a shade darker all round
     ent.push({geo:boxGeo(leafW,0.012,leafT+0.002,0), matrix:m4(leafW/2, 0.006, 0), color:edge});

@@ -30,7 +30,7 @@ const BEER={routes:{}, served:false, aisle:null};
   if(typeof EAST==="undefined" || !EAST.beer) return;
   const E=EDIN, Z=E.z, Y=E.y, HW=E.hw, Bq=EAST.beer, RX=Bq.rx, RW=3.4, END=Bq.end, LY=Y+PAVE_T+0.015;
   const LX0=735, LX1=800, LZ0=-1306, LZ1=-1258;
-  const BX0=748, BX1=782, BZ0=-1290, BZ1=-1276, WT=0.25, FLS=LY, CEIL=FLS+4.4, TOPW=CEIL+0.55, AZ0=-1285.5, AZ1=-1280.5;
+  const BX0=748, BX1=782, BZ0=-1290, BZ1=-1276, WT=0.25, FLS=LY, CEILH=FLS+4.4, TOPW=CEILH+0.55, AZ0=-1285.5, AZ1=-1280.5;
   const ME=[], PN=[];
   const ent=(geo,x,y,z,c,rx,ry,rz,list)=>(list||ME).push({geo:geo, matrix:new T.Matrix4().compose(V3(x,y,z),
     new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0,"YXZ")), V3(1,1,1)), color:new T.Color(c)});
@@ -80,7 +80,7 @@ const BEER={routes:{}, served:false, aisle:null};
         tree(sp || (q()<0.3 ? "hemlock" : q()<0.45 ? "pine" : "hard"), x, z, 0.85+q()*0.4); } };
     const L=Bq.lot, R=Bq.road;
     const GAPS=[EAST.marina.drive, EAST.pretz.site, EAST.office.site].sort((a, b)=>b.z1-a.z1);
-    { const BS=EAST.books.site; row(R.x0, END, R.x0, EAST.apts.site.z0-1, -1, 0); row(R.x0, EAST.apts2.site.z1+1, R.x0, R.z1-1, -1, 0); } row(R.x1, L.z1+1, R.x1, R.z1-1, 1, 0);
+    {  row(R.x0, END, R.x0, EAST.apts.site.z0-1, -1, 0); row(R.x0, EAST.apts2.site.z1+1, R.x0, R.z1-1, -1, 0); } row(R.x1, L.z1+1, R.x1, R.z1-1, 1, 0);
     { let zt=L.z0-1; for(const G of GAPS){ row(R.x1, G.z1+1, R.x1, zt, 1, 0); zt=G.z0-1; } row(R.x1, END, R.x1, zt, 1, 0); }
     row(L.x0+10, L.z1, L.x1, L.z1, 0, 1); row(L.x1, L.z0, L.x1, L.z1, 1, 0); row(L.x0+10, L.z0, L.x1, L.z0, 0, -1);
     // and across the road's end, deep: the road runs on into them, so they must be real well past where you can go
@@ -114,14 +114,14 @@ const BEER={routes:{}, served:false, aisle:null};
   run("x", BZ1-WT, BZ1, BX0, BX1, FLS-0.3, TOPW, [DOOR, GB]);
   run("z", BX0, BX0+WT, BZ0+WT, BZ1-WT, FLS-0.3, TOPW, [LANE]);
   run("z", BX1-WT, BX1, BZ0+WT, BZ1-WT, FLS-0.3, TOPW, [LANE]);
-  B(BX1-BX0-2*WT+0.04, 0.25, BZ1-BZ0-2*WT+0.04, (BX0+BX1)/2, CEIL+0.125, (BZ0+BZ1)/2, "#c8c4ba");
+  B(BX1-BX0-2*WT+0.04, 0.25, BZ1-BZ0-2*WT+0.04, (BX0+BX1)/2, CEILH+0.125, (BZ0+BZ1)/2, "#c8c4ba");
   for(const zc of [BZ0+WT/2, BZ1-WT/2]) B(BX1-BX0+0.08, 0.06, WT+0.08, (BX0+BX1)/2, TOPW+0.03, zc, "#8a8a86");
   for(const xc of [BX0+WT/2, BX1-WT/2]) B(WT+0.06, 0.06, BZ1-BZ0-2*WT-0.08, xc, TOPW+0.03, (BZ0+BZ1)/2, "#8a8a86");
   // the drive-thru's openings: steel jambs, the roll-up doors wound up in their hoods, IN and OUT over them, ENTER and EXIT down their sides
   for(const [xw, xo, word, side, nx] of [[BX0, BX0-0.02, "IN", "ENTER", -1],[BX1, BX1+0.02, "OUT", "EXIT", 1]]){
     for(const z of [LANE.a-0.044, LANE.b+0.044]) B(WT+0.06, 3.8, 0.08, xw+(nx<0 ? WT/2 : -WT/2), FLS+1.9, z, "#5a5e60");
     B(0.4, 0.42, LANE.b-LANE.a+0.5, xw-nx*(WT+0.2)+(nx<0 ? 0 : 0), FLS+4.04, (LANE.a+LANE.b)/2, "#6a6e70");          // (the door wound up in its hood, inside)
-    const fx=xo+nx*0.01, ry=nx<0 ? -Math.PI/2 : Math.PI/2;
+    const ry=nx<0 ? -Math.PI/2 : Math.PI/2;
     B(0.03, 0.62, 1.4, xw+nx*0.015, FLS+4.15, (LANE.a+LANE.b)/2, "#f4f2ec");
     sign(1.36, 0.58, (c, W, H)=>{ c.fillStyle="#f4f2ec"; c.fillRect(0, 0, W, H); say(c, word, W/2, H/2, W*0.8, H*0.6, GREEN); }, xw+nx*0.033, FLS+4.15, (LANE.a+LANE.b)/2, ry, false, 270);
     for(const zz of [LANE.a-0.55, LANE.b+0.55]){ B(0.03, 2.6, 0.5, xw+nx*0.015, FLS+2.1, zz, "#f4f2ec");
@@ -165,7 +165,7 @@ const BEER={routes:{}, served:false, aisle:null};
   addFlat(BX0, BX1, BZ0, BZ1, FLS);
   for(const z of [AZ0+0.15, AZ1-0.15]) stripe(BX0+0.4, z, BX1-0.4, z, 0.12, "#e2b31c", FLS-0.001);
   for(let x=BX0+3; x<BX1-2; x+=4) stripe(x, (AZ0+AZ1)/2-0.9, x+1.6, (AZ0+AZ1)/2-0.9, 0.06, "#e8e6e0", FLS-0.001);
-  addZone(BX0, BX1, BZ0, BZ1, FLS-0.5, CEIL, "EDINBORO BEER · THE DRIVE THRU", true);
+  addZone(BX0, BX1, BZ0, BZ1, FLS-0.5, CEILH, "EDINBORO BEER · THE DRIVE THRU", true);
   BEER.aisle={x0:BX0, x1:BX1, z0:AZ0, z1:AZ1};
 
   // the stock: cases stacked on pallets, a picture of the stacked cases on each block (an atlas of the house's brands)
@@ -283,22 +283,22 @@ const BEER={routes:{}, served:false, aisle:null};
     for(let k=0;k<4;k++) C(0.2, 0.58, 779.6-k*0.5, FLS+0.29, AZ1+1.4, "#b8bcbe", 16);
     addCol(777.9, 779.9, AZ1+1.15, AZ1+1.65, FLS-0.5, FLS+0.6); }
   // overhead: tube lights over the lane, strings of pennants across, banners and flags, the cider section's sign
-  for(let x=BX0+2; x<BX1-1; x+=3.2){ push("tube", boxGeo(1.2, 0.02, 0.3, 0), x, CEIL-0.012, (AZ0+AZ1)/2, 0, "#ffffff");
+  for(let x=BX0+2; x<BX1-1; x+=3.2){ push("tube", boxGeo(1.2, 0.02, 0.3, 0), x, CEILH-0.012, (AZ0+AZ1)/2, 0, "#ffffff");
   }
-  for(const x of [754, 765, 776]) LAMPS.push({x:x, y:CEIL-0.4, z:(AZ0+AZ1)/2, color:0xf2f6ff, intensity:0.6, dist:8, decay:1.5, indoor:true});
+  for(const x of [754, 765, 776]) LAMPS.push({x:x, y:CEILH-0.4, z:(AZ0+AZ1)/2, color:0xf2f6ff, intensity:0.6, dist:8, decay:1.5, indoor:true});
   { const cols=["#c8282a","#f2c230","#2a5aa8","#f4f2ec","#2e7a3a"];
     for(let x=BX0+3.0; x<BX1-0.8; x+=6.4){ let k=0;          // (a string every few metres, not a ceiling of them)
-      for(let z=BZ0+WT+0.1; z<BZ1-WT-0.1; z+=0.36, k++){ const sag=0.25*Math.sin(Math.PI*(z-BZ0)/(BZ1-BZ0)), y=CEIL-0.25-sag;
+      for(let z=BZ0+WT+0.1; z<BZ1-WT-0.1; z+=0.36, k++){ const sag=0.25*Math.sin(Math.PI*(z-BZ0)/(BZ1-BZ0)), y=CEILH-0.25-sag;
         const g=new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute([0, 0, -0.15, 0, 0, 0.15, 0, -0.32, 0], 3)); g.computeVertexNormals();
         ent(g, x, y, z+0.15, cols[(k+((x|0)%5))%5], 0, 0, 0, PN); } }
     const banner=(w, h, x, z, y, ry, draw)=>{ const m=new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({map:signTex(Math.round(w*200), Math.round(h*200), draw), roughness:0.85, side:T.DoubleSide}));
       m.position.set(x, y, z); m.rotation.y=ry; scene.add(m); };
-    banner(2.6, 0.9, 755.0, AZ0-0.4, CEIL-0.75, 0, (c, W, H)=>{ c.fillStyle="#1a1a1a"; c.fillRect(0, 0, W, H); c.fillStyle=GOLD; c.fillRect(0, H*0.8, W, H*0.2); say(c, "GO BLACK & GOLD", W/2, H*0.42, W*0.8, H*0.4, GOLD); });
-    banner(2.4, 0.8, 772.0, AZ1+0.4, CEIL-0.7, 0, (c, W, H)=>{ c.fillStyle="#2e7a3a"; c.fillRect(0, 0, W, H); say(c, "FRENCH CREEK PALE", W/2, H*0.38, W*0.8, H*0.34, "#f4e8c8"); say(c, "BREWED UP THE CREEK", W/2, H*0.76, W*0.7, H*0.16, "#f4e8c8", "700", "Arial"); });
-    banner(1.8, 0.4, 776.0, (AZ0+AZ1)/2, CEIL-0.55, Math.PI/2, (c, W, H)=>{ c.fillStyle="#d8ccb0"; c.fillRect(0, 0, W, H); c.strokeStyle="#5a3a22"; c.lineWidth=6; c.strokeRect(3, 3, W-6, H-6); say(c, "CIDER SECTION", W/2, H/2, W*0.8, H*0.6, "#5a3a22", "800", "Georgia, serif"); });
+    banner(2.6, 0.9, 755.0, AZ0-0.4, CEILH-0.75, 0, (c, W, H)=>{ c.fillStyle="#1a1a1a"; c.fillRect(0, 0, W, H); c.fillStyle=GOLD; c.fillRect(0, H*0.8, W, H*0.2); say(c, "GO BLACK & GOLD", W/2, H*0.42, W*0.8, H*0.4, GOLD); });
+    banner(2.4, 0.8, 772.0, AZ1+0.4, CEILH-0.7, 0, (c, W, H)=>{ c.fillStyle="#2e7a3a"; c.fillRect(0, 0, W, H); say(c, "FRENCH CREEK PALE", W/2, H*0.38, W*0.8, H*0.34, "#f4e8c8"); say(c, "BREWED UP THE CREEK", W/2, H*0.76, W*0.7, H*0.16, "#f4e8c8", "700", "Arial"); });
+    banner(1.8, 0.4, 776.0, (AZ0+AZ1)/2, CEILH-0.55, Math.PI/2, (c, W, H)=>{ c.fillStyle="#d8ccb0"; c.fillRect(0, 0, W, H); c.strokeStyle="#5a3a22"; c.lineWidth=6; c.strokeRect(3, 3, W-6, H-6); say(c, "CIDER SECTION", W/2, H/2, W*0.8, H*0.6, "#5a3a22", "800", "Georgia, serif"); });
     // a flag on a short pole, out from the south stock over the lane
-    for(const x of [772.0]){ C(0.012, 1.4, x, CEIL-0.9, AZ1+0.5, "#c8a050", 6, 0.6, 0, 0);
-      banner(0.9, 0.5, x, AZ1+0.05, CEIL-1.25, Math.PI/2, (c, W, H)=>{ for(let k=0;k<13;k++){ c.fillStyle=k%2 ? "#f4f2ec" : "#b3191e"; c.fillRect(0, k*H/13, W, H/13+1); }
+    for(const x of [772.0]){ C(0.012, 1.4, x, CEILH-0.9, AZ1+0.5, "#c8a050", 6, 0.6, 0, 0);
+      banner(0.9, 0.5, x, AZ1+0.05, CEILH-1.25, Math.PI/2, (c, W, H)=>{ for(let k=0;k<13;k++){ c.fillStyle=k%2 ? "#f4f2ec" : "#b3191e"; c.fillRect(0, k*H/13, W, H/13+1); }
         c.fillStyle="#1f2a5a"; c.fillRect(0, 0, W*0.4, H*7/13); c.fillStyle="#f4f2ec"; for(let i=0;i<5;i++) for(let j=0;j<4;j++) c.fillRect(W*(0.03+i*0.075), H*(0.04+j*0.12), 2, 2); }); } }
 
   /* ---- out front: mulch and stone on pallets, the ice chest, the propane cage ---- */
@@ -323,8 +323,8 @@ const BEER={routes:{}, served:false, aisle:null};
   if(typeof crowdGroup==="function"){ const G=crowdGroup("edinboro beer", 765, -1283, 90);
     crowdAdd(G, {look:{h:1.02, skin:SKINS[1], hair:HAIRS[2], shirt:"#2e8a3a", pants:"#3b4a66", shoes:"#2a2a2a", cap:"#2e8a3a"}, x:762.0, z:AZ1+1.15, y:FLS, yaw:Math.PI, mode:"stand", inside:true}); }      // (at the window, inside the office, facing out of it)
 
-  const mat=new T.MeshStandardMaterial({vertexColors:true, roughness:0.75, metalness:0.05});
-  detailMesh(ME, mat, "edinboro-beer", true);
+  const mtl=new T.MeshStandardMaterial({vertexColors:true, roughness:0.75, metalness:0.05});
+  detailMesh(ME, mtl, "edinboro-beer", true);
   detailMesh(ST, new T.MeshStandardMaterial({vertexColors:true, map:atlas, roughness:0.8}), "edinboro-beer-stock", true);
   if(PN.length) detailMesh(PN, new T.MeshStandardMaterial({vertexColors:true, roughness:0.8, side:T.DoubleSide}), "edinboro-beer-pennants", false);
   BEER.routes={"hollow road: off US 6N to Edinboro Beer, through the drive-thru and round":[[731.0, -1199.5],[731.0, -1212],[735.5, -1283],[742.0, -1283.0],[746.5, -1283.0],

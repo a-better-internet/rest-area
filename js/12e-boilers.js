@@ -47,7 +47,7 @@ const BOILERS={t:0, roar:0, wheel:null, door:null, fires:[], fireMat:null, gauge
   const say=(x, s, cx, cy, w, h, col, weight, family)=>{ x.fillStyle=col; fitText(x, s, w, h, cx, cy, weight||"700", family); };
   const sign=(w,h,draw,px,py,pz,ry,lit,cw)=>signPanel(w,h, signTex(cw||Math.round(w*420), Math.round((cw||w*420)*h/w), draw), px,py,pz,ry,lit);
   const lamp=(o)=>{ o.under=true; o.indoor=true; o.circ=null; o.vol=VOL; LAMPS.push(o); return o; };
-  const STEEL="#4a4e52", DARK="#2a2c2e", RAIL="#b8921c", CONC="#6a625c";
+  const STEEL="#4a4e52", DARK="#2a2c2e", RAIL="#b8921c";
 
   // the bar grating of the catwalk, the landing and the treads: see-through, the light coming up through it
   const grate=(function(){ const S=128, c=cvs(S,S), x=c.getContext("2d");
@@ -88,7 +88,7 @@ const BOILERS={t:0, roar:0, wheel:null, door:null, fires:[], fireMat:null, gauge
     for(let k=0;k<=n;k++){ if((k===0 && (skip&1)) || (k===n && (skip&2))) continue;
       const t=k/n, x=x0+(x1-x0)*t, z=z0+(z1-z0)*t, y=y0+(y1-y0)*t; B(0.05, 1.06, 0.05, x, y+0.53, z, RAIL); }
     for(const h of [1.04, 0.54]) tubeE(V3(x0, y0+h, z0), V3(x1, y1+h, z1), 0.022, RAIL, 8);
-    if(y0===y1){ const dx=x1-x0, dz=z1-z0, alongX=Math.abs(dx)>0.01;
+    if(y0===y1){ const dx=x1-x0, alongX=Math.abs(dx)>0.01;
       B(alongX ? L : 0.012, alongX ? 0.10 : 0.104, alongX ? 0.012 : L, (x0+x1)/2, y0+(alongX ? 0.06 : 0.062), (z0+z1)/2, "#3a3c3e"); } };
   railRun(CW.x0+0.03, CW.z0+0.03, CW.x1-0.03, CW.z0+0.03, SB, SB); railRun(CW.x1-0.03, CW.z0+0.03, CW.x1-0.03, CW.z1-0.03, SB, SB, 1);
   railRun(CW.x0+0.03, CW.z0+0.03, CW.x0+0.03, -259.89, SB, SB, 1);
@@ -302,14 +302,14 @@ const BOILERS={t:0, roar:0, wheel:null, door:null, fires:[], fireMat:null, gauge
     for(const y of [0.25, 0.75, 1.30, 1.80]) le(boxGeo(0.14, 0.05, 0.05), LW-0.10, y, -(LT/2+0.035), DARK);
     const leaf=new T.Mesh(mergeEntries(LE), new T.MeshStandardMaterial({vertexColors:true, roughness:0.5, metalness:0.4}));
     leaf.castShadow=true; leaf.receiveShadow=true; G.add(leaf);
-    const wheelGeo=(()=>{ const W=[], w=(geo,x,y,z,c,rz)=>W.push({geo:geo, matrix:new T.Matrix4().compose(V3(x,y,z), new T.Quaternion().setFromEuler(new T.Euler(0,0,rz||0)), V3(1,1,1)), color:new T.Color(c)});
+    const wheelG=(()=>{ const W=[], w=(geo,x,y,z,c,rz)=>W.push({geo:geo, matrix:new T.Matrix4().compose(V3(x,y,z), new T.Quaternion().setFromEuler(new T.Euler(0,0,rz||0)), V3(1,1,1)), color:new T.Color(c)});
       w(new T.TorusGeometry(0.26, 0.024, 10, 36), 0, 0, 0, "#a8221a");
       for(let k=0;k<3;k++) w(boxGeo(0.50, 0.032, 0.032), 0, 0, 0, "#a8221a", k*Math.PI/3);
       w(new T.CylinderGeometry(0.055, 0.055, 0.08, 16).rotateX(Math.PI/2), 0, 0, 0, "#6a2a22");
       w(new T.CylinderGeometry(0.026, 0.026, 0.10, 10).rotateX(Math.PI/2), 0, 0, 0.06, "#8a8d90");
       return mergeEntries(W); })();
     const wm=new T.MeshStandardMaterial({vertexColors:true, roughness:0.45, metalness:0.35}), wheels=[];
-    for(const sd of [-1,1]){ const m=new T.Mesh(wheelGeo, wm); m.position.set(LW/2, 1.15, sd*(LT/2+0.11)); if(sd>0) m.rotation.y=Math.PI; G.add(m); wheels.push(m); }
+    for(const sd of [-1,1]){ const m=new T.Mesh(wheelG, wm); m.position.set(LW/2, 1.15, sd*(LT/2+0.11)); if(sd>0) m.rotation.y=Math.PI; G.add(m); wheels.push(m); }
     const gc={x0:r.x0, x1:r.x1, z0:cz-0.12, z1:cz+0.12, y0:SB-0.5, y1:SB+2.3}; COL_DYN.push(gc);
     const W={wheels:wheels, ang:0, busy:false, t:0, T:2.6, dir:1, from:0};
     const D={g:G, open:0, target:0, x:hx-LW/2, z:cz, y:SB, base:Math.PI, manual:0, ajar:0, swing:-1.45, label:"THE WHEEL", reach:2.5,

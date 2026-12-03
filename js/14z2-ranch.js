@@ -335,7 +335,6 @@ const RANCH={routes:{}, flow:new T.Vector4(), pool:null, lamps:[]};
   /* ======================================================================
      THE ROOMS
      ====================================================================== */
-  const RUG=["#7a2a22","#2a4a5a","#c8a070","#5a6a4a"];
   const rug=(x0, x1, z0, z1, c)=>push("rn_rug", boxGeo(x1-x0, 0.010, z1-z0), (x0+x1)/2, FY+0.017, (z0+z1)/2, 0, c||"#ffffff");
   const art=(ax, x, z, y, w, h, c, dir)=>{ if(ax==="x"){ RB(w+0.08, h+0.08, 0.03, x, y, z+dir*0.016, "#3a2a1a", 0, 0.01); B(w, h, 0.02, x, y, z+dir*0.032, c); }
     else { RB(0.03, h+0.08, w+0.08, x+dir*0.016, y, z, "#3a2a1a", 0, 0.01); B(0.02, h, w, x+dir*0.032, y, z, c); } };

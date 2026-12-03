@@ -40,7 +40,7 @@ const DOZER={on:false, g:null, keys:{}, t:0, acc:0, hi:0, shake:0, demoT:0};
       new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0,"YXZ")), V3(1,1,1)), color:new T.Color(c)});
   const B=(w,h,d,x,y,z,c,rx)=>ent(boxGeo(w,h,d),x,y,z,c,rx||0,0,0);
   const RB=(w,h,d,x,y,z,c,r)=>ent(rboxGeo(w,h,d,r||0.02,2),x,y,z,c);
-  const W=1.10, DP=0.95, DECK=0.98, HX=0.40, BACK=-0.38, EDGE=0.30, TOP=1.62;
+  const W=1.10, DP=0.95, DECK_Y=0.98, HX=0.40, BACK=-0.38, EDGE=0.30, TOP=1.62;
   const PUR="#2a0f3a", PUR2="#3b1452", PINK=0xff3ecb, CYAN=0x3df3ff;
   // the base: purple, rounded, its side art
   RB(W, 0.92, DP, 0, 0.46, 0, PUR, 0.03);
@@ -61,11 +61,11 @@ const DOZER={on:false, g:null, keys:{}, t:0, acc:0, hi:0, shake:0, demoT:0};
     const m=new T.Mesh(new T.SphereGeometry(0.045, 18, 10, 0, Math.PI*2, 0, Math.PI/2), new T.MeshBasicMaterial({color:col, toneMapped:false}));
     m.position.set(dx, 0.985, DP/2+0.085); m.rotation.x=-0.25; G.add(m); domes.push(m); }
   // the playfield's box: the back, the sides, a roof over it; the glass in front and down the sides
-  B(0.88, TOP-DECK+0.04, 0.03, 0, (TOP+DECK)/2, BACK-0.035, "#140a1e");
+  B(0.88, TOP-DECK_Y+0.04, 0.03, 0, (TOP+DECK_Y)/2, BACK-0.035, "#140a1e");
   for(const sd of [-1,1]) B(0.03, TOP-0.92, DP, sd*(W/2-0.015), (TOP+0.92)/2, 0, PUR);
   B(W, 0.08, DP, 0, TOP+0.04, 0, PUR2);
   const glass=new T.MeshStandardMaterial({color:0xcfe8ff, transparent:true, opacity:0.12, roughness:0.05, metalness:0.2, depthWrite:false, side:T.DoubleSide});
-  { const m=new T.Mesh(new T.PlaneGeometry(W-0.08, TOP-DECK-0.06), glass); m.position.set(0, (TOP+DECK)/2+0.01, 0.44); G.add(m); }
+  { const m=new T.Mesh(new T.PlaneGeometry(W-0.08, TOP-DECK_Y-0.06), glass); m.position.set(0, (TOP+DECK_Y)/2+0.01, 0.44); G.add(m); }
   // the backglass: a sunburst, the name faint over it
   // (its top band is the player's readout, redrawn over this base in _dzReadout)
   const bgBase=cvs(512,320), bgc=cvs(512,320), bgTex=setSRGB(new T.CanvasTexture(bgc));
@@ -75,38 +75,38 @@ const DOZER={on:false, g:null, keys:{}, t:0, acc:0, hi:0, shake:0, demoT:0};
     // the readout's panel: a dark bezel across the top
     c.fillStyle="#05040a"; c.strokeStyle="rgba(255,62,203,0.7)"; c.lineWidth=4; c.beginPath(); c.rect(28, 18, Wc-56, 104); c.fill(); c.stroke();
     bgc.getContext("2d").drawImage(bgBase, 0, 0); }
-  { const m=new T.Mesh(new T.PlaneGeometry(0.86, TOP-DECK-0.02), new T.MeshBasicMaterial({map:bgTex, toneMapped:false}));
-    m.position.set(0, (TOP+DECK)/2, BACK-0.012); G.add(m); }
+  { const m=new T.Mesh(new T.PlaneGeometry(0.86, TOP-DECK_Y-0.02), new T.MeshBasicMaterial({map:bgTex, toneMapped:false}));
+    m.position.set(0, (TOP+DECK_Y)/2, BACK-0.012); G.add(m); }
   // the deck: dark plate, chevrons pointing at the lip, a rail of yellow neon along it
   { const dk=signTex(256,256,(c,Wc,Hc)=>{ c.fillStyle="#14131c"; c.fillRect(0,0,Wc,Hc);
       c.strokeStyle="rgba(150,170,210,0.10)"; c.lineWidth=2; for(let i=-Wc;i<Wc;i+=18){ c.beginPath(); c.moveTo(i,0); c.lineTo(i+Wc,Hc); c.stroke(); c.beginPath(); c.moveTo(i,Hc); c.lineTo(i+Wc,0); c.stroke(); }
       for(let i=0;i<4;i++){ c.strokeStyle=i%2?"rgba(61,243,255,0.45)":"rgba(255,62,203,0.40)"; c.lineWidth=6; const y=Hc*0.45+i*30; c.beginPath(); c.moveTo(Wc*0.25,y); c.lineTo(Wc/2,y+22); c.lineTo(Wc*0.75,y); c.stroke(); }
       c.strokeStyle="rgba(255,210,71,0.45)"; c.lineWidth=6; c.strokeRect(4,4,Wc-8,Hc-8); });
     const m=new T.Mesh(new T.PlaneGeometry(HX*2, EDGE-BACK), new T.MeshStandardMaterial({map:dk, roughness:0.45, metalness:0.3}));
-    m.rotation.x=-Math.PI/2; m.position.set(0, DECK, (EDGE+BACK)/2); G.add(m); }
-  B(HX*2+0.02, DECK-0.92, EDGE-BACK+0.04, 0, (DECK+0.92)/2-0.006, (EDGE+BACK)/2, "#100c16");                // (its top 6 mm under the deck's plate)
+    m.rotation.x=-Math.PI/2; m.position.set(0, DECK_Y, (EDGE+BACK)/2); G.add(m); }
+  B(HX*2+0.02, DECK_Y-0.92, EDGE-BACK+0.04, 0, (DECK_Y+0.92)/2-0.006, (EDGE+BACK)/2, "#100c16");                // (its top 6 mm under the deck's plate)
   const neon=(col, w, h, d, x, y, z)=>{ const m=new T.Mesh(boxGeo(w,h,d), new T.MeshBasicMaterial({color:col, toneMapped:false})); m.position.set(x,y,z); m.userData.base=new T.Color(col); G.add(m); return m; };
-  const neons=[neon(0xffd247, HX*2, 0.010, 0.010, 0, DECK+0.006, EDGE+0.006),
-               neon(PINK, 0.010, 0.010, EDGE-BACK-0.012, -HX-0.01, DECK+0.056, (EDGE+BACK)/2), neon(CYAN, 0.010, 0.010, EDGE-BACK-0.012, HX+0.01, DECK+0.056, (EDGE+BACK)/2),     // (along the tops of the deck's walls)
-               neon(PINK, 0.010, TOP-DECK-0.10, 0.010, -HX-0.012, (TOP+DECK)/2, BACK+0.01), neon(CYAN, 0.010, TOP-DECK-0.10, 0.010, HX+0.012, (TOP+DECK)/2, BACK+0.01)];
+  const neons=[neon(0xffd247, HX*2, 0.010, 0.010, 0, DECK_Y+0.006, EDGE+0.006),
+               neon(PINK, 0.010, 0.010, EDGE-BACK-0.012, -HX-0.01, DECK_Y+0.056, (EDGE+BACK)/2), neon(CYAN, 0.010, 0.010, EDGE-BACK-0.012, HX+0.01, DECK_Y+0.056, (EDGE+BACK)/2),     // (along the tops of the deck's walls)
+               neon(PINK, 0.010, TOP-DECK_Y-0.10, 0.010, -HX-0.012, (TOP+DECK_Y)/2, BACK+0.01), neon(CYAN, 0.010, TOP-DECK_Y-0.10, 0.010, HX+0.012, (TOP+DECK_Y)/2, BACK+0.01)];
   // the deck's walls either side, low, so nothing leaves but over the lip
-  for(const sd of [-1,1]) B(0.02, 0.05, EDGE-BACK, sd*(HX+0.01), DECK+0.025, (EDGE+BACK)/2, "#2a2436");
+  for(const sd of [-1,1]) B(0.02, 0.05, EDGE-BACK, sd*(HX+0.01), DECK_Y+0.025, (EDGE+BACK)/2, "#2a2436");
   // the pusher: brushed steel, its leading edge hazard-striped
   // (fully back, its face is at the back wall, so whatever rides its shelf is scraped off)
   const pz0=-0.375, pz1=-0.205, PD=0.21;
   const pusher=new T.Group(); G.add(pusher);
   { const st=signTex(256,32,(c,Wc,Hc)=>{ c.fillStyle="#12101a"; c.fillRect(0,0,Wc,Hc); for(let i=-2;i<20;i++){ c.save(); c.translate(i*16,0); c.rotate(0.5); c.fillStyle=i%2?"#ffd247":"#171320"; c.fillRect(0,-20,8,80); c.restore(); } });
-    const steel=new T.Mesh(boxGeo(HX*2-0.004, 0.06, PD), new T.MeshStandardMaterial({color:0xb8bcc8, metalness:0.7, roughness:0.25})); steel.position.set(0, DECK+0.032, -PD/2); pusher.add(steel);
-    const lip=new T.Mesh(boxGeo(HX*2-0.008, 0.022, 0.012), new T.MeshStandardMaterial({map:st, roughness:0.5})); lip.position.set(0, DECK+0.05, -0.004); pusher.add(lip); }     // (2 mm proud of the face)
+    const steel=new T.Mesh(boxGeo(HX*2-0.004, 0.06, PD), new T.MeshStandardMaterial({color:0xb8bcc8, metalness:0.7, roughness:0.25})); steel.position.set(0, DECK_Y+0.032, -PD/2); pusher.add(steel);
+    const lip=new T.Mesh(boxGeo(HX*2-0.008, 0.022, 0.012), new T.MeshStandardMaterial({map:st, roughness:0.5})); lip.position.set(0, DECK_Y+0.05, -0.004); pusher.add(lip); }     // (2 mm proud of the face)
   // the chute along the back, over the deck: where the next token falls from
   const chute=new T.Group(); G.add(chute);
   { const m=new T.Mesh(boxGeo(0.07, 0.05, 0.06), new T.MeshStandardMaterial({color:0x8a8d98, metalness:0.6, roughness:0.3})); chute.add(m);
     const mk=new T.Mesh(new T.ConeGeometry(0.018, 0.035, 10), new T.MeshBasicMaterial({color:0xffd247, toneMapped:false})); mk.position.y=-0.045; mk.rotation.x=Math.PI; chute.add(mk); }
-  const CHZ=-0.30; chute.position.set(0, DECK+0.36, CHZ);
+  const CHZ=-0.30; chute.position.set(0, DECK_Y+0.36, CHZ);
   // the bonus bucket's pad, lit, running along under the lip
   const bucket=new T.Mesh(new T.PlaneGeometry(0.13, 0.05), new T.MeshBasicMaterial({color:0x6fc41c, toneMapped:false, transparent:true, opacity:0.6}));
-  bucket.position.set(0, DECK-0.012, EDGE+0.07); bucket.rotation.x=-0.6; G.add(bucket);
-  B(HX*2+0.02, 0.012, 0.12, 0, DECK-0.04, EDGE+0.075, "#0a0810", -0.6);
+  bucket.position.set(0, DECK_Y-0.012, EDGE+0.07); bucket.rotation.x=-0.6; G.add(bucket);
+  B(HX*2+0.02, 0.012, 0.12, 0, DECK_Y-0.04, EDGE+0.075, "#0a0810", -0.6);
   // the marquee: lit, the name in neon, a row of chase bulbs round it
   RB(W, 0.42, 0.42, 0, TOP+0.29, -0.26, PUR, 0.03);
   { const mq=signTex(512,192,(c,Wc,Hc)=>{ const g=c.createLinearGradient(0,0,0,Hc); g.addColorStop(0,"#3b0f52"); g.addColorStop(0.5,"#12041f"); g.addColorStop(1,"#2a0842"); c.fillStyle=g; c.fillRect(0,0,Wc,Hc);
@@ -137,7 +137,7 @@ const DOZER={on:false, g:null, keys:{}, t:0, acc:0, hi:0, shake:0, demoT:0};
   for(let k=0;k<MAXC;k++){ uv.set(oU, k*nv*2); for(let i=0;i<ni;i++) ix[k*ni+i]=oI[i]+k*nv; }
   for(const a of [aP,aN,aC]) a.setUsage(T.DynamicDrawUsage);
   cg.setAttribute("position", aP); cg.setAttribute("normal", aN); cg.setAttribute("color", aC); cg.setAttribute("uv", new T.BufferAttribute(uv, 2)); cg.setIndex(new T.BufferAttribute(ix, 1));
-  cg.setDrawRange(0, 0); cg.boundingSphere=new T.Sphere(V3(0, DECK, 0), 1.2);
+  cg.setDrawRange(0, 0); cg.boundingSphere=new T.Sphere(V3(0, DECK_Y, 0), 1.2);
   const coins=new T.Mesh(cg, coinM); coins.frustumCulled=false; G.add(coins);
   coins.userData={nv:nv, ni:ni, oP:oP, oN:oN, aP:aP, aN:aN, aC:aC};
   // the prizes, a mesh each as they drop; each kind's geometry, material (and the die's face) made once and shared, so
@@ -160,15 +160,15 @@ const DOZER={on:false, g:null, keys:{}, t:0, acc:0, hi:0, shake:0, demoT:0};
   mesh.castShadow=true; mesh.receiveShadow=true; G.add(mesh);
   // in world terms: the stand in front of it, the screen to look at, its collider
   const W2=(lx,lz)=>[D.x+lx*Math.cos(D.ry)+lz*Math.sin(D.ry), D.z-lx*Math.sin(D.ry)+lz*Math.cos(D.ry)];
-  const st=W2(0, 1.02), look=W2(0, -0.02), a0=W2(-W/2, -DP/2), a1=W2(W/2, DP/2+0.20);
+  const st=W2(0, 1.02), lookPt=W2(0, -0.02), a0=W2(-W/2, -DP/2), a1=W2(W/2, DP/2+0.20);
   addCol(Math.min(a0[0],a1[0]), Math.max(a0[0],a1[0]), Math.min(a0[1],a1[1]), Math.max(a0[1],a1[1]), A.y-0.5, A.y+TOP+0.5);
   addUse(st[0], st[1], A.y, "PLAY COIN DOZER", ()=>DOZER.start(), 0.9).game=true;
   ARCADE.games.push({name:"COIN DOZER", x:st[0], z:st[1]});
   DOZER.cab={G:G, D:D, coins:coins, prizeMesh:prizeMesh, pusher:pusher, chute:chute, bucket:bucket, trayGlow:trayGlow, bulbs:bulbs, bA:bA, bB:bB, domes:domes, neons:neons,
              read:{c:rc, x:rc.getContext("2d"), tex:rtex}, back:{c:bgc, x:bgc.getContext("2d"), base:bgBase, tex:bgTex},
-             stand:{x:st[0], z:st[1]}, look:{x:look[0], z:look[1]}, floor:A.y,
-             DECK:DECK, HX:HX, BACK:BACK, EDGE:EDGE, pz0:pz0, pz1:pz1, RC:RC, TH:TH, MAXC:MAXC,
-             WALL:BACK-0.010, SHELF:DECK+0.062, CHZ:CHZ, CHY:DECK+0.32};
+             stand:{x:st[0], z:st[1]}, look:{x:lookPt[0], z:lookPt[1]}, floor:A.y,
+             DECK:DECK_Y, HX:HX, BACK:BACK, EDGE:EDGE, pz0:pz0, pz1:pz1, RC:RC, TH:TH, MAXC:MAXC,
+             WALL:BACK-0.010, SHELF:DECK_Y+0.062, CHZ:CHZ, CHY:DECK_Y+0.32};
 })();
 
 /* ---- the game ------------------------------------------------------------ */
@@ -196,7 +196,7 @@ function _dzDrop(g, type){
   it.drop=0; it.y=C.CHY; it.vy=-0.15; it.tip=0.9+Math.random()*0.6; g.items.push(it); _dzMesh(it); return it; }
 // where something coming down lands: the shelf if the pusher is under it, else the deck, or the tokens on it
 function _dzLand(g, it, pz){
-  const C=DOZER.cab; it.drop=-1; it.vy=0; it.tip=0; it.vx=0; it.vz=0;
+   it.drop=-1; it.vy=0; it.tip=0; it.vx=0; it.vz=0;
   if(it.shelf) return;
   if(it.z-it.r<pz) it.z=pz+it.r+0.001;
   let on=0; for(const o of g.items) if(o!==it && o.layer===0 && !o.shelf && o.fall<0 && o.drop<0 && Math.hypot(o.x-it.x, o.z-it.z)<(o.r+it.r)*0.8) on++;

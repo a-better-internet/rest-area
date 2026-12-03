@@ -171,7 +171,7 @@ function _bodyLoft(rings, cols, capA, capB, down){
 function _bodyW(){ const a=arguments, w=[]; let s=0; for(let i=1;i<a.length;i+=2) s+=a[i];
   for(let i=0;i<a.length;i+=2) if(a[i+1]>1e-4) w.push(a[i], a[i+1]/s); return w; }
 function _fineBody(o, h, J, sw, addW, add){
-  const A=v=>v*h, I=new T.Matrix4(), WH="#ffffff";
+  const A=v=>v*h, WH="#ffffff";
   const shirt=o.shirt, pants=o.pants, skin=o.skin, hem=_shade(o.shirt, 0.8, 0.8, 0.8), cuff=_shade(o.pants, 0.78, 0.78, 0.78);
   const sock=o.socks||"#c8c2b2", sole=o.sole||_shade(o.shoes, 0.55, 0.52, 0.5), lace=_shade(o.shoes, 0.84, 0.84, 0.84);
   const R=(y, a, bf, bb, cz, n, seg, cx)=>_bodyRing(A(cx||0), A(y), A(cz), A(a), A(bf), A(bb), n, seg);

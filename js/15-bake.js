@@ -41,15 +41,15 @@ bucketOf("tube",   ()=>emitMat(0xeef2f0, 0.85, "indoor"));
 bucketOf("vendglow",()=>glowMat({color:0xffffff, emissive:0xdfe9ff, emissiveIntensity:0.30}, "indoor"));
 bucketOf("cctv", ()=>{
   const c=cvs(256,160), x=c.getContext("2d");
-  const view=(ox,oy,draw)=>{ x.save(); x.beginPath(); x.rect(ox,oy,127,79); x.clip(); x.translate(ox,oy); draw(); x.restore(); };
+  const viewport=(ox,oy,draw)=>{ x.save(); x.beginPath(); x.rect(ox,oy,127,79); x.clip(); x.translate(ox,oy); draw(); x.restore(); };
   x.fillStyle="#0d0f10"; x.fillRect(0,0,256,160);
-  view(0,0,()=>{ x.fillStyle="#6c7276"; x.fillRect(0,0,128,80); x.fillStyle="#9aa0a2"; x.fillRect(0,50,128,30);
+  viewport(0,0,()=>{ x.fillStyle="#6c7276"; x.fillRect(0,0,128,80); x.fillStyle="#9aa0a2"; x.fillRect(0,50,128,30);
     for(let i=0;i<6;i++){ x.fillStyle=["#3a3c40","#7a7e82","#2c2e30"][i%3]; x.fillRect(8+i*20,40,15,9); } });           // the lot
-  view(128,0,()=>{ x.fillStyle="#8a6a58"; x.fillRect(0,0,128,80); x.fillStyle="#b5654a"; x.fillRect(0,45,128,35);
+  viewport(128,0,()=>{ x.fillStyle="#8a6a58"; x.fillRect(0,0,128,80); x.fillStyle="#b5654a"; x.fillRect(0,45,128,35);
     x.fillStyle="#2a2a2c"; x.fillRect(90,20,16,40); x.fillRect(18,26,30,30); });                                         // the lobby
-  view(0,80,()=>{ x.fillStyle="#7f8486"; x.fillRect(0,0,128,80); x.fillStyle="#5a5e60"; x.fillRect(0,30,128,14);
+  viewport(0,80,()=>{ x.fillStyle="#7f8486"; x.fillRect(0,0,128,80); x.fillStyle="#5a5e60"; x.fillRect(0,30,128,14);
     x.fillStyle="#d8d8d4"; x.fillRect(30,28,26,10); });                                                                 // the ramp
-  view(128,80,()=>{ x.fillStyle="#5d6a5a"; x.fillRect(0,0,128,80); x.fillStyle="#8a8e88"; x.fillRect(30,30,60,40); }); // the sub
+  viewport(128,80,()=>{ x.fillStyle="#5d6a5a"; x.fillRect(0,0,128,80); x.fillStyle="#8a8e88"; x.fillRect(30,30,60,40); }); // the sub
   x.fillStyle="#e8e8e0"; x.font="9px monospace"; ["CAM 1 LOT","CAM 2 LOBBY","CAM 3 RAMP","CAM 4 SUBSTA"].forEach((s,i)=>x.fillText(s,8+(i%2)*128,14+((i/2)|0)*80));
   x.fillStyle="#0d0f10"; x.fillRect(127,0,2,160); x.fillRect(0,79,256,2);
   const tex=setSRGB(new T.CanvasTexture(c));
@@ -72,7 +72,7 @@ const VERGES={};
   const SRC={road:[1.1, "#ffffff"], asphalt:[0.95, "#ffffff"], lotpave:[0.8, "#ffffff"], wp_road:[0.8, "#ffffff"], rn_drive:[0.7, "#ffffff"],
              gravelbed:[0.6, "#f2eee6"], wp_gravel:[0.6, "#f2eee6"], walkflat:[0.45, "#ffffff"], padflat:[0.7, "#ffffff"], trailbed:[0.55, "#ffffff"]};
   const tris=[], edges=[], CELL=4, H=new Map(), P=new T.Vector3(), Q=new T.Vector3(), R=new T.Vector3();
-  const key=(x, z)=>Math.floor(x/CELL)+":"+Math.floor(z/CELL);
+  const ky=(x, z)=>Math.floor(x/CELL)+":"+Math.floor(z/CELL);
   for(const name in SRC){ const b=BUCKETS.get(name); if(!b) continue;
     for(const e of b.entries){ const g=e.geo, pos=g.attributes.position, ix=g.index ? g.index.array : null, n=ix ? ix.length : pos.count;
       const vk=new Map(), ek=new Map(), wv=[];
@@ -92,7 +92,7 @@ const VERGES={};
   const inTri=(x, z, t)=>{ const [a, b, c]=t, d1=(x-b.x)*(a.z-b.z)-(a.x-b.x)*(z-b.z), d2=(x-c.x)*(b.z-c.z)-(b.x-c.x)*(z-c.z), d3=(x-a.x)*(c.z-a.z)-(c.x-a.x)*(z-a.z);
     return !((d1<0 || d2<0 || d3<0) && (d1>0 || d2>0 || d3>0)); };
   // (paving the ground has grown over, a shoulder laid under the grass, is not paving you can see: it does not count)
-  const paved=(x, z, y)=>{ const L=H.get(key(x, z)); if(!L) return false; const gy=Terrain.groundAt(x, z);
+  const paved=(x, z, y)=>{ const L=H.get(ky(x, z)); if(!L) return false; const gy=Terrain.groundAt(x, z);
     for(const t of L) if(Math.abs(t[0].y-y)<1.2 && inTri(x, z, t) && (t[0].y+t[1].y+t[2].y)/3>gy-0.02) return true; return false; };
   const indoor=(x, z, y)=>{ for(const Z of ZONES) if(Z.indoor && x>Z.x0 && x<Z.x1 && z>Z.z0 && z<Z.z1 && y>Z.y0-0.5 && y<Z.y1) return true; return false; };
   const water=(x, z)=>typeof EAST!=="undefined" && Terrain.lakeSD && Terrain.lakeSD(x, z)<0.5;
@@ -145,7 +145,7 @@ const VERGES={};
    there, and less of everything in the wet. A bucket of paving that should count goes in KIND. */
 const GROUND_KIND=(function(){
   const KIND={road:1, asphalt:1, lotpave:1, lotlid:1, wp_road:1, rn_drive:1, rn_drive2:1, padflat:1, walkflat:1, gravelbed:2, wp_gravel:2};
-  const CELL=1.5, M=new Map(), key=(ix, iz)=>(ix+8192)*16384+(iz+8192);
+  const CELL=1.5, M=new Map(), ky=(ix, iz)=>(ix+8192)*16384+(iz+8192);
   const A=new T.Vector3(), B=new T.Vector3(), C=new T.Vector3();
   for(const name in KIND){ const b=BUCKETS.get(name), kd=KIND[name]; if(!b) continue;
     for(const e of b.entries){ const g=e.geo, pos=g.attributes.position, ix=g.index ? g.index.array : null, n=ix ? ix.length : pos.count;
@@ -162,9 +162,9 @@ const GROUND_KIND=(function(){
           const x=(i+0.5)*CELL, z=(j+0.5)*CELL;
           const d1=(x-B.x)*(A.z-B.z)-(A.x-B.x)*(z-B.z), d2=(x-C.x)*(B.z-C.z)-(B.x-C.x)*(z-C.z), d3=(x-A.x)*(C.z-A.z)-(C.x-A.x)*(z-A.z);
           if((d1<0 || d2<0 || d3<0) && (d1>0 || d2>0 || d3>0)) continue;
-          const k=key(i, j), was=M.get(k);
+          const k=ky(i, j), was=M.get(k);
           if(was!==1) M.set(k, kd===1 ? 1 : (was||kd)); } } } }
-  return {at:(x, z)=>M.get(key(Math.floor(x/CELL), Math.floor(z/CELL)))||0, cells:M.size, CELL:CELL,
+  return {at:(x, z)=>M.get(ky(Math.floor(x/CELL), Math.floor(z/CELL)))||0, cells:M.size, CELL:CELL,
           each:(fn)=>M.forEach((v, k)=>fn((Math.floor(k/16384)-8192)*CELL, ((k%16384)-8192)*CELL, v))};     // (every paved cell: 18y's map)
 })();
 const BAKED=bakeBuckets(scene);

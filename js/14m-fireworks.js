@@ -123,7 +123,7 @@ const FIREWORKS={};
   addZone(S.x0, S.x1, S.z0, S.z1, Y-2, Y+12, "FRENCH CREEK FIREWORKS");
 
   /* ---- the building ---- */
-  const BX0=893.0, BX1=925.0, BZ0=Z-74.0, BZ1=Z-58.0, WT=0.25, FLS=Y+0.15, CEIL=FLS+4.6, TOPW=FLS+5.4;
+  const BX0=893.0, BX1=925.0, BZ0=Z-74.0, BZ1=Z-58.0, WT=0.25, FLS=Y+0.15, CEILH=FLS+4.6, TOPW=FLS+5.4;
   const IX0=BX0+WT, IX1=BX1-WT, IZ0=BZ0+WT, IZ1=BZ1-WT;
   const ROLL=[[895.0, 898.2],[899.4, 902.6],[903.8, 907.0]].map(([a,b])=>({a:a, b:b, sill:FLS-0.004, head:FLS+3.4}));
   const DOOR={a:912.98, b:914.94, sill:FLS-0.004, head:FLS+2.25};
@@ -150,7 +150,7 @@ const FIREWORKS={};
     roofLadder({x:fx, z:fz, nx:0, nz:-1, g:surfaceY(fx, fz-0.6, groundY(fx, fz-0.6)+0.6), edge:RT, roof:RT, off:0.30, soffit:TOPW, land:-0.6, label:"THE FIREWORKS STORE'S LADDER", walk:[BX0-0.08, BX1+0.08, BZ0-0.08, BZ1+0.08]});
     addZone(BX0-0.08, BX1+0.08, BZ0-0.08, BZ1+0.08, TOPW, TOPW+5, "FRENCH CREEK FIREWORKS · ROOF");
     roofUnit(902.0, BZ0+5.0, RT, 2.6, 1.6, 1.15, "#c9ccc8", 1); roofUnit(915.0, BZ0+5.5, RT, 2.6, 1.6, 1.15, "#c9ccc8", 1); }
-  for(const [y0,y1,col] of [[FLS, FLS+2.4, "#ecebe6"],[FLS+2.4, CEIL, "#f4f3ee"]]){
+  for(const [y0,y1,col] of [[FLS, FLS+2.4, "#ecebe6"],[FLS+2.4, CEILH, "#f4f3ee"]]){
     lineX("block", IZ1, -1, IX0, IX1, y0, y1, front, col, 0.6);
     lineX("block", IZ0, 1, IX0, IX1, y0, y1, [], col, 0.6);
     lineZ("block", IX0, 1, IZ0, IZ1, y0, y1, [], col, 0.6);
@@ -160,18 +160,18 @@ const FIREWORKS={};
     if(b-a>0.1) B(b-a, 0.16, 0.03, (a+b)/2, FLS+2.48, f+dir*0.01, "#c42a1a");
   for(const [f, dir] of [[IX0, 1],[IX1, -1]]) B(0.03, 0.175, IZ1-IZ0-0.01, f+dir*0.01, FLS+2.4825, (IZ0+IZ1)/2, "#c42a1a");      // (taller than the runs along x, so no faces meet in the corners)
   floorAt("concrete", IX0, IX1, IZ0, IZ1, FLS+0.004, "#9a9894", 0.5);
-  ceilAt("plaster", IX0, IX1, IZ0, IZ1, CEIL, "#e8e6e0", 0.5);
+  ceilAt("plaster", IX0, IX1, IZ0, IZ1, CEILH, "#e8e6e0", 0.5);
   // the bare joists under the deck, across the short way, and a beam down the middle on two columns
-  for(let x=IX0+1.0; x<IX1-0.5; x+=1.5){ B(0.08, 0.36, IZ1-IZ0-0.02, x, CEIL-0.18, (IZ0+IZ1)/2, "#8a8d90"); B(0.20, 0.04, IZ1-IZ0-0.02, x, CEIL-0.36, (IZ0+IZ1)/2, "#7a7d80"); }
-  B(IX1-IX0-0.02, 0.40, 0.22, (IX0+IX1)/2, CEIL-0.58, (IZ0+IZ1)/2, "#7a7d80");
-  for(const x of [905.6, 916.4]){ C(0.11, CEIL-0.78-FLS, x, (FLS+CEIL-0.78)/2, (IZ0+IZ1)/2, "#c42a1a", 14); addCol(x-0.13, x+0.13, (IZ0+IZ1)/2-0.13, (IZ0+IZ1)/2+0.13, FLS-0.5, CEIL); }
-  addZone(IX0, IX1, IZ0, IZ1, FLS-0.5, CEIL, "FRENCH CREEK FIREWORKS", true);
+  for(let x=IX0+1.0; x<IX1-0.5; x+=1.5){ B(0.08, 0.36, IZ1-IZ0-0.02, x, CEILH-0.18, (IZ0+IZ1)/2, "#8a8d90"); B(0.20, 0.04, IZ1-IZ0-0.02, x, CEILH-0.36, (IZ0+IZ1)/2, "#7a7d80"); }
+  B(IX1-IX0-0.02, 0.40, 0.22, (IX0+IX1)/2, CEILH-0.58, (IZ0+IZ1)/2, "#7a7d80");
+  for(const x of [905.6, 916.4]){ C(0.11, CEILH-0.78-FLS, x, (FLS+CEILH-0.78)/2, (IZ0+IZ1)/2, "#c42a1a", 14); addCol(x-0.13, x+0.13, (IZ0+IZ1)/2-0.13, (IZ0+IZ1)/2+0.13, FLS-0.5, CEILH); }
+  addZone(IX0, IX1, IZ0, IZ1, FLS-0.5, CEILH, "FRENCH CREEK FIREWORKS", true);
   // the lights: strip fixtures in three rows under the joists
   for(const z of [IZ0+3.2, (IZ0+IZ1)/2+1.4, IZ1-3.0]) for(let x=IX0+3.0; x<IX1-2; x+=5.2){
-    B(0.22, 0.08, 2.44, x, CEIL-0.95, z, "#d8dad6"); push("tube", boxGeo(0.14, 0.012, 2.36, 0), x, CEIL-1.004, z, 0, "#ffffff");
-    tubeE(V3(x, CEIL-0.91, z-0.9), V3(x, CEIL-0.40, z-0.9), 0.004, "#2a2a2a"); tubeE(V3(x, CEIL-0.91, z+0.9), V3(x, CEIL-0.40, z+0.9), 0.004, "#2a2a2a"); }
+    B(0.22, 0.08, 2.44, x, CEILH-0.95, z, "#d8dad6"); push("tube", boxGeo(0.14, 0.012, 2.36, 0), x, CEILH-1.004, z, 0, "#ffffff");
+    tubeE(V3(x, CEILH-0.91, z-0.9), V3(x, CEILH-0.40, z-0.9), 0.004, "#2a2a2a"); tubeE(V3(x, CEILH-0.91, z+0.9), V3(x, CEILH-0.40, z+0.9), 0.004, "#2a2a2a"); }
   for(const [x,z] of [[899, IZ0+4.5],[911, IZ0+4.5],[899, IZ1-4.0],[911, IZ1-4.0],[920.5, (IZ0+IZ1)/2]])
-    LAMPS.push({x:x, y:CEIL-1.3, z:z, color:0xf4f6f0, intensity:0.85, dist:11, decay:1.4, indoor:true, vol:[IX0, IX1, IZ0, IZ1, FLS-0.5, CEIL]});
+    LAMPS.push({x:x, y:CEILH-1.3, z:z, color:0xf4f6f0, intensity:0.85, dist:11, decay:1.4, indoor:true, vol:[IX0, IX1, IZ0, IZ1, FLS-0.5, CEILH]});
 
   // the roll-up doors: ribbed steel, white, down until you raise one (E: 01's makeLiftDoor, its curtain winding up into the
   // drum); a track up each side inside, the coil's hood over the head
@@ -283,7 +283,7 @@ const FIREWORKS={};
     for(const sd of [-1,1]) sign(1.9, 0.42, (c,W,H)=>{ c.fillStyle="#c42a1a"; c.fillRect(0,0,W,H); c.strokeStyle="#f4f2ec"; c.lineWidth=4; c.strokeRect(5,5,W-10,H-10);
         say(c, lab, W/2, H*0.54, W*0.78, H*0.42, "#f4f2ec", "800", "Arial"); }, gx, sy, sz+sd*0.011, sd>0 ? 0 : Math.PI, false, 560);
     B(1.92, 0.44, 0.012, gx, sy, sz, "#c42a1a");
-    for(const dx of [-0.8, 0.8]) tubeE(V3(gx+dx, sy+0.22, sz), V3(gx+dx, CEIL-0.40, sz), 0.004, "#2a2a2a"); });
+    for(const dx of [-0.8, 0.8]) tubeE(V3(gx+dx, sy+0.22, sz), V3(gx+dx, CEILH-0.40, sz), 0.004, "#2a2a2a"); });
   // the shelving up the back wall: four high, the big cases, the assortments
   for(const [y, k, h] of [[0.12, 0, 0.55],[0.85, 0, 0.55],[1.58, 1, 0.42],[2.22, 0, 0.55]]){
     B(16.0, 0.04, 0.70, 902.0, FLS+y, IZ0+0.40, "#c8c8c2");

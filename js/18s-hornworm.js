@@ -45,21 +45,21 @@ const _HW=(function(){
   const BOT=Y0+NR*CS, PR=5, SPD=96, PEA=330;
   const SOIL="#3b2a1c", SOIL2="#33241a", LEAF="#3f8a34", LEAF2="#2c6a28", STAKE="#b89a62";
   const snd=(i, k)=>_cbSnd(i, k);
-  const rnd=(G)=>{ G.seed=(G.seed*1664525+1013904223)>>>0; return G.seed/4294967296; };
+  const rng01=(G)=>{ G.seed=(G.seed*1664525+1013904223)>>>0; return G.seed/4294967296; };
   const at=(G, c, r)=>(c<0 || r<0 || c>=NC || r>=NR) ? null : G.bed[r*NC+c];
   const cx=(c)=>c*CS+CS/2, cy=(r)=>Y0+r*CS+CS/2;
 
   /* ---- the bed ---- */
   // a plant is {hp 1..3, grow, ripe 0..1 (0: no fruit yet), rt}: a seedling, a small plant, a full one; a full one sets fruit
   const plantAt=(G, c, r, hp)=>{ if(c<0 || r<1 || c>=NC || r>=NR) return; if(G.bed[r*NC+c]) return;
-    G.bed[r*NC+c]={hp:hp||1, grow:6+rnd(G)*8, ripe:0, rt:8+rnd(G)*16}; };
+    G.bed[r*NC+c]={hp:hp||1, grow:6+rng01(G)*8, ripe:0, rt:8+rng01(G)*16}; };
   function newBed(G){
     G.bed=new Array(NC*NR).fill(null);
     const n=30+Math.min(14, G.wave*2);
-    for(let k=0;k<n*4 && G.bed.filter(Boolean).length<n;k++){ const c=(rnd(G)*NC)|0, r=1+((rnd(G)*(NR-ZONE-1))|0); plantAt(G, c, r, 3); }
-    for(let k=0;k<3;k++) plantAt(G, (rnd(G)*NC)|0, NR-ZONE+((rnd(G)*(ZONE-1))|0), 2);
+    for(let k=0;k<n*4 && G.bed.filter(Boolean).length<n;k++){ const c=(rng01(G)*NC)|0, r=1+((rng01(G)*(NR-ZONE-1))|0); plantAt(G, c, r, 3); }
+    for(let k=0;k<3;k++) plantAt(G, (rng01(G)*NC)|0, NR-ZONE+((rng01(G)*(ZONE-1))|0), 2);
     // a few already ripe, so the first worm meets one
-    let ripe=0; for(const p of G.bed) if(p && p.hp===3 && ripe<4 && rnd(G)<0.2){ p.ripe=1; ripe++; }
+    let ripe=0; for(const p of G.bed) if(p && p.hp===3 && ripe<4 && rng01(G)<0.2){ p.ripe=1; ripe++; }
   }
   /* ---- the worm: every segment follows the one rule, so a line of them keeps to one path ---- */
   function newWorm(G, len, c0, dir){
@@ -69,8 +69,8 @@ const _HW=(function(){
   function stepSeg(G, s){
     s.pc=s.c; s.pr=s.r;
     if(s.c<0 || s.c>=NC){ s.c+=s.dx; return; }                        // (still coming in over the edge)
-    const nc=s.c+s.dx, blocked=nc<0 || nc>=NC || !!at(G, nc, s.r);
-    if(!blocked){ s.c=nc; return; }
+    const nc=s.c+s.dx, isBlocked=nc<0 || nc>=NC || !!at(G, nc, s.r);
+    if(!isBlocked){ s.c=nc; return; }
     let nr=s.r+s.dy;
     if(nr>=NR){ s.dy=-1; nr=s.r-1; }
     else if(s.dy<0 && nr<NR-ZONE){ s.dy=1; nr=s.r+1; }
@@ -101,10 +101,10 @@ const _HW=(function(){
   }
   function wave(G){
     G.segs=[]; G.peas=[]; G.moth=null; G.crow=null; G.chain=[];
-    const len=Math.max(7, 12-Math.floor((G.wave-1)/2)), dir=rnd(G)<0.5 ? 1 : -1;
+    const len=Math.max(7, 12-Math.floor((G.wave-1)/2)), dir=rng01(G)<0.5 ? 1 : -1;
     newWorm(G, len, dir>0 ? -1 : NC, dir);
     G.lone=Math.min(5, Math.floor(G.wave/2)); G.loneT=5;
-    G.tick=1/(7.5+Math.min(9, G.wave*0.9)); G.u=0; G.mothT=7+rnd(G)*5; G.crowT=9+rnd(G)*6;
+    G.tick=1/(7.5+Math.min(9, G.wave*0.9)); G.u=0; G.mothT=7+rng01(G)*5; G.crowT=9+rng01(G)*6;
     G.msgT=1.6;
   }
   function frame(G, K, i, dt){
@@ -121,7 +121,7 @@ const _HW=(function(){
     if(G.clearT>0){ G.clearT-=dt; if(G.clearT<=0){ G.wave++; wave(G); } return; }
     // the plants: seedlings grow, full plants set fruit and it ripens
     for(const q of G.bed){ if(!q) continue;
-      if(q.hp<3){ q.grow-=dt; if(q.grow<=0){ q.hp++; q.grow=7+rnd(G)*7; } }
+      if(q.hp<3){ q.grow-=dt; if(q.grow<=0){ q.hp++; q.grow=7+rng01(G)*7; } }
       else if(q.ripe<1){ q.rt-=dt; if(q.rt<=0) q.ripe=Math.min(1, q.ripe+dt/5); } }
     // one burst sets off the next a moment later
     for(const c of G.chain) c.t-=dt;
@@ -143,7 +143,7 @@ const _HW=(function(){
       const c=Math.floor(b.x/CS), r=Math.floor((b.y-Y0)/CS), q=at(G, c, r);
       if(q){ b.dead=true;
         if(q.ripe>=1) burst(G, c, r, i, 0);
-        else { q.hp--; q.ripe=0; q.rt=10+rnd(G)*14; G.fx.push({k:"leaf", x:cx(c), y:cy(r), t:0});
+        else { q.hp--; q.ripe=0; q.rt=10+rng01(G)*14; G.fx.push({k:"leaf", x:cx(c), y:cy(r), t:0});
           if(q.hp<=0){ G.bed[r*NC+c]=null; G.score+=1; } snd(i, "invhit"); }
         continue; }
       for(const s of G.segs){ const [x, y]=segXY(G, s); if(Math.abs(b.x-x)<CS*0.55 && Math.abs(b.y-y)<CS*0.55){ b.dead=true; killSeg(G, s, i); snd(i, "invkill"); break; } }
@@ -157,20 +157,20 @@ const _HW=(function(){
     G.u+=dt/G.tick;
     while(G.u>=1){ G.u-=1; for(const s of G.segs) stepSeg(G, s); }
     // lone heads after it, in from the top
-    if(G.lone>0){ G.loneT-=dt; if(G.loneT<=0){ G.lone--; G.loneT=4+rnd(G)*3; const d=rnd(G)<0.5 ? 1 : -1;
+    if(G.lone>0){ G.loneT-=dt; if(G.loneT<=0){ G.lone--; G.loneT=4+rng01(G)*3; const d=rng01(G)<0.5 ? 1 : -1;
       G.segs.push({c:d>0 ? -1 : NC, r:0, pc:d>0 ? -1 : NC, pr:0, dx:d, dy:1, head:true, next:null, lone:true}); } }
     // the cabbage moth: down the bed in a flutter, a seedling behind it now and then
-    if(!G.moth){ G.mothT-=dt; if(G.mothT<=0){ G.mothT=8+rnd(G)*7; G.moth={x0:CS*2+rnd(G)*(W-CS*4), y:Y0-6, ph:rnd(G)*6, sp:42+G.wave*5, row:-1}; G.moth.x=G.moth.x0; } }
+    if(!G.moth){ G.mothT-=dt; if(G.mothT<=0){ G.mothT=8+rng01(G)*7; G.moth={x0:CS*2+rng01(G)*(W-CS*4), y:Y0-6, ph:rng01(G)*6, sp:42+G.wave*5, row:-1}; G.moth.x=G.moth.x0; } }
     else { const m=G.moth; m.y+=m.sp*dt; m.ph+=dt*5; m.x=clamp(m.x0+Math.sin(m.ph)*16, 6, W-6);
-      const r=Math.floor((m.y-Y0)/CS); if(r!==m.row){ m.row=r; if(r>0 && r<NR-1 && rnd(G)<0.34) plantAt(G, Math.floor(m.x/CS), r, 1); }
+      const r=Math.floor((m.y-Y0)/CS); if(r!==m.row){ m.row=r; if(r>0 && r<NR-1 && rng01(G)<0.34) plantAt(G, Math.floor(m.x/CS), r, 1); }
       if(m.y>BOT+8) G.moth=null; }
     // the crow: its shadow first, then in low across the gnome's end of the bed, a ripe tomato or two as it goes
-    if(!G.crow){ G.crowT-=dt; if(G.crowT<=0){ G.crowT=11+rnd(G)*8-Math.min(5, G.wave*0.5); const d=rnd(G)<0.5 ? 1 : -1;
-      G.crow={st:"warn", t:0, d:d, x:d>0 ? -16 : W+16, y:0, ty:clamp(p.y-4+(rnd(G)-0.5)*20, Y0+(NR-ZONE)*CS+4, BOT-10), sp:150+G.wave*8}; } }
+    if(!G.crow){ G.crowT-=dt; if(G.crowT<=0){ G.crowT=11+rng01(G)*8-Math.min(5, G.wave*0.5); const d=rng01(G)<0.5 ? 1 : -1;
+      G.crow={st:"warn", t:0, d:d, x:d>0 ? -16 : W+16, y:0, ty:clamp(p.y-4+(rng01(G)-0.5)*20, Y0+(NR-ZONE)*CS+4, BOT-10), sp:150+G.wave*8}; } }
     else { const c=G.crow; c.t+=dt;
       if(c.st==="warn"){ if(c.t>0.9){ c.st="fly"; c.t=0; snd(i, "hop"); } }
       else if(c.st==="fly"){ c.x+=c.d*c.sp*dt; const u=clamp((c.d>0 ? c.x : W-c.x)/W, 0, 1); c.y=c.ty-Math.pow(Math.abs(u-0.5)*2, 2)*70;
-        const q=at(G, Math.floor(c.x/CS), Math.floor((c.y-Y0)/CS)); if(q && q.ripe>=1){ q.ripe=0; q.rt=12+rnd(G)*10; G.fx.push({k:"leaf", x:c.x, y:c.y, t:0}); }
+        const q=at(G, Math.floor(c.x/CS), Math.floor((c.y-Y0)/CS)); if(q && q.ripe>=1){ q.ripe=0; q.rt=12+rng01(G)*10; G.fx.push({k:"leaf", x:c.x, y:c.y, t:0}); }
         if(c.x<-24 || c.x>W+24) G.crow=null; }
       else { c.y+=120*dt; c.x+=c.d*40*dt; if(c.t>0.5) G.crow=null; } }
     // what gets the gnome
@@ -266,7 +266,7 @@ const _HW=(function(){
       else if(o.k==="squish"){ x.fillStyle="rgba(168,224,90,"+(1-u).toFixed(2)+")"; for(let k=0;k<6;k++){ const a=k*1.05, d=2+u*9; x.fillRect(o.x+Math.cos(a)*d-1, o.y+Math.sin(a)*d-1, 2, 2); } }
       else { x.fillStyle="rgba(90,170,70,"+(1-u).toFixed(2)+")"; for(let k=0;k<4;k++){ const a=k*1.6+0.5, d=2+u*7; x.fillRect(o.x+Math.cos(a)*d, o.y+Math.sin(a)*d+u*4, 2, 1); } } }
   }
-  function hud(x, G, i){
+  function drawHud(x, G, i){
     x.fillStyle="#000"; x.fillRect(0, 0, W, Y0-2); x.textBaseline="middle"; _cbFont(x, 12);
     x.textAlign="left"; x.fillStyle="#9ad85a"; x.fillText(String(G.score).padStart(6, "0"), 12, 12);
     for(let k=0;k<Math.min(5, G.lives-1);k++) gnome(x, 74+k*12, 15, 0, 0, 0, 0);
@@ -278,7 +278,7 @@ const _HW=(function(){
   function demo(){
     if(DEMO) return DEMO;
     const G={seed:4321, wave:3, score:0, lives:3, segs:[], fx:[], pops:[], peas:[], chain:[], u:0, tick:0.11, t:0};
-    newBed(G); for(const q of G.bed) if(q && q.hp===3 && rnd(G)<0.3) q.ripe=1;
+    newBed(G); for(const q of G.bed) if(q && q.hp===3 && rng01(G)<0.3) q.ripe=1;
     newWorm(G, 11, -1, 1); DEMO=G; return G;
   }
 
@@ -305,7 +305,7 @@ const _HW=(function(){
       x.textAlign="center"; x.textBaseline="middle"; _cbFont(x, 9);
       for(const o of G.pops){ x.fillStyle=o.col; x.globalAlpha=Math.max(0, 1-o.t/1.1); x.fillText(o.txt, clamp(o.x, 50, W-50), o.y-o.t*14); x.globalAlpha=1; }
       x.restore();
-      hud(x, G, 13);
+      drawHud(x, G, 13);
       if(G.over) _cbMid(x, "GAME OVER", "BED "+G.wave+" · SPACE TO PLAY AGAIN");
       else if(G.msgT>0 && !(G.p.dead>0)) _cbMid(x, "BED "+G.wave, G.wave===1 ? "A RIPE TOMATO BURSTS" : "HERE IT COMES");
       _cbTube(x); },

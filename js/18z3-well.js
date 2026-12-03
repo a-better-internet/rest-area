@@ -34,7 +34,6 @@ const _DW=(function(){
   // a point on the rim at depth z (0 the rim, 1 the bottom): drawn smaller and toward the middle the deeper it is
   const sc=(z)=>1/(1+((1/DEEP)-1)*z);
   function P(G, k, z){ const S=G.S, p=S.pts[((k%S.pts.length)+S.pts.length)%S.pts.length], s=sc(z); return [CX+p[0]*R*s, CY+p[1]*R*s-(1-s)*10]; }
-  const lanes=(G)=>G.S.closed ? N : N;
   const laneMid=(G, l, z)=>{ const a=P(G, l, z), b=P(G, l+1, z); return [(a[0]+b[0])/2, (a[1]+b[1])/2]; };
   const wrapL=(G, l)=>G.S.closed ? ((l%N)+N)%N : clamp(l, 0, N-1);
   function newLevel(G){ G.level++; G.S=SHAPES[(G.level-1)%SHAPES.length]; G.foes=[]; G.shots=[]; G.spits=[]; G.boom=[]; G.vines=[];
@@ -88,7 +87,7 @@ const _DW=(function(){
   }
   /* ---- drawing: glowing lines on black ---- */
   function line(x, a, b){ x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); }
-  function scene(x, G, t){
+  function drawScene(x, G, t){
     x.fillStyle="#000"; x.fillRect(0, 0, W, H);
     const S=G.S, zoom=G.diving ? 1+G.dive*G.dive*3 : 1;
     x.save(); x.translate(CX, CY); x.scale(zoom, zoom); x.translate(-CX, -CY);
@@ -132,14 +131,14 @@ const _DW=(function(){
     step(G, dt, K, i){ if(G.over) return; if(K.Space && ((G.t*10)|0)!==G._f){ G._f=(G.t*10)|0; G.fire=true; }
       G.acc+=Math.min(dt, 0.1); while(G.acc>=DT){ G.acc-=DT; frame(G, K, i, DT); if(G.over) break; } },
     done(G){ if(!G.saved){ G.saved=true; _cbAddTop("deepwell", G.score, "LEVEL "+G.level); } },
-    draw(x, G, t){ scene(x, G, t);
+    draw(x, G, t){ drawScene(x, G, t);
       if(G.over) _cbMid(x, "GAME OVER", "LEVEL "+G.level+" · SPACE TO PLAY AGAIN");
       else if(G.msgT>0) _cbMid(x, G.S.name, "LEVEL "+G.level);
       else if(G.diving && G.dive<0.3) _cbMid(x, "DOWN THE WELL", "MIND THE VINES");
       _cbTube(x); },
     attract(x, t, i){ const G=demo(); G.acc=(G.acc||0)+1/12; let n=0; while(G.acc>=DT && n++<12){ G.acc-=DT; frame(G, {}, -1, DT); }
       if(G.over) D=null;
-      scene(x, G, t);
+      drawScene(x, G, t);
       if(((t/7)|0)%2===0){ x.fillStyle="rgba(0,0,0,0.62)"; x.fillRect(40, 102, W-80, 60);
         x.textAlign="center"; x.textBaseline="middle"; _cbFont(x, 30); x.fillStyle="#3a8aff"; x.fillText("DEEP WELL", W/2, 132); }
       else { x.fillStyle="rgba(0,0,0,0.75)"; x.fillRect(40, 70, W-80, 110); _cbTopDraw(x, "deepwell", 86, "#3a8aff"); }

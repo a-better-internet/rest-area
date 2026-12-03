@@ -38,7 +38,7 @@
    own, drawn here; nothing comes from an image file.
    ---------------------------------------------------------------------- */
 const _RBR=(function(){
-  const W=_CB.W, H=_CB.H, TS=16, NR=16, Y0=24;
+  const W=_CB.W, TS=16, NR=16, Y0=24;
   const GRAV=0.28, FALLMAX=6, RUNV=1.6, JUMP=5.7;
   const rng=(s)=>()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; };
   const SND={shot:"zap", hit:"knock", boom:"boom", die:"die", jump:"hop", pick:"jingle", kill:"invkill", boss:"ding", win:"jingle", tick:"tick", pod:"pop", brk:"brick"};
@@ -419,7 +419,7 @@ const _RBR=(function(){
         x.fillStyle="#3a2a20"; x.beginPath(); x.moveTo(bx+14, by+40); x.lineTo(bx+42, by+40); x.lineTo(bx+36, by+52); x.lineTo(bx+20, by+52); x.fill();
         if(B.pour>0){ x.fillStyle="#ff9a2a"; x.fillRect(bx+26, by+50, 4, 14); } }
       if(!B.dead){ const c=B.core; x.fillStyle="#1a1a1e"; x.fillRect(W/2-60, Y0+4, 120, 6); x.fillStyle="#ff5a3a"; x.fillRect(W/2-59, Y0+5, 118*Math.max(0, c.hp/c.max), 4); } }
-    for(const f of G.foes){ const d=p.x<f.x ? 1 : 0;
+    for(const f of G.foes){ 
       if(f.k==="run"){ const s=SPR["run"+(((f.t/6)|0)%4)][f.vx<0 ? 1 : 0]; x.drawImage(s, X(f.x-3), Y(f.y)); }
       else if(f.k==="rifle") x.drawImage(SPR.rifle[f.dir<0 ? 1 : 0], X(f.x-3), Y(f.y));
       else if(f.k==="drone") x.drawImage(SPR.drone[((f.t/3)|0)%2], X(f.x), Y(f.y));

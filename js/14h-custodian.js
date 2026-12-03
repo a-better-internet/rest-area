@@ -147,7 +147,6 @@ const CUST=(function(){
   { const s=new T.Mesh(new T.CylinderGeometry(0.010,0.010,0.38,6), new T.MeshStandardMaterial({color:0xe9e6dc})); s.position.y=-0.40; brush.add(s);
     const b=new T.Mesh(new T.SphereGeometry(0.05,8,6), new T.MeshStandardMaterial({color:0xe9e6dc, roughness:0.9})); b.position.y=-0.60; brush.add(b); }
   brush.visible=false; P.B[P.j.elR].add(brush);
-  const home=GARAGE_RT.cart.home;
   const mug=new T.Mesh(new T.CylinderGeometry(0.042,0.038,0.10,12), new T.MeshStandardMaterial({color:0x2a5d9a, roughness:0.4}));
   mug.position.set(0, -0.30, 0.05); mug.rotation.x=-1.2; mug.visible=false; P.B[P.j.elL].add(mug);
   const p={kind:"custom", cust:true, mug:mug, lit:true, doorsUp:true, radioLow:false, P:P, x:37.0, z:34.6, y:FL, yaw:Math.PI/2, ph:0, seed:4.2, v:{col:null},
@@ -489,8 +488,8 @@ function _mowStep(p, s, dt, now){
     return false; }
   if(!tgt) return true;
   const dx=tgt.x-M.x, dz=tgt.z-M.z, d=Math.hypot(dx,dz);
-  const key=tgt.x.toFixed(1)+","+tgt.z.toFixed(1);
-  if(s.tg!==key){ s.tg=key; s.tgT=0; } else s.tgT+=dt;
+  const ky=tgt.x.toFixed(1)+","+tgt.z.toFixed(1);
+  if(s.tg!==ky){ s.tg=ky; s.tgT=0; } else s.tgT+=dt;
   if(d<0.35 || s.tgT>Math.max(20, d/1.2+12)){ if(s.ph==="out") s.ri++; else if(s.ph==="go"||s.ph==="home") s.gi++; else s.li++; return false; }
   // stop for anybody in front of it
   const ahead=(q)=>{ const ax=q.x-M.x, az=q.z-M.z, ad=Math.hypot(ax,az); return ad<3.2 && (ax*Math.sin(M.yaw)+az*Math.cos(M.yaw))>-0.3; };
@@ -686,25 +685,25 @@ function _custPose(p, now){
 /* ---- what Terry has to say ------------------------------------------------ */
 function _custTalk(p){
   const s=p.step, a=p.act, n=p.talkN++, H=DayNight.state.hour;
-  const pick=L=>L[n%L.length];
+  const pickOf=L=>L[n%L.length];
   let line;
-  if(a==="sleep") line=pick(["TERRY IS ASLEEP ON THE COT WITH THEIR BOOTS ON. THE RADIO IS STILL GOING, LOW",
+  if(a==="sleep") line=pickOf(["TERRY IS ASLEEP ON THE COT WITH THEIR BOOTS ON. THE RADIO IS STILL GOING, LOW",
                              "A SNORE. TERRY ROLLS OVER TO FACE THE WALL. YOU LET THEM BE"]);
   else if(a==="doze") line="TERRY IS ASLEEP IN THE FOLDING CHAIR, SINCE SOMEBODY IS ON THE COT";
-  else if(p.riding) line=pick(["TERRY WAVES FROM THE MOWER AND TAPS THE EAR DEFENDERS. CAN'T HEAR A THING",
+  else if(p.riding) line=pickOf(["TERRY WAVES FROM THE MOWER AND TAPS THE EAR DEFENDERS. CAN'T HEAR A THING",
                                "TERRY THROTTLES DOWN. “TWICE A WEEK IN JUNE. IT GROWS WHILE YOU WATCH.” AND BACK UP AGAIN"]);
-  else if(s && s.k==="blow") line=pick(["THE BLOWER DROPS TO AN IDLE. “THEY JUST COME RIGHT BACK DOWN, YOU KNOW.” IT REVS UP AGAIN",
+  else if(s && s.k==="blow") line=pickOf(["THE BLOWER DROPS TO AN IDLE. “THEY JUST COME RIGHT BACK DOWN, YOU KNOW.” IT REVS UP AGAIN",
                                         "“OAKS HOLD ON TILL NOVEMBER. THEN IT'S EVERY DAY.”"]);
-  else if(a==="scrub") line=pick(["“DON'T COME IN HERE. TRUST ME.”","“SOMEBODY ATE SOMETHING AT THE SHEETZ THEY SHOULDN'T HAVE.”"]);
-  else if(a==="can"||a==="drop") line=pick(["“FOUR BAGS A ROUND IN SUMMER. TWO IN WINTER. PEOPLE EAT IN THE CAR WHEN IT'S COLD.”",
+  else if(a==="scrub") line=pickOf(["“DON'T COME IN HERE. TRUST ME.”","“SOMEBODY ATE SOMETHING AT THE SHEETZ THEY SHOULDN'T HAVE.”"]);
+  else if(a==="can"||a==="drop") line=pickOf(["“FOUR BAGS A ROUND IN SUMMER. TWO IN WINTER. PEOPLE EAT IN THE CAR WHEN IT'S COLD.”",
                                             "“YOU WOULDN'T BELIEVE WHAT GOES IN THESE. A WHOLE TURKEY, ONCE. CHRISTMAS EVE.”"]);
-  else if(p.mode==="round") line=pick([p.why==="called" ? "“GOT A CALL. TWO OF THEM, ALREADY. THIS PLACE.”" : "“CAN'T STOP, I'M ON MY ROUND.”",
+  else if(p.mode==="round") line=pickOf([p.why==="called" ? "“GOT A CALL. TWO OF THEM, ALREADY. THIS PLACE.”" : "“CAN'T STOP, I'M ON MY ROUND.”",
                                        "“WOMEN'S IS WORSE THAN THE MEN'S, IF YOU CAN BELIEVE IT.”",
                                        MESS.cleaned>0 ? "“SOMEBODY CLEANED UP A STALL BEFORE I GOT TO IT. WAS THAT YOU? HUH. THANKS.”" : "“MIND THE FLOOR, IT'S WET.”"]);
-  else if(a==="coffee"||a==="chair") line=pick(["“COFFEE'S OLD BUT IT'S HOT. HELP YOURSELF.”","“THIRTY-ONE YEARS AT THIS STOP. THEY KEEP CHANGING THE CONTRACTOR. NOT ME.”",
+  else if(a==="coffee"||a==="chair") line=pickOf(["“COFFEE'S OLD BUT IT'S HOT. HELP YOURSELF.”","“THIRTY-ONE YEARS AT THIS STOP. THEY KEEP CHANGING THE CONTRACTOR. NOT ME.”",
                                                "“YOU WALK OUT TO THAT OLD PLACE IN THE WOODS? DON'T GO UPSTAIRS. THE FLOOR'S GONE.”"]);
-  else if(a==="bench") line=pick(["“MOWER BLADE. HIT A ROCK BY THE DOG AREA AGAIN.”","“HAND ME THAT NINE-SIXTEENTHS? NO, THE OTHER ONE.”"]);
-  else line=pick([H<12 ? "“MORNING.” A NOD, AND ON." : H<18 ? "“AFTERNOON.” A NOD, AND ON." : "“EVENING. DRIVE SAFE.”",
+  else if(a==="bench") line=pickOf(["“MOWER BLADE. HIT A ROCK BY THE DOG AREA AGAIN.”","“HAND ME THAT NINE-SIXTEENTHS? NO, THE OTHER ONE.”"]);
+  else line=pickOf([H<12 ? "“MORNING.” A NOD, AND ON." : H<18 ? "“AFTERNOON.” A NOD, AND ON." : "“EVENING. DRIVE SAFE.”",
                   "“THE KIDS OUT AT THE FIRE AGAIN? TROOPER ASKS ME EVERY WEEK.”"]);
   toast(line, "#cfe0d4");
 }

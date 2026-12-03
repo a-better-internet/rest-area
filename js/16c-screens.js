@@ -43,8 +43,8 @@ const TV=(function(){
   const bez=new T.Mesh(new T.BoxGeometry(1.04,0.80,0.06), new T.MeshStandardMaterial({color:0x151618, roughness:0.4, metalness:0.2}));
   bez.position.set(cx, cy, cz+0.02); scene.add(bez);
   const arm=new T.Mesh(new T.BoxGeometry(0.20,0.20,0.06), bez.material); arm.position.set(cx, cy, cz+0.05); scene.add(arm);
-  const mat=new T.MeshBasicMaterial({map:tex, toneMapped:false});
-  const scr=new T.Mesh(new T.PlaneGeometry(0.96,0.72), mat); scr.position.set(cx, cy, cz-0.012); scr.rotation.y=Math.PI; scene.add(scr);
+  const mtl=new T.MeshBasicMaterial({map:tex, toneMapped:false});
+  const scr=new T.Mesh(new T.PlaneGeometry(0.96,0.72), mtl); scr.position.set(cx, cy, cz-0.012); scr.rotation.y=Math.PI; scene.add(scr);
   const led=new T.Mesh(new T.SphereGeometry(0.006,6,4), new T.MeshBasicMaterial({color:0x40ff60, toneMapped:false}));
   led.position.set(cx+0.46, cy-0.37, cz-0.012); scene.add(led);
   addUse(cx, R.z1-1.4, FL, "WATCH THE WEATHER", ()=>{ TV.seg=(TV.seg+1)%TV.nseg; TV.t=0; toast("CHANNEL 511 · "+TV.names[TV.seg],"#9fd3ff"); }, 1.6);
@@ -61,7 +61,7 @@ const TV=(function(){
     for(let j=0;j<N;j++) for(let i=0;i<N;i++) d[j*N+i]=vn(i/N,j/N,4)*0.55+vn(i/N,j/N,8)*0.28+vn(i/N,j/N,16)*0.17;
     return {N:N, d:d}; })();
   const rc=cvs(128,96), rx=rc.getContext("2d"), rimg=rx.createImageData(128,96);
-  const M={c:c, x:x, tex:tex, mat:mat, led:led, seg:0, t:0, acc:0, crawl:0, nseg:5, ident:()=>ident, rc:rc, rx:rx, rimg:rimg, RN:RN, sig:0,
+  const M={c:c, x:x, tex:tex, mat:mtl, led:led, seg:0, t:0, acc:0, crawl:0, nseg:5, ident:()=>ident, rc:rc, rx:rx, rimg:rimg, RN:RN, sig:0,
            names:["I-79 TRAFFIC","LOCAL CONDITIONS","DOPPLER RADAR","FORECAST","TRAFFIC ALERTS"]};
   return M;
 })();
@@ -258,7 +258,7 @@ function _trailDraw(sub, night, hour, day, seed){
   for(let k=0;k<140;k++){ const bx=r()*W, by=gy-30+r()*50, br=3+r()*9, sh=(night?70+r()*60:60+r()*60)|0;
     x.fillStyle=night?"rgba("+sh+","+sh+","+sh+",0.6)":"rgba("+(sh-10)+","+(sh+20)+","+(sh-25)+",0.6)"; x.beginPath(); x.arc(bx,by,br,0,7); x.fill(); }
   // the animal or person
-  const body=night?"#c9c9c9":"#7a5a3a", dark=night?"#9a9a9a":"#4a3a2a";
+  const body=night?"#c9c9c9":"#7a5a3a";
   const eye=(ex,ey)=>{ if(!night) return; const g=x.createRadialGradient(ex,ey,0,ex,ey,5); g.addColorStop(0,"rgba(255,255,255,1)"); g.addColorStop(1,"rgba(255,255,255,0)"); x.fillStyle=g; x.fillRect(ex-5,ey-5,10,10); };
   const deer=(cx,s,face,buck,col)=>{ x.save(); x.translate(cx,gy); x.scale(face,1); x.fillStyle=col||body;
     x.beginPath(); x.ellipse(0,-58*s,38*s,17*s,0,0,7); x.fill();
@@ -501,8 +501,8 @@ const BOARD_NOTES=(function(){
 const _noteTex={};
 function pinNote(i, ni){
   const s=BOARD_NOTES[i]; if(!s) return;
-  const key=ni+":"+(i%3);
-  s.m.material.map=_noteTex[key] || (_noteTex[key]=_noteDraw(NOTES[ni], i%3)); s.m.material.needsUpdate=true; s.note=ni;
+  const ky=ni+":"+(i%3);
+  s.m.material.map=_noteTex[ky] || (_noteTex[ky]=_noteDraw(NOTES[ni], i%3)); s.m.material.needsUpdate=true; s.note=ni;
 }
 let _boardDay=-1, _boardT=240;
 function updateBoard(dt){

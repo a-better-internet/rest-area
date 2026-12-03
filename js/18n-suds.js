@@ -33,7 +33,7 @@
 const _SP=(function(){
   const W=_CB.W, H=_CB.H, TS=8, NC=42, NR=32, Y0=24, G0=17, G1=24;     // 42 tiles by 32 under the score; the gap in the floor and the ceiling
   const LEFT=2*TS, RIGHT=W-2*TS, TOP=Y0+TS, BOT=Y0+NR*TS;
-  const GRAV=0.22, FALL=2.6, JUMP=4.4, WALK=1.25, BR=7;
+  const GRAV=0.22, FALL=2.6, JUMP=4.4, WALK_SPD=1.25, BR=7;
   // the stages: platforms as [row, first column, last column], the bugs as [kind, column, row stood on], and the colours
   const STAGES=[
     {n:"THE LOBBY", bg:"#0d1424", tile:["#4a86c8","#a8d4ff","#1e3c6a"], wall:["#2c3e5c","#3e5478"],
@@ -239,7 +239,7 @@ const _SP=(function(){
     if(p.dead>0){ p.dead--; if(p.dead===0){ if(G.lives<=0){ G.over=true; return; } spawn(G); G.cloud=null; G.lt=Math.min(G.lt, 1500); } }
     else {
       const L=K.ArrowLeft||K.KeyA, R=K.ArrowRight||K.KeyD, jh=K.ArrowUp||K.KeyW||K.KeyK;
-      p.vx=(R?1:0)-(L?1:0); if(p.vx) p.dir=p.vx; p.vx*=WALK; p.walk=p.vx!==0 && p.ground;
+      p.vx=(R?1:0)-(L?1:0); if(p.vx) p.dir=p.vx; p.vx*=WALK_SPD; p.walk=p.vx!==0 && p.ground;
       if(G.jump && p.ground){ p.vy=-JUMP; p.ground=false; snd(i, "hop"); } G.jump=false;
       if(G.fire){ blow(G, i); } G.fire=false;
       if(p.ground && !standing(G, p.x, p.w, p.y+p.h)) p.ground=false;

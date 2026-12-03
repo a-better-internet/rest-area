@@ -40,14 +40,14 @@ const _RR=(function(){
     // the last segments bring it back to level
     const drop=-y, tail=40; for(let k=0;k<tail;k++) add(0, drop/tail);
     // the roadside: maples and spruce all along, now and then a barn, a silo, a billboard; the lake on the far stretch
-    let r=917; const rnd=()=>{ r=(r*1103515245+12345)&0x7fffffff; return r/0x7fffffff; };
+    let r=917; const rng01=()=>{ r=(r*1103515245+12345)&0x7fffffff; return r/0x7fffffff; };
     const BOARDS=["PIEROGI 2 MI","FIREWORKS · NEXT RIGHT","REST AREA 1 MILE","FRESH CIDER","ERIE 31","LAKE EDINBORO"];
     for(const s of S){
-      if(s.i%5===0) s.sprites.push({k:rnd()<0.5 ? "maple" : "spruce", x:-1.4-rnd()*1.6});
-      if(s.i%5===2) s.sprites.push({k:rnd()<0.5 ? "maple" : "spruce", x:1.4+rnd()*1.6});
-      if(s.i%60===30) s.sprites.push({k:"barn", x:(rnd()<0.5 ? -1 : 1)*(2.6+rnd())});
-      if(s.i%60===10) s.sprites.push({k:"silo", x:(rnd()<0.5 ? -1 : 1)*(2.2+rnd())});
-      if(s.i%45===20) s.sprites.push({k:"board", x:(rnd()<0.5 ? -1.25 : 1.25), t:BOARDS[(s.i/45|0)%BOARDS.length], hit:true});
+      if(s.i%5===0) s.sprites.push({k:rng01()<0.5 ? "maple" : "spruce", x:-1.4-rng01()*1.6});
+      if(s.i%5===2) s.sprites.push({k:rng01()<0.5 ? "maple" : "spruce", x:1.4+rng01()*1.6});
+      if(s.i%60===30) s.sprites.push({k:"barn", x:(rng01()<0.5 ? -1 : 1)*(2.6+rng01())});
+      if(s.i%60===10) s.sprites.push({k:"silo", x:(rng01()<0.5 ? -1 : 1)*(2.2+rng01())});
+      if(s.i%45===20) s.sprites.push({k:"board", x:(rng01()<0.5 ? -1.25 : 1.25), t:BOARDS[(s.i/45|0)%BOARDS.length], hit:true});
       if(s.i%8===4) s.sprites.push({k:"post", x:1.12, hit:true}), s.sprites.push({k:"post", x:-1.12, hit:true});
     }
     S[2].sprites.push({k:"gantry", x:0});

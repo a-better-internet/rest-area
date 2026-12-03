@@ -643,6 +643,10 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   the view and in the shadow passes, the triangles, and the script's time a
   frame with the card's draws made no-ops. Compare its numbers before and
   after a change; they are this machine's, not the Mac's.
+- `tools/lint.js` reads every script as one shared scope and fails on a
+  name nothing defines, a key twice in an object, code after a return and
+  the like, and code hidden in a line comment. `UNUSED=1` lists locals that
+  are never read. Run it with `tools/shadows.js` before committing.
 
 ## Round 28 notes
 
@@ -1755,3 +1759,21 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   202's balcony leaned forward; the weigh station's club chair had its seat
   turned from the fire. A low back (under 0.9 m) is missed by
   `tools/seats.js`'s ray; look at patio furniture by eye.
+
+## Round 56 notes
+
+- A cleanup pass. Every local that hid a global is renamed (110 of them,
+  by a scope-aware rename, so each declaration took exactly its own
+  references): the places' own `CEIL` is `CEILH`, a house's `CL1` is
+  `CL1Y`, a cabinet game's `scene` / `hud` are `drawScene` / `drawHud`, a
+  seeded `rnd` is `rng01`, a local `key` is `ky`, a local `mat` is `mtl`.
+  Keep to those when writing the same kind of thing again. `ALL=1
+  tools/shadows.js` is clean, and should stay so.
+- Seventy-odd unused locals are gone (values worked out and never read,
+  colours never used, 07's `cardAxes`, two one-pass loops in 12). What is
+  left unread is kept for what its call does (a `makeDoor`, a roof, a
+  raster) or is a seeded stream.
+- Two places had lost real things to a `//` partway along a line: the
+  velvet room's champagne table (its bucket floated) and the stones round
+  Lake Street's fire pits. `tools/lint.js` now fails on that.
+

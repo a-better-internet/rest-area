@@ -61,7 +61,7 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
   const S=(r0,x,y,z,c)=>ent(new T.SphereGeometry(r0,10,8),x,y,z,c);
   const say=(c, s, cx, cy, w, h, col, weight, family)=>{ c.fillStyle=col; fitText(c, s, w, h, cx, cy, weight||"800", family||"'Arial Black', Arial"); };
   const sign=(w,h,draw,px,py,pz,ry,lit,cw)=>signPanel(w,h, signTex(cw||Math.round(w*240), Math.round((cw||w*240)*h/w), draw), px,py,pz,ry,lit);
-  const BRASS="#b8944a", GRAN="#2a2a2e", BEIGE="#c8bca0", MAUVE="#8a5a6a", TEAL="#2a7a7a";
+  const BRASS="#b8944a", GRAN="#2a2a2e", TEAL="#2a7a7a";
 
   /* ---- the ground: Hollow Road from the pretzel works on north to its end, the mouth, the lot, the walks, the plaza ---- */
   { const road=SD_rect(RX-RW, RX+RW, END, -1660), mouth=SD_rect(RX+RW-0.6, 752, M.z0, M.z1), lot=SD_rect(750, 806, -1848, -1702),
@@ -89,16 +89,16 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
     // (seeded, so the same cars are in the same stalls every time; the paint is what was on the road then: maroons, browns,
     // champagne, navy, two greys, a sage, a gold; nose in, each a hand off true)
     const taken=new Set(["764.75|-1801.45","770.25|-1817.65","782.25|-1831.15","787.75|-1752.25","753.05|-1744.15","799.75|-1717.15","775.00|-1709.05"]);
-    let sd=19841; const rnd=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
+    let sd=19841; const rng01=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
     const PAINT=["#5a1a1e","#6a2a22","#5a4030","#7a5a3a","#a89a7a","#9a8a64","#1e2a44","#2a3a5a","#6a6c70","#4a4c50","#4a5a44","#8a7030","#2a2a2e","#3a2a3a","#7a6a5a"];
     const COLS=[[750.3, 755.8, -Math.PI/2],[762.0, 767.5, Math.PI/2],[767.5, 773.0, -Math.PI/2],[779.5, 785.0, Math.PI/2],[785.0, 790.5, -Math.PI/2],[797.0, 802.5, Math.PI/2]];
     COLS.forEach(([xa, xb, yaw], ci)=>{ for(const [z0, z1] of [[-1846.0, -1789.0],[-1759.0, -1704.0]]) for(let z=z0; z+2.7<=z1+0.01; z+=2.7){
       const cx=(xa+xb)/2, cz=z+1.35; if(taken.has(cx.toFixed(2)+"|"+cz.toFixed(2))) continue;
       const near=Math.min(Math.abs(cz+1789), Math.abs(cz+1759));              // (metres from the way in)
       const p=0.06+0.035*ci+0.24*Math.exp(-near/14);
-      if(rnd()>p) continue;
-      const k=rnd(), kind=k<0.5 ? 0 : k<0.78 ? 1 : k<0.92 ? 3 : 2;
-      parked(kind, PAINT[(rnd()*PAINT.length)|0], cx+(rnd()-0.5)*0.3, cz+(rnd()-0.5)*0.25, yaw+(rnd()-0.5)*0.06, Y); } }); }
+      if(rng01()>p) continue;
+      const k=rng01(), kind=k<0.5 ? 0 : k<0.78 ? 1 : k<0.92 ? 3 : 2;
+      parked(kind, PAINT[(rng01()*PAINT.length)|0], cx+(rng01()-0.5)*0.3, cz+(rng01()-0.5)*0.25, yaw+(rng01()-0.5)*0.06, Y); } }); }
 
   /* ---- textures made here: stone, carpet with confetti in it, the ceiling's tiles, art with squiggles in it, glass block ---- */
   const marble=(base, vein, check)=>{ const t=signTex(512, 512, (c, W, H)=>{
@@ -209,8 +209,8 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
   // a screen of w by h facing ry at (x, y, z): which picture is up to `k`, or the next by turns from its kind's list
   const _scrGeo=new Map();
   const screen=(w, h, x, y, z, ry, k)=>{ if(k===undefined || Array.isArray(k)){ const L=k || [0,1,2,3,4,5,6,9,13,14]; k=L[(SQ()*L.length)|0]; }
-    const key=w.toFixed(3)+"|"+h.toFixed(3)+"|"+k; let g=_scrGeo.get(key);
-    if(!g){ g=planeGeo(w, h, 0).clone(); const u0=(k%4)/4, v1=1-((k/4)|0)/4, uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i, u0+uv.getX(i)*0.25, v1-0.25+uv.getY(i)*0.25); _scrGeo.set(key, g); }
+    const ky=w.toFixed(3)+"|"+h.toFixed(3)+"|"+k; let g=_scrGeo.get(ky);
+    if(!g){ g=planeGeo(w, h, 0).clone(); const u0=(k%4)/4, v1=1-((k/4)|0)/4, uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i, u0+uv.getX(i)*0.25, v1-0.25+uv.getY(i)*0.25); _scrGeo.set(ky, g); }
     SCR.push({geo:g, matrix:new T.Matrix4().compose(V3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(0, ry, 0)), V3(1,1,1)), color:new T.Color("#ffffff")}); };
 
   /* ---- walls with their openings, and glass in them ---- */
@@ -657,15 +657,6 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
 
   /* ---- the floors, building by building: each its own ---- */
   const look=(o)=>Object.assign({h:1.0, skin:SKINS[(r()*5)|0], hair:HAIRS[(r()*6)|0], shirt:"#c8c0a8", pants:"#2a2e3a", shoes:"#1a1a1a", long:true}, o);
-  const cubes=(K, y, u0, u1, v0, v1, fabric, desk, skip)=>{ // clusters of four, fabric shoulder high, each with its desk, terminal and chair
-    for(let cu=u0+2.84; cu<u1-2.8; cu+=7.0) for(let cv=v0+2.84; cv<v1-2.8; cv+=7.0){ if(skip && skip(cu, cv)) continue; const ph=1.45;
-      for(const vv of [cv-2.8, cv, cv+2.8]) K.box(5.6, ph, 0.06, cu, y+ph/2, vv, fabric);
-      K.box(0.06, ph, 5.6, cu-2.8, y+ph/2, cv, fabric); K.box(0.06, ph, 5.6, cu, y+ph/2, cv, fabric);
-      K.box(0.06, ph, 2.0, cu+2.8, y+ph/2, cv-1.8, fabric); K.box(0.06, ph, 2.0, cu+2.8, y+ph/2, cv+1.8, fabric);
-      for(const vv of [cv-2.8, cv, cv+2.8]) K.box(5.66, 0.04, 0.08, cu, y+ph+0.02, vv, "#8a8478");
-      K.col(cu-2.84, cu+0.04, cv-2.84, cv+2.84, y-0.05, y+ph); K.col(cu+0.04, cu+2.84, cv-2.84, cv-0.8, y-0.05, y+ph); K.col(cu+0.04, cu+2.84, cv+0.8, cv+2.84, y-0.05, y+ph);
-      for(const [qu, qv] of [[-1.4, -1.4],[1.4, -1.4],[-1.4, 1.4],[1.4, 1.4]]){ const d=qv<0 ? "front" : "back";
-        K.station(cu+qu, cv+qv+(qv<0 ? 0.55 : -0.55), y, d, 2.2, desk, {who:r()<0.3 ? look({}) : null, label:"A CHAIR IN A CUBICLE"}); } } };
   // pinwheel pods (LDS): a cross of low panels, a desk in each quarter against its arm, the fabric by turns
   const pods=(K, y, u0, u1, v0, v1, fabs, desk)=>{ let n=0;
     for(let cu=u0+2.0; cu<=u1-2.0; cu+=5.0) for(let cv=v0+2.0; cv<=v1-2.0; cv+=5.0){ const fab=fabs[(n++)%fabs.length], ph=1.2;
@@ -1182,7 +1173,7 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
   addZone(852, 936, -1812, -1738, Y-1, Y+20, "HOLLOW ROAD CORPORATE PARK · THE PLAZA");
   { const W=(x0, x1, z0, z1)=>addCol(x0, x1, z0, z1, -40, 300);
     const shoreX=(z)=>{ let x=930; while(x<O.x1+40 && Terrain.lakeSD(x, z)>1.5) x+=0.25; return x; };
-    const xs=shoreX(O.z0), xn=shoreX(O.z1);
+    const xn=shoreX(O.z1);
     W(O.x0, EAST.dive.site.x0+0.4, O.z0-0.4, O.z0+0.4); W(O.x0, xn+0.4, O.z1-0.4, O.z1+0.4);              // (the north side open past x 905 onto the Lakeside Dive's clearing, 14mf)
     const BANK="THE BANK DROPS STRAIGHT INTO THE LAKE HERE";
     for(let z=O.z0; z<O.z1-0.01; z+=2){ const z2=Math.min(O.z1, z+2); if(z2>OFFICE.dockZ[0]+0.05 && z<OFFICE.dockZ[1]-0.05) continue; const a=shoreX(z), b=shoreX(z2); W(Math.min(a, b)-0.4, Math.max(a, b)+0.4, z, z2).msg=BANK; }   // (open where the dock goes out)
@@ -1203,8 +1194,8 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
     for(const Kd of [ONE, TWO, THREE]){ for(let x=Kd.x0+1.5; x<Kd.x1-1; x+=2.2) for(const z of [Kd.z0-1.2, Kd.z1+1.2]){ if(Math.abs(x-Kd.dc)<4 && (Kd.side==="s" || Kd.side==="n")) continue; if(Terrain.lakeSD(x, z)<3) continue;
         if(z>-1812 && z<-1738 && x>852 && x<936) continue; FOREST.plant("shrub", x, z, {scale:0.65+q()*0.3, solid:false}); } } }
 
-  const mat=new T.MeshStandardMaterial({vertexColors:true, roughness:0.62, metalness:0.08});
-  detailMesh(ME, mat, "office-park", true);
+  const mtl=new T.MeshStandardMaterial({vertexColors:true, roughness:0.62, metalness:0.08});
+  detailMesh(ME, mtl, "office-park", true);
   detailMesh(SCR, SCREEN_MAT, "office-screens", false);
 
   OFFICE.routes={
@@ -1279,8 +1270,8 @@ OFFICE.step=function(dt){
       p.pos.x=E.out[0]; p.pos.z=E.out[1]; p.feetY=lv[k]; } } };
 // the lantern (the floor it is at, the way it is going) and the panel (a lit ring round every floor called), drawn only when they change
 function elevDraw(E){
-  const N=E.levels.length, at=E.at===undefined ? E.f : E.at, arrow=E.state==="moving" ? E.dir : 0, key=at+"|"+arrow;
-  if(key!==E.shown){ E.shown=key; const c=E.indCtx, W=128, H=64; c.fillStyle="#0e0c0c"; c.fillRect(0, 0, W, H);
+  const N=E.levels.length, at=E.at===undefined ? E.f : E.at, arrow=E.state==="moving" ? E.dir : 0, ky=at+"|"+arrow;
+  if(ky!==E.shown){ E.shown=ky; const c=E.indCtx, W=128, H=64; c.fillStyle="#0e0c0c"; c.fillRect(0, 0, W, H);
     c.fillStyle="#ff9a3a"; c.font="bold 40px 'Courier New', monospace"; c.textAlign="center"; c.textBaseline="middle"; c.fillText(at===0 ? "L" : String(at+1), W*0.62, H/2+2);
     for(const s of [1, -1]){ c.fillStyle=arrow===s ? "#ff9a3a" : "#2a1a12"; c.beginPath(); const cx=W*0.22, cy=H/2-s*12; c.moveTo(cx-10, cy+s*6); c.lineTo(cx+10, cy+s*6); c.lineTo(cx, cy-s*8); c.fill(); }
     E.indTex.needsUpdate=true; }

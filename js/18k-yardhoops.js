@@ -157,8 +157,8 @@ const YARDHOOP=(function(){
     B.t+=dt;
     if(B.done || B.t>4) B.back+=dt;
     // the rebound: walk to it and it is yours, or after a while it comes back to you
-    const pick=Math.hypot(player.pos.x-P.x, player.pos.z-P.z)<1.1 && P.y<player.feetY+1.4;
-    if((B.done || B.t>1) && (pick || B.back>3.0 || Math.hypot(P.x-hp.rim.x, P.z-hp.rim.z)>20)){
+    const canPick=Math.hypot(player.pos.x-P.x, player.pos.z-P.z)<1.1 && P.y<player.feetY+1.4;
+    if((B.done || B.t>1) && (canPick || B.back>3.0 || Math.hypot(P.x-hp.rim.x, P.z-hp.rim.z)>20)){
       if(!B.done) result(); H.held=true; B.st="held"; B.charge=-1; }
   };
   H.list=YARD_HOOPS;

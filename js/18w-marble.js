@@ -89,8 +89,8 @@ const _SR=(function(){
     const sx=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0), sy=(K.ArrowDown||K.KeyS?1:0)-(K.ArrowUp||K.KeyW?1:0);
     let ax=(sx+sy)*0.7071, ay=(sy-sx)*0.7071; if(sx && sy){ ax*=0.7071; ay*=0.7071; }
     const g=ground(C, m.x, m.y, _g), on=g && !m.air;
-    if(on){ const ice=g.c.type==="ice", push=ice ? 2.4 : 10.5, drag=ice ? 0.10 : 1.05;
-      m.vx+=(ax*push-g.gx*15)*dt; m.vy+=(ay*push-g.gy*15)*dt; const f=Math.exp(-drag*dt); m.vx*=f; m.vy*=f; }
+    if(on){ const ice=g.c.type==="ice", thrust=ice ? 2.4 : 10.5, drag=ice ? 0.10 : 1.05;
+      m.vx+=(ax*thrust-g.gx*15)*dt; m.vy+=(ay*thrust-g.gy*15)*dt; const f=Math.exp(-drag*dt); m.vx*=f; m.vy*=f; }
     else { m.vx+=ax*1.2*dt; m.vy+=ay*1.2*dt; }
     const sp=Math.hypot(m.vx, m.vy); if(sp>9){ m.vx*=9/sp; m.vy*=9/sp; }
     // across the ground, one way and then the other: a face too high to roll up is a wall
@@ -113,15 +113,15 @@ const _SR=(function(){
   }
   /* ---- the picture ---- */
   const shade=(hex, k)=>{ const n=parseInt(hex.slice(1), 16), f=(v)=>Math.max(0, Math.min(255, Math.round(v*k))); return "rgb("+f(n>>16)+","+f((n>>8)&255)+","+f(n&255)+")"; };
-  const _shade={}; const sh=(hex, k)=>{ const q=Math.round(k*20), key=hex+q; return _shade[key] || (_shade[key]=shade(hex, q/20)); };
-  function view(x, C, cam, t, things){
+  const _shCache={}; const sh=(hex, k)=>{ const q=Math.round(k*20), ky=hex+q; return _shCache[ky] || (_shCache[ky]=shade(hex, q/20)); };
+  function drawView(x, C, cam, t, things){
     const P=C.pal, ox=W/2-(cam.x-cam.y)*HX, oy=150-((cam.x+cam.y)*HY-cam.z*ZH);
     const gr=x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, P.sky[0]); gr.addColorStop(1, P.sky[1]); x.fillStyle=gr; x.fillRect(0, 0, W, H);
     const X=(a, b)=>ox+(a-b)*HX, Y=(a, b, z)=>oy+(a+b)*HY-z*ZH;
     things.sort((a, b)=>a.k-b.k); let ti=0;
     x.lineWidth=1; x.lineJoin="round";
     for(const c of C.list){
-      const key=c.i+c.j; while(ti<things.length && things[ti].k<key) things[ti++].draw(X, Y);
+      const ky=c.i+c.j; while(ti<things.length && things[ti].k<ky) things[ti++].draw(X, Y);
       const px=X(c.i, c.j); if(px<-30 || px>W+30) continue;
       const h=c.h, yT=Y(c.i, c.j, h[0]); if(yT>H+20) continue;
       const yB=Y(c.i+1, c.j+1, C.base); if(yB<0) continue;
@@ -162,7 +162,7 @@ const _SR=(function(){
     x.strokeStyle="#6a8a3a"; x.lineWidth=1; x.beginPath(); x.ellipse(px, py-5, 4, 2.6, 0, 0, 7); x.moveTo(px-7, py-5); x.lineTo(px-4, py-5); x.moveTo(px+4, py-5); x.lineTo(px+7, py-5); x.stroke();
     x.fillStyle="#8aa84a"; x.fillRect(px-2, py-2, 4, 4); x.fillStyle="#111"; x.fillRect(px-1, py, 1, 1); x.fillRect(px+1, py, 1, 1);
   }
-  function scene(x, G, t){
+  function drawScene(x, G, t){
     const C=G.C, m=G.m, cam=G.cam || (G.cam={x:m.x, y:m.y, z:m.z});
     const k=m.dead && m.how==="fall" ? 0 : 0.14; cam.x+=(m.x-cam.x)*k; cam.y+=(m.y-cam.y)*k; cam.z+=(m.z-cam.z)*k;
     const things=[];
@@ -171,9 +171,9 @@ const _SR=(function(){
     things.push({k:Math.floor(m.x+m.y+0.55)+0.6, draw:(X, Y)=>{ const g=ground(C, m.x, m.y, {});
       if(g && m.z>=g.z-0.05 && !(m.dead && m.how==="crack")){ x.fillStyle="rgba(0,0,0,0.35)"; x.beginPath(); x.ellipse(X(m.x, m.y), Y(m.x, m.y, g.z), 6, 3, 0, 0, 7); x.fill(); }
       marble(x, X(m.x, m.y), Y(m.x, m.y, m.z), m, t); }});
-    view(x, C, cam, t, things);
+    drawView(x, C, cam, t, things);
   }
-  function hud(x, G, t){
+  function drawHud(x, G, t){
     x.fillStyle="#000"; x.fillRect(0, 0, W, 24); x.textBaseline="middle"; _cbFont(x, 10);
     x.textAlign="left"; x.fillStyle="#bfe6ff"; x.fillText("SCORE "+("00000"+G.score).slice(-5), 12, 14);
     x.textAlign="right"; x.fillStyle="#c0b8a6"; x.fillText((G.C.n+1)+" · "+G.C.name, W-12, 14);
@@ -195,13 +195,13 @@ const _SR=(function(){
     done(G){ if(!G.saved){ G.saved=true; _cbAddTop("slipperyrock", G.score, G.won ? "ALL FOUR" : G.C.name); } },
     draw(x, G, t){
       x.save(); if(G.shake>0) x.translate(Math.round(Math.sin(t*90)*G.shake*8), Math.round(Math.cos(t*70)*G.shake*6));
-      scene(x, G, t); x.restore(); hud(x, G, t);
+      drawScene(x, G, t); x.restore(); drawHud(x, G, t);
       if(G.over) _cbMid(x, G.won ? "DOWN ALL FOUR" : "OUT OF TIME", G.score+" · SPACE TO PLAY AGAIN");
       else if(G.doneT>0) _cbMid(x, "THE BOTTOM", "+"+G.bonus+" · "+Math.floor(G.t)+" SECONDS IN HAND");
       else if(G.msgT>0) _cbMid(x, G.C.name, G.C.n ? "THE CLOCK IS RUNNING" : "GET TO THE CHEQUERS");
       _cbTube(x); },
     attract(x, t, i){
-      const d=demo(t); scene(x, d, t); x.fillStyle="#000"; x.fillRect(0, 0, W, 24);
+      const d=demo(t); drawScene(x, d, t); x.fillStyle="#000"; x.fillRect(0, 0, W, 24);
       if(((t/7)|0)%2===0){ x.fillStyle="rgba(0,0,0,0.62)"; x.fillRect(36, 40, W-72, 62);
         x.textAlign="center"; x.textBaseline="middle"; _cbFont(x, 28); x.fillStyle="#bfe6ff"; x.fillText("SLIPPERY", W/2, 58); x.fillStyle="#c0b8a6"; x.fillText("ROCK", W/2, 86); }
       else { x.fillStyle="rgba(0,0,0,0.75)"; x.fillRect(40, 36, W-80, 110); _cbTopDraw(x, "slipperyrock", 52, "#bfe6ff"); }

@@ -189,7 +189,7 @@ class Vehicle{
     const shift=clamp(this.accelLong*C.cgH/L, -0.3*g, 0.3*g)*m;
     const NF=Math.max(0, m*g*this.c/L - shift)*(nF/2), NR=Math.max(0, m*g*this.b/L + shift)*(nR/2);
     // ---- along the car: engine, brakes, drag ----
-    const av=Math.abs(vf), dir=vf>=0 ? 1 : -1, share=n/4;
+    const av=Math.abs(vf), share=n/4;
     let drive=0;
     if(this.throttle>0) drive=Math.min(C.driveForce, C.power/Math.max(av, 1))*this.throttle*(vf<-0.5 ? 0.6 : 1);
     else if(this.throttle<0) drive=C.revForce*this.throttle*clamp(1+vf/C.revSpeed, 0, 1);

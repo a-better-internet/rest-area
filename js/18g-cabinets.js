@@ -150,7 +150,6 @@ const _MM=(function(){
   const GH=[{n:"BLINKY", start:348, iv:0.25, col:"#ff2a2a"}, {n:"PINKY", start:376, iv:0.40, col:"#ffb0dc"},
             {n:"INKY", start:351, iv:0.30, col:"#3ae8ff"}, {n:"CLYDE", start:379, iv:0.50, col:"#ffb04a"}];
   const PSTART=490, PSTEP=0.15, SCARED=10;
-  const DIR={left:-1, right:1, up:-N, down:N};
   const cx=k=>OX+(k%N)*CS+CS/2, cy=k=>OY+((k/N)|0)*CS+CS/2;
   // the walls drawn once: each wall cell's sides that face open floor, in the arcade's blue
   let wallC=null;

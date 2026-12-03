@@ -29,7 +29,7 @@
    seg below, broken or not), its forks, and where Bandit and the pie are.
    ---------------------------------------------------------------------- */
 const _SS=(function(){
-  const W=336, H=280, BR=6, WALK=48, CLIMB=36, GRAV=520, JUMP=129;
+  const W=336, H=280, BR=6, WALK_SPD=48, CLIMB=36, GRAV=520, JUMP=129;
   const yOf=(s, x)=>s.y0+(s.y1-s.y0)*clamp((x-s.x0)/(s.x1-s.x0), 0, 1);
   function layout(kind){
     const L={kind:kind, segs:[], lads:[], forks:[], top:70, gap:38};
@@ -73,13 +73,13 @@ const _SS=(function(){
     const mv=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0), ud=(K.ArrowDown||K.KeyS?1:0)-(K.ArrowUp||K.KeyW?1:0);
     if(p.fork>0) p.fork-=dt;
     if(p.mode==="walk"){ const s=L.segs[p.seg];
-      if(mv){ p.dir=mv; p.x+=mv*WALK*dt; p.walk+=dt*9; }
+      if(mv){ p.dir=mv; p.x+=mv*WALK_SPD*dt; p.walk+=dt*9; }
       p.x=clamp(p.x, 6, W-6);
       if(p.x<s.x0-1 || p.x>s.x1+1){ const k=under(L, p.x, p.y-3, p.y+3, 0); if(k>=0) p.seg=k; else { p.mode="fall"; p.vx=0; p.vy=0; p.y0=p.y; } }
       if(p.mode==="walk"){ p.y=yOf(L.segs[p.seg], p.x);
         if(ud && !(p.fork>0)){ for(let k=0;k<L.lads.length;k++){ const l=L.lads[k]; if(l.broken || Math.abs(p.x-l.x)>5) continue;
             if((ud<0 && l.lo===p.seg) || (ud>0 && l.up===p.seg)){ p.mode="climb"; p.lad=k; p.x=l.x; break; } } }
-        if(G.jump && !(p.fork>0) && p.mode==="walk"){ p.mode="jump"; p.vx=mv*WALK; p.vy=-JUMP; p.y0=p.y; p.jumped=[]; _cbSnd(i, "hop"); } } }
+        if(G.jump && !(p.fork>0) && p.mode==="walk"){ p.mode="jump"; p.vx=mv*WALK_SPD; p.vy=-JUMP; p.y0=p.y; p.jumped=[]; _cbSnd(i, "hop"); } } }
     else if(p.mode==="climb"){ const l=L.lads[p.lad], yt=yOf(L.segs[l.up], l.x), yb=yOf(L.segs[l.lo], l.x);
       p.y+=ud*CLIMB*dt; if(ud) p.walk+=dt*8;
       if(p.y<=yt){ p.y=yt; p.mode="walk"; p.seg=l.up; } else if(p.y>=yb){ p.y=yb; p.mode="walk"; p.seg=l.lo; } }
@@ -202,7 +202,7 @@ const _SS=(function(){
     x.fillStyle="#2a5ac8"; x.beginPath(); x.arc(px+12, py-8, 3, 0, 7); x.fill(); x.fillRect(px+10, py-6, 2, 6); x.fillRect(px+13, py-6, 2, 6);
     x.strokeStyle="rgba(255,255,255,0.5)"; x.lineWidth=1; for(const o of [-3, 2]){ x.beginPath(); x.moveTo(px+o, py-10); x.quadraticCurveTo(px+o+2*Math.sin(t*3+o), py-14, px+o, py-18); x.stroke(); }
   }
-  function scene(x, G, t){
+  function drawScene(x, G, t){
     const L=G.L, p=G.p; x.drawImage(backdrop(L.kind), 0, 0);
     pie(x, L.pie.x, yOf(L.segs[L.pie.seg], L.pie.x), t);
     for(const f of G.forks) if(!f.got){ const fy=yOf(L.segs[f.seg], f.x); x.strokeStyle="#c8a060"; x.lineWidth=1.5; x.beginPath(); x.moveTo(f.x, fy-2); x.lineTo(f.x, fy-15); x.stroke();
@@ -228,13 +228,13 @@ const _SS=(function(){
     lean(G, K){ return [(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0), (K.ArrowUp||K.KeyW?1:0)-(K.ArrowDown||K.KeyS?1:0)]; },
     step(G, dt, K, i){ if(G.over) return; G.acc+=Math.min(dt, 0.1); while(G.acc>=1/120){ G.acc-=1/120; frame(G, K, i, 1/120); if(G.over) break; } },
     done(G){ if(!G.saved){ G.saved=true; _cbAddTop("siloscramble", G.score, "FLOOR "+G.level); } },
-    draw(x, G, t){ scene(x, G, t);
+    draw(x, G, t){ drawScene(x, G, t);
       if(G.over) _cbMid(x, "GAME OVER", "FLOOR "+G.level+" · SPACE TO PLAY AGAIN");
       else if(G.clearT>0) _cbMid(x, "THE PIE!", "BANDIT IS OFF WITH IT AGAIN");
       else if(G.msgT>0 && G.p.mode!=="dead") _cbMid(x, G.L.kind ? "THE SILO" : "THE HAYMOW", "FLOOR "+G.level+" · GET UP TO THE PIE");
       _cbTube(x); },
     attract(x, t, i){ const G=demo(); G.acc=(G.acc||0)+1/12; let n=0; while(G.acc>=1/120 && n++<12){ G.acc-=1/120; G.bonusT=0; frame(G, {}, -1, 1/120); }
-      scene(x, G, t); x.fillStyle="#000"; x.fillRect(0, 0, W, 24);
+      drawScene(x, G, t); x.fillStyle="#000"; x.fillRect(0, 0, W, 24);
       if(((t/7)|0)%2===0){ x.fillStyle="rgba(0,0,0,0.62)"; x.fillRect(36, 96, W-72, 66);
         x.textAlign="center"; x.textBaseline="middle"; _cbFont(x, 28); x.fillStyle="#e8c858"; x.fillText("SILO", W/2, 116); x.fillStyle="#7ad8ff"; x.fillText("SCRAMBLE", W/2, 144); }
       else { x.fillStyle="rgba(0,0,0,0.75)"; x.fillRect(40, 70, W-80, 110); _cbTopDraw(x, "siloscramble", 86, "#e8c858"); }

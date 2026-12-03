@@ -44,7 +44,6 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
       new T.Quaternion().setFromUnitVectors(V3(0,1,0), d.normalize()), V3(1,1,1)), color:new T.Color(c)}); };
   const say=(c, s, cx, cy, w, h, col, weight, family)=>{ c.fillStyle=col; fitText(c, s, w, h, cx, cy, weight||"700", family); };
   const sign=(w,h,draw,px,py,pz,ry,lit,cw)=>signPanel(w,h, signTex(cw||Math.round(w*420), Math.round((cw||w*420)*h/w), draw), px,py,pz,ry,lit);
-  const gy=(x,z)=>Terrain.groundAt(x,z);
 
   /* ---- the textures: ribbed metal siding, the hall's lap siding, panelling, the lounge's floor, the drop ceiling ---- */
   const tx=(k, w, h, draw, rough, rep)=>bucketOf(k, ()=>{ const t=signTex(w, h, draw); t.wrapS=t.wrapT=T.RepeatWrapping; return new T.MeshStandardMaterial({map:t, roughness:rough||0.8}); });
@@ -115,13 +114,13 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
   const P3=(ax, c, s, y)=>ax==="x" ? V3(s, y, c) : V3(c, y, s);
   const NRM=ax=>ax==="x" ? V3(0,0,1) : V3(1,0,0);
   function vslab(bk, ax, c, pcs, t, dir, col, uvs){
-    const Gm={P:[],N:[],U:[]}, Nn=NRM(ax), s=uvs||0.5, key=(a,b)=>a[0].toFixed(4)+","+a[1].toFixed(4)+">"+b[0].toFixed(4)+","+b[1].toFixed(4);
-    const edges=new Set(); for(const pc of pcs) for(let i=0;i<pc.length;i++) edges.add(key(pc[i], pc[(i+1)%pc.length]));
+    const Gm={P:[],N:[],U:[]}, Nn=NRM(ax), s=uvs||0.5, ky=(a,b)=>a[0].toFixed(4)+","+a[1].toFixed(4)+">"+b[0].toFixed(4)+","+b[1].toFixed(4);
+    const edges=new Set(); for(const pc of pcs) for(let i=0;i<pc.length;i++) edges.add(ky(pc[i], pc[(i+1)%pc.length]));
     for(const pc of pcs){ const front=pc.map(p=>P3(ax, c, p[0], p[1])), back=pc.map(p=>P3(ax, c+dir*t, p[0], p[1]));
       addFace(Gm, front, Nn.clone().multiplyScalar(-dir), p=>[(ax==="x" ? p.x : p.z)*s*-dir, p.y*s]);
       addFace(Gm, back, Nn.clone().multiplyScalar(dir), p=>[(ax==="x" ? p.x : p.z)*s*dir, p.y*s]);
       const cx=pc.reduce((a,p)=>a+p[0],0)/pc.length, cy=pc.reduce((a,p)=>a+p[1],0)/pc.length;
-      for(let i=0;i<pc.length;i++){ const a=pc[i], b=pc[(i+1)%pc.length], es=b[0]-a[0], ey=b[1]-a[1], L=Math.hypot(es,ey); if(L<1e-5 || edges.has(key(b, a))) continue;
+      for(let i=0;i<pc.length;i++){ const a=pc[i], b=pc[(i+1)%pc.length], es=b[0]-a[0], ey=b[1]-a[1], L=Math.hypot(es,ey); if(L<1e-5 || edges.has(ky(b, a))) continue;
         let ns=ey/L, ny=-es/L; if((a[0]-cx)*ns+(a[1]-cy)*ny<0){ ns=-ns; ny=-ny; }
         const n=ax==="x" ? V3(ns, ny, 0) : V3(0, ny, ns), dq=p=>ax==="x" ? p.z : p.x, sq=p=>ax==="x" ? p.x : p.z;
         addFace(Gm, [front[i], front[(i+1)%pc.length], back[(i+1)%pc.length], back[i]], n, Math.abs(ns)>Math.abs(ny) ? p=>[dq(p)*s, p.y*s] : p=>[sq(p)*s, dq(p)*s]); } }
@@ -150,7 +149,6 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
     if(curtain) for(const sd of [-1,1]){ const cx2=m+sd*(w/2-0.05);
       if(ax==="x") B(0.22, h+0.12, 0.02, cx2, ym+0.02, fi-out*0.05, curtain); else B(0.02, h+0.12, 0.22, fi-out*0.05, ym+0.02, cx2, curtain); }
   }
-  const lampIn=(o)=>{ o.indoor=true; LAMPS.push(o); return o; };
 
   /* ======================================================================
      THE LANE, THE DRIVE, THE ENTRANCE
@@ -287,7 +285,7 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
       makeDoor(XF(xb, bd.a+0.02, -Math.PI/2), 0, FY+0.01, 0, "THE BATHROOM", true, 0.3, "closet", 0xf0ece2); }
     makeDoor(XF(hallDoor.a+0.02, zBb, dir>0 ? 0 : Math.PI), 0, FY+0.01, 0, "THE BEDROOM", true, 0.35, "closet", 0xf0ece2);
     // the rooms
-    const at=(x, d)=>[x, sd(d)], fy=FY;
+    const fy=FY;
     const F=(x, d, ry)=>{ const xf=XF(x, sd(d), ry); return { b:(w,h,dd,lx,ly,lz,c)=>B(w,h,dd, xf.x(lx,lz), fy+ly, xf.z(lx,lz), c, ry), f:(w,h,dd,lx,ly,lz,c,rad)=>RB(w,h,dd, xf.x(lx,lz), fy+ly, xf.z(lx,lz), c, ry, rad||0.05),
       col:(w,dd,lx,lz,h)=>{ const px=xf.x(lx,lz), pz=xf.z(lx,lz), sw=Math.abs(Math.sin(ry))>0.5; addCol(px-(sw?dd:w)/2, px+(sw?dd:w)/2, pz-(sw?w:dd)/2, pz+(sw?w:dd)/2, fy-0.06, fy+(h||0.9)); },
       seat:(lx,lz,label,drop)=>{ addSeat(xf.x(lx,lz), xf.z(lx,lz), fy, ry+Math.PI, label, false, drop); }, x:(lx,lz)=>xf.x(lx,lz), z:(lx,lz)=>xf.z(lx,lz) }; };
@@ -319,7 +317,6 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
       const fr=F(inX1-0.40, 8.0, faceE); fr.f(0.78, 1.72, 0.70, 0, 0.86, 0, "#ece9e2", 0.03); fr.b(0.74, 0.012, 0.012, 0, 1.16, 0.355, "#c8c4ba"); fr.col(0.78, 0.7, 0, 0, 1.75);
       const dn=F(inX1-0.45, 5.2, faceE), tc=["#e8e2d0","#6a4a2e","#c8c0b0"][(r()*3)|0];
       dn.b(0.75, 0.04, 1.0, 0, 0.74, 0, tc); dn.b(0.06, 0.72, 0.06, 0, 0.36, 0, "#8a8d90"); dn.col(0.75, 1.0, 0, 0, 0.76);
-      for(const s2 of [-1,1]){ const ch=F(dn.x(0, s2*0.0)+0, 5.2+s2*0.75*dir*0, faceE); }
       for(const s2 of [-1,1]){ const xx=inX1-0.45, d2=5.2+s2*0.78, chf=F(xx, d2, s2>0 ? faceLane : faceBack);          // (each faces the table)
         chf.b(0.42, 0.05, 0.42, 0, 0.45, 0, "#8a3a2a"); chf.b(0.40, 0.42, 0.04, 0, 0.70, -0.19, "#8a8d90"); for(const a2 of [-0.18, 0.18]) for(const b2 of [-0.18, 0.18]) chf.b(0.025, 0.44, 0.025, a2, 0.22, b2, "#8a8d90");
         chf.col(0.44, 0.44, 0, 0, 0.5); chf.seat(0, 0.05, "A CHAIR AT THE TABLE"); }
@@ -348,7 +345,7 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
     gravel(px0, px1, Math.min(pza, pzb), Math.max(pza, pzb));
     if(opt.car) parked(opt.car[0], opt.car[1], (px0+px1)/2, sd(4.2), dir>0 ? 0 : Math.PI, Y);
     // fire ring and chairs out by the lane end
-    { const fx=x0-2.4, fz=sd(-1.2+0*dir)+dir*0; const frz=sd(3.0);
+    { const fx=x0-2.4; const frz=sd(3.0);
       for(let k=0;k<10;k++){ const a=k/10*6.283; push("rock", rockGeo(0.13, 400+no*10+k), fx+Math.cos(a)*0.55, Y+0.06, frz+Math.sin(a)*0.55, a, "#8d887e"); }
       C(0.42, 0.03, fx, Y+0.02, frz, "#2a2624", 18); addCol(fx-0.65, fx+0.65, frz-0.65, frz+0.65, Y-0.5, Y+0.3);
       for(const [a, ch] of [[0.6, "#2a6a9a"],[2.4, "#c84a2a"],[4.2, "#3a7a3a"]]){ const sx=fx+Math.cos(a)*1.5, sz=frz+Math.sin(a)*1.5, ry=Math.atan2(fx-sx, frz-sz);
@@ -360,7 +357,7 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
         C(0.04, 0.06, f.x(0.27, 0.16), Y+0.57, f.z(0.27, 0.16), "#2a2a2c", 10);
         addCol(sx-0.3, sx+0.3, sz-0.3, sz+0.3, Y-0.5, Y+0.5); addSeat(sx, sz, Y, ry+Math.PI, "A CAMP CHAIR BY THE FIRE"); } }
     // the picnic table behind the fire, toward the back
-    { const tx2=x0-2.2, tz=sd(7.2), f=XF(tx2, tz, 0);
+    { const tx2=x0-2.2, tz=sd(7.2);
       for(let k=0;k<5;k++) RB(0.152, 0.05, 1.8, tx2-0.32+k*0.16, Y+0.74, tz, ["#8a6a4a","#84644a","#8e6e4c"][k%3], 0, 0.015);
       for(const s2 of [-1,1]){ for(let k=0;k<2;k++) RB(0.125, 0.04, 1.8, tx2+s2*(0.55+k*0.135), Y+0.44, tz, "#8a6a4a", 0, 0.012);
         for(const e of [-0.7, 0.7]){ tubeE(V3(tx2+s2*0.72, Y, tz+e), V3(tx2+s2*0.06, Y+0.72, tz+e), 0.035, "#6a4a32"); } }
@@ -388,10 +385,10 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
   const flagSteel=(c,Wd,Hh)=>{ c.fillStyle="#1a1a1a"; c.fillRect(0,0,Wd,Hh); c.fillStyle="#f2c41c"; c.fillRect(0, Hh*0.42, Wd, Hh*0.16); };
   // the lots: north of the lane, end on to it from the north; south of it, from the south
   const L_N=LZ-3.8, L_S=LZ+3.8;
-  const CARS=[[0,"#9aa0a6"],[2,"#7a1a1a"],[3,"#2a4a6a"],[0,"#e8e2d0"],[2,"#2e4a2e"],[0,"#4a4a4e"]];
-  [[-1214, L_N, -1, {car:CARS[0], flag:flagUS}], [-1182, L_N, -1, {panel:false, carpet:false}], [-1150, L_N, -1, {car:CARS[1]}],
-   [-1076, L_N, -1, {car:CARS[2], flag:flagPSU}], [-1044, L_N, -1, {panel:false}], [-1010, L_N, -1, {car:CARS[3]}],
-   [-1214, L_S, 1, {car:CARS[4]}], [-1182, L_S, 1, {flag:flagSteel, panel:false}], [-1150, L_S, 1, {car:CARS[5]}],
+  const CAR_COLS=[[0,"#9aa0a6"],[2,"#7a1a1a"],[3,"#2a4a6a"],[0,"#e8e2d0"],[2,"#2e4a2e"],[0,"#4a4a4e"]];
+  [[-1214, L_N, -1, {car:CAR_COLS[0], flag:flagUS}], [-1182, L_N, -1, {panel:false, carpet:false}], [-1150, L_N, -1, {car:CAR_COLS[1]}],
+   [-1076, L_N, -1, {car:CAR_COLS[2], flag:flagPSU}], [-1044, L_N, -1, {panel:false}], [-1010, L_N, -1, {car:CAR_COLS[3]}],
+   [-1214, L_S, 1, {car:CAR_COLS[4]}], [-1182, L_S, 1, {flag:flagSteel, panel:false}], [-1150, L_S, 1, {car:CAR_COLS[5]}],
    [-1118, L_S, 1, {carpet:false}], [-1076, L_S, 1, {car:[3,"#c84a2a"], flag:flagUS}], [-1040, L_S, 1, {panel:false, car:[2,"#d8d0c0"]}]]
     .forEach(([x, za, dir, o])=>trailer(x, za, dir, o));
 
@@ -556,7 +553,7 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
      ====================================================================== */
   use("hall");
   const H=W.hall, HFY=Y+0.45, HCL=HFY+2.9, HWT=0.2, hx0=H.x0, hx1=H.x1, hz0=H.z0, hz1=H.z1;
-  const RIDGE=HCL+1.7, EAVE=HCL+0.2;
+  const RIDGE_Y=HCL+1.7, EAVE=HCL+0.2;
   const ND={a:-1123.0, b:-1122.0, sill:HFY-0.01, head:HFY+2.1};                                     // the front door, on the north side
   const NW=[{a:-1130.0, b:-1128.4, sill:HFY+0.9, head:HFY+2.1},{a:-1126.6, b:-1125.0, sill:HFY+0.9, head:HFY+2.1},
             {a:-1119.8, b:-1118.2, sill:HFY+0.9, head:HFY+2.1},{a:-1115.4, b:-1113.8, sill:HFY+0.9, head:HFY+2.1}];
@@ -579,15 +576,15 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
   for(const o of WWn) windowAt("z", hx0+HWT/2, HWT, o, -1, "#f2f0ea", "#c8b888");
   // the gables, east and west, and the roof: two slopes of shingle with an overhang, ridge along x
   for(const [xg, dir] of [[hx0+HWT/2, -1],[hx1-HWT/2, 1]]){
-    const pts=[[iz0-HWT, EAVE],[iz1+HWT, EAVE],[(hz0+hz1)/2, RIDGE-0.08]].map(p=>[p[0], p[1]]);
+    const pts=[[iz0-HWT, EAVE],[iz1+HWT, EAVE],[(hz0+hz1)/2, RIDGE_Y-0.08]].map(p=>[p[0], p[1]]);
     const Gm={P:[],N:[],U:[]}; for(const sx of [xg-HWT/2, xg+HWT/2]) addFace(Gm, pts.map(p=>V3(sx, p[1], p[0])), V3(sx<xg ? -1 : 1, 0, 0), p=>[p.z*0.5, p.y*0.5]);
     flush(Gm, "wp_lap", "#e0d4b8"); }
-  { const ov=0.5, zm=(hz0+hz1)/2, run=(hz1-hz0)/2+ov, drop=(RIDGE-EAVE)*(run/((hz1-hz0)/2)), th=0.12;
-    for(const s2 of [-1,1]){ const ze=zm+s2*run, pts=[V3(hx0-ov, RIDGE, zm), V3(hx1+ov, RIDGE, zm), V3(hx1+ov, RIDGE-drop, ze), V3(hx0-ov, RIDGE-drop, ze)];
+  { const ov=0.5, zm=(hz0+hz1)/2, run=(hz1-hz0)/2+ov, drop=(RIDGE_Y-EAVE)*(run/((hz1-hz0)/2)), th=0.12;
+    for(const s2 of [-1,1]){ const ze=zm+s2*run, pts=[V3(hx0-ov, RIDGE_Y, zm), V3(hx1+ov, RIDGE_Y, zm), V3(hx1+ov, RIDGE_Y-drop, ze), V3(hx0-ov, RIDGE_Y-drop, ze)];
       face("shingle", pts, V3(0, 1, s2*(drop/run)), "#5a4a42", 0.6);
       face("paintm", pts.map(p=>V3(p.x, p.y-th, p.z)), V3(0, -1, -s2*(drop/run)), "#e8e4d8", 0.6);
-      B(hx1-hx0+2*ov, th, 0.04, (hx0+hx1)/2, RIDGE-drop-th/2, ze+s2*0.02, "#e8e4d8"); }
-    B(hx1-hx0+2*ov+0.04, 0.10, 0.24, (hx0+hx1)/2, RIDGE+0.02, zm, "#4a3e38"); }
+      B(hx1-hx0+2*ov, th, 0.04, (hx0+hx1)/2, RIDGE_Y-drop-th/2, ze+s2*0.02, "#e8e4d8"); }
+    B(hx1-hx0+2*ov+0.04, 0.10, 0.24, (hx0+hx1)/2, RIDGE_Y+0.02, zm, "#4a3e38"); }
   // the ceiling inside, flat at HCL; the floor, round the stair's well
   const SWX0=-1115.7, SWX1=-1114.3, SWZ0=-1178.4, SWZ1=-1173.2;                          // the stair's well, in the stair room
   for(const [a, b, c, d] of [[ix0, ix1, iz0, SWZ0],[ix0, SWX0, SWZ0, SWZ1],[SWX1, ix1, SWZ0, SWZ1],[ix0, ix1, SWZ1, iz1]]){
@@ -626,7 +623,7 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
     bx("wood", 5.3, 0.70, 0.04, (hx0+hx1)/2, EAVE-0.42, hz0-0.085, 0.4, 0, "#5a3a22");
     const fpx=-1127.5, fpz=hz0-4.0; C(0.05, 7.0, fpx, Y+3.5, fpz, "#c8ccd0", 10); S(0.07, fpx, Y+7.05, fpz, "#c8a050");
     sign(1.5, 0.95, flagUS, fpx+0.76, Y+6.4, fpz, 0, false, 360); addCol(fpx-0.1, fpx+0.1, fpz-0.1, fpz+0.1, Y-0.5, Y+7); }
-  addZone(hx0, hx1, hz0, hz1, HFY-0.5, RIDGE, "THE COMMUNITY HALL", true);
+  addZone(hx0, hx1, hz0, hz1, HFY-0.5, RIDGE_Y, "THE COMMUNITY HALL", true);
   addZone(PX, hx1, iz0, PZ, HFY-0.5, HCL, "THE HALL · KITCHEN", true);
   // the meeting room: rows of folding chairs facing the officers' table at the west end, the podium, the flags,
   // the bulletin board, a coffee urn on a table by the pass-through, a piano, the euchre tables pushed back
@@ -1014,7 +1011,7 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
 
   /* ---- the hall, outside: gutters and downspouts, beds along the front, coach lamps by the door, the lot's cars ---- */
   use("hall");
-  { const zm=(hz0+hz1)/2, run=(hz1-hz0)/2+0.5, gy2=RIDGE-1.5*run/((hz1-hz0)/2)-0.08;
+  { const zm=(hz0+hz1)/2, run=(hz1-hz0)/2+0.5, gy2=RIDGE_Y-1.5*run/((hz1-hz0)/2)-0.08;
     for(const s2 of [-1,1]){ const gz=zm+s2*(run+0.07); C(0.065, hx1-hx0+1.0, (hx0+hx1)/2, gy2, gz, "#e8e4d8", 10, 0, 0, Math.PI/2);
       for(const dx of [hx0+0.15, hx1-0.15]){ const wz=s2<0 ? hz0-0.06 : hz1+0.06; tubeE(V3(dx, gy2-0.04, gz), V3(dx, gy2-0.42, wz), 0.035, "#e8e4d8");
         tubeE(V3(dx, gy2-0.42, wz), V3(dx, Y+0.25, wz), 0.035, "#e8e4d8"); tubeE(V3(dx, Y+0.25, wz), V3(dx, Y+0.05, wz+s2*0.35), 0.035, "#e8e4d8"); } }
@@ -1144,10 +1141,10 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
 
   /* ---- the people: a bartender, a few at the bar and at a table; someone at the fire out back, kids on the swings ---- */
   if(typeof crowdGroup==="function"){
-    const G=crowdGroup("the pine knot", (QX0+QX1)/2, (QZ0+QZ1)/2, 60), qn=_trng(5353), pick=a=>a[(qn()*a.length)|0];
+    const G=crowdGroup("the pine knot", (QX0+QX1)/2, (QZ0+QZ1)/2, 60), qn=_trng(5353), pickOf=a=>a[(qn()*a.length)|0];
     G.bounds={x0:QX0+0.3, x1:QX1-0.3, z0:QZ0+0.3, z1:QZ1-0.3};
-    const guest=(o)=>Object.assign({h:0.95+qn()*0.1, skin:pick(SKINS), hair:pick(HAIRS), shirt:pick(["#2f5f8f","#b33a3a","#5d6a73","#3d6e44","#7a4f8a","#c99a2a","#2b3d63"]), pants:pick(PANTS),
-      shoes:pick(["#1d1d1f","#6b4a2b"]), cap:qn()<0.4 ? pick(["#b3151b","#1f3b6e","#2f5a35","#c8b890"]) : null}, o);
+    const guest=(o)=>Object.assign({h:0.95+qn()*0.1, skin:pickOf(SKINS), hair:pickOf(HAIRS), shirt:pickOf(["#2f5f8f","#b33a3a","#5d6a73","#3d6e44","#7a4f8a","#c99a2a","#2b3d63"]), pants:pickOf(PANTS),
+      shoes:pickOf(["#1d1d1f","#6b4a2b"]), cap:qn()<0.4 ? pickOf(["#b3151b","#1f3b6e","#2f5a35","#c8b890"]) : null}, o);
     crowdAdd(G, {look:guest({shirt:"#1d1f22", h:1.0}), x:(BX0+BX1)/2, z:QZ0+0.85, y:BF, yaw:0, mode:"stand", job:"pour"});
     const ST=WESTPARK.stools||[]; for(const k of [1, 2, 5]) if(ST[k]) crowdAdd(G, {look:guest({}), x:ST[k][0], z:ST[k][1], y:BF+0.30, yaw:Math.PI, mode:"sit", sitY:0.545, held:k===2 ? "can" : "pint", drink:true});
     crowdAdd(G, {look:guest({female:true}), x:-1126.0, z:-1178.72, y:BF, yaw:0, mode:"sit", sitY:0.515, held:"rocks", drink:true});

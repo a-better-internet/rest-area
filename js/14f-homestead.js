@@ -33,7 +33,7 @@ bucketOf("wallpaper", ()=>{
     x.fillStyle="rgba(150,90,90,0.55)"; x.beginPath(); x.arc(px,py,5,0,7); x.fill(); x.arc(px+6,py+3,4,0,7); x.fill();
     x.strokeStyle="rgba(90,110,70,0.6)"; x.lineWidth=2; x.beginPath(); x.moveTo(px,py+4); x.quadraticCurveTo(px-6,py+14,px-2,py+22); x.stroke();
     x.fillStyle="rgba(90,110,70,0.5)"; x.beginPath(); x.ellipse(px-6,py+14,4,2,0.6,0,7); x.fill(); }
-  for(let k=0;k<26;k++){ const g=x.createRadialGradient(0,0,0,0,0,1); const px=q()*256, py=q()*256, rr=10+q()*40;
+  for(let k=0;k<26;k++){ const px=q()*256, py=q()*256, rr=10+q()*40;
     x.fillStyle="rgba(120,100,70,"+(0.04+q()*0.08).toFixed(2)+")"; x.beginPath(); x.arc(px,py,rr,0,7); x.fill(); }
   const t=setSRGB(new T.CanvasTexture(c)); t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=4;
   return new T.MeshStandardMaterial({map:t, roughness:0.92});
@@ -81,8 +81,8 @@ bucketOf("wallpaper", ()=>{
   const BDOOR={a:HX+4.2, b:HX+5.1, sill:FF-0.6, head:FF+2.08};
   const BACK=[BDOOR, win(HX+1.7,HX+2.5,1), win(HX-3.0,HX-2.0,1), win(HX-5.4,HX-4.6,1),
               win(HX-4.4,HX-3.6,0), win(HX-0.6,HX+0.2,0), win(HX+2.0,HX+2.8,0)];
-  const WEST=[win(HZ-2.4,HZ-1.4,1), win(HZ+1.6,HZ+2.6,1), win(HZ-2.6,HZ-1.6,0), win(HZ+2.0,HZ+2.8,0)];
-  const EAST=[win(HZ+1.2,HZ+2.2,1), win(HZ-2.4,HZ-1.6,0), win(HZ+2.0,HZ+2.8,0)];
+  const WEST_WIN=[win(HZ-2.4,HZ-1.4,1), win(HZ+1.6,HZ+2.6,1), win(HZ-2.6,HZ-1.6,0), win(HZ+2.0,HZ+2.8,0)];
+  const EAST_WIN=[win(HZ+1.2,HZ+2.2,1), win(HZ-2.4,HZ-1.6,0), win(HZ+2.0,HZ+2.8,0)];
   // each wall in two runs, a storey each, so a window over a door is its own opening
   const lo=L=>L.filter(o=>o.head<FF+2.6), hi=L=>L.filter(o=>o.sill>FF+2.6), MID=FF+2.6;
   // a patch of w by h centred at (along, y) on a wall, kept off its openings and their casings
@@ -90,8 +90,8 @@ bucketOf("wallpaper", ()=>{
   for(const [L,y0,y1] of [[lo,FF,MID],[hi,MID,EAVE]]){
     runX("siding", z0+T2/2, T2, x0, x1, y0, y1, L(FRONT), SID, 0.5);
     runX("siding", z1-T2/2, T2, x0, x1, y0, y1, L(BACK), SID, 0.5);
-    runZ("siding", x0+T2/2, T2, z0+T2, z1-T2, y0, y1, L(WEST), SID, 0.5);
-    runZ("siding", x1-T2/2, T2, z0+T2, z1-T2, y0, y1, L(EAST), SID, 0.5);
+    runZ("siding", x0+T2/2, T2, z0+T2, z1-T2, y0, y1, L(WEST_WIN), SID, 0.5);
+    runZ("siding", x1-T2/2, T2, z0+T2, z1-T2, y0, y1, L(EAST_WIN), SID, 0.5);
   }
   // the gables, up to the ridge
   for(const [x,sd] of [[x0,-1],[x1,1]]){
@@ -102,7 +102,7 @@ bucketOf("wallpaper", ()=>{
   const lin=(axis,f,dir,a,b,open)=>{ (axis==="x"?lineX:lineZ)("plaster", f, dir, a, b, FF, CL, lo(open), "#9e927a", 0.5);
                                      (axis==="x"?lineX:lineZ)("wallpaper", f, dir, a, b, UF, EAVE-0.02, hi(open), "#b8ab92", 1.6); };
   lin("x", z0+T2, 1, x0+T2, x1-T2, FRONT); lin("x", z1-T2, -1, x0+T2, x1-T2, BACK);
-  lin("z", x0+T2, 1, z0+T2, z1-T2, WEST); lin("z", x1-T2, -1, z0+T2, z1-T2, EAST);
+  lin("z", x0+T2, 1, z0+T2, z1-T2, WEST_WIN); lin("z", x1-T2, -1, z0+T2, z1-T2, EAST_WIN);
   // the weather on the outside: bare grey boards where the paint has gone, mildew low down
   const placed=[[],[],[],[]];
   for(let k=0;k<150;k++){
@@ -110,7 +110,7 @@ bucketOf("wallpaper", ()=>{
     const q=r(), col=q<0.55?BARE:q<0.75?(y<FF+1.6?"#5f6a48":"#6a6458"):q<0.88?"#4e463c":SID2;
     const along=side<2 ? x0+0.4+r()*(x1-x0-0.8) : z0+0.4+r()*(z1-z0-0.8);
     // never over a window, and never over another patch (one plane each)
-    if((side===0?FRONT:side===1?BACK:side===2?WEST:EAST).some(o=>along+w/2>o.a-0.1 && along-w/2<o.b+0.1 && y+h/2>o.sill-0.1 && y-h/2<o.head+0.1)) continue;
+    if((side===0?FRONT:side===1?BACK:side===2?WEST_WIN:EAST_WIN).some(o=>along+w/2>o.a-0.1 && along-w/2<o.b+0.1 && y+h/2>o.sill-0.1 && y-h/2<o.head+0.1)) continue;
     if(placed[side].some(p=>Math.abs(p[0]-along)<(p[2]+w)/2+0.02 && Math.abs(p[1]-y)<(p[3]+h)/2+0.02)) continue;
     placed[side].push([along,y,w,h]);
     if(side===0) push("paintm", planeGeo(w,h,0), along, y, z0-off, Math.PI, col);
@@ -159,7 +159,7 @@ bucketOf("wallpaper", ()=>{
     }
   };
   FRONT.forEach(o=>framed(o,"x",z0+T2/2,-1)); BACK.forEach(o=>framed(o,"x",z1-T2/2,1));
-  WEST.forEach(o=>framed(o,"z",x0+T2/2,-1)); EAST.forEach(o=>framed(o,"z",x1-T2/2,1));
+  WEST_WIN.forEach(o=>framed(o,"z",x0+T2/2,-1)); EAST_WIN.forEach(o=>framed(o,"z",x1-T2/2,1));
   // the front door, standing open into the hall and down off its top hinge
   { const a=1.42, hx=DOOR.a, hz=z0+T2/2;
     push("paintm", boxGeo(0.92, 2.04, 0.045, 0), hx+Math.cos(a)*0.46, FF+1.02, hz+Math.sin(a)*0.46, -a, "#56664f", 0, 0.03);
@@ -293,7 +293,7 @@ bucketOf("wallpaper", ()=>{
   lineZ("plaster", PX+0.10, 1, z0+T2, z1-T2, FF, FF+2.6, [PD, PD2], "#958a74", 0.5);
   // wallpaper coming away in strips, lath showing behind the plaster
   for(let k=0;k<12;k++){ const onW=k%2, z=z0+0.5+r()*(z1-z0-1), y=FF+0.6+r()*1.7, h=0.3+r()*0.6, o=k*0.003;
-    if(onW){ const w=0.18+r()*0.3; if(clearOf(WEST, z, w, y, h)) push("paintm", planeGeo(w, h, 0), x0+T2+0.012+o, y, z, Math.PI/2, "#6a5c48"); }
+    if(onW){ const w=0.18+r()*0.3; if(clearOf(WEST_WIN, z, w, y, h)) push("paintm", planeGeo(w, h, 0), x0+T2+0.012+o, y, z, Math.PI/2, "#6a5c48"); }
     else if(!inDoor(z)) push("paintm", planeGeo(0.12, h, 0), PX-0.112-o, y, z, -Math.PI/2, "#7a6a52", 0, (r()-0.5)*0.12); }
   // water stains down from the ceiling, and damp coming up the walls: soft-edged blotches, a darker tide line round
   // the edge where the water stopped, laid over the wall and not cut out of card (a hard ellipse in a dim room reads as
@@ -305,14 +305,14 @@ bucketOf("wallpaper", ()=>{
       g.addColorStop(0, "rgba(255,255,255,0.30)"); g.addColorStop(0.7, "rgba(255,255,255,0.22)"); g.addColorStop(0.9, "rgba(255,255,255,0.34)"); g.addColorStop(1, "rgba(255,255,255,0)");
       c.fillStyle=g; c.beginPath(); c.ellipse(bx2, by, rr, rr*(0.75+q()*0.4), q()*3, 0, 7); c.fill(); } })}));
   const _so=new Map();   // each stain on a wall a few mm proud of the last on it, so two that overlap never share a plane
-  const stain=(x,z,ry,y,w,h,c)=>{ const key=ry.toFixed(2)+"|"+(Math.abs(Math.sin(ry))>0.5?x:z).toFixed(2), o=(_so.get(key)||0)+0.003; _so.set(key, o);
+  const stain=(x,z,ry,y,w,h,c)=>{ const ky=ry.toFixed(2)+"|"+(Math.abs(Math.sin(ry))>0.5?x:z).toFixed(2), o=(_so.get(ky)||0)+0.003; _so.set(ky, o);
     push("smudge", new T.CircleGeometry(0.5,16).scale(w,h,1), x+Math.sin(ry)*o, y, z+Math.cos(ry)*o, ry, c); };
   for(let k=0;k<16;k++){ const side=(r()*4)|0, w=0.4+r()*0.9, h=0.5+r()*1.2, c=r()<0.6?"#6e604a":"#5a5444";
     const y=r()<0.5 ? FF+2.6-h*0.45 : FF+h*0.4;
     const xx=x0+0.4+r()*(x1-x0-0.8), zz=z0+0.5+r()*(z1-z0-1);
     if(side===0){ if(clearOf(FRONT, xx, w, y, h)) stain(xx, z0+T2+0.024, 0, y, w, h, c); }
     else if(side===1){ if(clearOf(BACK, xx, w, y, h)) stain(xx, z1-T2-0.024, Math.PI, y, w, h, c); }
-    else if(side===2){ if(clearOf(WEST, zz, w, y, h)) stain(x0+T2+0.024, zz, Math.PI/2, y, w, h, c); }
+    else if(side===2){ if(clearOf(WEST_WIN, zz, w, y, h)) stain(x0+T2+0.024, zz, Math.PI/2, y, w, h, c); }
     else { const zz=z0+0.5+r()*(z1-z0-1); if(!inDoor(zz-w/2) && !inDoor(zz+w/2)) stain(PX+0.114, zz, Math.PI/2, y, w, h, c); } }
   // dirt and leaves blown in across the floor
   // (one where it would lie over another is left out: flat on the floor, two cannot share a plane;
@@ -411,7 +411,7 @@ bucketOf("wallpaper", ()=>{
     runZ("plaster", PE, t, HN+t, z1-T2, UF, EAVE-0.02, [], "#a9b8a2", 0.5);
     // the bathroom is painted, not papered: its own face on the walls it has
     lineX("plaster", HN+t, 1, PE+t/2, x1-T2, UF, EAVE-0.02, [D_BATH], "#a9b8a2", 0.5, 0.006);
-    lineZ("plaster", x1-T2, -1, HN+t, z1-T2, UF, EAVE-0.02, [EAST[2]], "#a9b8a2", 0.5, 0.010);
+    lineZ("plaster", x1-T2, -1, HN+t, z1-T2, UF, EAVE-0.02, [EAST_WIN[2]], "#a9b8a2", 0.5, 0.010);
     lineX("plaster", z1-T2, -1, PE+t/2, x1-T2, UF, EAVE-0.02, hi(BACK).filter(o=>o.b>PE), "#a9b8a2", 0.5, 0.010);
     // door trim and the leaves: standing open, one off its hinges
     const trimX=(c,o)=>{ bx("paintm", 0.07, DH-UF-0.002, t+0.04, o.a-0.031, (UF+DH)/2-0.001, c, 0, 0, TRIM); bx("paintm", 0.07, DH-UF-0.002, t+0.04, o.b+0.031, (UF+DH)/2-0.001, c, 0, 0, TRIM);
@@ -432,7 +432,7 @@ bucketOf("wallpaper", ()=>{
     for(let k=0;k<18;k++){ const w=0.15+r()*0.35, h=0.4+r()*1.2, y=UF+0.3+r()*1.6, o=0.016;
       const side=(r()*4)|0;
       if(side===0){ const zz=z0+0.5+r()*(z1-z0-1), c=r()<0.5?"#8a7a62":"#6a5c48";
-        if(clearOf(WEST, zz, w, y, h)) put(0, zz, y, w, h, "paintm", planeGeo(w,h,0), x0+T2+o, y, zz, Math.PI/2, c, 0, (r()-0.5)*0.15); }
+        if(clearOf(WEST_WIN, zz, w, y, h)) put(0, zz, y, w, h, "paintm", planeGeo(w,h,0), x0+T2+o, y, zz, Math.PI/2, c, 0, (r()-0.5)*0.15); }
       else if(side===1){ const xx=HX-5.5+r()*5; if(!(xx>D_BED.a-0.3 && xx<D_BED.b+0.3)) put(1, xx, y, w, h, "paintm", planeGeo(w,h,0), xx, y, HS+t+o-0.008, 0, r()<0.5?"#8a7a62":"#6a5c48", 0, (r()-0.5)*0.15); }
       else if(side===2){ const xx=HX-5.5+r()*4.5; if(!(xx>D_KID.a-0.3 && xx<D_KID.b+0.3) && !(xx>D_BOX.a-0.3 && xx<D_BOX.b+0.3)) put(2, xx, y, w, h, "paintm", planeGeo(w,h,0), xx, y, HN-o+0.008, Math.PI, "#7a6a52", 0, (r()-0.5)*0.15); }
       else { const xx=HX-5.8+r()*5; if(clearOf(FRONT, xx, w, y, h)) put(3, xx, y, w, h, "paintm", planeGeo(w,h,0), xx, y, z0+T2+o, 0, "#6e604a", 0, (r()-0.5)*0.15); } }

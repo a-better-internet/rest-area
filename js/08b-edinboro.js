@@ -450,7 +450,7 @@ function updateCrops(p){ const k=p.y-Terrain.heightAt(p.x, p.z)>40 ? 1.5 : 1;   
         m.instanceMatrix.needsUpdate=true; if(m.instanceColor) m.instanceColor.needsUpdate=true; m.castShadow=false; m.receiveShadow=true; m.name="crops";
         CROP_TILES.push({m, x:c.x, z:c.z, r:g.boundingSphere.radius, far}); scene.add(m); } };
     const pumpkins=[], heads=[], stalks=[], trees=[], trunks=[];
-    for(const F of W){ const q=_trng(Math.round(-F.x0*7+F.z0)), fw=F.x1-F.x0, fd=F.z1-F.z0, front=F.z0>Z ? F.z0 : F.z1, back=F.z0>Z ? F.z1 : F.z0, sd=F.z0>Z ? 1 : -1;
+    for(const F of W){ const q=_trng(Math.round(-F.x0*7+F.z0)), fw=F.x1-F.x0, fd=F.z1-F.z0, front=F.z0>Z ? F.z0 : F.z1, sd=F.z0>Z ? 1 : -1;
       if(F.crop==="grape"){
         // rows north and south, 2.8 m apart, headlands at the ends
         for(let x=F.x0+3; x<F.x1-2; x+=2.8){ const z0=F.z0+6, z1=F.z1-6, L=z1-z0, zc=(z0+z1)/2;

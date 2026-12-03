@@ -34,7 +34,7 @@ const BOOKS={routes:{}, lamps:[], radios:[], FL:0};
   const gy=(x, z)=>Terrain.groundAt(x, z);
 
   const BX0=686, BX1=696, BZ0=-1833, BZ1=-1821, WT=0.2, ZM=(BZ0+BZ1)/2, GY=gy(691, ZM), FL=Math.max(GY, LY)+0.45, EH=FL+3.0, RISE=2.2, RIDGE=EH+RISE;
-  const GREEN="#3e5a46", TRIM="#cfc4a6", PANEL="#6a4a30", ROOF="#3a3634", RED="#7a2a22";
+  const GREEN="#3e5a46", TRIM="#cfc4a6", PANEL="#6a4a30", ROOF="#3a3634";
   BOOKS.FL=FL;
 
   /* ---- the books' atlas: four bands of spines (each band a different run of heights and colours), page cream over them ---- */
@@ -273,9 +273,6 @@ const BOOKS={routes:{}, lamps:[], radios:[], FL:0};
   addZone(S0.x0, S0.x1, S0.z0, S0.z1, Y-4, Y+14, "HOLLOW ROAD BOOKS");
   if(typeof FOREST!=="undefined"){ const q=_trng(1952);
     const tree=(sp, x, z, s)=>{ FOREST.plant(sp, x, z, {scale:s}); const rr=0.24*s, g=gy(x, z); addCol(x-rr, x+rr, z-rr, z+rr, g-0.5, g+6); };
-    const row=(x0, z0, x1, z1, nx, nz)=>{ const L=Math.hypot(x1-x0, z1-z0), n=Math.max(1, Math.round(L/6.2));
-      for(let k=0;k<=n;k++) for(const dep of [1.8, 6.5, 11.5, 16.5]){ if(q()<0.12) continue; const t=(k+q()*0.6)/n, x=x0+(x1-x0)*t+nx*(dep+q()*2.2), z=z0+(z1-z0)*t+nz*(dep+q()*2.2);
-        tree(dep<2 ? "edge" : q()<0.35 ? "hemlock" : q()<0.5 ? "pine" : "hard", x, z, 0.85+q()*0.4); } };
     // (north only behind the apartments past it, 14mi)
     // (none behind it, west or north, nor south: Ridge Lane runs round there now, 14mj, and plants its own)
     // and a few in the yard: a maple over the north side, a pair of lilacs by the porch

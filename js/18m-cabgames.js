@@ -259,7 +259,7 @@ const _GG=(function(){
   const LAYER=[["#8a5a2e","#a06c3a","#6a4422"],["#b8642a","#cc7a3a","#8a4a1e"],["#6a6a6e","#82828a","#4a4a50"],["#26221e","#3a342e","#141210"]];
   const layerOf=r=>r<=3 ? 0 : r<=6 ? 1 : r<=9 ? 2 : 3, PTS=[200, 300, 400, 500];
   const px=c=>X0+c*TS+TS/2, py=r=>Y0+r*TS+TS/2;
-  const key=(c, r)=>r*NC+c;
+  const ky=(c, r)=>r*NC+c;
   // the ground, drawn once a level, the tunnels cut out of it as they are dug
   function paintDirt(G){
     const c=G.dirtC=G.dirtC||cvs(NC*TS, NR*TS), x=c.getContext("2d"); x.clearRect(0, 0, c.width, c.height);
@@ -269,10 +269,10 @@ const _GG=(function(){
   }
   function carve(G, fx, fy){ const x=G.dirtC.getContext("2d"); x.save(); x.globalCompositeOperation="destination-out";
     x.fillStyle="#000"; x.beginPath(); x.arc(fx*TS+TS/2, fy*TS+TS/2, TS*0.48, 0, Math.PI*2); x.fill(); x.restore(); }
-  const dug=(G, c, r)=>r===0 || G.dug.has(key(c, r));
+  const dug=(G, c, r)=>r===0 || G.dug.has(ky(c, r));
   const linked=(G, a, b)=>{ const ra=(a/NC)|0, rb=(b/NC)|0; if(ra===0 && rb===0) return true; return G.link.has(Math.min(a,b)+":"+Math.max(a,b)); };
-  function dig(G, c, r){ if(r<=0 || G.dug.has(key(c, r))) return; G.dug.add(key(c, r)); }
-  function link(G, c0, r0, c1, r1){ G.link.add(Math.min(key(c0,r0), key(c1,r1))+":"+Math.max(key(c0,r0), key(c1,r1))); }
+  function dig(G, c, r){ if(r<=0 || G.dug.has(ky(c, r))) return; G.dug.add(ky(c, r)); }
+  function link(G, c0, r0, c1, r1){ G.link.add(Math.min(ky(c0,r0), ky(c1,r1))+":"+Math.max(ky(c0,r0), ky(c1,r1))); }
   function level(G, n){
     G.lvl=n; G.dug=new Set(); G.link=new Set(); G.scored=new Set(); paintDirt(G);
     G.p={fx:1, fy:0, d:[1,0], want:null, hose:0, hoseOut:false, latch:null, pumpT:0, dead:0, walk:0};
@@ -316,7 +316,7 @@ const _GG=(function(){
     p.fx=nx; p.fy=ny; p.d=d; p.walk+=h;
     const c1=Math.round(p.fx), r1=Math.round(p.fy);
     carve(G, p.fx, p.fy); dig(G, c1, r1);
-    if(c1!==c0 || r1!==r0){ link(G, c0, r0, c1, r1); if(r1>0 && !G.scored.has(key(c1, r1))){ G.scored.add(key(c1, r1)); G.score+=10; } }
+    if(c1!==c0 || r1!==r0){ link(G, c0, r0, c1, r1); if(r1>0 && !G.scored.has(ky(c1, r1))){ G.scored.add(ky(c1, r1)); G.score+=10; } }
   }
   // the hose: along the tunnel the way it faces, till it meets dirt or one of them
   function hose(G, h, i){
@@ -325,7 +325,7 @@ const _GG=(function(){
     if(!p.hoseOut){ p.hose=Math.max(0, p.hose-h*14); return; }
     p.hose+=h*12;
     const ex=p.fx+p.d[0]*p.hose, ey=p.fy+p.d[1]*p.hose, c=Math.round(ex), r=Math.round(ey);
-    const back=key(Math.round(ex-p.d[0]*0.5), Math.round(ey-p.d[1]*0.5)), here=key(c, r);
+    const back=ky(Math.round(ex-p.d[0]*0.5), Math.round(ey-p.d[1]*0.5)), here=ky(c, r);
     if(c<0 || c>=NC || r<0 || r>=NR || !dug(G, c, r) || (back!==here && !linked(G, back, here)) || p.hose>3.6){ p.hoseOut=false; return; }
     for(const f of G.foes) if((f.st==="walk" || f.st==="spray") && Math.hypot(f.fx-ex, f.fy-ey)<0.6){ f.st="pumped"; f.pump=1; f.defT=0.9; p.latch=f; p.hoseOut=false; p.pumpT=0.3; _cbSnd(i, "rotate"); return; }
   }
@@ -337,7 +337,7 @@ const _GG=(function(){
   }
   // the neighbours a walker may go to from (c, r): dug, and the way between them dug
   const ways=(G, c, r)=>[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>{ const c2=c+dx, r2=r+dy;
-    return c2>=0 && c2<NC && r2>=0 && r2<NR && dug(G, c2, r2) && linked(G, key(c, r), key(c2, r2)) && !G.rocks.some(q=>q.st!=="gone" && q.c===c2 && Math.round(q.fy)===r2); });
+    return c2>=0 && c2<NC && r2>=0 && r2<NR && dug(G, c2, r2) && linked(G, ky(c, r), ky(c2, r2)) && !G.rocks.some(q=>q.st!=="gone" && q.c===c2 && Math.round(q.fy)===r2); });
   function moveFoe(G, f, h, i){
     const p=G.p; f.t+=h;
     if(f.st==="pumped"){ f.defT-=h; if(f.defT<=0){ f.pump--; f.defT=0.9; if(f.pump<=0){ f.st="walk"; if(p.latch===f) p.latch=null; } } return; }
@@ -355,9 +355,9 @@ const _GG=(function(){
     let opts=W2.filter(([a,b])=>!(a===-f.d[0] && b===-f.d[1])); if(!opts.length) opts=W2;
     f.ghostT-=h*4;
     if(!opts.length || f.ghostT<=0){ if(f.ghostT<=0){ f.st="ghost"; f.gt=0; } return; }
-    let pick=opts[(Math.random()*opts.length)|0];
-    if(Math.random()<0.65){ let best=1e9; for(const o of opts){ const dd=Math.hypot(tx+o[0]-p.fx, ty+o[1]-p.fy); if(dd<best){ best=dd; pick=o; } } }
-    f.d=pick; f.tc=tx+pick[0]; f.tr=ty+pick[1];
+    let choice=opts[(Math.random()*opts.length)|0];
+    if(Math.random()<0.65){ let best=1e9; for(const o of opts){ const dd=Math.hypot(tx+o[0]-p.fx, ty+o[1]-p.fy); if(dd<best){ best=dd; choice=o; } } }
+    f.d=choice; f.tc=tx+choice[0]; f.tr=ty+choice[1];
     // a skunk, level with you and facing you near enough, lets fly
     if(f.kind==="skunk"){ f.sprayT-=h*6;
       if(f.sprayT<=0 || (Math.abs(p.fy-ty)<0.3 && Math.abs(p.fx-tx)<4 && Math.sign(p.fx-tx)===f.d[0] && Math.random()<0.4)){
@@ -421,7 +421,7 @@ const _GG=(function(){
     const o=wob ? Math.sin(wob*60)*1.2 : 0;
     x.fillStyle="#8a8680"; x.beginPath(); x.moveTo(cx-7+o, cy+6); x.lineTo(cx-8+o, cy-1); x.lineTo(cx-4+o, cy-6); x.lineTo(cx+5+o, cy-6); x.lineTo(cx+8+o, cy); x.lineTo(cx+6+o, cy+6); x.closePath(); x.fill();
     x.fillStyle="#b4b0a8"; x.fillRect(cx-4+o, cy-5, 6, 2); x.strokeStyle="#4a4640"; x.beginPath(); x.moveTo(cx-2+o, cy-2); x.lineTo(cx+1+o, cy+2); x.lineTo(cx+4+o, cy+1); x.stroke(); }
-  function scene(x, G, t){
+  function drawScene(x, G, t){
     x.fillStyle="#7ab8e8"; x.fillRect(0, 22, W, Y0-22+TS); x.fillStyle="#f8e070"; x.beginPath(); x.arc(W-40, 32, 7, 0, Math.PI*2); x.fill();
     x.fillStyle="#3a7a2a"; for(let k=0;k<12;k++) x.fillRect(X0+k*25, Y0+TS-10-(k%3)*2, 3, 10);
     x.fillStyle="#0a0806"; x.fillRect(X0, Y0+TS, NC*TS, (NR-1)*TS);
@@ -436,7 +436,7 @@ const _GG=(function(){
     step(G, dt, K, i){ if(G.over) return; G.acc+=dt; while(G.acc>=1/120){ G.acc-=1/120; frame(G, 1/120, K, i); if(G.over) break; } },
     done(G){ if(!G.saved){ G.saved=true; _cbAddTop("gulch", G.score, "GULCH "+G.lvl); } },
     draw(x, G, t){
-      x.fillStyle="#0a0806"; x.fillRect(0, 0, W, H); scene(x, G, t);
+      x.fillStyle="#0a0806"; x.fillRect(0, 0, W, H); drawScene(x, G, t);
       // the hose, the clouds, the rocks, them, you
       const p=G.p;
       if(p.hose>0.05 || p.latch){ const L=p.latch ? Math.hypot(p.latch.fx-p.fx, p.latch.fy-p.fy) : p.hose;
@@ -468,7 +468,7 @@ const _GG=(function(){
       _cbTube(x); },
     // the attract mode: the name, a groundhog digging its way across, a beetle after it; then the best scores
     attract(x, t, i){
-      x.fillStyle="#0a0806"; x.fillRect(0, 0, W, H); scene(x, null, t);
+      x.fillStyle="#0a0806"; x.fillRect(0, 0, W, H); drawScene(x, null, t);
       for(let r=1;r<NR;r++){ const L=LAYER[layerOf(r)]; x.fillStyle=L[0]; x.fillRect(X0, Y0+r*TS, NC*TS, TS); }
       if(((t/7)|0)%2===0){
         const u=(t*0.18)%1, hx=X0+u*NC*TS, ry=Y0+8*TS+TS/2;
@@ -487,7 +487,7 @@ const _GG=(function(){
    TURNPIKE TURTLE
    ====================================================================== */
 const _TT=(function(){
-  const W=_CB.W, H=_CB.H, CW=21, NC=16, RH=20, Y0=20;                  // sixteen across, thirteen rows under the score
+  const W=_CB.W, H=_CB.H, CW=21, RH=20, Y0=20;                  // sixteen across, thirteen rows under the score
   const ry=r=>Y0+r*RH, NEST=[1, 4, 7, 10, 13].map(c=>c*CW+CW);         // (each nest across two cells' join)
   // the rows from the top: 0 the far bank and its nests, 1-5 the creek, 6 the median, 7-11 I-79, 12 the near shoulder
   const LANES=[

@@ -284,7 +284,6 @@ function aptsBuild(K){
     B(Math.abs(fx)>0.5 ? 0.03 : w, h, Math.abs(fx)>0.5 ? w : 0.03, x+fx*0.022, F+y, z+fz*0.022, frame);
     sign(w-0.08, h-0.08, draw, x+fx*0.045, F+y, z+fz*0.045, ry, false, Math.round(w*220)); };
   const lamp=(x, y, z, I)=>LAMPS.push({x:x, y:y, z:z, color:0xffe0b8, intensity:I||0.5, dist:6, decay:1.6, indoor:true});
-  const door=(x, zh, F, label)=>makeDoor(XF(x, zh, Math.PI/2), 0, F+0.012, 0, label, false, 0.95, "closet", 0xc8bea8);
 
   const UNIT=(s, k, look)=>{ const F=k ? FL1 : FL0, u=U(s), P=PAINT[s+","+k], id=NUM[s+","+k], name=K.tag+" · APT "+id;
     // the partitions: living room | bedroom (its door), the bedroom | kitchen and bath, the kitchen | bath (its door)
@@ -566,7 +565,7 @@ function aptsBuild(K){
     panelP(5.78, 11.71); panelP(7.82, 11.71); C(0.012, 2.6, X(11.68), F+2.27, Z(s, 6.8), "#6a5a44", 6, Math.PI/2, 0, 0);
     for(const [d0, d1] of ENDW){ panelD(HL-WT-0.06, d0-0.22); panelD(HL-WT-0.06, d1+0.22); C(0.012, d1-d0+0.9, X((d0+d1)/2), F+2.27, Z(s, HL-WT-0.09), "#6a5a44", 6, 0, 0, Math.PI/2); }
     // coats on hooks inside the door, a hat over one
-    { const x=X(CD)-WT-0.035, pz=1.52; u.b(0.42, 0.07, 0.025, pz, CD+WT+0.035, F+1.68, "#5a3e26");
+    { const pz=1.52; u.b(0.42, 0.07, 0.025, pz, CD+WT+0.035, F+1.68, "#5a3e26");
       for(const [o, col] of [[-0.11, ["#3a3a2e","#2a3a5a","#6a5a44","#3a4a3a"][(s+1)/2+2*k]],[0.1, ["#7a2a22","#8a6a3a","#2a2a2c","#5a3a2a"][(s+1)/2+2*k]]]) u.b(0.16, 0.72, 0.1, pz+o, CD+WT+0.09, F+1.28, col);
       if(key==="-1,0") u.c(0.11, 0.08, pz+0.1, CD+WT+0.12, F+1.74, "#c8501e", 14); }
     // the kitchen: a toaster and a towel on the range's handle, a clock over the fridge

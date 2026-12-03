@@ -25,7 +25,7 @@
    leaning, a few with a flag by them; three old maples, a bench.
    ---------------------------------------------------------------------- */
 (function chapel(){
-  const E=EDIN, Z=E.z, Y=E.y, CH=E.chapel, r=_trng(5150);
+  const E=EDIN, Z=E.z, Y=E.y, r=_trng(5150);
   const ME=[];
   const ent=(geo,x,y,z,c,rx,ry,rz)=>ME.push({geo:geo, matrix:new T.Matrix4().compose(V3(x,y,z),
     new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0,"YXZ")), V3(1,1,1)), color:new T.Color(c)});

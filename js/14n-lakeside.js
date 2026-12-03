@@ -216,7 +216,8 @@ const YARD_HOOPS=[];
   const hoop=(x, z, f)=>{ C(0.06, 3.3, x, Y+1.65, z, "#5a5e60", 12); B(1.2, 0.8, 0.04, x, Y+3.25, z+f*0.15, "#f4f2ec"); B(0.5, 0.36, 0.045, x, Y+3.1, z+f*0.15, "#c42a1a");
     ent(new T.TorusGeometry(0.23, 0.012, 6, 18), x, Y+3.05, z+f*0.42, "#e6531c", Math.PI/2); addCol(x-0.1, x+0.1, z-0.1, z+0.1, Y-0.5, Y+3.4);
     YARD_HOOPS.push({x:x, z:z, f:f, y:Y, rim:{x:x, y:Y+3.05, z:z+f*0.42, r:0.23}, board:{z:z+f*0.15, x0:x-0.6, x1:x+0.6, y0:Y+2.85, y1:Y+3.65, t:0.02}}); };
-  const fire=(x, z)=>{ const g=gy(x,z);                          // (north of the road: the chairs on its landward side, looking past it at the water) for(let k=0;k<12;k++){ const a=k/12*Math.PI*2; ent(new T.DodecahedronGeometry(0.15, 0), x+Math.cos(a)*0.62, g+0.08, z+Math.sin(a)*0.62, ["#7a7468","#8a847a","#6a665e"][k%3], k, k*2); }
+  const fire=(x, z)=>{ const g=gy(x,z);                          // (north of the road: the chairs on its landward side, looking past it at the water)
+    for(let k=0;k<12;k++){ const a=k/12*Math.PI*2; ent(new T.DodecahedronGeometry(0.15, 0), x+Math.cos(a)*0.62, g+0.08, z+Math.sin(a)*0.62, ["#7a7468","#8a847a","#6a665e"][k%3], k, k*2); }
     C(0.5, 0.02, x, g+0.012, z, "#2a2420", 20); for(let k=0;k<3;k++){ const a=k*2.1; ent(new T.CylinderGeometry(0.05, 0.05, 0.55, 8), x+Math.cos(a)*0.12, g+0.07, z+Math.sin(a)*0.12, "#3a2a1e", Math.PI/2, a, 0); }
     addCol(x-0.75, x+0.75, z-0.75, z+0.75, g-0.5, g+0.3);
     for(const [a, col] of [[-0.75, "#c42a1a"],[0, "#2a6a8a"],[0.75, "#e6c21c"]]) adir(x+Math.sin(a)*1.7, z+Math.cos(a)*1.7, a+Math.PI, col); };
@@ -412,7 +413,7 @@ const YARD_HOOPS=[];
     for(const [sp, tx, tz, s] of opts.trees||[]) tree(sp, tx, tz, s);
     for(const [sx, sz, s] of opts.shrubs||[]) shrub(sx, sz, s); };
   // (north side: z decreasing away from the road; the yards run back to the shore at SH)
-  { const zN=Z-HW, zr=v=>Z-HW-v;
+  { const zr=v=>Z-HW-v;
     lot(H.n1, 1089.6, {gravel:[1090.6, 1093.8], car:[3, "#7a8a96", 1092.2, zr(10.5), Math.PI], trees:[["hard", 1074, zr(4), 1.25],["hemlock", 1064.5, zr(36), 1.1]]});
     lot(H.n2, 1119.6, {car:[1, "#2a3a2a", H.n2.x0-2.2, zr(16.0), Math.PI], trees:[["hard", 1137.5, zr(6), 1.2],["pine", 1144, zr(40), 1.15]], mb:"#2e5a3a"});
     lot(H.n3, 1178.2, {gravel:[1178.8, 1182.0], car:[0, "#8a2418", 1180.4, zr(11), Math.PI], trees:[["hard", 1160, zr(5), 1.3]]});
@@ -480,7 +481,7 @@ const YARD_HOOPS=[];
   // (zones: the last one added that holds you names where you are, so the general ones go in first)
   addZone(TW.x0, TW.x1, TW.z0, TW.z1, Y-4, Y+14, "LAKE STREET");
   addZone(A.lake.x0, A.lake.x1, A.lake.z0, A.lake.z1, WY-8, WY+30, "EDINBORO LAKE");
-  const LZ0=Z-HW-8.0, LZ1=Z-HW-0.05, LX0=1244.0, LX1=1366.0;          // the lot: an aisle along the road, the stalls on its north side
+  const LZ1=Z-HW-0.05, LX0=1244.0, LX1=1366.0;          // the lot: an aisle along the road, the stalls on its north side
   const SZ0=Z-HW-14.5;                                             // the stalls' far end, where the curb is
   flat("lotpave", LX0, LX1, SZ0, LZ1, Y+0.045, "#a2a2a0", 0.62); addPaveRect(LX0, LX1, SZ0, LZ1, Y+0.015);
   A.noPole.push([LX0-2, LX1+2]);

@@ -412,7 +412,7 @@ function carParts(kind, paintHex, coarse){
   D.inside={z0:D.gh.zB+0.015, z1:D.gh.zA-0.025, y:D.gh.belt-0.004, col:TONE};
   D.extraZ=[D.gh.zA-0.03, D.gh.zA+0.01, D.gh.zB+0.02, D.gh.zB-0.02];
   const B=loftBody(D, S, paintHex, null, coarse), OP=B.OP, GL=[];
-  const P=new T.Color(paintHex), BLK=0x16171a, CHR=0xc9ccce, LAMPS={head:[], tail:[]};
+  const BLK=0x16171a, CHR=0xc9ccce, LMP={head:[], tail:[]};
   const G=Object.assign({coarse:coarse}, D.gh), zMid=(G.zA+G.zB)/2;
   G.lining=new T.Color(TONE).lerp(new T.Color(0xb4b0a8), 0.35).getHex();
   G.wb=B.pt(zMid, B.angAt(zMid, G.belt-0.035)).x-0.006;
@@ -454,11 +454,11 @@ function carParts(kind, paintHex, coarse){
     cornerLamp(B, OP, sd, B.zN-0.208, B.zN-0.024, D.headY+0.002, 0.060, 0x3a3e42, FIN.trim, 0.0025);
     const h=cornerLamp(B, OP, sd, B.zN-0.20, B.zN-0.03, D.headY+0.004, 0.052, 0xdfe4e6, FIN.lens, 0.0055);
     cornerLamp(B, OP, sd, B.zN-0.17, B.zN-0.05, D.headY-0.022, 0.012, 0x9aa3a8, FIN.chrome, 0.0080);
-    LAMPS.head.push(h);
+    LMP.head.push(h);
     cornerLamp(B, OP, sd, B.zT+0.02, B.zT+0.21, D.tailY, 0.068, 0x2a1414, FIN.trim, 0.0025);
     const t=cornerLamp(B, OP, sd, B.zT+0.035, B.zT+0.195, D.tailY, 0.055, 0x8a1410, FIN.lens, 0.0055);
     cornerLamp(B, OP, sd, B.zT+0.05, B.zT+0.12, D.tailY-0.03, 0.014, 0xd8d4cc, FIN.lens, 0.0080);   // the reversing lamp
-    LAMPS.tail.push(t);
+    LMP.tail.push(t);
   });
   // the front: grille and lower intake on the nose cap
   {
@@ -599,7 +599,7 @@ function carParts(kind, paintHex, coarse){
     const p0=B.pt(z0,B.angAt(z0,y)), p1=B.pt(z1,B.angAt(z1,y)), n=B.nrm(-1,B.angAt(-1,y));
     bar(OP, sd>0?p0:mir(p0), sd>0?p1:mir(p1), 0.025, 0.012, sd>0?n:mirN(n), 0x1c1d1f, FIN.trim);
   });
-  return {OP:OP, GL:GL, spec:S, lamps:LAMPS, glassMat:VEH_GLASS_CAR};
+  return {OP:OP, GL:GL, spec:S, lamps:LMP, glassMat:VEH_GLASS_CAR};
 }
 
 /* ---- trucks ---------------------------------------------------------------
@@ -706,8 +706,8 @@ function truckOut(OP, GL, LV, S, LAMPS, coarse){
   return {OP:OP.filter(keep), GL:GL, LV:[], spec:S, lamps:null};
 }
 function truckParts(kind, paintHex, trailerHex, livery, coarse, opts){
-  const S=VEH_SPEC[kind], OP=[], GL=[], LV=[], LAMPS={head:[], tail:[], amber:[]};
-  const P=new T.Color(paintHex), BLK=0x17181a, CHR=0xcfd2d4, GLC=new T.Color(0x1a2329);
+  const S=VEH_SPEC[kind], OP=[], GL=[], LV=[], LMP={head:[], tail:[], amber:[]};
+  const BLK=0x17181a, CHR=0xcfd2d4;
   const mud=(z, x)=>{ vBox(OP, 0.56, 0.62, 0.02, x, 0.52, z, 0x111214, FIN.rubber);
     vBox(OP, 0.60, 0.05, 0.06, x, 0.86, z+0.02, CHR, FIN.chrome); };
   if(kind===4){
@@ -731,7 +731,7 @@ function truckParts(kind, paintHex, trailerHex, livery, coarse, opts){
     for(let k=0;k<5;k++) vBox(OP, 1.22, 0.02, 0.03, 0, 0.84+k*0.08, S.nose+0.02, 0x2a2c2e, FIN.trim);
     vBox(OP, 2.24, 0.26, 0.20, 0, 0.62, S.nose+0.04, 0x2b2c2e, FIN.metal);               // bumper
     for(const sd of [-1,1]){ onSurf(OP, 0.30, 0.18, 0.03, new T.Vector3(sd*0.76,1.08,S.nose-0.06), new T.Vector3(sd*0.35,0,1), 0xdfe4e6, FIN.lens, 0);
-      LAMPS.head.push({p:new T.Vector3(sd*0.76,1.08,S.nose+0.02), n:new T.Vector3(0,0,1)}); }
+      LMP.head.push({p:new T.Vector3(sd*0.76,1.08,S.nose+0.02), n:new T.Vector3(0,0,1)}); }
     // the box, its frame, the roll-up door and the lift's bumper
     liveryBox(LV, -1.24,1.24, 0.98,3.58, S.tail,0.24, TRAILER_LIV.rental, 0.29);
     vBox(OP, 2.50, 0.08, 4.70, 0, 0.94, (S.tail+0.24)/2, 0x8d9091, FIN.alloy);
@@ -739,11 +739,11 @@ function truckParts(kind, paintHex, trailerHex, livery, coarse, opts){
     vBox(OP, 2.36, 0.16, 0.16, 0, 0.62, S.tail-0.02, 0x2b2c2e, FIN.metal);
     vBox(OP, 0.60, 0.40, 0.62, 0.86, 0.80, -0.90, 0x9a9da0, FIN.alloy);                  // the fuel tank
     mud(-3.26, 0.98); mud(-3.26, -0.98);
-    for(const sd of [-1,1]){ LAMPS.tail.push({p:new T.Vector3(sd*1.05,1.12,S.tail-0.05), n:new T.Vector3(0,0,-1)});
+    for(const sd of [-1,1]){ LMP.tail.push({p:new T.Vector3(sd*1.05,1.12,S.tail-0.05), n:new T.Vector3(0,0,-1)});
       vBox(OP, 0.22, 0.30, 0.04, sd*1.05, 1.15, S.tail-0.02, 0x8a1410, FIN.lens);
-      LAMPS.amber.push({p:new T.Vector3(sd*1.18,3.52,0.27), n:new T.Vector3(0,0,1)}); }
+      LMP.amber.push({p:new T.Vector3(sd*1.18,3.52,0.27), n:new T.Vector3(0,0,1)}); }
     vBox(OP, 0.32, 0.16, 0.012, 0, 0.82, S.tail-0.10, 0xf2f0e6, FIN.lens);
-    return truckOut(OP, GL, LV, S, LAMPS, coarse);
+    return truckOut(OP, GL, LV, S, LMP, coarse);
   }
   /* ---- a long-nose tractor with a sleeper ---- */
   const H={nose:S.nose, tail:8.20, n:4.6, tum:0.08, arch:0.70, archY:S.wr-0.05, M:26,
@@ -786,14 +786,14 @@ function truckParts(kind, paintHex, trailerHex, livery, coarse, opts){
   }
   vBox(OP, 2.12, 0.10, 0.36, 0, 3.36, 7.96, BLK, FIN.trim, -0.35, 0, 0);               // visor
   for(let k=0;k<5;k++){ const x=-0.6+k*0.3; vBox(OP, 0.10, 0.05, 0.06, x, 3.43, 7.84, 0xd08a1c, FIN.lens);
-    LAMPS.amber.push({p:new T.Vector3(x,3.45,7.88), n:new T.Vector3(0,0.3,1)}); }
+    LMP.amber.push({p:new T.Vector3(x,3.45,7.88), n:new T.Vector3(0,0.3,1)}); }
   // the grille, the bumper, the headlamps in the corners of the hood
   vBox(OP, 1.16, 1.06, 0.04, 0, 1.36, S.nose+0.006, CHR, FIN.chrome);
   for(let k=0;k<11;k++) vBox(OP, 0.025, 0.96, 0.05, -0.50+k*0.10, 1.36, S.nose+0.014, 0x24262a, FIN.trim);
   vBox(OP, 2.54, 0.42, 0.32, 0, 0.74, S.nose+0.04, CHR, FIN.chrome);
   for(const sd of [-1,1]){
     cornerLamp(HB, OP, sd, S.nose-0.36, S.nose-0.07, 1.62, 0.12, 0x2a2d30, FIN.trim, 0.003);
-    LAMPS.head.push(cornerLamp(HB, OP, sd, S.nose-0.34, S.nose-0.09, 1.62, 0.095, 0xdfe4e6, FIN.lens, 0.007));
+    LMP.head.push(cornerLamp(HB, OP, sd, S.nose-0.34, S.nose-0.09, 1.62, 0.095, 0xdfe4e6, FIN.lens, 0.007));
   }
   // the frame, the deck plate, the fifth wheel, the air and power lines
   vBox(OP, 0.92, 0.30, 7.4, 0, 1.00, 6.0, BLK, FIN.metal);
@@ -838,9 +838,9 @@ function truckParts(kind, paintHex, trailerHex, livery, coarse, opts){
       if(row!==2) vBox(OP, 0.03, 0.78, 7.4, sd*(hw-0.06), 0.88, -3.9, 0x4a4d50, FIN.panel);  // side skirts
       vBox(OP, 0.10, 0.14, 3.2, sd*0.52, 1.14, -10.95, 0x2b2c2e, FIN.metal);                // the slider rails
       mud(-12.20, sd*0.92);
-      LAMPS.tail.push({p:new T.Vector3(sd*1.05,1.18,z0-0.06), n:new T.Vector3(0,0,-1)});
+      LMP.tail.push({p:new T.Vector3(sd*1.05,1.18,z0-0.06), n:new T.Vector3(0,0,-1)});
       vBox(OP, 0.26, 0.12, 0.04, sd*1.05, 1.18, z0-0.04, 0x8a1410, FIN.lens);
-      LAMPS.amber.push({p:new T.Vector3(sd*1.20,y1-0.06,z1+0.03), n:new T.Vector3(0,0,1)});
+      LMP.amber.push({p:new T.Vector3(sd*1.20,y1-0.06,z1+0.03), n:new T.Vector3(0,0,1)});
       for(let k=0;k<4;k++) vBox(OP, 0.03, 0.05, 0.10, sd*(hw+0.025), y0+0.07, z0+2+k*4.0, 0xd08a1c, FIN.lens);
     }
     vCylX(OP, 0.05, 1.9, 0, 0.95, 1.40, 0x2b2c2e, FIN.metal, 8);
@@ -855,11 +855,11 @@ function truckParts(kind, paintHex, trailerHex, livery, coarse, opts){
       vBox(OP, 0.60, 0.40, 0.50, 0.75, 0.94, z1-1.4, 0xd9d9d3, FIN.panel);                // its fuel tank
     }
   }
-  if(!LAMPS.tail.length) for(const sd of [-1,1]){
-    LAMPS.tail.push({p:new T.Vector3(sd*1.05,1.20,S.tail-0.06), n:new T.Vector3(0,0,-1)});
+  if(!LMP.tail.length) for(const sd of [-1,1]){
+    LMP.tail.push({p:new T.Vector3(sd*1.05,1.20,S.tail-0.06), n:new T.Vector3(0,0,-1)});
     vBox(OP, 0.26, 0.12, 0.04, sd*1.05, 1.20, S.tail-0.02, 0x8a1410, FIN.lens);
   }
-  return truckOut(OP, GL, LV, S, LAMPS, coarse);
+  return truckOut(OP, GL, LV, S, LMP, coarse);
 }
 function vehicleParts(kind, paintHex, trailerHex, livery, coarse, opts){
   if(kind>=4) return truckParts(kind, paintHex, trailerHex, livery, coarse, opts);

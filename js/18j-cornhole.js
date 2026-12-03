@@ -166,8 +166,8 @@ CORN.step=function(h){ const C=CORN, B=C.B1;
       // into the others on the board: equal bags, a soft knock, and the one hit goes sliding
       for(const o of C.bags){ if(o===b || o.board!==Bd || (o.st!=="board" && o.st!=="slide")) continue;
         const dx=o.lx-b.lx, dy=o.ly-b.ly, dd=Math.hypot(dx, dy); if(dd>=0.15 || dd<1e-5) continue;
-        const nx=dx/dd, ny=dy/dd, rv=(b.vx-o.vx)*nx+(b.vy-o.vy)*ny, push=(0.15-dd)/2;
-        b.lx-=nx*push; b.ly-=ny*push; o.lx+=nx*push; o.ly+=ny*push;
+        const nx=dx/dd, ny=dy/dd, rv=(b.vx-o.vx)*nx+(b.vy-o.vy)*ny, sep=(0.15-dd)/2;
+        b.lx-=nx*sep; b.ly-=ny*sep; o.lx+=nx*sep; o.ly+=ny*sep;
         if(rv>0){ const j=rv*(1+0.25)/2; b.vx-=j*nx; b.vy-=j*ny; o.vx+=j*nx; o.vy+=j*ny; if(o.st==="board"){ o.st="slide"; } } }
       if(Math.hypot(b.lx, b.ly-Bd.hy)<0.058){ b.st="hole"; C.sound("baghole", b); }
       else if(Math.abs(b.lx)>Bd.TW/2+0.03 || b.ly>Bd.TL/2+0.03 || b.ly<-Bd.TL/2-0.03){                  // (off the side, the back, the front)

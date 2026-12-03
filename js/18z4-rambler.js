@@ -39,7 +39,7 @@
    drawn here; nothing comes from an image file.
    ---------------------------------------------------------------------- */
 const _RRM=(function(){
-  const W=_CB.W, H=_CB.H, TS=16, NR=16, Y0=24;                          // 16 rows of 16 px under a 24 px score line
+  const W=_CB.W, TS=16, NR=16, Y0=24;                          // 16 rows of 16 px under a 24 px score line
   const GRAV=0.26, GRAV_UP=0.2, FALLMAX=6.2, PWALK=1.45, PRUN=2.45, ACC=0.09, DEC=0.11, JUMP=5.15, JUMPRUN=5.75;
   const rng=(s)=>()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; };
   // (its sounds, as 20's blips)
@@ -475,7 +475,6 @@ const _RRM=(function(){
     if(G.jump){ G.jump=false; if(p.ground || p.coyote>0){ p.vy=-(Math.abs(p.vx)>1.9 ? JUMPRUN : JUMP); p.ground=false; p.coyote=0; snd(i, "jump"); } else p.buffer=8; }
     if(p.buffer>0){ p.buffer--; if(p.ground){ p.vy=-(Math.abs(p.vx)>1.9 ? JUMPRUN : JUMP); p.ground=false; p.buffer=0; snd(i, "jump"); } }
     p.vy+=(hold && p.vy<0) ? GRAV_UP : GRAV; if(p.vy>FALLMAX) p.vy=FALLMAX;
-    const wasG=p.ground;
     move(G, p, p.vx, 0); if(p.hitX){ p.vx=0; p.hitX=0; }
     // (on a raft: carried, and stood on)
     let onRaft=null;
