@@ -1777,3 +1777,31 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   velvet room's champagne table (its bucket floated) and the stones round
   Lake Street's fire pits. `tools/lint.js` now fails on that.
 
+
+## Round 57 notes
+
+- Hollow Hall is 18z6's `_HHL` on cabinet 22 (12c's eighteenth, `NAMES`
+  place 17), on the front wall at x 86.95 between Rust Belt Raid and the
+  change machine. Its own whip-and-stairs game: Tessa Kovac and her
+  granddad's bullwhip in the Van Horne place on Hollow Ridge, four stages
+  of two parts each (`STAGES[si].secs`), a keeper in the last part's room
+  (`ARG` / `ARO`, where the camera stops): the Giant Moth, Old Hound, the
+  Grandfather Clock, Judge Van Horne and what he turns into.
+- A part is laid from the pieces in `PC`, fifteen rows each, built by
+  `pc(w, rows, ceil, pil)` (only the rows that are not air; the floor rows
+  13 and 14 default to blocks). The legend is in the file. Stairs are runs
+  of `/` (rising right) and `\` (rising left): a run's foot is on the
+  floor below its lowest cell, its head level with the block beside its
+  top cell, and the floor above it is open over every cell of it. A jump
+  climbs two blocks and crosses two; once off the ground it cannot be
+  steered, and walking off an edge drops straight down.
+- After changing a piece, check every part can still be crossed: the
+  scratch `r57/t2.js` searches where she can stand using the game's own
+  `frame()` (breakable blocks counted open, nothing able to hurt her). A
+  part with moving platforms is searched pit by pit (`GX`). `r57/t6.js`
+  beats each keeper with each grade of whip; keep each under about two
+  minutes with the first whip.
+- The whip bites only on frames 12 to 18 of its 26 (`whipBox`); the drawn
+  whip ends where the box ends. Side-arms cost silver (`COST`), and only
+  `mult` of them may be out at once. The watch stops everything but the
+  clock.
