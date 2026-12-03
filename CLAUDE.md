@@ -1848,3 +1848,16 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   first whip (`t6`, about two minutes at most) and every part crossed
   (`t2`; with a moving platform the search keys the platform only near
   its pit).
+- The weigh station's inspection yard is 14w2 (`WEIGHYARD`), east of the
+  apron on `WEIGH.yard` (04; `WEIGH.garage` the building, `WEIGH.oos` the
+  gravel out-of-service lot south of it, `WEIGH.pad` taking in both). The
+  garage is two bays with roll-ups at both ends, a pit in the west bay and
+  an annex (break room, parts room, office) behind a block partition. The
+  pit is a second `WEIGH_HOLES` entry on `RING_WEIGH`'s 2 m lattice (x −30
+  to −28, z −2996 to −2978) with a VOID under the slab; it is lit with the
+  bay and is not BURIED (it is open to the room, a metre and a half deep).
+  A truck parked over it has its collider start half a metre up, so you
+  can walk under it in the pit. The drivers' shelter, the cruiser, the
+  flag and the gantry over the off-ramp are 14w2's too; its routes are
+  `WEIGHYARD.routes` in `tools/walk.js`, its warps THE INSPECTION GARAGE
+  and THE INSPECTION PIT.

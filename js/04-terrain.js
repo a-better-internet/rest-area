@@ -180,7 +180,10 @@ const WEIGH=(function(){
            shed:{x0:-60, x1:-56, z0:-2918, z1:-2914},                     // the utility shed well out back (on RING_WEIGH's 2 m lattice: the ground is holed under it)
            den:{x0:-65.0, x1:-50.4, z0:-2922.8, z1:-2908.4},              // the room under it, down the stair inside it (half a lot out under the yard round it)
            apron:{x0:-66.5, x1:-38, z0:-3004, z1:-2962},                  // the inspection apron east of the lane
-           pad:{x0:-76.5, x1:-36, z0:-3012, z1:-2894}};                   // everything paved, for the ground and the woods
+           yard:{x0:-38, x1:-4, z0:-3012, z1:-2958},                      // the inspection garage's yard east of the apron (14w2), and its building
+           garage:{x0:-33.25, x1:-10.0, z0:-3002, z1:-2974},
+           oos:{x0:-34, x1:-10, z0:-2958, z1:-2922},                      // the out-of-service lot south of it: gravel, rigs held there
+           pad:{x0:-76.5, x1:-2, z0:-3012, z1:-2894}};                    // everything paved, for the ground and the woods
   W.off=mk([[-106.4,-2560],[-106.0,-2620],[-104.6,-2680],[-101.8,-2735],[-97.2,-2780],[-90.6,-2816],[-83.4,-2843],[-77.2,-2865],[-73.2,-2884],[-71.25,-2902]]);
   W.on=mk([[-71.25,-3006],[-71.8,-3036],[-74.6,-3072],[-80.2,-3104],[-87.4,-3132],[-94.6,-3160],[-100.2,-3192],[-103.8,-3228],[-105.8,-3268],[-106.4,-3310],[-106.4,-3352]]);
   return W;
@@ -616,12 +619,13 @@ const Terrain=(function(){
      west    4 m   x -1616..-512, z -1344..-1040  US 6N west of the fields: its woods and French Creek Pines (WEST)
      outer  32 m   x -2400..4096, z -4608..2400 round the far one, north and east: the hills past the lake and up the road
      midN    8 m   x -448..192, z -4224..-1760  the interstate north of Edinboro, out to the road's end
-     weigh   2 m   x -176..-16, z -3424..-2496  the weigh station and its ramps (WEIGH) */
+     weigh   2 m   x -176..32, z -3424..-2496   the weigh station, its ramps and the inspection yard (WEIGH) */
 const RING_FAR ={x0:-2400, x1:2400, z0:-2400, z1:2400};
 const RING_MIDN={x0:-448, x1:192, z0:-4224, z1:-1760};
-const RING_WEIGH={x0:-176, x1:-16, z0:-3424, z1:-2496};
+const RING_WEIGH={x0:-176, x1:32, z0:-3424, z1:-2496};
 // (holed under the weigh station's shed, where its stair goes down to the room under it: the shed's slab covers it)
-const WEIGH_HOLES=[Object.assign({bare:true}, WEIGH.shed)];
+// (and under the inspection garage's pit, 14w2: its walls and the slab round it cover the hole's edges)
+const WEIGH_HOLES=[Object.assign({bare:true}, WEIGH.shed), {bare:true, x0:-30, x1:-28, z0:-2996, z1:-2978}];
 const RING_MID ={x0:-512, x1:640, z0:-1760, z1:1600};
 const RING_NEAR={x0:-256, x1:448, z0:-336,  z1:344};
 // and two more at 2 m along the interstate, so the ground under every ramp's merge, the crossovers and

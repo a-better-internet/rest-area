@@ -24,7 +24,7 @@
 (function weighRoad(){
   const W=WEIGH, RW=2.45, LY=PAVE_T+0.015, PY=LY+0.006;
   // the ground under it is walked on at the paving's height
-  addPaveRaster(-182, -3460, -18, -2500);
+  addPaveRaster(-182, -3460, 2, -2500);
   const offM=rampPave(W.off, RW, NB_X1, 1, "start", 110, "#9a9a98"); W.offM=offM;
   rampPave(W.on, RW, NB_X1, 1, "end", 110, "#9a9a98");
 
