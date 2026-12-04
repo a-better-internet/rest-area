@@ -870,6 +870,9 @@ const FOREST=(function(){
     // and round the weigh station's clearing, which 14w lines with real trees the same way
     if(fine && typeof WEIGH!=="undefined"){ const P=WEIGH.pad, ex=Math.max(0, x-(P.x1+30), (P.x0-6)-x), ez=Math.max(0, z-(P.z1+120), (P.z0-150)-z);
       const w=1-smoothstep(0, 16, Math.hypot(ex, ez)); if(w>0) m=m+(smoothstep(3, 44, cd)-m)*w; }
+    // and round the hotel's (exit 168), which 14w3 lines with real trees the same way
+    if(fine && typeof HOTEL!=="undefined"){ const P=HOTEL.pad, ex=Math.max(0, x-(P.x1+30), (P.x0-6)-x), ez=Math.max(0, z-(P.z1+40), (P.z0-60)-z);
+      const w=1-smoothstep(0, 16, Math.hypot(ex, ez)); if(w>0) m=m+(smoothstep(3, 44, cd)-m)*w; }
     // and round Edinboro's farm country, whose edge the hedgerows above line with real trees the same way (the far
     // 32 m shell too: west of the interchange the plain's edge is on it)
     if(typeof EDIN!=="undefined"){ const P=EDIN.plain, ex=Math.max(0, x-(P.x1+46), (P.x0-46)-x), ez=Math.max(0, z-(P.z1+46), (P.z0-46)-z);
@@ -1136,13 +1139,20 @@ vec4 canCrown(vec2 p, out float id){
     //  far north of the on-ramp's: the walls across from the gap to the pad's back then miss the ramps too)
     const WS=WEIGH, WO=paveOf(WS.off, 2.45), WN=paveOf(WS.on, 2.45);
     const wGap=[Math.max(...WO.filter(p=>p[0]>WX-1.4).map(p=>p[1]))+1.5, Math.min(...WN.filter(p=>p[0]>WX-1.4).map(p=>p[1]))-1.5];
+    // (and the same at exit 168's ramps, HOTEL: the gap from south of its off-ramp to north of its on-ramp)
+    const HO=paveOf(HOTEL.off, 2.45), HN=paveOf(HOTEL.on, 2.45);
+    const hGap=[Math.max(...HO.filter(p=>p[0]>WX-1.4).map(p=>p[1]))+1.5, Math.min(...HN.filter(p=>p[0]>WX-1.4).map(p=>p[1]))-1.5];
     for(const ex of [HWY.nb+19.5, HWY.nb-19.5, HWY.sb+19.5, HWY.sb-19.5]){
       const med=ex===HWY.nb-19.5 || ex===HWY.sb+19.5;
-      wall(ex, HWY.endN, ex===WX ? zS : Z.z0, med ? cut : ex===HWY.nb+19.5 ? [[EP.z0, EP.z1], [wGap[1], wGap[0]]] : [[EP.z0, EP.z1]], med ? deck : []);
+      wall(ex, HWY.endN, ex===WX ? zS : Z.z0, med ? cut : ex===HWY.nb+19.5 ? [[EP.z0, EP.z1], [wGap[1], wGap[0]], [hGap[1], hGap[0]]] : [[EP.z0, EP.z1]], med ? deck : []);
       wall(ex, Z.z1, HWY.endS, med ? cut : [], []);
     }
     // round the weigh station: from the gap in the roadside wall out past the pad and back
     { const P=WS.pad, ex=P.x1+16, zA=wGap[0], zB=wGap[1];
+      addCol(HWY.nb+19.1, ex, zA-0.4, zA+0.4, -40, 300); addCol(HWY.nb+19.1, ex, zB-0.4, zB+0.4, -40, 300);
+      addCol(ex-0.4, ex+0.4, zB, zA, -40, 300); }
+    // round the hotel's clearing the same way
+    { const P=HOTEL.pad, ex=P.x1+18, zA=hGap[0], zB=hGap[1];
       addCol(HWY.nb+19.1, ex, zA-0.4, zA+0.4, -40, 300); addCol(HWY.nb+19.1, ex, zB-0.4, zB+0.4, -40, 300);
       addCol(ex-0.4, ex+0.4, zB, zA, -40, 300); }
     // and across the corridor at each end: the interstate runs on, out of the map. (Out on the road it is the road that

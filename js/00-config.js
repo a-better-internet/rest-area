@@ -42,7 +42,7 @@ const HWY = {
   zS:1800,          // and its south end
   wrap:1560,        // traffic runs a loop this far either side of you (clamped to the road's ends) and wraps round it
   flat:560,         // the road is level at y = 0 for |z| < flat
-  endN:-3700,       // where you can go no further north, and south (07's walls across the corridor)
+  endN:-4060,       // where you can go no further north (past exit 168, 14w3), and south (07's walls across the corridor)
   endS:1720,
 };
 // emergency crossovers: a paved cut through the median, level with the road, where a trooper or a

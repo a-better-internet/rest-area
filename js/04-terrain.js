@@ -188,6 +188,42 @@ const WEIGH=(function(){
   W.on=mk([[-71.25,-3006],[-71.8,-3036],[-74.6,-3072],[-80.2,-3104],[-87.4,-3132],[-94.6,-3160],[-100.2,-3192],[-103.8,-3228],[-105.8,-3268],[-106.4,-3310],[-106.4,-3352]]);
   return W;
 })();
+/* ---- exit 168: the hotel ---------------------------------------------
+   Half a mile on past the weigh station, the last exit on the map. The lane
+   the weigh station's on-ramp merges into runs on as an auxiliary lane to
+   the off-ramp, which parts from the road and swings east up onto a pad cut
+   level into the hills (the valley's floor is low there, so the pad stands
+   a few metres over the road at its south end). On it an extended-stay
+   hotel in red brick, four storeys under a hipped roof with cream gables, a
+   porte-cochere over the drive at its lobby, its lots round it and the
+   pool behind (14w3). The on-ramp climbs from the pad's north end on the
+   road's rising grade and merges before the crest. 08h paves and signs it.
+   (bar: the main block, 24 bays of 4.2 m along z; lobby: the double-height
+   block on its front; pool: the courtyard behind) */
+const HOTEL=(function(){
+  const y=-14.0;
+  const H={y:y, pad:{x0:-82, x1:32, z0:-3796, z1:-3608},
+           bar:{x0:-30.0, x1:-10.8, z0:-3752.0, z1:-3651.2},
+           lobby:{x0:-40.0, x1:-30.0, z0:-3714.2, z1:-3689.0},
+           pool:{x0:-8.0, x1:14.0, z0:-3726.0, z1:-3677.0}};
+  // the ramps' profiles: at the road's grade while alongside it, level once on the pad, and between them a curve with no
+  // kink at either end (where it leaves the road its slope is the road's own along it)
+  const mk=(pts, fromHwy)=>{
+    const P=smoothPath(pts.map(p=>({x:p[0], z:p[1]})), 2.0), Q=fromHwy ? P : P.slice().reverse();
+    let s=0; Q.forEach((p,i)=>{ if(i) s+=Math.hypot(p.x-Q[i-1].x, p.z-Q[i-1].z); p.d=s; });
+    let iA=0; while(iA+1<Q.length && Q[iA+1].x<HWY.nb+6.6) iA++;
+    let iB=Q.findIndex(p=>p.x>H.pad.x0+1 && p.z>H.pad.z0+1 && p.z<H.pad.z1-1); if(iB<0) iB=Q.length-1;
+    const A=Q[iA], yA=roadY(A.z), mA=iA>0 ? (roadY(A.z)-roadY(Q[iA-1].z))/Math.max(0.1, A.d-Q[iA-1].d) : 0, L=Math.max(1, Q[iB].d-A.d);
+    Q.forEach((p,i)=>{ if(i<=iA){ p.y=roadY(p.z); return; } if(i>=iB){ p.y=y; return; }
+      const t=(p.d-A.d)/L, t2=t*t, t3=t2*t;
+      p.y=(2*t3-3*t2+1)*yA+(t3-2*t2+t)*L*mA+(-2*t3+3*t2)*y; });
+    return P; };
+  H.off=mk([[-106.4,-3462],[-106.2,-3500],[-105.2,-3530],[-103.0,-3556],[-99.0,-3578],[-93.4,-3594],[-86.6,-3604],[-79.6,-3611],
+            [-73.6,-3616],[-69.0,-3622],[-66.6,-3628],[-66.0,-3636]], true);
+  H.on=mk([[-66.0,-3778],[-66.0,-3788],[-66.8,-3798],[-69.0,-3807],[-72.8,-3815],[-78.0,-3823],[-84.2,-3832],[-90.4,-3843],
+           [-96.0,-3855],[-100.6,-3867],[-103.8,-3880],[-105.7,-3893],[-106.4,-3906],[-106.4,-3920]], false);
+  return H;
+})();
 // the drive up to the substation: off the north end of the car lot, east
 // through the trees, climbing a couple of metres to the compound's gate
 const DRIVE=smoothPath([
@@ -313,6 +349,7 @@ const Terrain=(function(){
   const SUBPAD={x0:SITE.sub.x0-8, x1:SITE.sub.x1+8, z0:SITE.sub.z0-8, z1:SITE.sub.z1+8};
   const EOFF_B=pathBox(EDIN.off,16), EON_B=pathBox(EDIN.on,16), EONN_B=pathBox(EDIN.onN,16), EOFFS_B=pathBox(EDIN.offS,16);
   const WOFF_B=pathBox(WEIGH.off,16), WON_B=pathBox(WEIGH.on,16);
+  const HOFF_B=pathBox(HOTEL.off,16), HON_B=pathBox(HOTEL.on,16);
   const CREEK_B=pathBox(CREEK,12), PT_B=PLANT_TRACKS.map(P=>pathBox(P,8));
 
   // pull h towards level y with full weight inside `half` and none past half+blend
@@ -391,8 +428,11 @@ const Terrain=(function(){
     // the weigh station's pad, level across at the road's grade (it runs along the valley floor with it), and its ramps
     // with the rest (they keep to the road's grade the whole way)
     if(x>WEIGH.pad.x0-60 && x<WEIGH.pad.x1+60 && z>WEIGH.pad.z0-60 && z<WEIGH.pad.z1+60) h=toward(h, ry, boxDist(WEIGH.pad,x,z), 3.0, 22);
+    // the hotel's pad, level, cut and filled into the hills; never over the interstate's own corridor, whose grade stands
+    { const P=HOTEL.pad; if(x>P.x0-70 && x<P.x1+70 && z>P.z0-70 && z<P.z1+70){
+        const hp=toward(h, HOTEL.y, boxDist(P,x,z), 0, 56); h=lerp(h, hp, smoothstep(HWY.nb+13, HWY.nb+24, x)); } }
     for(const [P,B,X,s] of [[EDIN.off,EOFF_B,NB_X1,1],[EDIN.on,EON_B,SB_X0,-1],[EDIN.onN,EONN_B,NB_X1,1],[EDIN.offS,EOFFS_B,SB_X0,-1],
-                            [WEIGH.off,WOFF_B,NB_X1,1],[WEIGH.on,WON_B,NB_X1,1]])
+                            [WEIGH.off,WOFF_B,NB_X1,1],[WEIGH.on,WON_B,NB_X1,1],[HOTEL.off,HOFF_B,NB_X1,1],[HOTEL.on,HON_B,NB_X1,1]])
       if(x>B.x0 && x<B.x1 && z>B.z0 && z<B.z1){ const q=distToPath(P,x,z); h=toward(h, q.y, q.d, 4.4, 10);
         const dr=s*(x-X), gp=s*(q.x-X)-EDIN.rw, a=2.2, b=Math.max(a, gp-a);       // past the road's edge; the ramp's near edge
         // (only while the two are close: farther apart, the cut's own slope stands between them as before)
@@ -580,9 +620,9 @@ const Terrain=(function(){
     { const L=EAST.lane, W=L.woods; if(L.trail && x>W.x0-12 && x<W.x1+12 && z>W.z0-12 && z<W.z1+12){
         d=Math.min(d, Math.hypot(x-L.look.x, z-L.look.z)-9.5, Math.hypot(x-L.summit.x, z-L.summit.z)-15); } }   // (Hollow Ridge Overlook's shelf and the summit's bald top: the trail itself is in pathDist, woods floor either side of it)
     d=Math.min(d, boxSD(WEST.corr,x,z), boxSD(WEST.park,x,z), boxSD(WEST.ranch,x,z));
-    for(const [P,B] of [[EDIN.off,EOFF_B],[EDIN.on,EON_B],[EDIN.onN,EONN_B],[EDIN.offS,EOFFS_B],[WEIGH.off,WOFF_B],[WEIGH.on,WON_B]])
+    for(const [P,B] of [[EDIN.off,EOFF_B],[EDIN.on,EON_B],[EDIN.onN,EONN_B],[EDIN.offS,EOFFS_B],[WEIGH.off,WOFF_B],[WEIGH.on,WON_B],[HOTEL.off,HOFF_B],[HOTEL.on,HON_B]])
       if(x>B.x0 && x<B.x1 && z>B.z0 && z<B.z1) d=Math.min(d, distToPath(P,x,z).d-9);
-    d=Math.min(d, boxSD(WEIGH.pad,x,z)-6);
+    d=Math.min(d, boxSD(WEIGH.pad,x,z)-6, boxSD(HOTEL.pad,x,z)-6);
     d=Math.min(d, boxSD(GARAGE.yard,x,z)+2);
     // the radio station's pad, the ring round its tower, the feed line's cut between them
     d=Math.min(d, boxSD(RADIO.pad,x,z)-22, Math.hypot(x-RADIO.tower.x, z-RADIO.tower.z)-22, boxSD(RADIO.hut,x,z)-6);          // (a mown bank behind the station, a meadow round the tower)
@@ -619,13 +659,17 @@ const Terrain=(function(){
      west    4 m   x -1616..-512, z -1344..-1040  US 6N west of the fields: its woods and French Creek Pines (WEST)
      outer  32 m   x -2400..4096, z -4608..2400 round the far one, north and east: the hills past the lake and up the road
      midN    8 m   x -448..192, z -4224..-1760  the interstate north of Edinboro, out to the road's end
-     weigh   2 m   x -176..32, z -3424..-2496   the weigh station, its ramps and the inspection yard (WEIGH) */
+     weigh   2 m   x -176..32, z -3424..-2496   the weigh station, its ramps and the inspection yard (WEIGH)
+     hotel   2 m   x -176..64, z -3936..-3424   exit 168: its ramps and the hotel's pad (HOTEL) */
 const RING_FAR ={x0:-2400, x1:2400, z0:-2400, z1:2400};
 const RING_MIDN={x0:-448, x1:192, z0:-4224, z1:-1760};
 const RING_WEIGH={x0:-176, x1:32, z0:-3424, z1:-2496};
+const RING_HOTEL={x0:-176, x1:64, z0:-3936, z1:-3424};
 // (holed under the weigh station's shed, where its stair goes down to the room under it: the shed's slab covers it)
 // (and under the inspection garage's pit, 14w2: its walls and the slab round it cover the hole's edges)
 const WEIGH_HOLES=[Object.assign({bare:true}, WEIGH.shed), {bare:true, x0:-30, x1:-28, z0:-2996, z1:-2978}];
+// the hotel's pool, let into its pad (14w3: the basin, its coping over the hole's edge, the deck round it)
+const HOTEL_HOLES=[{bare:true, x0:-4, x1:4, z0:-3710, z1:-3696}];
 const RING_MID ={x0:-512, x1:640, z0:-1760, z1:1600};
 const RING_NEAR={x0:-256, x1:448, z0:-336,  z1:344};
 // and two more at 2 m along the interstate, so the ground under every ramp's merge, the crossovers and
@@ -854,8 +898,9 @@ let TERRAIN_MAT=null, TERRAIN_TINT=null;      // (the ground's colour at a point
   TERRAIN_TINT=tint;
   grid(GROUND_EDGE, 32, [RING_FAR, RING_MIDN], "ground-outer", 60);
   grid(RING_FAR, 16, [RING_MID, RING_EAST, RING_MIDN, RING_WEST, RING_PRETZ, RING_TRAIL], "ground-far", 40);      // (16 m: the hills' skylines round, not faceted)
-  grid(RING_MIDN, 8, [RING_WEIGH], "ground-midn", 24);
+  grid(RING_MIDN, 8, [RING_WEIGH, RING_HOTEL], "ground-midn", 24);
   grid(RING_WEIGH, 2, WEIGH_HOLES, "ground-weigh", 6);
+  grid(RING_HOTEL, 2, HOTEL_HOLES, "ground-hotel", 6);
   grid(RING_MID, 8, [RING_NEAR, RING_HWYN, RING_HWYS, KIRK_RING, TUNE_RING], "ground-mid", 24);
   grid(RING_NEAR, 2, [GEN_HOLE], "ground-near", 6);
   grid(RING_HWYN, 2, [], "ground-hwyn", 6);

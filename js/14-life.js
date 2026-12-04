@@ -573,6 +573,7 @@ function updateLife(dt, now, dark, dn){
   if(typeof updateBrewery==="function") updateBrewery(dt, dark);
   if(typeof updateWestPark==="function") updateWestPark(dt, dark);
   if(typeof updateRanch==="function") updateRanch(dt, dark);
+  if(typeof updateHotel==="function") updateHotel(dt, dark);
   if(typeof updateRadioStation==="function") updateRadioStation(dt, dark);
   if(typeof updateTuningHouse==="function") updateTuningHouse(dark);
   if(typeof updateBeer==="function") updateBeer(dt, dark);

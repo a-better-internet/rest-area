@@ -1861,3 +1861,33 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   flag and the gantry over the off-ramp are 14w2's too; its routes are
   `WEIGHYARD.routes` in `tools/walk.js`, its warps THE INSPECTION GARAGE
   and THE INSPECTION PIT.
+- Elk Creek Suites is exit 168, past the weigh station: `HOTEL` (04: its
+  pad at `HOTEL.y`, the ramps `off` / `on` as Hermite profiles), graded,
+  `siteDist`, and its ground a 2 m patch (`RING_HOTEL`) let into the 8 m
+  ring up the interstate, holed over the pool (`HOTEL_HOLES`). I-79 now
+  runs north to `HWY.endN` −4060. The weigh station's on-ramp runs on as
+  an auxiliary lane to the hotel's off-ramp (08w); 08h lays both ramps
+  through `rampPave` with lot mouths, and the guide signs (EXIT 168, Elk
+  Creek Rd, LODGING). 07 opens the corridor walls at the ramps and walls
+  the clearing.
+- 14w3 builds it (`HOTELB`): a bar of four storeys (`LV`, 3 m apart) of 24
+  bays of 4.2 m either side of a corridor, the lobby block of two storeys in
+  front of the middle joined by a link, the porte-cochère over aisle B, the
+  pool court out back (the pool let into the pad, the ranch's water with
+  its own `HOTELB.flow`), the lot as one `sdPaveGeo` surface. 166 rooms,
+  every one walkable: each a zone `ELK CREEK SUITES · ROOM nnn`, a lamp
+  with a `vol`, its furniture in one detail mesh that casts no shadow
+  (`RM`), laid out in the room's own (u, v) by `room()`: the bath's wall at
+  `BU` 1.7 so the way in stays clear, the kitchenette from v 3.0, the
+  table across from it. Keep the routes' lane (u 0.96..1.64) clear.
+- The room doors are ONE InstancedMesh (`HOTELB.inst`): each is a `DOORS`
+  entry whose `g` is a stand-in never added to the scene, and
+  `updateHotel` (14's `updateLife`) copies a door's swing into its
+  instance when its `open` changes, and hides the lot of them past 190 m.
+  Anything else with hundreds of identical leaves does the same.
+- The elevators are 14md's, borrowed: `OFFICE.elevator(K, name, levels,
+  top, uc)` with a kit of the hotel's own (`F.P(u, v)`, `box`, `rect`,
+  `col`, `flat`); the corridor wall is open over both shafts on every
+  floor, and the ground floor's wall across them is 14w3's. Its routes are
+  `HOTELB.routes`; its warps ELK CREEK SUITES, the lobby, ROOM 405 and THE
+  HOTEL POOL.

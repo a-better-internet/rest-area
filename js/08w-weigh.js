@@ -26,7 +26,8 @@
   // the ground under it is walked on at the paving's height
   addPaveRaster(-182, -3460, 2, -2500);
   const offM=rampPave(W.off, RW, NB_X1, 1, "start", 110, "#9a9a98"); W.offM=offM;
-  rampPave(W.on, RW, NB_X1, 1, "end", 110, "#9a9a98");
+  // (its lane carries on as an auxiliary lane to exit 168's off-ramp a hundred metres on, 08h: no taper, no weave)
+  rampPave(W.on, RW, NB_X1, 1, "end", {to:HOTEL.off[0].z, xo:HOTEL.off[0].x+RW}, "#9a9a98");
 
   /* ---- the lanes and the apron: one ribbon along the lanes' middle, every two metres, its west edge the bypass lane's
      and its east edge the scale lane's, or the apron's past the scale; narrowing to the ramps' width at either end ---- */

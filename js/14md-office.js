@@ -495,6 +495,7 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
     if(f===E.f && E.state!=="moving"){ if(E.state==="closing" || E.state==="shut") E.state="opening"; E.dwell=0; return; }
     E.calls.add(f); if(!hall) E.hurry=true; }
   OFFICE.press=press;
+  OFFICE.elevator=elevator;                                       // (14w3's hotel borrows it, with a kit of its own: F, box, col, rect, flat)
 
   /* ---- the buildings ---- */
   function building(Kd){
