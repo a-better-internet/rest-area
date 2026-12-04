@@ -207,8 +207,8 @@ const ARCADE={puck:null, t:0, games:[], room:null, cabs:[]};
   // (the last two are 18s's and 18t's. A cabinet's place in this list is its marquee's cell; its number among the games,
   //  ARCADE.cabs and 18g's _CBG, is the same unless cab() is given another: 8 to 12 are the Pine Knot's machines, 14z)
   const NAMES=["ASTRO RAIDERS","MAZE MUNCHER","BRICKYARD BREAKOUT","BLOCK DROP","GROUNDHOG GULCH","TURNPIKE TURTLE","SUDS PATROL","ROUTE 6 RALLY",
-               "HORNWORM HAVOC","EXIT 166 RUMBLE","SLIPPERY ROCK","SILO SCRAMBLE","ABDUCTION ACRES","CROPDUSTER ACE","DEEP WELL","RIDGE RAMBLER","RUST BELT RAID","HOLLOW HALL"];
-  const SIDE=["#1f3fa0","#c42a1a","#8a2a1a","#2f7a3c","#7a4a1e","#1e6a5a","#2a7ab8","#c8641a","#4a8a2a","#a83a2a","#5a6a7a","#a8782a","#2a4a3a","#c8a020","#1a2a6a","#3a6a2a","#b8481a","#4a1a2a"];
+               "HORNWORM HAVOC","EXIT 166 RUMBLE","SLIPPERY ROCK","SILO SCRAMBLE","ABDUCTION ACRES","CROPDUSTER ACE","DEEP WELL","RIDGE RAMBLER","RUST BELT RAID","HOLLOW HALL","WYCKWOOD"];
+  const SIDE=["#1f3fa0","#c42a1a","#8a2a1a","#2f7a3c","#7a4a1e","#1e6a5a","#2a7ab8","#c8641a","#4a8a2a","#a83a2a","#5a6a7a","#a8782a","#2a4a3a","#c8a020","#1a2a6a","#3a6a2a","#b8481a","#4a1a2a","#2a4a1a"];
   ARCADE.cabs=[];
   /* The marquees: each game lettered in its own face and colours, the way every maker had its own, on a cell shaped like
      the lit panel it shows on (0.56 by 0.16, three and a half to one), so no letter is stretched. One line where the
@@ -232,7 +232,8 @@ const ARCADE={puck:null, t:0, games:[], room:null, cabs:[]};
     ["'Eurostile', 'Microgramma', 'Arial Narrow', Arial, sans-serif", "700", "#c8e0ff", "#3a8aff", "#02040e", "#000", "#3a8aff", 0.22],    // DEEP WELL
     ["'Trebuchet MS', 'Gill Sans', Verdana, sans-serif", "italic 800", "#d8f0b0", "#e8a020", "#1e3a12", "#060e04", "#9ad87a", 0.05],  // RIDGE RAMBLER
     ["Impact, 'Arial Black', 'Arial Narrow', sans-serif", "700", "#ffd8b0", "#ff5a1a", "#2a0c04", "#080200", "#ff7a2a", 0.08],    // RUST BELT RAID
-    ["'Old English Text MT', 'Blackletter', 'Luminari', Georgia, serif", "700", "#e8d8b8", "#c83a2a", "#1e0a14", "#060204", "#a8822a", 0.04]]; // HOLLOW HALL
+    ["'Old English Text MT', 'Blackletter', 'Luminari', Georgia, serif", "700", "#e8d8b8", "#c83a2a", "#1e0a14", "#060204", "#a8822a", 0.04],   // HOLLOW HALL
+    ["'Trajan Pro', Perpetua, 'Palatino Linotype', Georgia, serif", "700", "#ffd890", "#ff7a1a", "#16260c", "#030602", "#c8902a", 0.12]]; // WYCKWOOD
   const MC=3, MR=Math.ceil(NAMES.length/MC), CW=448, CH=128;
   const marC=cvs(CW*MC, CH*MR), mx=marC.getContext("2d");
   NAMES.forEach((n,i)=>{ const st=MQ[i%MQ.length], ox=(i%MC)*CW, oy=((i/MC)|0)*CH, g=mx.createLinearGradient(0,oy,0,oy+CH);
@@ -315,6 +316,8 @@ const ARCADE={puck:null, t:0, games:[], room:null, cabs:[]};
   cab(16, 85.3, A.z1-0.45, Math.PI, 21);
   // (round 57) and the eighteenth between it and the change machine: Hollow Hall (18z6)
   cab(17, 86.95, A.z1-0.45, Math.PI, 22);
+  // (round 58) and the nineteenth on the east wall, facing in, between the coin dozer and the house rules: Wyckwood (18z7)
+  cab(18, A.x1-0.45, -216.4, -Math.PI/2, 23);
   // the marquees: one mesh, one texture, every cabinet a cell of it
   scene.add(new T.Mesh(mergeEntries(marG), marM));
 

@@ -1891,3 +1891,24 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   floor, and the ground floor's wall across them is 14w3's. Its routes are
   `HOTELB.routes`; its warps ELK CREEK SUITES, the lobby, ROOM 405 and THE
   HOTEL POOL.
+- Wyckwood is 18z7's `_WYK` on cabinet 23 (12c's nineteenth, `NAMES`
+  place 18), on the east wall between the coin dozer and the house rules,
+  facing in. Its own top-down adventure: Wren Halloway, her father's
+  hatchet, a valley of 16 × 8 screens (`OWW`, `OWH`) in eight countries,
+  nine barrows (`DUNS`) each a tree of rooms on an 8 × 8 grid, and
+  thirty-odd caves (`CAVES`: shops, gifts, hints, hearts). The screen is
+  a 56 px panel over 21 × 14 tiles of 16 px. Everything is laid out by
+  rule from fixed seeds (`owScreen`, `dunGet`), the same every time, and
+  each barrow's door is kept by the one before's prize. After changing a
+  screen, a stamp, a barrow or a keeper, run `_WYK._debug.solve()`: it
+  plays the quest through by rule (each barrow with only what the ones
+  before gave, its locks in many orders) and lists anything that cannot
+  be reached. Also walk every screen and room for cells you can be set
+  down in but not leave (a plank is crossed one way only, so try all
+  four), and beat each keeper with the first hatchet. A foe's countdown
+  is `wt`, never `t`, which `foesStep` counts up. A plain boulder goes
+  back where it stood when you leave the screen; only one over a secret
+  (`links`) stays where you pushed it (`sv.rev`). `enterOW` moves you
+  out of anything solid you are set down in (`unstick`). The quest is
+  kept in `localStorage` (`restarea.wyckwood`). Its best scores are
+  `_cbTop("wyckwood")`.
