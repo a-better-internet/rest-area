@@ -92,8 +92,12 @@ const VERGES={};
   const inTri=(x, z, t)=>{ const [a, b, c]=t, d1=(x-b.x)*(a.z-b.z)-(a.x-b.x)*(z-b.z), d2=(x-c.x)*(b.z-c.z)-(b.x-c.x)*(z-c.z), d3=(x-a.x)*(c.z-a.z)-(c.x-a.x)*(z-a.z);
     return !((d1<0 || d2<0 || d3<0) && (d1>0 || d2>0 || d3>0)); };
   // (paving the ground has grown over, a shoulder laid under the grass, is not paving you can see: it does not count)
+  // (each triangle's own height at the point, not at a corner: a lane laid in long triangles on a grade is metres
+  //  higher at one end than the other, and was taken for paving somewhere else, so a strip of dirt went over it)
+  const triY=(x, z, t)=>{ const [a, b, c]=t, d=(b.z-c.z)*(a.x-c.x)+(c.x-b.x)*(a.z-c.z); if(Math.abs(d)<1e-9) return (a.y+b.y+c.y)/3;
+    const u=((b.z-c.z)*(x-c.x)+(c.x-b.x)*(z-c.z))/d, v=((c.z-a.z)*(x-c.x)+(a.x-c.x)*(z-c.z))/d; return u*a.y+v*b.y+(1-u-v)*c.y; };
   const paved=(x, z, y)=>{ const L=H.get(ky(x, z)); if(!L) return false; const gy=Terrain.groundAt(x, z);
-    for(const t of L) if(Math.abs(t[0].y-y)<1.2 && inTri(x, z, t) && (t[0].y+t[1].y+t[2].y)/3>gy-0.02) return true; return false; };
+    for(const t of L) if(inTri(x, z, t)){ const ty=triY(x, z, t); if(Math.abs(ty-y)<1.2 && ty>gy-0.02) return true; } return false; };
   const indoor=(x, z, y)=>{ for(const Z of ZONES) if(Z.indoor && x>Z.x0 && x<Z.x1 && z>Z.z0 && z<Z.z1 && y>Z.y0-0.5 && y<Z.y1) return true; return false; };
   const water=(x, z)=>typeof EAST!=="undefined" && Terrain.lakeSD && Terrain.lakeSD(x, z)<0.5;
   // the band: ragged grit, densest just past the edge, gone by its far side; its alpha in the texture, its colour the bucket's

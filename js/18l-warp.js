@@ -19,6 +19,10 @@ const WARP=(function(){
   // name, x, z, which way you face (0 is north, -z; PI/2 west), and the floor under you
   const P=[
     ["THE LOBBY",                 0.0,     2.0,    0.0,        x=>g(x[1], x[2])],
+    ["ELK CREEK SUITES",        -46.2, -3712.0,    Math.PI,    x=>g(x[1], x[2])],
+    ["ELK CREEK SUITES · LOBBY",-38.0, -3703.0,    0.6,        x=>surfaceY(x[1], x[2], groundY(x[1], x[2])+1)],
+    ["ELK CREEK · ROOM 405",    -25.7, -3728.2,    Math.PI/2,  x=>(typeof HOTELB!=="undefined" && HOTELB.lv ? HOTELB.lv[3] : g(x[1], x[2]))],
+    ["THE HOTEL POOL",           5.0, -3712.0,    Math.PI/2,  x=>surfaceY(x[1], x[2], groundY(x[1], x[2])+1)],
     ["THE CAR LOT",             -36.0,    22.0,    0.0,        x=>g(x[1], x[2])],
     ["THE VENDING ROOM",        -66.0,     0.5,   -Math.PI/2,  x=>g(x[1], x[2])],
     ["THE GARAGE",   30.6,    33.7,    0.0,        x=>g(x[1], x[2])],
@@ -48,10 +52,6 @@ const WARP=(function(){
     ["THE LISTENING ROOM",      -57.2, -2916.1,    0.0,        x=>surfaceY(x[1], x[2], groundY(x[1], x[2])-2.3), true],
     ["THE INSPECTION GARAGE",   -14.1, -2970.8,    0.0,        x=>g(x[1], x[2])],
     ["THE INSPECTION PIT",      -29.0, -2986.0,    Math.PI,    x=>surfaceY(x[1], x[2], groundY(x[1], x[2])-1.2), true],
-    ["ELK CREEK SUITES",        -46.2, -3712.0,    Math.PI,    x=>g(x[1], x[2])],
-    ["ELK CREEK SUITES · LOBBY",-38.0, -3703.0,    0.6,        x=>surfaceY(x[1], x[2], groundY(x[1], x[2])+1)],
-    ["ELK CREEK · ROOM 405",    -25.7, -3728.2,    Math.PI/2,  x=>(typeof HOTELB!=="undefined" && HOTELB.lv ? HOTELB.lv[3] : g(x[1], x[2]))],
-    ["THE HOTEL POOL",           5.0, -3712.0,    Math.PI/2,  x=>surfaceY(x[1], x[2], groundY(x[1], x[2])+1)],
     ["THE FUEL STOP ROOF",      -30.0, -1257.0,    Math.PI/2,  x=>g(x[1], x[2], 6)],
     ["THE FIREWORKS ROOF",      909.0, -1266.0,    0.0,        x=>g(x[1], x[2], 7)],
     ["FRENCH CREEK PINES",    -1100.0, -1150.0,   Math.PI/2,   x=>g(x[1], x[2])],
@@ -117,7 +117,7 @@ const WARP=(function(){
   let page=0; const PN=Math.ceil(P.length/KEYS.length);
   const fill=()=>{ const o=page*KEYS.length;
     box.innerHTML="<h4>WARP"+(PN>1 ? " · "+(page+1)+" OF "+PN : "")+"</h4><div class='g'>"+P.slice(o, o+KEYS.length).map((p, i)=>"<div><b>"+KEYS[i]+"</b>"+p[0]+"</div>").join("")+
-      "</div><p>"+(PN>1 ? "← → OR TAB · THE NEXT PAGE · " : "")+"` OR ESC TO SHUT IT</p>"; };
+      "</div><p>"+(PN>1 ? "← → OR TAB · MORE PLACES ON PAGE "+((page+1)%PN+1)+" · " : "")+"` OR ESC TO SHUT IT</p>"; };
   fill();
   const show=(on)=>{ W.open=on; box.style.display=on ? "block" : "none"; };
   function go(i){

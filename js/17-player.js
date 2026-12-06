@@ -143,7 +143,7 @@ function keysCard(open){
   keysCard(was); }
 dom.addEventListener("click",()=>{ if(document.pointerLockElement!==dom && dom.requestPointerLock) dom.requestPointerLock(); });
 // the wheel zooms in (to 24° tighter) or opens the view a little (6° wider)
-addEventListener("wheel",e=>{ if(typeof ZOMBIE!=="undefined" && ZOMBIE.on) return;            // (in zombie mode the wheel changes guns, 21)
+addEventListener("wheel",e=>{ if(typeof ZOMBIE!=="undefined" && ZOMBIE.on) return;            // (in zombie mode the wheel zooms the gun, 21)
                              fovZoom=clamp(fovZoom+Math.sign(e.deltaY)*3, -24, 6); applyFov(); },
                  {passive:true});
 

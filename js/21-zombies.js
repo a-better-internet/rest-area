@@ -44,9 +44,10 @@
    on its own mix (GAS), and loud.
    Keys in the mode: click to fire (hold it for the carbine); X brings the
    sights up and X again lowers them (or hold the right button); + and -
-   zoom in and out, and + brings the sights up if they are down (the wheel
-   zooms too while you aim); 1-8 or the wheel for the guns, R to reload, V
-   to shove.
+   zoom in and out, and + brings the sights up if they are down; the wheel
+   zooms (up brings the sights up and closes in, down opens out and at the
+   widest lowers them); 1-8, or [ and ] in turn, for the guns, R to reload,
+   V to shove.
    ---------------------------------------------------------------------- */
 const ZOMBIE=(function(){
   const Z={on:false, dead:false, hp:100, t:0, kills:0, level:1, fade:0, freeze:false, ts:1, score:0};
@@ -66,8 +67,8 @@ const ZOMBIE=(function(){
      hip:[0.17,-0.12,-0.25], adsP:[0.068,-0.066,-0.17]},
     {id:"crossbow", slot:7, name:"CROSSBOW",     ammo:"BOLTS",    mag:1,  dmg:190, head:2.6, pellets:0, bolt:true, pierce:2, glass:1, spread:0.006, ads:0.0012, rate:0.4, auto:false, reload:1.45, range:200, climb:0.018, kick:0.9, snd:"crossbow",
      hip:[0.14,-0.15,-0.30], adsP:[0,-0.071,-0.27]},
-    {id:"saw",     slot:8, name:"CHAINSAW",      ammo:"GAS",      mag:100, dmg:0, head:1, pellets:0, saw:true, spread:0, ads:0, rate:0.05, auto:true, reload:2.2, range:2.5, climb:0, kick:0.1, snd:"saw",
-     hip:[0.15,-0.25,-0.40], adsP:[0.12,-0.23,-0.42]},
+    {id:"saw",     slot:8, name:"CHAINSAW",      ammo:"GAS",      mag:100, dmg:0, head:1, pellets:0, saw:true, spread:0, ads:0, rate:0.05, auto:true, reload:2.2, range:1.6, climb:0, kick:0.1, snd:"saw",
+     hip:[0.2,-0.27,-0.44], adsP:[0.17,-0.25,-0.46], rot:[0.08,0.22,-0.6]},                 // (turned so you see its side and the bar runs out ahead)
   ];
   const GUN=id=>GUNS.find(g=>g.id===id);
   const AMMO_MAX={"9MM":180, "12 GAUGE":48, "5.56":240, ".30-06":30, "FUEL":400, "ROCKETS":12, "BOLTS":30, "GAS":300};
@@ -805,35 +806,56 @@ const ZOMBIE=(function(){
      within a long arm's reach in front of you, every twentieth of a second, holding them where they stand while it is in
      them (they reel, and cannot reach you). It burns its mix (the GAS) as it runs flat out, and it is loud: the dead for
      forty metres round come to it. ---- */
-  const SAW={rev:0, cut:0, tick:0, run:false};
+  const SAW={rev:0, cut:0, tick:0, run:false, bog:0};
+  /* (round 59) What it reaches is the bar itself: a line from a hand's width in front of your chest out along where you
+     look, up or down, to the bar's nose (g.range from the chest, cut short by a wall or a car), fat by the chain's own
+     reach, against each of them as a body (a capsule from the shins to the crown, or along the ground if it is down).
+     The nearest one it touches takes the cut in full; one behind it, the bar's far end, a little. */
+  const _sc0=new T.Vector3(), _sc1=new T.Vector3(), _scz0=new T.Vector3(), _scz1=new T.Vector3(), _scd=new T.Vector3(), _sco=new T.Vector3();
   function sawCut(g, use){
     SAW.tick++; SAW.rev=1;
     if(SAW.tick%2===0) S.mag[g.id]=Math.max(0, S.mag[g.id]-use);
-    camera.getWorldDirection(_v1); const fl=Math.hypot(_v1.x, _v1.z)||1, fx=_v1.x/fl, fz=_v1.z/fl;
-    let any=false;
+    aimRay(_sco, _scd);
+    // (from the chest, not the eye: the saw is held at the hip; looking down brings the bar down with you, though never past
+    //  the shins, and never up over the head)
+    const dy=clamp(_scd.y, -0.85, 0.45), hl=Math.hypot(_scd.x, _scd.z)||1; _scd.set(_scd.x/hl*Math.sqrt(1-dy*dy), dy, _scd.z/hl*Math.sqrt(1-dy*dy));
+    _sc0.set(player.pos.x, player.feetY+1.12, player.pos.z).addScaledVector(_scd, 0.30);
+    const reach=Math.min(g.range, rayWorld(_sc0, _scd, g.range, true).t);
+    _sc1.copy(_sc0).addScaledVector(_scd, Math.max(0.05, reach));
+    const hits=[];
     for(const zb of ZS){ if(!zb.live || zb.state==="dead") continue;
-      const dx=zb.x-player.pos.x, dz=zb.z-player.pos.z, d=Math.hypot(dx, dz);
-      if(d>g.range || Math.abs(zb.y-player.feetY)>1.3) continue;
-      if(d>0.6 && (dx*fx+dz*fz)/d<0.5) continue;
-      if(!clearLine(player.pos.x, player.feetY+1.1, player.pos.z, zb.x, zb.y+1.1, zb.z)) continue;
-      _v2.set(fx, 0, fz); _v3.set(zb.x-fx*0.25, zb.y+(0.9+0.3*Math.random())*zb.h, zb.z-fz*0.25);
-      const dmg=zb.kind==="brute" ? 6 : 9;
+      if(Math.hypot(zb.x-player.pos.x, zb.z-player.pos.z)>g.range+1.6) continue;
+      const lie=zb.down || zb.fly;
+      if(lie){ const fx=Math.sin(zb.yaw), fz=Math.cos(zb.yaw); _scz0.set(zb.x-fx*0.2, zb.y+0.18, zb.z-fz*0.2); _scz1.set(zb.x+fx*1.5, zb.y+0.22, zb.z+fz*1.5); }
+      else { _scz0.set(zb.x, zb.y+0.30, zb.z); _scz1.set(zb.x, zb.y+1.70*zb.h, zb.z); }
+      const r=segSeg(_sc0, _sc1, _scz0, _scz1);
+      if(r.d>(zb.kind==="brute" ? 0.42 : 0.33)+0.07) continue;
+      hits.push({zb:zb, s:r.s}); }
+    hits.sort((a, b)=>a.s-b.s);
+    let any=false;
+    for(let k=0;k<hits.length && k<2;k++){ const zb=hits[k].zb, at=reach*hits[k].s;
+      _v2.copy(_scd).setY(0).normalize(); _v3.copy(_sc0).addScaledVector(_scd, at);
+      if(!clearLine(player.pos.x, player.feetY+1.1, player.pos.z, _v3.x, _v3.y, _v3.z)) continue;
+      const dmg=(zb.kind==="brute" ? 6 : 9)*(k ? 0.35 : 1);
       zb.hp-=dmg; zb.alert=true; zb.atk=0; zb.hitT=Math.max(zb.hitT, 0.22); zb.cd=Math.max(zb.cd, 0.3);
-      if(!zb.down){ zb.kx+=fx*0.03; zb.kz+=fz*0.03; }
-      if(Math.random()<0.34) blood.burst(_v3, _v2, 7, 1.2);
+      if(!zb.down){ zb.kx+=_v2.x*0.03; zb.kz+=_v2.z*0.03; }
+      if(Math.random()<(k ? 0.15 : 0.4)) blood.burst(_v3, _v2, 7, 1.2);
       if(Math.random()<0.12) snd.flesh(zb.x, zb.z);
       if(zb.hp<=0){ blood.burst(_v3, _v2, 30, 1.8); blood.mist(_v3, 1.4); killZombie(zb, false, _v2, {bonus:5}); }
       any=true; }
-    if(any){ SAW.cut=0.12; S.hitT=0.06; S.shake=Math.min(0.5, S.shake+0.04); }
+    if(any){ SAW.cut=0.12; SAW.bog=0.12; S.hitT=0.06; S.shake=Math.min(0.5, S.shake+0.04); }
+    else if(reach<g.range-0.05 && SAW.tick%3===0){ SAW.bog=0.08; S.shake=Math.min(0.3, S.shake+0.015); }       // (the bar on a wall or a car: it chatters, and cuts nothing)
     if(SAW.tick%10===0) for(const zb of ZS) if(zb.live && zb.state!=="dead" && Math.hypot(zb.x-player.pos.x, zb.z-player.pos.z)<40) zb.alert=true;
   }
   function updateSaw(dt){
     const g=G(), held=g.saw && S.switchT<=0 && !Z.dead && !atGame() && !droneMode && !driving && !seated && !(typeof BOAT!=="undefined" && BOAT.on);
     SAW.run=held && S.mag.saw>0;
-    SAW.rev=Math.max(0, SAW.rev-dt*2.5); SAW.cut=Math.max(0, SAW.cut-dt);
+    SAW.rev=Math.max(0, SAW.rev-dt*2.5); SAW.cut=Math.max(0, SAW.cut-dt); SAW.bog=Math.max(0, SAW.bog-dt);
     if(!(S.fireHeld && SAW.run && !S.reloading)) SAW.rev=Math.min(SAW.rev, 0.6);
     snd.saw(SAW.run ? (SAW.cut>0 ? 3 : SAW.rev>0.6 ? 2 : 1) : 0);
-    if(PMAT.chainTex && SAW.run) PMAT.chainTex.offset.x=(PMAT.chainTex.offset.x+dt*(SAW.rev>0.6 ? 9 : 0.4))%1;
+    // (the chain runs only on the throttle: the clutch holds it still at idle, and it slows against what it is in)
+    if(SAW.run && SAW.rev>0.6){ SAW.ph=((SAW.ph||0)+dt*(SAW.bog>0 ? 26 : 60))%4;
+      const k=Math.floor(SAW.ph); if(PMAT.sawTeeth && k!==SAW.shown){ SAW.shown=k; for(const sets of PMAT.sawTeeth) sets.forEach((m, i)=>{ m.visible=i===k; }); } }
   }
   function stopSaw(){ SAW.rev=0; SAW.cut=0; SAW.run=false; snd.saw(0); }
 
@@ -1292,7 +1314,7 @@ const ZOMBIE=(function(){
   const approach=(v,t,r)=>v+clamp(t-v,-r,r);
   /* ---- the zoom ----
      Down the sights the view closes in: 1.6 times for a gun with iron sights, 2.5 for the rifle's scope, and from
-     there + and - (or the wheel, while you aim) take it further in or back out, to six times that. Each gun keeps
+     there + and - (or the wheel) take it further in or back out, to six times that. Each gun keeps
      its own. The look slows with it, so the crosshair moves the same distance across what you are aiming at
      whatever the zoom.
      The sights come up three ways, because the right button of a laptop's trackpad is no thing to hold down while
@@ -1442,22 +1464,52 @@ const ZOMBIE=(function(){
       mz(0,0.031,-0.52); pt(0,0.02,-0.1);
       if(hands){ arm(Gp, [0.004,-0.06,0.08], [0.06,-0.24,0.40], 0.3); arm(Gp, [0,-0.035,-0.16], [-0.16,-0.25,0.06], 0.05); }
     }else if(id==="saw"){
-      // a chainsaw: the engine in its orange housing, the rear handle (the right hand, the trigger), the wrap handle over the
-      // top (the left), the guard in front of it, the bar out the front with the chain running round its edges and its nose
-      part(Gp, BOX(0.12,0.16,0.27), M.saw, 0.0,0.07,-0.10); part(Gp, BOX(0.10,0.045,0.20), M.dark, 0.0,0.163,-0.10);
-      part(Gp, BOX(0.125,0.06,0.08), M.dark, 0.0,0.02,-0.02); part(Gp, new T.CylinderGeometry(0.028,0.028,0.13,12), M.dark, -0.07,0.07,-0.12, 0,0,Math.PI/2);
-      part(Gp, BOX(0.03,0.034,0.17), M.dark, 0,0.03,0.17); part(Gp, BOX(0.03,0.06,0.03), M.dark, 0,0.055,0.245); part(Gp, BOX(0.03,0.08,0.03), M.dark, 0,0.03,0.07);
-      part(Gp, BOX(0.012,0.022,0.018), M.saw, 0,0.006,0.14);
-      part(Gp, BOX(0.15,0.024,0.024), M.dark, 0,0.205,-0.02); for(const sx of [-1,1]) part(Gp, BOX(0.024,0.11,0.024), M.dark, sx*0.068,0.155,-0.02);
-      part(Gp, BOX(0.13,0.12,0.008), M.dark, 0,0.15,-0.075);
-      part(Gp, BOX(0.010,0.062,0.52), M.bar, 0.0,0.045,-0.47);
-      if(!PMAT.chainTex){ const tx=signTex(128, 16, (c,W,H)=>{ c.fillStyle="#3a3c3a"; c.fillRect(0,0,W,H);
-          for(let i=0;i<16;i++){ c.fillStyle=i%2 ? "#9a9c98" : "#6a6c68"; c.fillRect(i*8+1, 2, 6, H-4); c.fillStyle="#c8c8c0"; c.fillRect(i*8+1, 2, 3, 3); } });
-        tx.wrapS=T.RepeatWrapping; tx.repeat.set(5, 1); PMAT.chainTex=tx;
-        PMAT.chain=new T.MeshStandardMaterial({map:tx, metalness:0.5, roughness:0.45}); }
-      for(const y of [0.0115, 0.0785]) part(Gp, BOX(0.014,0.012,0.52), PMAT.chain, 0.0,y,-0.47);
-      part(Gp, new T.CylinderGeometry(0.039,0.039,0.014,16), PMAT.chain, 0.0,0.045,-0.73, 0,0,Math.PI/2);
-      part(Gp, new T.CylinderGeometry(0.031,0.031,0.016,16), M.bar, 0.0,0.045,-0.73, 0,0,Math.PI/2);
+      /* (round 59) a chainsaw: the engine in its rounded orange housing under a dark top cover with its vents, the recoil
+         starter and its grip on the left, the fuel and oil caps behind, the clutch cover with its bar nuts on the right where
+         the bar goes in, the muffler at the front; the rear handle a closed loop round the trigger (the right hand), the wrap
+         handle arched over the top and down the left side (the left hand), the chain brake's guard in front of it; and the
+         bar out the front, tapered to a rounded nose, the chain round its edge and its cutters standing off it, which run
+         round the bar while it revs (SAW.ph: four sets, one drawn at a time) */
+      const RB=(w,h,d,r)=>rboxGeo(w,h,d,r,2);
+      part(Gp, RB(0.13,0.15,0.28,0.028), M.saw, 0.0,0.07,-0.10);
+      part(Gp, RB(0.108,0.042,0.215,0.016), M.dark, 0.0,0.150,-0.115);
+      for(let k=0;k<5;k++) part(Gp, BOX(0.004,0.05,0.011), M.dark, 0.067,0.085,-0.19+k*0.032);
+      part(Gp, new T.CylinderGeometry(0.056,0.056,0.026,20), M.dark, -0.072,0.072,-0.09, 0,0,Math.PI/2);
+      part(Gp, new T.CylinderGeometry(0.038,0.038,0.006,16), M.saw, -0.0875,0.072,-0.09, 0,0,Math.PI/2);
+      part(Gp, RB(0.022,0.020,0.062,0.008), M.dark, -0.092,0.142,-0.07); part(Gp, new T.CylinderGeometry(0.0022,0.0022,0.05,5), M.dark, -0.09,0.115,-0.08, 0.3,0,0);
+      part(Gp, new T.CylinderGeometry(0.018,0.018,0.014,12), M.dark, -0.04,0.152,0.03); part(Gp, new T.CylinderGeometry(0.016,0.016,0.014,12), M.saw, 0.035,0.152,0.03);
+      part(Gp, RB(0.036,0.10,0.15,0.014), M.dark, 0.075,0.045,-0.205);
+      for(const z of [-0.185,-0.235]) part(Gp, new T.CylinderGeometry(0.009,0.009,0.012,6), M.metal, 0.097,0.045,z, 0,0,Math.PI/2);
+      part(Gp, RB(0.05,0.052,0.04,0.01), M.metal, 0.03,0.105,-0.255); for(let k=0;k<3;k++) part(Gp, BOX(0.04,0.004,0.004), M.dark, 0.03,0.09+k*0.014,-0.2765);
+      part(Gp, BOX(0.006,0.045,0.018), M.metal, 0.035,0.0,-0.248); part(Gp, BOX(0.006,0.045,0.018), M.metal, -0.035,0.0,-0.248);
+      // the rear handle: grip, back post and top rail round the trigger and its lockout
+      part(Gp, RB(0.032,0.034,0.17,0.012), M.dark, 0,0.03,0.17); part(Gp, RB(0.032,0.12,0.03,0.012), M.dark, 0,0.08,0.247);
+      part(Gp, RB(0.03,0.03,0.15,0.011), M.dark, 0,0.132,0.16); part(Gp, RB(0.03,0.10,0.03,0.011), M.dark, 0,0.07,0.07);
+      part(Gp, BOX(0.012,0.024,0.018), M.saw, 0,0.006,0.14); part(Gp, BOX(0.012,0.012,0.03), M.saw, 0,0.152,0.17);
+      // the wrap handle: an arch over the top from the right side down round the left
+      part(Gp, new T.TorusGeometry(0.085, 0.0125, 8, 24, Math.PI*1.28), M.dark, 0,0.12,-0.02, 0,0,-0.10*Math.PI);
+      part(Gp, RB(0.13,0.115,0.009,0.004), M.dark, 0,0.158,-0.085, -0.28,0,0);
+      // the bar: a tapered blade with a rounded nose, laid along -z from inside the housing; its rail a little proud of it
+      const BL=0.52, H0=0.037, H1=0.031, NB=BL-H1;
+      const outline=(g)=>{ const sh=new T.Shape(); sh.moveTo(0, -H0-g); sh.lineTo(NB, -H1-g); sh.absarc(NB, 0, H1+g, -Math.PI/2, Math.PI/2, false); sh.lineTo(0, H0+g); sh.lineTo(0, -H0-g); return sh; };
+      const slab=(g, t, mtl)=>{ const eg=new T.ExtrudeGeometry(outline(g), {depth:t, bevelEnabled:false, curveSegments:10}); eg.translate(0, 0, -t/2);
+        return part(Gp, eg, mtl, 0.0,0.045,-0.21, 0,Math.PI/2,0); };
+      if(!PMAT.chainM) PMAT.chainM=new T.MeshStandardMaterial({color:0x4c4e4c, metalness:0.55, roughness:0.4});
+      slab(0.0065, 0.0105, PMAT.chainM); slab(0, 0.0135, M.bar);
+      part(Gp, new T.CylinderGeometry(0.010,0.010,0.016,10), M.metal, 0.0,0.045,-0.21-NB, 0,0,Math.PI/2);
+      // the cutters: up the top, round the nose and back along the bottom, one every 2.6 cm, alternately left and right
+      { const PT=0.026, TOP=NB, NOSE=Math.PI*H1, LEN=TOP+NOSE+NB, R=H1+0.0065, o3=new T.Object3D(), sets=[];
+        const at=(d)=>{ let u, v, a;
+          if(d<TOP){ u=d; v=lerp(H0, H1, d/NB)+0.0065; a=0; }
+          else if(d<TOP+NOSE){ const q=(d-TOP)/H1; u=NB+Math.sin(q)*R; v=Math.cos(q)*R; a=-q; }
+          else { u=NB-(d-TOP-NOSE); v=-(lerp(H0, H1, u/NB)+0.0065); a=-Math.PI; }
+          return [u, v, a]; };
+        for(let ph=0;ph<4;ph++){ const ents=[];
+          for(let k=0;k*PT<LEN;k++){ const d=(k+ph/4)*PT; if(d>=LEN) break; const [u, v, a]=at(d); if(u<0.035) continue;
+            o3.position.set((k%2 ? 0.0022 : -0.0022), 0.045+v, -0.21-u); o3.rotation.set(a, 0, 0); o3.updateMatrix();
+            ents.push({geo:BOX(0.0042,0.0065,0.011), matrix:o3.matrix.clone()}); }
+          const m=new T.Mesh(mergeEntries(ents), PMAT.chainM); m.visible=ph===0; Gp.add(m); sets.push(m); }
+        (PMAT.sawTeeth=PMAT.sawTeeth||[]).push(sets); }
       mz(0,0.045,-0.70); pt(0,0.08,-0.1);
       if(hands){ arm(Gp, [0,0.03,0.17], [0.07,-0.20,0.42], 0.2); arm(Gp, [0,0.205,-0.02], [-0.17,-0.08,0.22], -0.3); }
     }else{
@@ -1507,7 +1559,8 @@ const ZOMBIE=(function(){
     const ml=S.melee>0 ? Math.sin((1-S.melee/0.55)*Math.PI) : 0, th=S.throwT>0 ? Math.sin((1-S.throwT/0.45)*Math.PI) : 0;
     const H=g.hip, A=g.adsP, a=S.ads;
     m.position.set(lerp(H[0],A[0],a)+bx+S.swX-ml*0.05+S.sprint*0.03+th*0.06, lerp(H[1],A[1],a)+by+S.swY-S.rl*0.06-sw*0.3-S.sprint*0.06+ml*0.02-th*0.16, lerp(H[2],A[2],a)+S.kick*0.035-ml*0.12);
-    m.rotation.set(S.kickR*0.09-S.rl*0.55-S.sprint*0.35+ml*0.25, S.swX*1.4+S.sprint*0.6+ml*0.5, S.sprint*0.3-S.rl*0.35);
+    const RO=g.rot;                                                                             // (a gun held turned: the saw's bar across the view)
+    m.rotation.set(S.kickR*0.09-S.rl*0.55-S.sprint*0.35+ml*0.25+(RO ? RO[0] : 0), S.swX*1.4+S.sprint*0.6+ml*0.5+(RO ? RO[1] : 0), S.sprint*0.3-S.rl*0.35+(RO ? RO[2] : 0));
     if(m.userData.warhead) m.userData.warhead.visible=S.reloading ? S.reloadT<=g.reload*0.45 : S.mag[g.id]>0;
     if(m.userData.strings){ const sp=spanned(g); m.userData.strings[0].visible=sp; m.userData.strings[1].visible=!sp; }
     if(g.saw && SAW.run){ const j=SAW.rev>0.6 ? (SAW.cut>0 ? 0.006 : 0.0035) : 0.0012; m.position.x+=(Math.random()-0.5)*j; m.position.y+=(Math.random()-0.5)*j; }
@@ -2159,7 +2212,7 @@ const ZOMBIE=(function(){
     hud.scope.style.display=g.zoom && S.ads>0.85 && !Z.dead ? "block" : "none";
     // the zoom, while you are down the sights (and a moment after you change it)
     S.zoomT=Math.max(0, S.zoomT-dt);
-    const zt=noSights(g) ? "" : (S.ads>0.5 || S.zoomT>0) ? (+(1/aimFov(g)).toFixed(1))+"×  ·  + AND − ZOOM  ·  X "+(aiming() ? "LOWERS" : "AIMS") : "";
+    const zt=noSights(g) ? "" : (S.ads>0.5 || S.zoomT>0) ? (+(1/aimFov(g)).toFixed(1))+"×  ·  WHEEL OR + − ZOOMS  ·  X "+(aiming() ? "LOWERS" : "AIMS") : "";
     if(L.zt!==zt){ L.zt=zt; hud.zoomEl.textContent=zt; } hud.zoomEl.style.opacity=zt ? (S.ads>0.5 ? 0.85 : 0.65) : 0;
     for(let i=FEED.length-1;i>=0;i--){ const f=FEED[i]; f.t-=dt; if(f.t<0.6) f.e.style.opacity=Math.max(0, f.t/0.6); if(f.t<=0){ f.e.remove(); FEED.splice(i,1); } }
     if(bannerT>0){ bannerT-=dt; if(bannerT<=0) hud.banner.style.opacity=0; }
@@ -2388,7 +2441,7 @@ const ZOMBIE=(function(){
     dom.addEventListener("mousedown", e=>{ if(!Z.on || Z.dead) return; if(e.button===0) S.fireHeld=true; else if(e.button===2) S.aimHeld=true; });
     addEventListener("mouseup", e=>{ if(e.button===0){ S.fireHeld=false; } else if(e.button===2) S.aimHeld=false; });
     dom.addEventListener("contextmenu", e=>{ if(Z.on){ e.preventDefault(); e.stopPropagation(); } });
-    addEventListener("wheel", e=>{ if(!Z.on || Z.dead || droneMode || !e.deltaY) return; const d=wheelStep(e); if(!d) return; if(aiming()) zoomStep(-d); else cycleGun(d); }, {passive:true});
+    addEventListener("wheel", e=>{ if(!Z.on || Z.dead || droneMode || atGame() || !e.deltaY) return; const d=wheelStep(e); if(d) zoomStep(-d); }, {passive:true});      // (round 59: the wheel only zooms; up brings the sights up and closes in, down opens out and at the widest lowers them. The guns are 1-8, or [ and ])
   }
   // (for tests: one of the dead at a point, standing still facing yaw)
   Z.aliveN=()=>alive().length;
@@ -2413,7 +2466,7 @@ const ZOMBIE=(function(){
     S.lastYaw=player.yaw; S.lastPitch=player.pitch;
     snd.ambience(true);
     const best=loadBest();
-    banner("THEY'RE COMING", "CLICK TO SHOOT  ·  R RELOAD  ·  X AIMS  ·  + AND − ZOOM  ·  F PIPE BOMB  ·  I DRONE  ·  L LIGHT"+
+    banner("THEY'RE COMING", "CLICK TO SHOOT  ·  R RELOAD  ·  X AIMS  ·  WHEEL ZOOMS  ·  [ ] GUNS  ·  F PIPE BOMB  ·  I DRONE  ·  L LIGHT"+
            (best ? "\nYOUR BEST  "+best.score+"  ·  "+clock(best.t) : ""));
   };
   Z.stop=function(){
@@ -2441,6 +2494,7 @@ const ZOMBIE=(function(){
     if(Z.dead){ if(e.code==="Enter" || e.code==="Space"){ if(S.deadT>1.2){ resetRun(); banner("AGAIN", "THEY'RE STILL OUT THERE"); } } return e.code!=="KeyH" && e.code!=="KeyG"; }
     const k=e.code;
     if(/^Digit[1-8]$/.test(k)){ select(+k.slice(5)); return true; }
+    if(k==="BracketLeft" || k==="BracketRight"){ if(!droneMode) cycleGun(k==="BracketRight" ? 1 : -1); return true; }     // (the guns in turn: the wheel only zooms)
     if(k==="KeyR"){ startReload(); return true; }
     if(k==="Equal" || k==="NumpadAdd"){ zoomStep(1); return true; }
     if(k==="Minus" || k==="NumpadSubtract"){ zoomStep(-1); return true; }
@@ -2569,7 +2623,7 @@ const ZOMBIE=(function(){
     Z[c[0]]=!Z[c[0]]; if(Z[c[0]] && Z.on) S.cheated=true;
     if(c[0]==="god" && Z.god){ Z.hp=100; }
     if(c[0]==="infAmmo" && Z.infAmmo){ for(const g of GUNS) if(S.have[g.id]) S.mag[g.id]=g.mag; S.reloading=false; }
-    if(c[0]==="arsenal" && Z.arsenal){ giveAll(); if(Z.on && !Z.dead) banner("ARSENAL", "EVERY GUN, LOADED  ·  1 TO 6 OR THE WHEEL"); }
+    if(c[0]==="arsenal" && Z.arsenal){ giveAll(); if(Z.on && !Z.dead) banner("ARSENAL", "EVERY GUN, LOADED  ·  1 TO 8, OR [ AND ]"); }
     codeSay(c[1]+(Z[c[0]] ? " · ON" : " · OFF"), Z[c[0]] ? "#7fd0e8" : "#a8a294"); if(AC()) snd.pick(Z[c[0]] ? 2 : 0);
     if(hud.last) hud.last.ammo=null;
   }
@@ -2585,7 +2639,7 @@ const ZOMBIE=(function(){
   setInterval(()=>{ if(CB.open) drawBox(); }, 400);
   // for tools and testing: put one down, and see what there is
   Z.debug={ZS:ZS, PK:PK, S:S, RG:RG, roofGun:updateRoofGun, take:take, place:(kind, x, z)=>{ const y=surfaceY(x, z, groundY(x,z)+0.6); return placePickup(kind, x, z, y, {dyn:true, life:600}); }, clear:()=>{ for(const zb of ZS) recycle(zb); if(blood.decals) for(const m of blood.decals) m.visible=false; }, spawnAt:(x, z, kind, yaw, alert)=>{ const y=surfaceY(x, z, groundY(x,z)+0.6), zb=spawnZombie(x, z, y, kind||"walker", yaw); if(zb && alert) zb.alert=true; return zb; },
-           give:(id)=>{ const g=GUN(id); S.have[id]=true; S.mag[id]=g.mag; S.ammo[g.ammo]=AMMO_MAX[g.ammo]; select(g.slot); }, fire:fire, hurt:hurtPlayer, rayWorld:rayWorld, boom:BOOM, BOMBS:BOMBS, cops:COPS, copRun:copRun, glassRay:glassRay, broken:BROKEN,
+           gun:GUN, give:(id)=>{ const g=GUN(id); S.have[id]=true; S.mag[id]=g.mag; S.ammo[g.ammo]=AMMO_MAX[g.ammo]; select(g.slot); }, fire:fire, hurt:hurtPlayer, rayWorld:rayWorld, boom:BOOM, BOMBS:BOMBS, cops:COPS, copRun:copRun, glassRay:glassRay, broken:BROKEN,
            code:enterCode, rockets:ROCKETS, bolts:BOLTS, TPG:TPG, zoomStep:zoomStep, bomb:(x, z, fuse)=>{ S.bombs++; S.throwT=0; throwBomb(); const b=BOMBS[BOMBS.length-1]; if(!b) return null; b.x=x; b.z=z; b.y=surfaceY(x, z, groundY(x,z)+0.6)+0.05;
              b.vx=b.vy=b.vz=0; b.fuse=fuse||3.5; return b; }, kill:(zb, head)=>{ _v2.set(0,0,-1); killZombie(zb, !!head, _v2); }};
   return Z;

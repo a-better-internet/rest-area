@@ -433,7 +433,11 @@ const Terrain=(function(){
         const hp=toward(h, HOTEL.y, boxDist(P,x,z), 0, 56); h=lerp(h, hp, smoothstep(HWY.nb+13, HWY.nb+24, x)); } }
     for(const [P,B,X,s] of [[EDIN.off,EOFF_B,NB_X1,1],[EDIN.on,EON_B,SB_X0,-1],[EDIN.onN,EONN_B,NB_X1,1],[EDIN.offS,EOFFS_B,SB_X0,-1],
                             [WEIGH.off,WOFF_B,NB_X1,1],[WEIGH.on,WON_B,NB_X1,1],[HOTEL.off,HOFF_B,NB_X1,1],[HOTEL.on,HON_B,NB_X1,1]])
-      if(x>B.x0 && x<B.x1 && z>B.z0 && z<B.z1){ const q=distToPath(P,x,z); h=toward(h, q.y, q.d, 4.4, 10);
+      if(x>B.x0 && x<B.x1 && z>B.z0 && z<B.z1){ const q=distToPath(P,x,z);
+        // (past a ramp's end it lets go over a few metres: the weigh station's on-ramp ends where its lane runs on down the
+        //  grade beside the interstate, and held at its last point's level the ground buried that lane for a hundred metres)
+        if(q.over>0){ h=lerp(toward(h, q.y, q.d, 4.4, 10), h, smoothstep(0, 4, q.over)); continue; }
+        h=toward(h, q.y, q.d, 4.4, 10);
         const dr=s*(x-X), gp=s*(q.x-X)-EDIN.rw, a=2.2, b=Math.max(a, gp-a);       // past the road's edge; the ramp's near edge
         // (only while the two are close: farther apart, the cut's own slope stands between them as before)
         if(dr>-12 && dr<gp && gp<16){ const hk=dr<=a ? ry : dr>=b ? q.y : ry+(q.y-ry)*smoothstep(a, b, dr);

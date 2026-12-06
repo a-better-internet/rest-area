@@ -339,7 +339,11 @@ function distToPath(P, x, z){
     if(d<best){ best=d; bi=i; bt=t; }
   }
   const a=P[bi-1]||P[0], b=P[bi]||P[0];
-  return {d:best, y:lerp(a.y||0,b.y||0,bt), s:lerp(a.s||0,b.s||0,bt), x:lerp(a.x,b.x,bt), z:lerp(a.z,b.z,bt)};
+  // (over: how far the point lies along the path's line past either end, 0 alongside it)
+  let over=0;
+  if(P.length>1 && ((bi===1 && bt===0) || (bi===P.length-1 && bt===1))){ const e0=bt===0, p=e0 ? P[0] : P[P.length-1], q=e0 ? P[1] : P[P.length-2];
+    const ex=p.x-q.x, ez=p.z-q.z, L=Math.hypot(ex, ez); if(L>0) over=Math.max(0, ((x-p.x)*ex+(z-p.z)*ez)/L); }
+  return {d:best, y:lerp(a.y||0,b.y||0,bt), s:lerp(a.s||0,b.s||0,bt), x:lerp(a.x,b.x,bt), z:lerp(a.z,b.z,bt), over:over};
 }
 
 /* --- faces built by hand: roofs, gables, anything that is not a box ----
