@@ -206,7 +206,7 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
     // (round 60: the lane north to the Saffron Lantern opens the road's north side at its mouth; the woods between the lane and the
     // bait shop, and the bait shop's lawn and the restaurant's, are one walkable ground, walled round the outside)
     { const CU=N.curry, CS=CU.site; W(R.x0, CU.road.x0, R.z0-0.4, R.z0+0.4); W(CU.road.x1, BS.x0, R.z0-0.4, R.z0+0.4);
-      W(CS.x0-0.4, CS.x0+0.4, CS.z0, R.z0); W(CS.x0, shoreX(CS.z0)+0.4, CS.z0-0.4, CS.z0+0.4);
+      W(CS.x0-0.4, CS.x0+0.4, CS.z0, R.z0); if(!N.fun) W(CS.x0, shoreX(CS.z0)+0.4, CS.z0-0.4, CS.z0+0.4);   // (round 61: open north onto the fun park's road, 14ml walls on round it)
       for(let z=CS.z0; z<BS.z0-0.01; z+=2){ const z2=Math.min(BS.z0, z+2), a=shoreX(z), b=shoreX(z2); W(Math.min(a, b)-0.4, Math.max(a, b)+0.4, z, z2).msg=BANK; } }
     W(742.6, 743.4, R.z1, END);                                             // (the inside of the bend, where 14mb's east wall stops)
     W(743, HS.x0, R.z1-0.4, R.z1+0.4); W(HS.x1, BS.x0+0.4, R.z1-0.4, R.z1+0.4);
@@ -225,10 +225,10 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
         const t=(k+q()*0.6)/n, x=x0+(x1-x0)*t+nx*(dep+q()*2.2), z=z0+(z1-z0)*t+nz*(dep+q()*2.2);
         tree(sp || (q()<0.3 ? "hemlock" : q()<0.45 ? "pine" : "hard"), x, z, 0.85+q()*0.4); } };
     { const CS=N.curry.site; row(R.x0-16, R.z0, CS.x0, R.z0, 0, -1); row(R.x0, R.z0, R.x0, END, -1, 0);
-      row(CS.x0, R.z0-2, CS.x0, CS.z0, -1, 0); row(CS.x0-14, CS.z0, shoreX(CS.z0)-4, CS.z0, 0, -1);
+      row(CS.x0, R.z0-2, CS.x0, CS.z0, -1, 0); if(!N.fun) row(CS.x0-14, CS.z0, shoreX(CS.z0)-4, CS.z0, 0, -1);
       // (and the woods between the lane and the bait shop, open to walk in: trees scattered clear of the lane and the lot)
       for(let x=891; x<904; x+=4.2) for(let z=-1944; z>-1984; z-=4.4){ const tx=x+(q()-0.5)*1.8, tz=z+(q()-0.5)*1.8; if(distToPath(N.curry.path, tx, tz).d<6.5) continue; tree(q()<0.3 ? "hemlock" : q()<0.5 ? "edge" : "hard", tx, tz, 0.85+q()*0.35); }
-      for(const [x, z] of [[882, -2030],[888, -2043],[958, -2046],[980, -2004],[889, -2014],[976, -2044]]) tree(q()<0.6 ? "lawn" : "edge", x, z, 0.85+q()*0.3); }
+      for(const [x, z] of [[958, -2046],[980, -2004],[891, -2014],[976, -2044]]) tree(q()<0.6 ? "lawn" : "edge", x, z, 0.85+q()*0.3); }
     row(745, R.z1, HS.x0-2, R.z1, 0, 1); row(HS.x1+2, R.z1, BS.x0-2, R.z1, 0, 1);
     row(HS.x0, HS.z0+2, HS.x0, HS.z1, -1, 0); row(HS.x1, HS.z0+2, HS.x1, HS.z1, 1, 0); row(HS.x0, HS.z1, HS.x1, HS.z1, 0, 1);
     // a few in the open: on the bait shop's lawn, and by the head shop's lot
@@ -883,31 +883,31 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
 
     // ---- the dining room: booths down the west wall, communal tables, four-tops by the patio door ----
     const CSEATS=[];
-    const chair=(x, z, yaw, col)=>{ const fx=-Math.sin(yaw), fz=-Math.cos(yaw);
+    const chair=(x, z, yaw, col, pd, top)=>{ const fx=-Math.sin(yaw), fz=-Math.cos(yaw);
       RB(0.42, 0.05, 0.42, x, FR+0.445, z, col, yaw, 0.02);
       for(const [a, b] of [[-0.17, -0.17],[0.17, -0.17],[-0.17, 0.17],[0.17, 0.17]]) C(0.016, 0.42, x+a, FR+0.21, z+b, "#2a1a10", 6);
       RB(0.42, 0.42, 0.04, x-fx*0.2, FR+0.68, z-fz*0.2, col, yaw, 0.02);
-      addSeat(x, z, FR, yaw, "THE SAFFRON LANTERN"); CSEATS.push([x, z, yaw]); };
+      addSeat(x, z, FR, yaw, "THE SAFFRON LANTERN"); CSEATS.push([x, z, yaw, pd, top]); };
     const CHC=["#1e7a7a","#d89a2a","#a82a4a","#3a7a3a","#d86a2a","#6a3a8a"];
     // the communal tables: three long ones, ten chairs a side
     const LONGZ=[-2029.6, -2026.2, -2022.8];
     LONGZ.forEach((tz, r)=>{ const x0=904.4, x1=913.6; RB(x1-x0, 0.05, 0.9, (x0+x1)/2, FR+0.75, tz, "#6a3a22", 0, 0.02);
       for(const x of [x0+0.3, (x0+x1)/2, x1-0.3]) B(0.08, 0.72, 0.7, x, FR+0.36, tz, "#2a1a10");
-      for(let k=0;k<10;k++){ const x=x0+0.48+k*0.915; chair(x, tz-0.62, Math.PI, CHC[(k+r)%6]); chair(x, tz+0.62, 0, CHC[(k+r+3)%6]); }
+      for(let k=0;k<10;k++){ const x=x0+0.48+k*0.915; chair(x, tz-0.62, Math.PI, CHC[(k+r)%6], 0.36, FR+0.775); chair(x, tz+0.62, 0, CHC[(k+r+3)%6], 0.36, FR+0.775); }
       addCol(x0, x1, tz-0.45, tz+0.45, FR-0.05, FR+0.77);
       // a lantern over each table's middle and the ends
       for(const x of [x0+1.5, (x0+x1)/2, x1-1.5]){ tubeE(V3(x, ER-0.06, tz), V3(x, FR+2.32, tz), 0.004, "#2a2a2a"); CN(0.09, 0.14, 0.3, x, FR+2.15, tz, BRASS, 8, CH); CN(0.02, 0.09, 0.08, x, FR+2.34, tz, BRASS, 8, CH); C(0.1, 0.18, x, FR+2.13, tz, "#ffb860", 8, 0, 0, 0, GLW); C(0.14, 0.02, x, FR+1.99, tz, BRASS, 8, 0, 0, 0, CH); }
       for(let k=0;k<4;k++){ const x=x0+1.2+k*2.3; C(0.05, 0.08, x, FR+0.815, tz, ["#d89a2a","#a82a4a","#3a6a6a","#6a3a22"][k], 10); C(0.012, 0.05, x+0.015, FR+0.88, tz, "#5a3a22", 6); } });
     // the four-tops: round tables, a chair each way
     for(const tx of [922.6, 926.6, 930.6]) for(const tz of [-2029.2, -2025.7, -2022.4]){ C(0.5, 0.04, tx, FR+0.75, tz, "#6a3a22", 24); C(0.05, 0.7, tx, FR+0.37, tz, "#2a1a10", 10); C(0.26, 0.03, tx, FR+0.015, tz, "#2a1a10", 16);
-      for(let k=0;k<4;k++){ const a=k*Math.PI/2+(tz>-2024 ? Math.PI/4 : 0), dx=Math.sin(a)*0.78, dz=Math.cos(a)*0.78; chair(tx+dx, tz+dz, Math.atan2(dx, dz), CHC[(k+Math.round(tx))%6]); }
+      for(let k=0;k<4;k++){ const a=k*Math.PI/2+(tz>-2024 ? Math.PI/4 : 0), dx=Math.sin(a)*0.78, dz=Math.cos(a)*0.78; chair(tx+dx, tz+dz, Math.atan2(dx, dz), CHC[(k+Math.round(tx))%6], 0.44, FR+0.77); }
       addCol(tx-0.45, tx+0.45, tz-0.45, tz+0.45, FR-0.05, FR+0.77);
       tubeE(V3(tx, ER-0.06, tz), V3(tx, FR+2.32, tz), 0.004, "#2a2a2a"); CN(0.12, 0.18, 0.34, tx, FR+2.15, tz, "#8a2a3a", 8); C(0.11, 0.2, tx, FR+2.13, tz, "#ffa850", 8, 0, 0, 0, GLW); }
     // the booths: five down the west wall, the backs shared between them, deep red seats
     const BZ=[-2031.0, -2028.9, -2026.8, -2024.7, -2022.6], bx0=IC.x0+0.01, bx1=901.9;
     for(const zb of BZ){ RB(bx1-bx0-0.15, 0.05, 0.76, (bx0+bx1)/2-0.07, FR+0.75, zb, "#6a3a22", 0, 0.02); C(0.05, 0.72, bx1-0.45, FR+0.36, zb, "#2a1a10", 10); C(0.25, 0.02, bx1-0.45, FR+0.012, zb, "#2a1a10", 14);
       for(const sg of [-1, 1]){ RB(bx1-bx0, 0.14, 0.5, (bx0+bx1)/2, FR+0.39, zb+sg*0.71, "#7a1e2a", 0, 0.05); B(bx1-bx0-0.04, 0.32, 0.46, (bx0+bx1)/2, FR+0.16, zb+sg*0.71, "#3a1a12");
-        for(const x of [900.62, 901.36]){ addSeat(x, zb+sg*0.71, FR, sg<0 ? Math.PI : 0, "THE SAFFRON LANTERN"); CSEATS.push([x, zb+sg*0.71, sg<0 ? Math.PI : 0]); } }
+        for(const x of [900.62, 901.36]){ addSeat(x, zb+sg*0.71, FR, sg<0 ? Math.PI : 0, "THE SAFFRON LANTERN"); CSEATS.push([x, zb+sg*0.71, sg<0 ? Math.PI : 0, 0.45, FR+0.775]); } }
       addCol(bx0, bx1-0.15, zb-0.38, zb+0.38, FR-0.05, FR+0.77);
       tubeE(V3(901.0, ER-0.06, zb), V3(901.0, FR+2.0, zb), 0.004, "#2a2a2a"); S(0.12, 901.0, FR+1.9, zb, "#ffc070", GLW); ent(new T.SphereGeometry(0.16, 10, 6, 0, 6.283, 0, 1.4), 901.0, FR+1.93, zb, BRASS, 0, 0, 0, CH); }
     for(let k=0;k<=BZ.length;k++){ const z=BZ[0]-1.05+k*2.1; RB(bx1-bx0, 1.15, 0.1, (bx0+bx1)/2, FR+0.575, z, "#5a1a22", 0, 0.04); B(bx1-bx0, 0.05, 0.14, (bx0+bx1)/2, FR+1.17, z, WOODc);
@@ -1001,7 +1001,7 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
     // the patio: picnic tables, string lights on posts, planters along its edge, two umbrellas
     { const picnic=(px, pz, c1)=>{ RB(1.8, 0.05, 0.78, px, FR+0.74, pz, c1, 0, 0.015); for(const sg of [1, -1]){ RB(1.8, 0.05, 0.3, px, FR+0.43, pz+sg*0.72, c1, 0, 0.015);
           for(const x of [px-0.7, px+0.7]) ent(boxGeo(0.06, 0.82, 0.06), x, FR+0.38, pz+sg*0.36, "#2a2a2e", sg*0.55, 0, 0);
-          for(const x of [px-0.45, px+0.45]){ addSeat(x, pz+sg*0.72, FR, sg<0 ? Math.PI : 0, "THE SAFFRON LANTERN · THE PATIO"); CSEATS.push([x, pz+sg*0.72, sg<0 ? Math.PI : 0]); } }
+          for(const x of [px-0.45, px+0.45]){ addSeat(x, pz+sg*0.72, FR, sg<0 ? Math.PI : 0, "THE SAFFRON LANTERN · THE PATIO"); CSEATS.push([x, pz+sg*0.72, sg<0 ? Math.PI : 0, 0.45, FR+0.765]); } }
         addCol(px-0.9, px+0.9, pz-0.39, pz+0.39, FR-0.05, FR+0.76); };
       picnic(941.0, -2037.0, "#1e6a6a"); picnic(941.0, -2024.2, "#c8782a"); picnic(948.0, -2031.0, "#8a2a3a"); picnic(948.0, -2037.4, "#3a6a3a");
       for(const [ux, uz, col] of [[941.0, -2024.2, "#c83a2a"],[948.0, -2031.0, "#e8a01a"]]){ C(0.025, 2.4, ux, FR+1.2, uz, "#8a8e92", 8, 0, 0, 0, CH);
@@ -1034,6 +1034,48 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
       push("lk_porch", boxGeo(0.44, 0.012, 0.22, 0), x-1.9, g+6.98, z, 0, "#ffffff");
       const Lm={x:x-1.9, y:g+6.8, z:z, color:0xffd8a0, intensity:0, dist:26, decay:1.3, mothy:true}; LAMPS.push(Lm); NORTHRD.lamps.push(Lm); }
 
+    /* ---- the places at the tables (round 61): a plate in front of every diner, piled from the buffet, with a glass of
+       water or a lassi by it; at the empty seats a place laid ready (a plate, a rolled napkin and its fork and knife),
+       or one somebody has left (the plate half eaten, the fork across it, the napkin balled up). Everything stands a
+       real gap above what it rests on; the food's undersides sink into the plate. ---- */
+    const DINERS=[2, 3, 4, 6, 9, 12, 15, 18, 21, 23, 26, 29, 33, 36, 40, 44, 47, 52, 55, 58, 61, 64, 67, 70, 75, 80, 86, 92, 97, 99, 104, 107, 110, 118, 121, 127], DSET=new Set(DINERS), pq=_trng(7272), PLACES=[];
+    const RICE=new T.SphereGeometry(0.052, 10, 5, 0, 6.283, 0, Math.PI/2).scale(1, 0.48, 1), DAB=new T.SphereGeometry(0.03, 8, 4, 0, 6.283, 0, Math.PI/2).scale(1, 0.5, 1);
+    CSEATS.forEach((st, i)=>{ const [sx, sz, yaw, pd, top]=st, fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw);
+      const kind=DSET.has(i) ? "eat" : pq()<0.42 ? "set" : pq()<0.45 ? "left" : ""; if(!kind) return;
+      const px=sx+fx*pd, pz=sz+fz*pd, at=(f, r)=>[px+fx*f+rx*r, pz+fz*f+rz*r];
+      // the plate: a shallow dish, its foot a hair over the table
+      CN(0.13, 0.095, 0.014, px, top+0.013, pz, PLATE, 22); const pt=top+0.02;
+      if(kind==="eat" || kind==="left"){ const amt=kind==="eat" ? 1 : 0.45, d1=DISH[(pq()*12)|0][1], d2=DISH[(pq()*6)|0][1];
+        { const [x, z]=at(-0.02, -0.035); ent(RICE, x, pt-0.002, z, "#d8cca0", 0, pq()*3, 0); }
+        { const [x, z]=at(0.035, 0.045); C(0.046*Math.sqrt(amt), 0.012, x, pt+0.002, z, d1, 14); }
+        if(amt>0.6){ const [x, z]=at(-0.05, 0.055); C(0.036, 0.012, x, pt+0.004, z, d2, 12); }
+        if(amt>0.6){ const [x, z]=at(0.055, -0.04); ent(boxGeo(0.10, 0.012, 0.062), x, pt+0.008, z, "#d8a860", 0.12, yaw+0.5, 0.05); for(let k=0;k<3;k++){ const [a, b]=at(0.05+k*0.018, -0.05+k*0.01); C(0.007, 0.003, a, pt+0.0155+k*0.0008, b, "#5a3a1e", 6, 0.12, 0, 0.05); } }
+        if(pq()<0.4){ const [x, z]=at(-0.06, -0.06); ent(DAB, x, pt-0.001, z, "#a8301e", 0, 0, 0); }
+        if(kind==="left"){ const [x, z]=at(0.0, 0.01); ent(boxGeo(0.011, 0.004, 0.17), x, pt+0.017, z, "#b8bcc0", 0, yaw+0.9, 0); const [nx, nz]=at(0.05, 0.2); S(0.035, nx, top+0.03, nz, "#c8b898"); }
+        else { const [kx, kz]=at(0.0, -0.19); ent(boxGeo(0.014, 0.004, 0.19), kx, top+0.009, kz, "#b8bcc0", 0, yaw, 0); } }
+      else { const [nx, nz]=at(0.0, -0.2), [fx2, fz2]=at(0.0, 0.18); ent(boxGeo(0.05, 0.03, 0.2), nx, top+0.02, nz, ["#7a1a2a","#1e4a4a","#d89a2a"][i%3], 0, yaw, 0);
+        ent(boxGeo(0.018, 0.004, 0.18), fx2, top+0.009, fz2, "#b8bcc0", 0, yaw, 0); }
+      // the glass: water, or a mango lassi now and then, ahead and to the right of the plate
+      if(kind!=="set" || pq()<0.5){ const [gx, gz]=at(0.17, 0.14), las=pq()<0.3; CN(0.034, 0.029, 0.12, gx, top+0.068, gz, "#b8c8cc", 14, GL); if(las || kind==="eat") C(0.03, las ? 0.08 : 0.06, gx, top+(las ? 0.05 : 0.04), gz, las ? "#e8a03a" : "#9ab8c0", 12); }
+      if(kind==="eat") PLACES[i]={x:px, y:pt, z:pz}; });
+
+    // ---- more at the buffet: the cutlery and napkins by the plates, soup in two brass chafers, papads and salad by the naan ----
+    { const X0=906.0, X1=924.0, ZM=ZB, t0=FR+0.9;
+      for(const sg of [1, -1]){ const z=ZM+sg*0.06; B(0.24, 0.1, 0.12, X0-0.62, t0+0.055, z, "#6a3a22");
+        for(let k=0;k<12;k++) ent(boxGeo(0.012, 0.16, 0.004), X0-0.71+(k%6)*0.035, t0+0.13, z-0.03+((k/6)|0)*0.06, "#b8bcc0", 0.1*((k%3)-1), 0, 0.05*((k%2)-0.5)); }
+      for(let k=0;k<10;k++) B(0.2, 0.006, 0.2, X0-0.28, t0+0.014+k*0.0075, ZM, k%2 ? "#a83a2a" : "#7a1a2a");
+      // the chafers: round brass, the lids tipped back on their hinges, a candle's glow under each
+      for(const [x, z, col] of [[X1+0.3, ZM+0.32, "#c8502a"],[X1+0.62, ZM+0.32, "#d8b85a"]]){ C(0.13, 0.1, x, t0+0.07, z, BRASS, 18, 0, 0, 0, CH); C(0.118, 0.012, x, t0+0.118, z, col, 16);
+        if(col!=="#c8502a"){ ent(new T.SphereGeometry(0.132, 16, 6, 0, 6.283, 0, Math.PI/2).scale(1, 0.45, 1), x, t0+0.121, z, "#a8783a", 0, 0, 0, CH); S(0.018, x, t0+0.186, z, "#6a4a2a"); }
+        C(0.03, 0.02, x, t0+0.025, z, "#ffa850", 8, 0, 0, 0, GLW);
+        tubeE(V3(x+0.08, t0+0.12, z), V3(x+0.12, t0+0.3, z+0.06), 0.007, "#c8ccd0", CH); }
+      CN(0.15, 0.11, 0.1, X1+0.72, t0+0.07, ZM-0.02, "#6a4a2a", 14); for(let k=0;k<5;k++) ent(new T.CylinderGeometry(0.09, 0.09, 0.006, 16), X1+0.72, t0+0.125+k*0.009, ZM-0.02, "#e0c890", 0.3+k*0.1, k*1.2, 0);
+      C(0.12, 0.06, X1+0.18, t0+0.05, ZM-0.12, "#8a8e92", 16, 0, 0, 0, CH); for(let k=0;k<16;k++) S(0.018, X1+0.1+(k%4)*0.05, t0+0.08, ZM-0.2+((k/4)|0)*0.05, k%3 ? "#b84a6a" : "#d8d0b0");
+      for(let k=0;k<5;k++) S(0.022, X1+0.6+k*0.04, t0+0.04, ZM+0.02, "#d8d040");
+      // a little card at each end, standing clear of the table
+      for(const [x, txt] of [[X0-0.45, "PLATES · FORKS · NAPKINS"],[X1+0.45, "SOUPS · NAAN · PAPAD · SALAD"]]) for(const sg of [1, -1])
+        sign(0.5, 0.11, (c, W, H)=>{ c.fillStyle="#2a140c"; c.fillRect(0, 0, W, H); say(c, txt, W/2, H/2+1, W*0.8, H*0.5, "#e8c870", "800", "Georgia, serif"); }, x, t0+0.22, ZM+sg*0.58, sg>0 ? 0 : Math.PI, false, 400); }
+
     // ---- the people: the host, the cooks, a server going round, students at the tables, some at the buffet, a few on the patio ----
     if(typeof crowdGroup==="function"){ const G=crowdGroup("saffron lantern", 920, -2030, 110), q=_trng(6161);
       const L=(o)=>Object.assign({h:0.97+q()*0.06, skin:SKINS[(q()*5)|0], hair:HAIRS[(q()*6)|0], shirt:"#5a5a5a", pants:"#2a2e3a", shoes:"#2a2a2a"}, o);
@@ -1044,11 +1086,11 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
       crowdAdd(G, {look:L({shirt:"#1e4a4a", pants:"#1a1a1e"}), mode:"walk", path:[[904.4, -2036.6, FR],[925.6, -2036.6, FR, 3],[925.6, -2032.5, FR],[904.4, -2032.5, FR, 2]], loop:true, yAt:()=>FR, speed:0.85});
       // students at the buffet with their plates, and in the seats
       for(const [x, z, yaw] of [[909.8, -2033.35, Math.PI],[916.4, -2033.35, Math.PI],[913.0, -2035.65, 0],[920.6, -2035.65, 0]])
-        crowdAdd(G, {look:L({shirt:HOOD[(q()*9)|0], female:q()<0.5, long:q()<0.3}), x:x, z:z, y:FR, yaw:yaw, mode:"stand", sway:0.5});
-      const pickS=[3, 4, 6, 12, 15, 21, 26, 33, 40, 44, 47, 52, 58, 61, 64, 70, 75, 80, 86, 92, 99, 104, 110, 118];
-      for(const i of pickS){ const s=CSEATS[i]; if(!s) continue; const fem=q()<0.5;
+        crowdAdd(G, {look:L({shirt:HOOD[(q()*9)|0], female:q()<0.5, long:q()<0.3}), x:x, z:z, y:FR, yaw:yaw, mode:"stand", job:"carry", held:"plate"});
+      // the diners: each with a fork, eating from the plate laid in front of them (14q's eat job); one table in five talking over a chai instead
+      for(const i of DINERS){ const s=CSEATS[i]; if(!s) continue; const fem=q()<0.5, chat=q()<0.2;
         crowdAdd(G, {look:L({shirt:HOOD[(q()*9)|0], female:fem, long:fem && q()<0.6, hairStyle:fem ? (q()<0.5 ? "pony" : "long") : (q()<0.5 ? "short" : "crop"), cap:!fem && q()<0.25 ? HOOD[(q()*9)|0] : undefined}),
-          x:s[0], z:s[1], y:FR, yaw:s[2]+Math.PI, mode:"sit", sitY:0.515, held:q()<0.4 ? "cup" : undefined, drink:true, sway:0.35}); } }
+          x:s[0], z:s[1], y:FR, yaw:s[2]+Math.PI, mode:"sit", sitY:0.515, held:chat ? "cup" : "fork", drink:chat, job:chat ? undefined : "eat", plate:PLACES[i], sway:chat ? 0.35 : 0.12}); } }
     NORTHRD.curry.seats=CSEATS.length; }
 
   /* ---- the people: the bait shop's man at the counter, the old-timers, a fisherman on the dock; the owl's clerk and two browsing ---- */
@@ -1062,6 +1104,9 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
     crowdAdd(G, {look:L({shirt:"#8a3a8a", long:true, hairStyle:"long", beardStyle:"full", beard:HAIRS[2], hair:HAIRS[2]}), x:783.2, z:-1896.6, y:FH, yaw:Math.PI, mode:"stand", sway:0.5});
     crowdAdd(G, {look:L({female:true, shirt:"#3a8a8a", long:true}), x:779.0, z:-1901.3, y:FH, yaw:0, mode:"stand", sway:0.4});
     crowdAdd(G, {look:L({shirt:"#2a2a2e", cap:"#5a2a3a"}), x:773.4, z:-1900.6, y:FH, yaw:-Math.PI/2, mode:"stand", sway:0.4}); }
+
+  /* ---- Lakeshore Fun Park, on past the restaurant (14ml, round 61), built with this file's kit so its pieces merge with these ---- */
+  if(typeof funParkBuild==="function") funParkBuild({LY:LY, B:B, RB:RB, C:C, CN:CN, S:S, ent:ent, tubeE:tubeE, say:say, sign:sign, gy:gy, shed:shed, floor:floor, post:post, ME:ME, CH:CH, GL:GL, GLW:GLW});
 
   /* ---- what is built ---- */
   detailMesh(ME, new T.MeshStandardMaterial({vertexColors:true, roughness:0.78, metalness:0.03}), "hollow-north", true);

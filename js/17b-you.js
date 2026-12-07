@@ -32,7 +32,7 @@ const YOU=(function(){
   // (any game whose view is its own: the cabinets, the tables, the oche, a disc, a bag, the ball in your hand)
   const atGame=()=>[typeof CABS!=="undefined" && CABS, typeof RAIDERS!=="undefined" && RAIDERS, typeof HOCKEY!=="undefined" && HOCKEY,
     typeof HOOPS!=="undefined" && HOOPS, typeof DOZER!=="undefined" && DOZER, typeof DARTS!=="undefined" && DARTS, typeof DGOLF!=="undefined" && DGOLF,
-    typeof CORN!=="undefined" && CORN, typeof YARDHOOP!=="undefined" && YARDHOOP, typeof LDARTS!=="undefined" && LDARTS,
+    typeof CORN!=="undefined" && CORN, typeof YARDHOOP!=="undefined" && YARDHOOP, typeof LDARTS!=="undefined" && LDARTS, typeof FUN!=="undefined" && FUN,
     typeof WHACK!=="undefined" && WHACK, typeof SKEE!=="undefined" && SKEE].some(g=>g && g.on) || (typeof DOGBALL!=="undefined" && DOGBALL.held) ||
     (typeof DGOLF!=="undefined" && DGOLF.cam && DGOLF.cam.k>0);
   const boat=()=>typeof BOAT!=="undefined" && BOAT.on;

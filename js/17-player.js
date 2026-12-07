@@ -47,6 +47,8 @@ addEventListener("keydown",e=>{
   if(typeof DGOLF!=="undefined" && DGOLF.key(e)){ e.preventDefault(); keys[e.code]=false; return; }
   if(typeof CORN!=="undefined" && CORN.key(e)){ e.preventDefault(); keys[e.code]=false; return; }
   if(typeof LDARTS!=="undefined" && LDARTS.key(e)){ e.preventDefault(); keys[e.code]=false; return; }
+  // on a ride at the fun park (18z8): E, Space and the keys it keeps; the pedals and the wheel fall through to keys
+  if(typeof FUN!=="undefined" && FUN.key(e)){ e.preventDefault(); keys[e.code]=false; return; }
   if(typeof DOGBALL!=="undefined" && DOGBALL.key(e)){ e.preventDefault(); keys[e.code]=false; return; }
   if(typeof YARDHOOP!=="undefined" && YARDHOOP.key(e)){ e.preventDefault(); keys[e.code]=false; return; }
   // Z for zombie mode, and in it the guns' keys (21)
@@ -90,7 +92,7 @@ addEventListener("keydown",e=>{
   // the key that gets you out of it
   if((e.code==="KeyE" || (e.code==="Space" && !driving && !(typeof BOAT!=="undefined" && BOAT.on))) && !droneMode) interact();
 });
-addEventListener("keyup",e=>{ keys[e.code]=false; if(typeof DGOLF!=="undefined") DGOLF.keyup(e); if(typeof CORN!=="undefined") CORN.keyup(e); if(typeof LDARTS!=="undefined") LDARTS.keyup(e); if(typeof DOGBALL!=="undefined") DOGBALL.keyup(e); if(typeof YARDHOOP!=="undefined") YARDHOOP.keyup(e); });
+addEventListener("keyup",e=>{ keys[e.code]=false; if(typeof DGOLF!=="undefined") DGOLF.keyup(e); if(typeof CORN!=="undefined") CORN.keyup(e); if(typeof LDARTS!=="undefined") LDARTS.keyup(e); if(typeof FUN!=="undefined") FUN.keyup(e); if(typeof DOGBALL!=="undefined") DOGBALL.keyup(e); if(typeof YARDHOOP!=="undefined") YARDHOOP.keyup(e); });
 // Alt-tab away mid-stride and the keyup for whatever you were holding never
 // arrives, so the key stays down for good. Drop everything when the window
 // stops listening.
@@ -116,6 +118,7 @@ function look(dx,dy){
   if(typeof DOZER!=="undefined" && DOZER.on){ DOZER.mouse(dx,dy); return; }         // (the chute, at the coin dozer)
   if(typeof WHACK!=="undefined" && WHACK.on){ WHACK.mouse(dx,dy); return; }         // (the mallet, 18u)
   if(typeof SKEE!=="undefined" && SKEE.on){ SKEE.mouse(dx,dy); return; }            // (the ball across the lane, 18v)
+  if(typeof FUN!=="undefined" && FUN.cam){ FUN.mouse(dx,dy); return; }               // (round a kart or a bumper boat, 18z8)
   if(driving || (typeof BOAT!=="undefined" && BOAT.on)){   // orbit the car (or the boat, 14p) rather than turn a head
     carCamYaw   -= dx*0.0042;
     carCamPitch  = clamp(carCamPitch - dy*0.0032, -0.18, 1.05);
@@ -360,6 +363,7 @@ function updateDoors(dt){
   const bits=[];
   if(driving) bits.push("E  ·  GET OUT");
   else if(typeof BOAT!=="undefined" && BOAT.on) bits.push(BOAT.prompt ? BOAT.prompt() : "E  ·  STEP OFF");
+  else if(typeof FUN!=="undefined" && FUN.on) bits.push(FUN.prompt());
   else if(seated) bits.push("C  ·  "+(seated.lie?"GET UP":"STAND UP"));
   else if(player.ladder) bits.push("W  ·  UP      S  ·  DOWN");
   else{
@@ -391,6 +395,7 @@ function fixedUpdate(dt){
   if(typeof ZOMBIE!=="undefined" && ZOMBIE.dead){ player.moving=0; return; }        // (down, in zombie mode, 21)
   // the boat (14p) goes on whether you have it or not, adrift; with you at the helm it is all you do
   if(typeof BOAT!=="undefined" && BOAT.g){ updateBoat(dt); if(BOAT.on){ player.sit+=(0-player.sit)*Math.min(1,dt*6); player.bob+=(0-player.bob)*Math.min(1,dt*6); return; } }
+  if(typeof FUN!=="undefined" && FUN.on){ FUN.step(dt); return; }                 // (in a kart, a bumper boat or a batting cage, 18z8)
   if(driving){                       // you are in the car; the car is driving
     updateCars(dt);
     const b=driving.veh.body;

@@ -31,7 +31,7 @@
 const CROWD={groups:[], t:0};
 function crowdGroup(name, cx, cz, reach){ const g={name:name, cx:cx, cz:cz, r:reach||170, people:[], shown:true, day:true}; CROWD.groups.push(g); return g; }
 // a glass, a can, a cup, a rod, a tray: something held, on a forearm's bone, the way 14b holds a cigarette
-const _HELD={}, _HELD_UP={pint:1, can:1, cup:1, rocks:1, coupe:1};                       // (_HELD_UP: drinks, kept standing in the hand)
+const _HELD={}, _HELD_UP={pint:1, can:1, cup:1, rocks:1, coupe:1, plate:1};                       // (_HELD_UP: drinks, kept standing in the hand)
 function _heldMat(c){ return _HELD[c]||(_HELD[c]=new T.MeshStandardMaterial({color:c, roughness:0.4, metalness:0.1})); }
 function crowdHold(P, kind, right){
   const h=P.h, g=new T.Group(), bone=P.B[right===false ? P.j.elL : P.j.elR];
@@ -72,6 +72,18 @@ function crowdHold(P, kind, right){
   else if(kind==="flowers"){ add(new T.CylinderGeometry(0.035, 0.02, 0.26, 6), "#4a7a3a", 0, 0.02, 0.05);
     for(let k=0;k<7;k++){ const a=k*0.9; add(new T.SphereGeometry(0.035, 6, 4), ["#d83a5a","#f2d24a","#f4f2ec","#c86ab8"][k%4], Math.cos(a)*0.05, 0.16+(k%3)*0.02, 0.05+Math.sin(a)*0.05); } }
   else if(kind==="shirt") add(new T.BoxGeometry(0.42, 0.50, 0.01), "#e8e2c8", 0, 0.12, 0.10);
+  else if(kind==="fork"){
+    /* a fork laid along its own +y, the hand round its handle at the origin and the tines out past the fingers (the
+       eat job turns it, _eatFork): g.bite is what is on it, shown on the way up to the mouth */
+    add(new T.BoxGeometry(0.016, 0.13, 0.006), "#c8ccd0", 0, -0.02, 0); add(new T.BoxGeometry(0.012, 0.04, 0.005), "#c8ccd0", 0, 0.065, 0);
+    add(new T.BoxGeometry(0.03, 0.008, 0.005), "#c8ccd0", 0, 0.088, 0);
+    for(let k=0;k<4;k++) add(new T.BoxGeometry(0.005, 0.045, 0.004), "#c8ccd0", -0.0128+k*0.00853, 0.113, 0);
+    g.bite=add(new T.SphereGeometry(0.022, 8, 5), "#c0642a", 0, 0.12, 0.008); g.bite.scale.set(1.1, 0.8, 0.8); }
+  else if(kind==="plate"){
+    // a plate from the buffet, piled: kept level in the hand (_HELD_UP), held out from under its rim
+    add(new T.CylinderGeometry(0.125, 0.10, 0.014, 20), "#d8ccb0", 0, 0.0, 0.11); add(new T.SphereGeometry(0.06, 10, 6, 0, 6.283, 0, 1.3), "#d8cca0", -0.03, 0.002, 0.13).scale.set(1, 0.55, 1);
+    add(new T.CylinderGeometry(0.05, 0.05, 0.018, 14), "#c0642a", 0.05, 0.006, 0.08); add(new T.CylinderGeometry(0.045, 0.045, 0.018, 14), "#3e5a24", 0.02, 0.006, 0.18);
+    add(new T.BoxGeometry(0.12, 0.012, 0.07), "#d8a860", -0.02, 0.02, 0.06, 0.2); }
   g.position.set(0, -0.29*h, 0.02); bone.add(g); return g; }
 // add a person to a group: o.look (buildPerson's options) or o.seed (one at random); o.x, o.z, o.y, o.yaw where; o.mode
 // the part; o.path [[x,z,y?,pause?],...] for a walker, o.loop round it or else back and forth, o.speed; o.held a thing in hand
@@ -185,6 +197,8 @@ function _crowdPose(p, now, moving){
     B[J.shR].rotation.set(-0.42-jig*0.9, 0, 0.10); B[J.elR].rotation.set(-0.95-jig*0.5, 0, 0);
     B[J.shL].rotation.set(-0.48-jig*0.6, 0.35, -0.05); B[J.elL].rotation.set(-1.25-jig*0.4, 0, 0); B[J.head].rotation.y*=0.25; B[J.head].rotation.x=0.18; }
   else if(k==="pour"){ const c=(t*0.12+P.seed)%1, up=smoothstep(0.0,0.1,c)*(1-smoothstep(0.35,0.45,c)); B[J.shR].rotation.set(-0.35-up*0.7, 0, 0.1); B[J.elR].rotation.x=-0.6-up*0.4; B[J.head].rotation.x=0.18*up; B[J.head].rotation.y*=1-up; }
+  else if(k==="eat") _eatPose(p, P, B, J, t);
+  else if(k==="carry"){ B[J.shR].rotation.set(-0.32, 0, 0.12); B[J.elR].rotation.set(-1.3, 0.2, 0); B[J.head].rotation.x=0.28; }
   else if(k==="tray"){ B[J.shL].rotation.set(-0.35, 0, -0.25); B[J.elL].rotation.set(-1.5, 0, 0); }
   else if(k==="mow"){ B[J.shL].rotation.x=B[J.shR].rotation.x=-0.55; B[J.elL].rotation.x=B[J.elR].rotation.x=-0.55; B[J.spine].rotation.x=0.12; }
   else if(k==="talk"){ B[J.head].rotation.y=Math.sin(t*0.5+P.seed)*0.15; const g=Math.max(0, Math.sin(t*1.3+P.seed*3)); B[J.shR].rotation.set(-0.3-g*0.5, 0, 0.25); B[J.elR].rotation.x=-0.9-g*0.6; }
@@ -222,6 +236,33 @@ function _crowdPose(p, now, moving){
     B[J.shL].rotation.set(-0.3-up*2.35, 0, -0.1); B[J.shR].rotation.set(-0.3-up*2.35, 0, 0.1); B[J.elL].rotation.x=B[J.elR].rotation.x=-0.4+up*0.25;
     B[J.head].rotation.x=-0.35*up+0.5*dn; B[J.spine].rotation.x=0.7*dn; if(p.heldG) p.heldG.visible=c<0.7; }
 }
+/* eating (the Saffron Lantern's diners, 14mk): p.plate is the plate's middle in the world, on the table in front of
+   the seat. A bite runs on its own clock: the fork down in the food a while, worked about, then up to the mouth with
+   something on it, the head coming down a little to meet it, and back; then chewing, the fork resting over the
+   plate. The other forearm lies on the table's edge. The hand is put where it goes with _armTo, in the spine's frame. */
+const _eaW=new T.Vector3(), _eaM=new T.Vector3(), _eaPl=new T.Vector3(0.75, -1, -0.15).normalize(), _eaPo=new T.Vector3(-0.75, -1, -0.1).normalize(), _eaI=new T.Matrix4();
+function _eatPose(p, P, B, J, t){
+  const per=p.eatPer||(p.eatPer=5.2+((P.seed*13.7)%1)*2.6), c=(t/per+P.seed)%1, h=P.h;
+  const up=smoothstep(0.34, 0.48, c)*(1-smoothstep(0.56, 0.70, c)), dig=c<0.34 ? 1 : 0;
+  p.eatUp=up; p.eatC=c;
+  B[J.head].rotation.x=0.34*(1-up)+0.06*up+(c>0.70 ? Math.sin(t*9.5)*0.025 : 0); B[J.head].rotation.y*=0.35;
+  B[J.spine].rotation.x+=0.10*(1-up)+0.05;
+  if(!p.plate) return;
+  P.g.updateMatrixWorld(true); _eaI.copy(B[J.spine].matrixWorld).invert();
+  // the plate, in the spine's frame: a little to the fork hand's side, and over it by how far the fork is being worked
+  const sx=Math.sin(p.yaw||0), cx=Math.cos(p.yaw||0), off=0.05, wob=dig ? Math.sin(t*3.1+P.seed)*0.025 : 0;
+  _eaW.set(p.plate.x+cx*(off+wob), p.plate.y+0.07+(dig ? Math.abs(Math.sin(t*2.3))*0.02 : 0.04), p.plate.z-sx*(off+wob)).applyMatrix4(_eaI);
+  _eaM.set(-0.02*h, 0.55*h, 0.2*h);
+  _eaW.lerp(_eaM, up); _armTo(P, J.shR, J.elR, _eaW, _eaPl);
+  // the other hand on the table by the plate, the forearm along its edge
+  _eaW.set(p.plate.x-cx*0.22, p.plate.y+0.05, p.plate.z+sx*0.22).addScaledVector(V3(sx, 0, cx), -0.09).applyMatrix4(_eaI); _armTo(P, J.shL, J.elL, _eaW, _eaPo); }
+const _efQ=new T.Quaternion(), _efB=new T.Quaternion(), _efT=new T.Quaternion(), _efE=new T.Euler(0, 0, 0, "YXZ");
+function _eatFork(p){
+  // the fork turned in the world: tines forward and down into the food, then round to point back at the mouth
+  const up=p.eatUp||0, g=p.heldG; g.parent.getWorldQuaternion(_efQ); p.P.g.getWorldQuaternion(_efB);
+  _efE.set(1.95-up*0.5, -0.35-up*2.45, 0); _efT.setFromEuler(_efE);
+  g.quaternion.copy(_efQ.invert().multiply(_efB).multiply(_efT));
+  if(g.bite) g.bite.visible=(p.eatC>0.30 && p.eatC<0.56); }
 function _crowdDog(p, dt, moving){
   // out ahead on the lead to one side, or the other side, or at heel behind, whichever is clear: a dog goes round a
   // fence or a mailbox, not through it, and never takes a step into anything solid (unless it is a long way behind)
@@ -256,6 +297,7 @@ function updateCrowd(dt, now, dark){
         if(p.sway && !p.path){ const s=Math.sin(p.t*0.3+p.P.seed)*p.sway; p.P.B[p.P.j.spine].rotation.y+=s*0.45; p.P.B[p.P.j.head].rotation.y+=s*0.55; }
         if(p.heldG && _HELD_UP[p.held]) levelHeld(p.heldG, p.P, DRINK_TIP*p.sip);    // (a drink stands up in the hand, 14b)
         else if(p.held==="rod") levelHeld(p.heldG, p.P, 0.86-(p.jig||0));             // (the rod out and up over the water)
+        else if(p.held==="fork") _eatFork(p);
         if(p.D) _crowdDog(p, dt, moving); }
       if(p.tick) p.tick(p, dt, moving); } }
 }

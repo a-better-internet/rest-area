@@ -163,6 +163,9 @@ function frame(){
     }
     // a disc in the air (18i): the view goes after it, and comes back
     if(typeof DGOLF!=="undefined" && DGOLF.cam.k>0) DGOLF.applyCam(delta);
+    // behind a kart or a bumper boat (18z8)
+    if(typeof FUN!=="undefined" && FUN.cam) FUN.applyCam(delta);
+    else if(typeof FUN!=="undefined") FUN._camInit=false;
     // shoving a vending machine shakes you as much as it
     if(VEND.shake>0){ const k=VEND.shake*VEND.shake;
       camera.position.x+=(Math.random()-0.5)*0.05*k; camera.position.y+=(Math.random()-0.5)*0.03*k; camera.position.z+=(Math.random()-0.5)*0.05*k; }
@@ -214,7 +217,7 @@ function frame(){
      with something quick: a car at seventy is most of a metre on by the next frame, and its shadow, a frame old
      every other frame, flashes back and forth under it. So with you at the wheel, or any traffic at speed within
      the map's reach, it is drawn every frame like the near one. */
-  { let quick=!!driving || (typeof BOAT!=="undefined" && BOAT.on);
+  { let quick=!!driving || (typeof BOAT!=="undefined" && BOAT.on) || (typeof FUN!=="undefined" && FUN.cam);
     if(!quick && SHADOW_EVERY>1){ const reach=(ksc.right-ksc.left)/2+16, r2=reach*reach;
       for(let i=0;i<TRAFFIC.length;i++){ const v=TRAFFIC[i]; if(!v.g.visible || v.speed<5) continue;
         const dx=v.g.position.x-_shF.x, dz=v.g.position.z-_shF.z; if(dx*dx+dz*dz<r2){ quick=true; break; } } }

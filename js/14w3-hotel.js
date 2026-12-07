@@ -1290,6 +1290,65 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
       RB(0.4, 0.2, 0.34, -28.55, y+0.89, -3697.42, "#3a3c3e", 0, 0.02); B(0.14, 0.016, 0.42, -29.12, y+0.798, -3697.0, "#1a1a1a"); }
   }
 
+  /* ---- round 61: the lobby taken further. A round wool rug under the drum's table and a runner from it to the desk, the
+     high ceiling coffered between its beams, the key cubbies and three clocks on the wall behind the desk, an orchid and a
+     bowl of apples on the desk's stone, and a family checking in with their cases ---- */
+  { const y=FF, xi0=LB.x0+WT, xi1=LB.x1-WT, zl0=LB.z0+WT, zl1=LB.z1-WT, BRZ="#8a6a3a", WDK="#2e1e14";
+    const rug=(geo, x, z, lift, po, S, draw)=>{ const c=cvs(S, S), g=c.getContext("2d"); draw(g, S); const t=new T.CanvasTexture(c); t.anisotropy=4;
+      const m=new T.Mesh(geo, new T.MeshStandardMaterial({map:t, roughness:0.95, polygonOffset:true, polygonOffsetFactor:po, polygonOffsetUnits:po}));
+      m.rotation.x=-Math.PI/2; m.position.set(x, y+lift, z); m.receiveShadow=true; m.matrixAutoUpdate=false; m.updateMatrix(); scene.add(m); };
+    // (a medallion in deep blue and rust on cream-tan, a border of two bands)
+    rug(new T.CircleGeometry(1.45, 56), -37.0, -3704.4, 0.012, -3, 512, (g, S)=>{ const R=S/2; g.fillStyle="#b8a888"; g.fillRect(0, 0, S, S);
+      for(const [r, c] of [[1.0, "#3a2a2a"],[0.95, "#8a3a2a"],[0.9, "#2a3a5a"],[0.86, "#c8b898"],[0.42, "#2a3a5a"],[0.36, "#8a3a2a"],[0.2, "#d8c8a0"]]){ g.fillStyle=c; g.beginPath(); g.arc(R, R, R*r, 0, 7); g.fill(); }
+      g.strokeStyle="#7a5a3a"; g.lineWidth=S*0.008; for(let k=0;k<16;k++){ const a=k*Math.PI/8; g.beginPath(); g.ellipse(R+Math.cos(a)*R*0.62, R+Math.sin(a)*R*0.62, R*0.13, R*0.06, a, 0, 7); g.stroke(); }
+      g.globalAlpha=0.12; for(let k=0;k<2400;k++){ g.fillStyle=k%2 ? "#000" : "#fff"; g.fillRect((k*73)%S, (k*151)%S, 2, 2); } g.globalAlpha=1; });
+    rug(new T.PlaneGeometry(1.2, 7.4), -37.0, -3698.75, 0.016, -4, 256, (g, S)=>{ g.fillStyle="#7a2a22"; g.fillRect(0, 0, S, S);
+      g.fillStyle="#2a3a5a"; g.fillRect(S*0.06, 0, S*0.06, S); g.fillRect(S*0.88, 0, S*0.06, S); g.fillStyle="#c8b088"; g.fillRect(S*0.15, 0, S*0.02, S); g.fillRect(S*0.83, 0, S*0.02, S);
+      for(let k=0;k<8;k++){ const yy=(k+0.5)*S/8; g.fillStyle="#c8a868"; g.beginPath(); g.moveTo(S/2, yy-S*0.05); g.lineTo(S*0.66, yy); g.lineTo(S/2, yy+S*0.05); g.lineTo(S*0.34, yy); g.fill();
+        g.fillStyle="#2a3a5a"; g.beginPath(); g.arc(S/2, yy, S*0.02, 0, 7); g.fill(); } });
+    // the coffers: a moulded frame round each bay of the ceiling between the beams, a little lower than the ceiling, and a rosette
+    { const BZ=[zl0, -3710.4, -3706.9, -3703.4, -3699.9, -3696.4, -3692.9, zl1];
+      for(let i=0;i<BZ.length-1;i++){ const a=BZ[i]+(i ? 0.11 : 0)+0.32, b=BZ[i+1]-(i<BZ.length-2 ? 0.11 : 0)-0.32, x0=xi0+0.42, x1=xi1-0.42; if(b-a<0.6) continue;
+        BB(x0, x1, LCE-0.07, LCE+0.004, a, a+0.09, "#b8aa90"); BB(x0, x1, LCE-0.07, LCE+0.004, b-0.09, b, "#b8aa90");
+        BB(x0, x0+0.094, LCE-0.074, LCE+0.004, a+0.09, b-0.09, "#b8aa90"); BB(x1-0.094, x1, LCE-0.074, LCE+0.004, a+0.09, b-0.09, "#b8aa90");
+        if(i!==3) C(0.16, 0.03, (xi0+xi1)/2, LCE-0.012, (a+b)/2, "#c8baa0", 24); } }
+    // the key cubbies behind the desk, west of the window: a walnut case of pigeonholes, a key or a letter in some
+    { const xa=-40.55, xb=-38.85, ya=y+1.05, yb=y+2.25, zb=zl1-0.004, zf=zl1-0.3, nx=6, ny=5, cw=(xb-xa)/nx, ch=(yb-ya)/ny;
+      BB(xa, xb, ya, yb, zb-0.02, zb, WDK);
+      for(let j=0;j<=ny;j++) BB(xa, xb, ya+j*ch-0.01, ya+j*ch+0.01, zf+0.004, zb-0.02, "#4a3222");
+      for(let i=0;i<=nx;i++) BB(xa+i*cw-0.01, xa+i*cw+0.01, ya-0.01, yb+0.01, zf, zb-0.02, "#4a3222");
+      const q=_trng(6161); for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){ const r=q(), cx=xa+(i+0.5)*cw, cy=ya+j*ch+0.01;
+        if(r<0.45){ BB(cx-0.008, cx+0.008, cy+0.06, cy+0.13, zf+0.06, zf+0.064, BRZ); BB(cx-0.022, cx+0.022, cy+0.005, cy+0.06, zf+0.06, zf+0.066, "#7a2a22"); }
+        else if(r<0.65) BB(cx-0.1, cx+0.1, cy+0.004, cy+0.12, zf+0.08, zf+0.088, "#d8ccb0"); }
+      addCol(xa, xb, zf, zl1, ya, yb); }
+    // three clocks east of the window: here, and two far off, a brass plate under each
+    { const CL=[["ELK CREEK", 0],["LONDON", 5],["TOKYO", 14]];
+      CL.forEach(([nm, off], k)=>{ const x=-34.85+k*0.5, cy=y+2.45, zf=zl1-0.03;
+        C(0.15, 0.04, x, cy, zf+0.01, BRZ, 28, Math.PI/2, 0, 0);
+        sign(0.26, 0.26, (c, Wd, Hh)=>{ c.fillStyle="#e0d6c0"; c.beginPath(); c.arc(Wd/2, Hh/2, Wd/2, 0, 7); c.fill(); c.fillStyle="#2a2018";
+          for(let h=0;h<12;h++){ const a=h*Math.PI/6; c.fillRect(Wd/2+Math.sin(a)*Wd*0.4-2, Hh/2-Math.cos(a)*Hh*0.4-2, 4, 4); }
+          const hr=(10+off)%12+0.25, mn=15; c.lineCap="round"; c.strokeStyle="#2a2018";
+          c.lineWidth=Wd*0.04; c.beginPath(); c.moveTo(Wd/2, Hh/2); c.lineTo(Wd/2+Math.sin(hr*Math.PI/6)*Wd*0.24, Hh/2-Math.cos(hr*Math.PI/6)*Hh*0.24); c.stroke();
+          c.lineWidth=Wd*0.025; c.beginPath(); c.moveTo(Wd/2, Hh/2); c.lineTo(Wd/2+Math.sin(mn*Math.PI/30)*Wd*0.36, Hh/2-Math.cos(mn*Math.PI/30)*Hh*0.36); c.stroke(); },
+          x, cy, zf-0.012, Math.PI, false, 160);
+        B(0.4, 0.07, 0.012, x, y+2.2, zl1-0.008, BRZ);
+        sign(0.36, 0.055, (c, Wd, Hh)=>{ c.fillStyle="#9a7a42"; c.fillRect(0, 0, Wd, Hh); c.fillStyle="#2e1e14"; fitText(c, nm, Wd*0.8, Hh*0.6, Wd/2, Hh/2, "700", "Georgia, serif"); }, x, y+2.2, zl1-0.026, Math.PI, false, 260); }); }
+    // on the desk's stone: an orchid at the east end, a bowl of apples at the west
+    { const dz=-3694.05, top=y+1.1;
+      { const x=-35.75; C(0.07, 0.12, x, top+0.065, dz, "#2a3a4a", 16); C(0.064, 0.012, x, top+0.124, dz, "#3a2a1e", 14);
+        for(let k=0;k<3;k++) ent(rboxGeo(0.14, 0.012, 0.05, 0.004, 2), x+(k-1)*0.04, top+0.14, dz+(k-1)*0.03, "#3e5a2e", 0, k*1.9, 0.2);
+        for(const s of [-1, 1]){ const tip=V3(x+s*0.06, top+0.52, dz+s*0.02); tubeE(V3(x+s*0.01, top+0.13, dz), tip, 0.004, "#4a5a2e");
+          for(let k=0;k<5;k++) ent(new T.SphereGeometry(0.028, 8, 5).scale(1, 0.7, 0.45), tip.x+s*0.05*Math.sin(k*0.6), tip.y-0.03-k*0.05, tip.z+s*0.03, k%2 ? "#d8b8d0" : "#c8a0c0", 0, s, 0); } }
+      { const x=-39.05; ent(new T.CylinderGeometry(0.16, 0.08, 0.07, 20), x, top+0.04, dz, "#5a4a3a");
+        for(let k=0;k<9;k++){ const a=k*2.4, r=k<6 ? 0.09 : 0.03; S2(0.04, x+Math.cos(a)*r, top+0.09+(k<6 ? 0 : 0.045), dz+Math.sin(a)*r, k%3 ? "#9a2a22" : "#7a9a3a"); } } }
+    // the family checking in: father at the desk, mother with the boy, their cases on the runner's edge
+    { const cases=[[-38.75, -3695.5, "#2a3a4a", 0.42, 0.64],[-38.3, -3695.95, "#8a2a2a", 0.36, 0.52],[-35.65, -3695.5, "#3a3a3a", 0.32, 0.48]];
+      for(const [x, z, c, w, h] of cases){ RB(w, h, 0.24, x, y+0.05+h/2, z, c, 0.1, 0.03); for(const s of [-1, 1]) C(0.025, 0.03, x+s*(w/2-0.05), y+0.025, z, "#1a1a1a", 10, 0, 0, Math.PI/2);
+        tubeE(V3(x-0.08, y+0.05+h, z), V3(x-0.08, y+0.3+h, z), 0.008, "#2a2a2a"); tubeE(V3(x+0.08, y+0.05+h, z), V3(x+0.08, y+0.3+h, z), 0.008, "#2a2a2a"); tubeE(V3(x-0.08, y+0.3+h, z), V3(x+0.08, y+0.3+h, z), 0.012, "#2a2a2a");
+        addCol(x-w/2, x+w/2, z-0.14, z+0.14, y-0.05, y+0.05+h); } }
+  }
+  function S2(r, x, yy, z, c){ ent(new T.SphereGeometry(r, 10, 7), x, yy, z, c); }
+
   /* ---- the cars: guests' cars, fuller by the doors; the shuttle under the porte-cochère ---- */
   if(typeof parked==="function"){ let sd=168168; const rng01=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
     const PAINTS=["#5a1a1e","#2a3a5a","#6a6c70","#4a4c50","#1e2a44","#a89a7a","#3a4a3a","#2a2a2e","#7a6a5a","#8a8e92","#4a2a2a","#9a8a64"];
@@ -1320,6 +1379,10 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
     crowdAdd(G, {look:look({skin:SKINS[3], hair:HAIRS[5], shirt:"#3a5a3a", pants:"#2a2c30", beard:"#1a1716"}), x:-13.95, z:-3709.2, y:FF, yaw:Math.PI/2+Math.PI, mode:"sit", sitY:0.545, sway:0.2});
     crowdAdd(G, {look:look({skin:SKINS[1], hair:HAIRS[4], shirt:"#8a8e92", pants:"#3b4a66", cap:"#2a3a5a"}), x:-25.6, z:-3712.6, y:FF, yaw:Math.PI, mode:"stand", held:"phone", sway:0.3});
     crowdAdd(G, {look:look({female:true, skin:SKINS[4], hair:HAIRS[0], shirt:"#5a6a7a", pants:"#2a2c30", long:true}), x:-20.4, z:-3727.0, y:LV[1], yaw:0, mode:"stand", sway:0.3});
+    // (round 61) the family checking in: the father at the desk talking to the clerk, the mother and the boy by their cases
+    crowdAdd(G, {look:look({skin:SKINS[1], hair:HAIRS[1], shirt:"#4a6a4a", pants:"#b9a27a"}), x:-37.6, z:-3694.95, y:FF, yaw:0, mode:"stand", job:"talk"});
+    crowdAdd(G, {look:look({female:true, skin:SKINS[1], hair:HAIRS[2], shirt:"#8a4a6a", pants:"#2a3446", long:true}), x:-39.45, z:-3696.3, y:FF, yaw:0.6, mode:"stand", held:"phone", sway:0.3});
+    crowdAdd(G, {look:look({h:0.66, skin:SKINS[1], hair:HAIRS[2], shirt:"#d8a02a", pants:"#2a3a5a", shorts:true}), x:-35.85, z:-3696.0, y:FF, yaw:-0.4, mode:"stand", sway:0.8});
     crowdAdd(G, {look:look({skin:SKINS[2], hair:HAIRS[1], shirt:"#2a5a7a", pants:"#b9a27a", shorts:true}), x:-1.0+Math.sin(Math.PI/4)*0.78, z:-3686.0+Math.cos(Math.PI/4)*0.78, y:WK, yaw:Math.PI/4+Math.PI, mode:"sit", sitY:0.52, held:"can", drink:true, sway:0.25});
     crowdAdd(G, {look:look({skin:SKINS[1], hair:HAIRS[2], shirt:"#6a2a2a", pants:"#3b4a66"}), x:-41.9, z:-3699.0, y:WK, yaw:-Math.PI/2, mode:"stand", held:"phone", sway:0.35});
     // the housekeeping cart beside her, in the 2nd floor's corridor
