@@ -713,7 +713,9 @@ const YARD_HOOPS=[];
     // (the back yards on the south side open into the woods behind them, 14v: the wall goes round those instead)
     const WD=A.woods;
     W(TW.x0-0.4, TW.x0+0.4, TW.z0, C0.z0); W(TW.x0-0.4, TW.x0+0.4, C0.z1, WD.z1);
-    W(TW.x0, TW.x1, WD.z1-0.4, WD.z1+0.4); W(TW.x1-0.4, TW.x1+0.4, TW.z0, WD.z1);
+    W(TW.x0, TW.x1, WD.z1-0.4, WD.z1+0.4);
+    // (the east end: open across the road's clearing, which runs on east to the tunnel, round 61; 14mm walls round that)
+    W(TW.x1-0.4, TW.x1+0.4, TW.z0, EAST.tun.box.z0+0.4); W(TW.x1-0.4, TW.x1+0.4, EAST.tun.box.z1-0.4, WD.z1);
     // the shore: a step short of the water, open where a dock goes out
     let x=TW.x0;
     const BANK="THE BANK DROPS STRAIGHT INTO THE LAKE HERE. GO OUT A DOCK, OR TAKE THE BOAT";

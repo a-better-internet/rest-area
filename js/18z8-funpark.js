@@ -32,11 +32,11 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
   if(typeof FUNPARK==="undefined" || !FUNPARK.track) return;
   const FP=FUNPARK, U=FUN, Y=FP.Y, n=FP.track.length, L=FP.len;
   try{ U.best.lap=+(localStorage.getItem("restarea.fun.lap")||0); U.best.drive=+(localStorage.getItem("restarea.fun.drive")||0); }catch(e){}
-  const mat=new T.MeshStandardMaterial({vertexColors:true, roughness:0.55, metalness:0.15});
+  const kmat=new T.MeshStandardMaterial({vertexColors:true, roughness:0.55, metalness:0.15});
   const E=(list, geo, x, y, z, c, rx, ry, rz)=>list.push({geo:geo, matrix:new T.Matrix4().compose(V3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx||0, ry||0, rz||0, "YXZ")), V3(1,1,1)), color:new T.Color(c)});
   const LOOKS=[{shirt:"#b8281e", h:0.82},{shirt:"#2a6a8a", h:0.96, female:true, long:true, hairStyle:"pony"},{shirt:"#d8a82a", h:0.76},{shirt:"#5a8a3a", h:1.0, beard:"#4a3020", beardStyle:"short"},
                  {shirt:"#8a3a6a", h:0.74, female:true, long:true},{shirt:"#3a3a5a", h:0.8}];
-  const look=(i)=>Object.assign({skin:SKINS[(i*3)%5], hair:HAIRS[(i*2+1)%6], pants:"#2a2e3a", shoes:"#2a2a2a", shorts:true}, LOOKS[i%LOOKS.length]);
+  const riderLook=(i)=>Object.assign({skin:SKINS[(i*3)%5], hair:HAIRS[(i*2+1)%6], pants:"#2a2e3a", shoes:"#2a2a2a", shorts:true}, LOOKS[i%LOOKS.length]);
 
   /* ---- a kart: a low tray on four wheels, the seat, the wheel, the engine behind on the right; +z forward ---- */
   const KCOL=["#c8281e","#2a5ab8","#d8a82a","#2a8a4a","#7a2a8a","#d8682a"];
@@ -62,7 +62,7 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
       B[J.shL].rotation.z=0.12-steer*0.2; B[J.shR].rotation.z=-0.12-steer*0.2; B[J.head].rotation.y=steer*0.3; }
     else { B[J.root].position.y=0.3; B[J.hpL].rotation.x=B[J.hpR].rotation.x=-1.25; B[J.knL].rotation.x=B[J.knR].rotation.x=0.9;
       B[J.shL].rotation.x=B[J.shR].rotation.x=-0.85; B[J.elL].rotation.x=B[J.elR].rotation.x=-0.7; B[J.shL].rotation.z=0.2-steer*0.15; B[J.shR].rotation.z=-0.2-steer*0.15; B[J.head].rotation.y=steer*0.25; } };
-  const rider=(i, col)=>{ const P=buildPerson(look(i)); P.seed=0.17*i; helmet(P, col); return P; };
+  const rider=(i, col)=>{ const P=buildPerson(riderLook(i)); P.seed=0.17*i; helmet(P, col); return P; };
   U.me=buildYou(); U.me.seed=0.4; U.me.g.visible=false; U.me.g.userData.noCull=true; U.helm=helmet(U.me, "#e8d8a0"); U.helm.visible=false;
 
   /* ---- the karts: four on the track (one is yours when you race) and four waiting in the pit ---- */
@@ -72,7 +72,7 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
     const a=FP.track[bi], b=FP.track[(bi+1)%n], ex=b.x-a.x, ez=b.z-a.z, Lg=Math.hypot(ex, ez)||1e-6, rx=-ez/Lg, rz=ex/Lg, px=a.x+ex*bt, pz=a.z+ez*bt;
     const sb=(bi+1<n) ? b.s : L; return {i:bi, s:a.s+(sb-a.s)*bt, lat:(K.x-px)*rx+(K.z-pz)*rz, rx:rx, rz:rz}; };
   const S0=FP.track[FP.si].s, relS=(s2)=>((s2-S0)%L+L)%L;
-  const mkKart=(k, col, ai)=>{ const g=new T.Group(), m=new T.Mesh(kartGeo(col), mat); m.castShadow=true; g.add(m); g.rotation.order="YXZ"; g.userData.noCull=true; scene.add(g);
+  const mkKart=(k, col, ai)=>{ const g=new T.Group(), m=new T.Mesh(kartGeo(col), kmat); m.castShadow=true; g.add(m); g.rotation.order="YXZ"; g.userData.noCull=true; scene.add(g);
     const K={g:g, x:0, z:0, h:0, v:0, steer:0, ai:ai, idx:0, s:0, lap:0, hi:0, prog:0, k:k, P:null, vmax:ai ? 10.0+k*0.45 : 11.6, lane:(k%2 ? -0.9 : 0.9), col:col, wob:k*1.7, bump:0};
     if(ai){ K.P=rider(k, ["#d8d0c0","#2a2a2e","#b8281e","#2a5ab8"][k%4]); K.P.g.position.set(0, 0, -0.3); g.add(K.P.g); }
     return K; };
@@ -80,7 +80,7 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
   U.myKart=mkKart(3, KCOL[3], false); U.myKart.g.visible=false; U.myKart.P=U.me;
   // the waiting ones, nose out in the pit
   { const M=[]; for(let k=0;k<4;k++){ const g=kartGeo(KCOL[(k+3)%6]); g.applyMatrix4(new T.Matrix4().compose(V3(946.5+k*2.0, FP.TY, -2094.2+(k%2)*0.2), new T.Quaternion().setFromEuler(new T.Euler(0, Math.PI, 0)), V3(1,1,1))); M.push({geo:g, matrix:new T.Matrix4(), color:new T.Color("#ffffff")}); addCol(946.5+k*2.0-0.6, 946.5+k*2.0+0.6, -2095.1, -2093.3, FP.TY-0.5, FP.TY+0.5); }
-    const pm=new T.Mesh(mergeEntries(M), mat); pm.castShadow=true; pm.name="funpark-pit-karts"; pm.matrixAutoUpdate=false; scene.add(pm); }
+    const pm=new T.Mesh(mergeEntries(M), kmat); pm.castShadow=true; pm.name="funpark-pit-karts"; pm.matrixAutoUpdate=false; scene.add(pm); }
 
   /* ---- a bumper boat: a fat ring of tube round a tub, the seat, the motor's housing behind, the gun on the bow; +z forward ---- */
   const BCOL=["#c8281e","#2a5ab8","#d8a82a","#2a8a4a","#d8682a","#7a2a8a"];
@@ -92,7 +92,7 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
     E(M, new T.CylinderGeometry(0.06, 0.07, 0.18, 10), 0, 0.5, 0.74, "#3a3a3e"); E(M, new T.CylinderGeometry(0.025, 0.03, 0.34, 10), 0, 0.6, 0.9, "#d8a82a", 1.35);
     E(M, new T.CylinderGeometry(0.035, 0.035, 0.12, 10), -0.08, 0.5, 0.66, "#3a3a3e", 0, 0, 0.6);
     return mergeEntries(M); };
-  const mkBoat=(k, col, ai)=>{ const g=new T.Group(), m=new T.Mesh(boatGeo(col), mat); m.castShadow=true; g.add(m); g.rotation.order="YXZ"; g.userData.noCull=true; scene.add(g);
+  const mkBoat=(k, col, ai)=>{ const g=new T.Group(), m=new T.Mesh(boatGeo(col), kmat); m.castShadow=true; g.add(m); g.rotation.order="YXZ"; g.userData.noCull=true; scene.add(g);
     const B={g:g, x:0, z:0, h:0, vx:0, vz:0, w:0, ai:ai, k:k, P:null, tx:0, tz:0, tt:0, gun:0, gunT:0, soaked:0, col:col, bob:k*1.3};
     if(ai){ B.P=rider(k+2, col); B.P.g.position.set(0, 0.12, -0.1); g.add(B.P.g); }
     return B; };
@@ -101,7 +101,7 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
   U.myBoat=mkBoat(4, BCOL[4], false); U.myBoat.g.visible=false; U.myBoat.P=U.me;
   // the two tied up at the dock, waiting
   { const M=[]; for(let k=0;k<2;k++){ const g=boatGeo(BCOL[(k+4)%6]); g.applyMatrix4(new T.Matrix4().compose(V3(PO.dock.x0+3+k*6, PO.WY-0.1, PO.dock.z0-1.25), new T.Quaternion(), V3(1,1,1))); M.push({geo:g, matrix:new T.Matrix4(), color:new T.Color("#ffffff")}); }
-    const pm=new T.Mesh(mergeEntries(M), mat); pm.castShadow=true; pm.name="funpark-dock-boats"; pm.matrixAutoUpdate=false; scene.add(pm); U.dockBoats=pm; }
+    const pm=new T.Mesh(mergeEntries(M), kmat); pm.castShadow=true; pm.name="funpark-dock-boats"; pm.matrixAutoUpdate=false; scene.add(pm); U.dockBoats=pm; }
   // the water from the guns: a pool of drops
   { const N=260, g=new T.BufferGeometry(), pos=new Float32Array(N*3).fill(-999); g.setAttribute("position", new T.BufferAttribute(pos, 3).setUsage(T.DynamicDrawUsage));
     const pts=new T.Points(g, new T.PointsMaterial({color:0xa8d8f0, size:0.09, transparent:true, opacity:0.75, depthWrite:false})); pts.frustumCulled=false; pts.userData.noCull=true; scene.add(pts);
@@ -111,7 +111,7 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
   { const M=[]; E(M, new T.CylinderGeometry(0.034, 0.013, 0.62, 14), 0, 0.53, 0, "#a8acb4"); E(M, new T.CylinderGeometry(0.034, 0.034, 0.14, 14), 0, 0.9, 0, "#a8acb4");
     E(M, new T.SphereGeometry(0.034, 12, 8, 0, 6.283, 0, 1.57), 0, 0.97, 0, "#a8acb4"); E(M, new T.CylinderGeometry(0.0145, 0.0145, 0.24, 10), 0, 0.12, 0, "#1a1a1e");
     E(M, new T.CylinderGeometry(0.025, 0.025, 0.02, 12), 0, -0.005, 0, "#1a1a1e"); E(M, new T.SphereGeometry(0.045, 10, 8), 0, 0.08, 0.01, "#b8281e"); E(M, new T.SphereGeometry(0.045, 10, 8), 0, 0.17, 0.01, "#b8281e");
-    U.batM=new T.Mesh(mergeEntries(M), mat); U.batM.visible=false; U.batM.userData.noCull=true; scene.add(U.batM); }
+    U.batM=new T.Mesh(mergeEntries(M), kmat); U.batM.visible=false; U.batM.userData.noCull=true; scene.add(U.batM); }
   // where the bat will meet it: a ring over the plate at the bat's height (the bat follows your eyes up and down)
   U.aim=new T.Mesh(new T.TorusGeometry(0.11, 0.008, 6, 24), new T.MeshBasicMaterial({color:0xf4c430, transparent:true, opacity:0.55, depthWrite:false, toneMapped:false}));
   U.aim.visible=false; U.aim.userData.noCull=true; scene.add(U.aim);
@@ -324,12 +324,12 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
   };
 
   /* ================================================================ every frame ================================================================ */
-  const _cp=new T.Vector3(), _cl=new T.Vector3();
+  const _fcp=new T.Vector3(), _cl=new T.Vector3();
   U.applyCam=function(delta){ _wasChase=true;
     const o=U.mode==="kart" ? U.myKart : U.myBoat, base=U.mode==="kart" ? 4.6 : 6.2, hgt=U.mode==="kart" ? 1.2 : 1.6, a=o.h+Math.PI+U.camYaw, hz=base*Math.cos(U.camPitch);
     const oy=U.mode==="kart" ? FP.TY : PO.WY;
-    _cp.set(o.x+Math.sin(a)*hz, oy+hgt+base*Math.sin(U.camPitch), o.z+Math.cos(a)*hz);
-    if(!U._camInit){ camera.position.copy(_cp); U._camInit=true; } else camera.position.lerp(_cp, 1-Math.exp(-10*delta));
+    _fcp.set(o.x+Math.sin(a)*hz, oy+hgt+base*Math.sin(U.camPitch), o.z+Math.cos(a)*hz);
+    if(!U._camInit){ camera.position.copy(_fcp); U._camInit=true; } else camera.position.lerp(_fcp, 1-Math.exp(-10*delta));
     _cl.set(o.x+Math.sin(o.h)*1.6, oy+0.7, o.z+Math.cos(o.h)*1.6); camera.up.set(0, 1, 0); camera.lookAt(_cl); };
   U.update=function(dt){ if(dt>0.1) dt=0.1; U.t+=dt; const t=performance.now()*0.001, c=camera.position;
     const away=typeof LIVING_AWAY!=="undefined" && LIVING_AWAY, nearK=Math.hypot(c.x-958, c.z+2125)<170 || U.mode==="kart", nearB=Math.hypot(c.x-1014, c.z+2090)<140 || U.mode==="boat";

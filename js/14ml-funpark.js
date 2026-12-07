@@ -290,11 +290,11 @@ function funParkBuild(K){
     FP.cagesBox={x0:CG.x0, x1:CG.x1, z0:CG.z0, z1:CG.z1}; }
 
   /* ================================================================ the lake lawn: picnic tables under the trees ================================================================ */
-  const PICNIC=[];
+  const PICNICS=[];
   { const table=(x, z, col)=>{ B(1.9, 0.05, 0.8, x, Y+0.74, z, col); for(const s of [-1, 1]){ B(1.9, 0.045, 0.28, x, Y+0.45, z+s*0.62, col);
         for(const dx of [-0.75, 0.75]){ tubeE(V3(x+dx, Y, z+s*0.85), V3(x+dx, Y+0.72, z-s*0.1), 0.03, "#5a5a5e"); } }
       addCol(x-0.95, x+0.95, z-0.4, z+0.4, Y-0.5, Y+0.76);
-      for(const s of [-1, 1]) for(const dx of [-0.5, 0.5]){ const yaw=s>0 ? 0 : Math.PI; addSeat(x+dx, z+s*0.62, Y, yaw, "A PICNIC TABLE BY THE LAKE"); FP.seats.push([x+dx, z+s*0.62, yaw, Y]); PICNIC.push({x:x+dx, z:z+s*0.62, yaw:yaw, tz:z}); } };
+      for(const s of [-1, 1]) for(const dx of [-0.5, 0.5]){ const yaw=s>0 ? 0 : Math.PI; addSeat(x+dx, z+s*0.62, Y, yaw, "A PICNIC TABLE BY THE LAKE"); FP.seats.push([x+dx, z+s*0.62, yaw, Y]); PICNICS.push({x:x+dx, z:z+s*0.62, yaw:yaw, tz:z}); } };
     [[999.0, -2070.6, "#b8281e"],[1006.5, -2069.6, "#2a5ab8"],[1014.0, -2070.6, "#d8a82a"],[1021.5, -2069.8, "#2a8a4a"],[1028.6, -2071.0, "#b8281e"]].forEach(([x, z, c])=>table(x, z, c)); }
 
   /* ================================================================ the signs ================================================================ */
@@ -377,7 +377,7 @@ function funParkBuild(K){
     crowdAdd(G, {look:L({shirt:"#6a6a62", cap:"#b8281e", beard:"#6b4a2b"}), x:1011.2, z:-2109.0, y:Y, yaw:Math.PI, mode:"stand", sway:0.4});
     // a family at the picnic tables, eating
     const eat=[0, 1, 5, 9, 12, 14];
-    eat.forEach((k, j)=>{ const s=PICNIC[k]; if(!s) return; const kid=j%3===2, side=s.yaw===0 ? -1 : 1, pz=s.z+side*0.4;
+    eat.forEach((k, j)=>{ const s=PICNICS[k]; if(!s) return; const kid=j%3===2, side=s.yaw===0 ? -1 : 1, pz=s.z+side*0.4;
       // a paper plate: a hot dog in its bun, or a slice
       C(0.12, 0.008, s.x, Y+0.77, pz, "#d8d0bc", 18);
       if(j%2){ ent(new T.CylinderGeometry(0.024, 0.024, 0.15, 10), s.x, Y+0.79, pz, "#c8945a", 0, 0, Math.PI/2); ent(new T.CylinderGeometry(0.014, 0.014, 0.17, 8), s.x, Y+0.80, pz, "#9a4a32", 0, 0, Math.PI/2); }

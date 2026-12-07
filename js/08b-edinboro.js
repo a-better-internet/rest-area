@@ -32,6 +32,7 @@ const CROP_TILES=[], CROP_U={uCropEye:{value:new T.Vector3()}, uCropK:{value:1}}
 function updateCrops(p){ const k=p.y-Terrain.heightAt(p.x, p.z)>40 ? 1.5 : 1;        // (further from the air)
   CROP_U.uCropEye.value.copy(p); CROP_U.uCropK.value=k;
   for(const t of CROP_TILES) t.m.visible=Math.hypot(t.x-p.x, t.z-p.z)-t.r<t.far*k; }
+const TUN_ROAD=EAST.tun;          // (round 61: the road on east through the tunnel; read here, where 08b's own EAST is a heading)
 (function edinboro(){
   const E=EDIN, Z=E.z, Y=E.y, HW=E.hw, DW=HW+0.45;            // DW: the deck's half width, parapets and all
   /* ---- US 6N -------------------------------------------------------------- */
@@ -45,16 +46,19 @@ function updateCrops(p){ const k=p.y-Terrain.heightAt(p.x, p.z)>40 ? 1.5 : 1;   
     }
   };
   // shoulders a shade lighter than the lanes, side by side
-  runX("road", E.x0, E.x1, -HW, -3.6, PAVE_T, 0.40, "#9c9c9a");
-  runX("road", E.x0, E.x1, 3.6, HW, PAVE_T, 0.40, "#9c9c9a");
-  runX("road", E.x0, E.x1, -3.6, 3.6, PAVE_T, 0.40, "#8a8a88");
+  // (round 61: east past the town's end, x1, it runs on through the tunnel to the clearing's turnaround, EAST.tun.xr)
+  const TU=TUN_ROAD, XR=TU.xr, XL=XR-4;
+  runX("road", E.x0, XR, -HW, -3.6, PAVE_T, 0.40, "#9c9c9a");
+  runX("road", E.x0, XR, 3.6, HW, PAVE_T, 0.40, "#9c9c9a");
+  runX("road", E.x0, XR, -3.6, 3.6, PAVE_T, 0.40, "#8a8a88");
   // the double yellow, and the white edges (broken where a ramp comes in on the eastbound side)
-  for(const o of [-0.13, 0.13]) runX("paint", E.x0, E.x1, o-0.05, o+0.05, PAVE_T+0.002, 1, YELLOW_LINE);
+  for(const o of [-0.13, 0.13]) runX("paint", E.x0, XL, o-0.05, o+0.05, PAVE_T+0.002, 1, YELLOW_LINE);
   // (the white edges are laid below, once the ramps have said where they meet them)
   // you stand on it: on the ground either side, and on the deck over the interstate (a surface,
   // so that under the bridge you are on the interstate and not up on the deck, 06)
   addPaveRect(E.x0, E.bw0, Z-HW, Z+HW, Y);
-  addPaveRect(E.bw1, E.x1, Z-HW, Z+HW, Y);
+  addPaveRect(E.bw1, TU.p0-4, Z-HW, Z+HW, Y);
+  addPaveRect(TU.p1+4, XR, Z-HW, Z+HW, Y);                    // (under the ridge the tunnel's VOID is the floor, 14mm: never a paved rect, or the hill over it would be the road)
   addFlat(E.bw0-0.5, E.bw1+0.5, Z-DW, Z+DW, Y+PAVE_T);
 
   /* ---- the ramps ---------------------------------------------------------- */
@@ -80,7 +84,7 @@ function updateCrops(p){ const k=p.y-Terrain.heightAt(p.x, p.z)>40 ? 1.5 : 1;   
       const d0=far<0 ? nr : b0+1.0, d1=far<0 ? b1-1.0 : nr;                     // (no dots where the eased line comes in)
       for(let x=d0; x+1.2<=d1; x+=3.6) runX("paint", x, x+1.2, o-0.075, o+0.075, PAVE_T+0.002, 1, WHITE_LINE);
       a=b1; }
-    runX("paint", a, E.x1, o-0.075, o+0.075, PAVE_T+0.002, 1, WHITE_LINE); }
+    runX("paint", a, XL, o-0.075, o+0.075, PAVE_T+0.002, 1, WHITE_LINE); }
   // the exit number on a post just past each gore's nose, in the grass between the road and the ramp
   { const q=offM.nose || E.off.find(p=>p.x-RW-NB_X1>3.0), z=q.z-2.5, xin=q.x-RW;
     guideSign((NB_X1+xin)/2, z, 1.5, 1.5, 0, ["EXIT","166","↗"], {clear:1.3, posts:1, y:roadY(z)}); }
@@ -185,7 +189,7 @@ function updateCrops(p){ const k=p.y-Terrain.heightAt(p.x, p.z)>40 ? 1.5 : 1;   
       c.fillStyle="#1a1a1a"; fitHwy(c,"ROAD CLOSED",W*0.80,H*0.48,W/2,H/2); });
     const rails=signTex(256,32,(c,W,H)=>{ c.fillStyle="#f2f0ea"; c.fillRect(0,0,W,H); c.fillStyle="#e2581b";
       for(let x=-H;x<W+H;x+=40){ c.beginPath(); c.moveTo(x,H); c.lineTo(x+20,H); c.lineTo(x+20+H,0); c.lineTo(x+H,0); c.closePath(); c.fill(); } });
-    for(const [x, ry] of [[E.x1-6, EAST], [E.x0+6, WEST]]){
+    for(const [x, ry] of [[E.x0+6, WEST]]){                     // (the east one is gone: the road runs on through the tunnel, round 61)
       const f=XF(x, Z, ry);
       for(const lx of [-4.6, 4.6]) bx("metal", 0.10, 1.6, 0.10, f.x(lx,-0.06), Y+0.80, f.z(lx,-0.06), 0.5, ry, "#a3a8aa");
       for(const h of [0.55, 0.95, 1.35]){ const m=signPanel(9.6, 0.20, rails, f.x(0,0.002), Y+h, f.z(0,0.002), ry);

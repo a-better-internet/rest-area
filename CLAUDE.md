@@ -2008,3 +2008,51 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   crossfade between poses (14b's `_gaitLeg`, `XF_T`; 14q eases each
   walker's `p.v`). A new job that sets bones does it after `poseP`.
 
+
+## Round 61 notes
+
+- People eat (14q): the `eat` job brings a fork (`held:"fork"`) from a
+  `plate` (an object with x, z, y, the plate's middle) to the mouth and
+  back, the head bowed to it; `carry` holds a plate level before the body
+  (`held:"plate"`). The Saffron Lantern's diners (14mk) each eat from the
+  place laid in front of their seat; a table in five talks over a chai.
+- Lakeshore Fun Park is `EAST.north.fun` (04: its road off the Saffron
+  Lantern's lane round a curve, `site`, `level`, `lot`, the kart `track` as
+  a closed path with `tw` its half width, the bumper boats' `pool`, holed
+  out of `RING_PRETZ` as `FUN_HOLES`). 14ml defines `FUNPARK` and
+  `funParkBuild(K)`, which 14mk calls with its own kit (`B`, `C`, `ent`,
+  `say`, `sign`, `shed`, `floor`, `post`, its `ME` / `CH` / `GL` / `GLW`
+  lists) before its detail meshes are made, so 14ml loads before 14mk.
+  `FUNPARK` holds the track (`at(s)`, `si` the start, `grid`), the pool,
+  the four cages (each with its plate, machine, mph, door), lamps, seats
+  and routes; `updateFunPark` (14's `updateLife`) drifts the water and
+  lights the lamps.
+- The rides are 18z8's `FUN`: `start(mode, cage)` / `stop()`, keys through
+  17's keydown chain (after `LDARTS`), the mouse through `look`, the
+  physics step (`FUN.step`) in 17's `fixedUpdate`, the frame through 18e's
+  `updateGames`, the chase camera through 19 (`FUN.cam`, `applyCam`), and
+  21's and 17b's `atGame` lists. Karts: the walls are the track's offset
+  (`tw`−0.6), a kart sliding along them keeps its speed along the wall;
+  karts trade only their closing speed; a lap counts once, at a new
+  high-water mark (`K.hi`), so backing over the line and forward again is
+  not a lap. Boats: a soaking is a run of drops, one per gun per boat in
+  any 0.7 s (`D.cool`). Batting: the ball's flight is `carry(v, angle)`,
+  a home run 265 ft and more at a launch over 0.3; aim a little under the
+  ball to lift it. Best lap and longest drive are kept in `localStorage`
+  (`restarea.fun.lap`, `restarea.fun.drive`).
+- Lake Street runs on east past x 1470 (round 61): `EAST.tun` (04) is a
+  cut, the Lake Ridge Tunnel (`p0`..`p1`, half width `hw` 6.2, clear
+  height `H`, the roof's `top`), a ridge brought up over it (`ridge`, the
+  bore's band held 3 m over the roof), the cuts at each portal (`appW`,
+  `appE`) and the clearing past it (`clear`, level with the road, kept
+  for building on), the road ending at a turnaround at `xr`. Its ground
+  is `RING_TUN` (4 m, holed out of `RING_FAR`), holed at each portal
+  under the headwall (`TUN_HOLES`); `EAST.can` reaches x 1792 over it.
+  08b lays the road to `xr` (its `TUN_ROAD`: inside 08b `EAST` is a
+  heading), paved rects either side of the ridge and never under it;
+  14n's east wall is open across `EAST.tun.box`; 14mm builds the rest
+  (`TUNNEL`): headwalls, the bore and its walks (a VOID is the floor),
+  its middle BURIED and lit by under lamps, the signs, the turnaround,
+  the walls round `box`, and real trees over the ridge (07's `canopyY`
+  holds the shell low there). A building in the clearing goes on its
+  level ground; keep the road's line and the turnaround clear.

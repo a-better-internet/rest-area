@@ -183,6 +183,7 @@ const ROUTES={
   Object.assign(ROUTES, await p.evaluate(()=>typeof DIVE!=="undefined" && DIVE.routes ? DIVE.routes : {}));
   Object.assign(ROUTES, await p.evaluate(()=>typeof NORTHRD!=="undefined" && NORTHRD.routes ? NORTHRD.routes : {}));
   Object.assign(ROUTES, await p.evaluate(()=>typeof FUNPARK!=="undefined" && FUNPARK.routes ? FUNPARK.routes : {}));
+  Object.assign(ROUTES, await p.evaluate(()=>typeof TUNNEL!=="undefined" && TUNNEL.routes ? TUNNEL.routes : {}));
   Object.assign(ROUTES, await p.evaluate(()=>typeof MARINA!=="undefined" && MARINA.routes ? MARINA.routes : {}));
   Object.assign(ROUTES, await p.evaluate(()=>typeof BOOKS!=="undefined" && BOOKS.routes ? BOOKS.routes : {}));
   Object.assign(ROUTES, await p.evaluate(()=>typeof APTS!=="undefined" && APTS.routes ? APTS.routes : {}));

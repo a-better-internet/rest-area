@@ -873,6 +873,9 @@ const FOREST=(function(){
     // and round the hotel's (exit 168), which 14w3 lines with real trees the same way
     if(fine && typeof HOTEL!=="undefined"){ const P=HOTEL.pad, ex=Math.max(0, x-(P.x1+30), (P.x0-6)-x), ez=Math.max(0, z-(P.z1+40), (P.z0-60)-z);
       const w=1-smoothstep(0, 16, Math.hypot(ex, ez)); if(w>0) m=m+(smoothstep(3, 44, cd)-m)*w; }
+    // and over Lake Ridge, past Lake Street's old end (round 61): 14mm plants the ridge and the clearing's edges wall to wall
+    if(fine && typeof EAST!=="undefined" && EAST.tun){ const P=EAST.tun.box, ex=Math.max(0, x-(P.x1+8), (P.x0-8)-x), ez=Math.max(0, z-(P.z1+8), (P.z0-8)-z);
+      const w=1-smoothstep(0, 16, Math.hypot(ex, ez)); if(w>0) m=m+(smoothstep(3, 52, cd)-m)*w; }
     // and round Edinboro's farm country, whose edge the hedgerows above line with real trees the same way (the far
     // 32 m shell too: west of the interchange the plain's edge is on it)
     if(typeof EDIN!=="undefined"){ const P=EDIN.plain, ex=Math.max(0, x-(P.x1+46), (P.x0-46)-x), ez=Math.max(0, z-(P.z1+46), (P.z0-46)-z);
