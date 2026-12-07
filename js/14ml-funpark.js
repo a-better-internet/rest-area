@@ -392,8 +392,8 @@ function funParkBuild(K){
     "fun park: up the lane past the restaurant and round to the lot":[[880, -2008],[880, -2030],[882, -2050],[890, -2058],[900, -2062],[920, -2062],[935, -2070],[950, -2078]],
     "fun park: from the lot into the clubhouse and up to the hatch":[[958, -2084],[963, -2086.1],[965.0, -2086.1],[966.1, -2086.1],[967.4, -2086.1],[970.0, -2086.1],[979.6, -2086.0]],
     "fun park: round the clubhouse's tables and the prize shelf":[[967.4, -2086.1],[968.0, -2088.4],[972.0, -2088.4],[973.0, -2084.6],[968.6, -2084.6]],
-    "fun park: from the lot to the pit and along the walk to the cages":[[958, -2084],[958, -2090],[960, -2095],[970, -2096],[985, -2096],[988, -2103],[995, -2106],[1015, -2106]],
-    "fun park: round the pool's deck to the dock":[[1013.25, -2074.0],[1013.25, -2076.6],[1013.25, -2079.0],[1037.0, -2079.0],[1037.0, -2101.5],[991.0, -2101.5],[991.0, -2079.0],[1013.25, -2079.0],[1013.25, -2081.0]],
+    "fun park: from the lot to the pit and along the walk to the cages":[[958, -2084],[958, -2090],[960, -2095],[970, -2096],[985, -2096],[988, -2103],[995, -2104.5],[1015, -2104.5]],
+    "fun park: along the pool's fence to its gate (a chain the attendant minds: E takes the boats)":[[995.0, -2074.5],[1013.25, -2074.5],[1013.25, -2076.6],[1013.25, -2074.5],[1030.0, -2074.5]],
     "fun park: from the hatch to the picnic tables":[[986.2, -2085],[986.2, -2076],[996.0, -2075.6],[1010.0, -2073.0],[1018.0, -2073.0]]};
   for(const c of FP.cages) FP.routes["fun park: into cage "+(c.i+1)+" to the plate"]=[[c.door.x, c.z1+2.6],[c.door.x, c.z1+0.6],[c.door.x, c.z1-0.6],[c.bat.x+0.1, c.plate.z+0.6]];
 }
