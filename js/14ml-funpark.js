@@ -538,9 +538,9 @@ function funParkBuild(K){
     "fun park: along the pool's fence to its gate (a chain the attendant minds: E takes the boats)":[[995.0, -2074.5],[1013.25, -2074.5],[1013.25, -2076.6],[1013.25, -2074.5],[1030.0, -2074.5]],
     "fun park: from the hatch to the picnic tables":[[986.2, -2085],[986.2, -2076],[996.0, -2075.6],[1010.0, -2073.0],[1018.0, -2073.0]]};
   for(const c of FP.cages) FP.routes["fun park: into cage "+(c.i+1)+" to the plate"]=[[c.door.x, c.z1+2.6],[c.door.x, c.z1+0.6],[c.door.x, c.z1-0.6],[c.bat.x+0.1, c.plate.z+0.6]];
-  FP.routes["fun park: down the walk to the Dipper"]=[[1012.0, -2106.0],[1030.0, -2106.0],[1038.5, -2108.6]];
+  FP.routes["fun park: down the walk to the Dipper"]=[[1015.0, -2104.5],[1030.0, -2106.0],[1038.5, -2108.6]];
   FP.routes["fun park: to the mini golf's board"]=[[1015.0, -2106.0],[1021.0, -2106.0],[1021.0, -2111.6]];
-  FP.routes["fun park: down the path to the playground"]=[[1012.0, -2106.0],[1015.8, -2111.0],[1015.8, -2138.2],[1009.0, -2138.2],[1009.0, -2143.0],[1004.5, -2143.0]];
+  FP.routes["fun park: down the path to the playground"]=[[1015.0, -2104.5],[1015.8, -2111.0],[1015.8, -2138.2],[1009.0, -2138.2],[1009.0, -2143.0],[1004.5, -2143.0]];
 }
 /* the water drifts, the flood lights come on after dark */
 function updateFunPark(dt, dark){
