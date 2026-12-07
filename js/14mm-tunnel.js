@@ -99,9 +99,10 @@ const TUNNEL={routes:{}, lamps:[]};
   W(BOX.x0, BOX.x1, BOX.z0-0.4, BOX.z0+0.4); W(BOX.x0, BOX.x1, BOX.z1-0.4, BOX.z1+0.4); W(BOX.x1-0.4, BOX.x1+0.4, BOX.z0, BOX.z1);
   { const q=_trng(6161061), gy=(x, z)=>Terrain.groundAt(x, z);
     const tree=(sp, x, z, s)=>{ if(Terrain.lakeSD(x, z)<3.5) return; if(FOREST.plant(sp, x, z, {scale:s})===false) return; const r0=0.24*s, g=gy(x, z); addCol(x-r0, x+r0, z-r0, z+r0, g-0.5, g+6); };
-    for(let x=BOX.x0+3; x<BOX.x1-2; x+=6.2) for(let z=BOX.z0+3; z<BOX.z1-2; z+=6.2){
+    for(let x=BOX.x0+15; x<BOX.x1-2; x+=6.2) for(let z=BOX.z0+3; z<BOX.z1-2; z+=6.2){
       const tx=x+(q()-0.5)*3.6, tz=z+(q()-0.5)*3.6;
       if(Terrain.clearDist(tx, tz)<3) continue;
+      if(tx<BOX.x0+14 && Math.abs(tz-Z)>12) continue;                                                  // (14n's rows at the street's end stand there)
       if(Math.abs(tz-Z)<16 && (Math.abs(tx-(P0-2))<9 || Math.abs(tx-(P1+2))<9)) continue;            // (clear of the headwalls)
       if(Math.abs(tz-Z)<10 && (tx<P0 || tx>P1)) continue;                                              // (and of the road in its cuts)
       const r=q(), cd=Terrain.clearDist(tx, tz);

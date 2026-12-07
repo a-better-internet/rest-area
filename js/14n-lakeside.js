@@ -451,7 +451,8 @@ const YARD_HOOPS=[];
       FOREST.plant(row<2 ? (q<0.2 ? "hemlock" : "edge") : (q<0.25 ? "hemlock" : q<0.33 ? "pine" : "hard"), x, z, {scale:0.85+hash2(x*3,z)*0.35});
       if(row<2 && q<0.5) shrub(x+(hash2(z,x)-0.5)*2, z+(hash2(x,z*2)-0.5)*2, 0.9+q); };
     for(let x=TW.x0-12; x<TW.x1+12; x+=5.2) for(const row of [1.5, 6.0, 11.0]) edge(x+(hash2(x,row)-0.5)*3.4, TW.z1+row+(hash2(row,x)-0.5)*2.4, row);
-    for(let z=TW.z0+6; z<TW.z1; z+=5.2) for(const row of [1.5, 6.0, 11.0]) edge(TW.x1+row+(hash2(z,row)-0.5)*2.4, z+(hash2(row,z)-0.5)*3.4, row);
+    // (the east end's rows open across the road, which runs on to the tunnel now, round 61)
+    for(let z=TW.z0+6; z<TW.z1; z+=5.2){ if(Math.abs(z-Z)<14) continue; for(const row of [1.5, 6.0, 11.0]) edge(TW.x1+row+(hash2(z,row)-0.5)*2.4, z+(hash2(row,z)-0.5)*3.4, row); }
     for(let z=TW.z0+6; z<TW.z1; z+=5.2){ if(z>Z-30 && z<Z+28) continue; for(const row of [1.5, 6.0, 11.0]) edge(TW.x0-row+(hash2(z,row)-0.5)*2.4, z+(hash2(row,z)-0.5)*3.4, row); }
     // the west end's rows carried on down to the water, and the woods along the shore going west: from the dog park
     // (14t) and the back of No. 1 you look along the shore, and it is trees that should come down to it there, not
