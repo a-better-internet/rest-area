@@ -773,13 +773,16 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
       const m=new T.Mesh(new T.PlaneGeometry(IC.x1-IC.x0-0.03, ZK-0.08-IC.z0-0.02), new T.MeshStandardMaterial({map:t, roughness:0.7, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2}));
       m.rotation.x=-Math.PI/2; m.position.set((IC.x0+IC.x1)/2, FR+0.013, (IC.z0+ZK-0.08)/2); m.receiveShadow=true; scene.add(m); }
     // the kitchen's partition: its door at the west end and the pass across the middle, a steel ledge through it, heat lamps over
-    run("plaster", "x", ZK-0.07, ZK+0.07, IC.x0-0.01, IC.x1+0.01, FR, ER-0.05, [[902.2, 903.2, FR, FR+2.12],[910.0, 920.0, FR+1.0, FR+2.1]], PLc, true, 0, FR);
+    // (a partition with no room side: the pieces over and under its openings stand 6 mm proud both ways, so no faces share a plane)
+    { const pc=(a, b, y0, y1, e)=>{ wallBox("plaster", a, b, ZK-0.07-e, ZK+0.07+e, y0, y1, PLc, 0.6, FR); addCol(a, b, ZK-0.07, ZK+0.07, y0, y1); };
+      pc(IC.x0-0.01, 902.2, FR, ER-0.05, 0); pc(903.2, 910.0, FR, ER-0.05, 0); pc(920.0, IC.x1+0.01, FR, ER-0.05, 0);
+      pc(902.2, 903.2, FR+2.12, ER-0.05, 0.006); pc(910.0, 920.0, FR, FR+1.0, 0.006); pc(910.0, 920.0, FR+2.1, ER-0.05, 0.006); }
     makeDoor(XF(902.22, ZK, 0), 0, FR+0.01, 0, "THE SAFFRON LANTERN · THE KITCHEN", true, 0, "vision", 0x6a5a3a);
     B(10.3, 0.04, 0.56, 915.0, FR+1.015, ZK, "#a8acb0", 0, CH);
     for(let k=0;k<5;k++){ const x=911.0+k*2.0; B(0.5, 0.06, 0.16, x, FR+1.98, ZK+0.2, "#2a2a2e"); B(0.44, 0.012, 0.12, x, FR+1.944, ZK+0.2, "#ff9a5a", 0, GLW); }
     B(10.2, 0.08, 0.06, 915.0, FR+2.05, ZK+0.2, "#3a2a22");
     // trim round the pass and the kitchen door (proud of the plaster both sides)
-    for(const sg of [1, -1]){ const zf=ZK+sg*0.084;
+    for(const sg of [1, -1]){ const zf=ZK+sg*0.092;
       B(10.2, 0.08, 0.024, 915.0, FR+2.144, zf, TEAL); for(const x of [909.955, 920.045]) B(0.07, 1.18, 0.024, x, FR+1.55, zf, TEAL);
       B(1.16, 0.08, 0.024, 902.7, FR+2.164, zf, TEAL); for(const x of [902.155, 903.245]) B(0.07, 2.12, 0.024, x, FR+1.06, zf, TEAL); }
 
@@ -821,9 +824,9 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
           B(1.22, 0.1, 0.52, x, top+0.05, z, "#a8acb0", 0, CH); B(1.14, 0.03, 0.44, x, top+0.095, z, col);
           B(1.24, 0.012, 0.012, x, top+0.106, z+0.255, "#c8ccd0", 0, CH); B(1.24, 0.012, 0.012, x, top+0.106, z-0.255, "#c8ccd0", 0, CH);
           const q=_trng(i*7+(sg>0 ? 1 : 2));
-          if(nm.indexOf("PANEER")>=0 || nm.indexOf("KOFTA")>=0) for(let k=0;k<9;k++) B(0.05, 0.03, 0.05, x-0.45+q()*0.9, top+0.112, z-0.16+q()*0.32, nm.indexOf("KOFTA")>=0 ? "#8a5a2a" : "#d0c4a8", q()*3);
-          if(nm.indexOf("TANDOORI")>=0 || nm.indexOf("PAKORA")>=0) for(let k=0;k<9;k++) ent(new T.SphereGeometry(0.06, 7, 5), x-0.45+q()*0.9, top+0.12, z-0.15+q()*0.3, nm.indexOf("TANDOORI")>=0 ? "#9a2a18" : "#a8702a", 0, q()*3, 0.3);
-          if(nm.indexOf("BIRYANI")>=0 || nm.indexOf("CHANA")>=0 || nm.indexOf("BUTTER")>=0) for(let k=0;k<14;k++) B(0.02, 0.008, 0.02, x-0.5+q()*1.0, top+0.112, z-0.18+q()*0.36, k%3 ? "#3e6a24" : "#e0b848", q()*3);
+          if(nm.indexOf("PANEER")>=0 || nm.indexOf("KOFTA")>=0) for(let k=0;k<9;k++) B(0.05, 0.03, 0.05, x-0.44+(k%5)*0.22+q()*0.08, top+0.112+(k%2)*0.004, z-0.12+((k/5)|0)*0.18+q()*0.06, nm.indexOf("KOFTA")>=0 ? "#8a5a2a" : "#d0c4a8", q()*3);
+          if(nm.indexOf("TANDOORI")>=0 || nm.indexOf("PAKORA")>=0) for(let k=0;k<8;k++) ent(new T.SphereGeometry(0.06, 7, 5), x-0.42+(k%4)*0.28+q()*0.06, top+0.12+(k%2)*0.006, z-0.1+((k/4)|0)*0.2, nm.indexOf("TANDOORI")>=0 ? "#9a2a18" : "#a8702a", 0, q()*3, 0.3);
+          if(nm.indexOf("BIRYANI")>=0 || nm.indexOf("CHANA")>=0 || nm.indexOf("BUTTER")>=0) for(let k=0;k<14;k++) B(0.02, 0.008, 0.02, x-0.48+(k%7)*0.15+q()*0.1, top+0.112+(k%3)*0.002, z-0.12+((k/7)|0)*0.2+q()*0.06, k%3 ? "#3e6a24" : "#e0b848", q()*3);
           tubeE(V3(x+0.35, top+0.11, z), V3(x+0.5, top+0.32, z+sg*0.12), 0.008, "#c8ccd0", CH); } });
       // the sneeze guard: posts down the middle, a pane leaning out over each side, a glass shelf on top, heat strips under it
       for(let k=0;k<=6;k++) C(0.018, 0.62, X0+0.15+k*(L-0.3)/6, top+0.31, ZM, "#c8ccd0", 8, 0, 0, 0, CH);
@@ -875,7 +878,7 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
       for(const y of [FR+0.34, FR+0.67]) B(x1-x0-0.06, 0.025, 0.32, (x0+x1)/2, y, z, WOODc); for(const x of [x0+0.015, x1-0.015, (x0+x1)/2]) B(0.03, 1.0, 0.34, x, FR+0.5, z, WOODc);
       const q=_trng(6060); for(let s=0;s<3;s++){ let x=x0+0.06; while(x<x1-0.4){ const w=0.26+q()*0.18, h=0.05+q()*0.06; let y=FR+0.03+s*0.33+0.0125;
         if(Math.abs(x+w/2-(x0+x1)/2)<w/2+0.03){ x+=0.06; continue; }
-        for(let n=0;n<2+((q()*3)|0);n++){ B(w, h, 0.28, x+w/2, y+h/2, z, ["#b83a2a","#2a5a8a","#d8a83a","#3a7a3a","#6a2a6a","#d86a2a","#2a2a2e"][(q()*7)|0]); y+=h+0.003; } x+=w+0.04; } }
+        for(let n=0;n<2+((q()*3)|0);n++){ if(y+h>FR+0.33+s*0.33){ break; } B(w, h, 0.28, x+w/2, y+h/2, z, ["#b83a2a","#2a5a8a","#d8a83a","#3a7a3a","#6a2a6a","#d86a2a","#2a2a2e"][(q()*7)|0]); y+=h+0.003; } x+=w+0.04; } }
       addCol(x0, x1, ZK+0.07, z+0.18, FR-0.05, FR+1.02); }
 
     // ---- the dining room: booths down the west wall, communal tables, four-tops by the patio door ----
@@ -972,10 +975,10 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
     makeDoor(XF(RX1-WT/2, -2030.62, Math.PI/2), 0, FR+0.01, 0, "THE SAFFRON LANTERN", false, 0, "vision", 0x6a2a1a); addFlat(IC.x1-0.02, RX1+0.06, -2031.6, -2030.6, FR);
 
     // ---- outside: the walk along the front, the awnings and the sign, the patio, the lawn ----
-    wallBox("concrete", 899.4, RX1+0.05, RZ1+0.05, -2015.8, LY-0.3, FR-0.01, "#a8a49a", 0.6, FR); addFlat(899.4, RX1+0.05, RZ1+0.05, -2015.8, FR-0.01);
-    wallBox("concrete", RX1+0.05, 950.0, -2040.0, -2015.8, Y-0.4, FR-0.01, "#a8a49a", 0.6, FR); addFlat(RX1+0.05, 950.0, -2040.0, -2015.8, FR-0.01);
+    push("concrete", boxGeo(RX1+0.05-899.4, FR-0.01-(LY-0.3), -2015.8-(RZ1+0.05), 0.6), (899.4+RX1+0.05)/2, (FR-0.01+LY-0.3)/2, (RZ1+0.05-2015.8)/2, 0, "#a8a49a"); addFlat(899.4, RX1+0.05, RZ1+0.05, -2015.8, FR-0.01);
+    push("concrete", boxGeo(950.0-(RX1+0.05), FR-0.01-(Y-0.4), 24.2, 0.6), (RX1+0.05+950.0)/2, (FR-0.01+Y-0.4)/2, -2027.9, 0, "#a8a49a"); addFlat(RX1+0.05, 950.0, -2040.0, -2015.8, FR-0.01);      // (no collider: a kerb you step up)
     for(const [a, b] of [[902.0, 907.0],[909.0, 914.6],[921.4, 927.0],[929.0, 934.0],[916.4, 919.6]]){ const w=b-a+0.3, d=1.1, th=0.5;
-      for(let k=0;k<Math.round(w/0.3);k++) ent(boxGeo(w/Math.round(w/0.3)+0.002, 0.02, d), a-0.15+(k+0.5)*w/Math.round(w/0.3), FR+2.85-Math.sin(th)*d/2, RZ1+0.08+Math.cos(th)*d/2, k%2 ? "#d8b878" : "#8a1a2a", th, 0, 0);
+      for(let k=0;k<Math.round(w/0.3);k++) ent(boxGeo(w/Math.round(w/0.3), k%2 ? 0.026 : 0.02, d), a-0.15+(k+0.5)*w/Math.round(w/0.3), FR+2.85-Math.sin(th)*d/2, RZ1+0.08+Math.cos(th)*d/2, k%2 ? "#d8b878" : "#8a1a2a", th, 0, 0);
       B(w, 0.18, 0.02, (a+b)/2, FR+2.85-Math.sin(th)*d-0.07, RZ1+0.08+Math.cos(th)*d+0.012, "#8a1a2a"); }
     sign(9.0, 1.0, (c, W, H)=>{ c.fillStyle="#2a140c"; c.fillRect(0, 0, W, H); c.strokeStyle="#e8b848"; c.lineWidth=6; c.strokeRect(10, 10, W-20, H-20);
       c.fillStyle="#e8a01a"; c.beginPath(); c.moveTo(W*0.08, H*0.2); c.lineTo(W*0.1, H*0.32); c.lineTo(W*0.1, H*0.7); c.lineTo(W*0.08, H*0.82); c.lineTo(W*0.06, H*0.7); c.lineTo(W*0.06, H*0.32); c.fill();
@@ -993,7 +996,7 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
           say(c, "STUDENTS", W/2, H*0.16, W*0.66, H*0.1, "#f2d890", "800", "Georgia, serif"); say(c, "WELCOME", W/2, H*0.28, W*0.66, H*0.1, "#f2d890", "800", "Georgia, serif");
           say(c, "15% OFF", W/2, H*0.46, W*0.62, H*0.14, "#f2a8a8", "800"); say(c, "with your ID", W/2, H*0.58, W*0.6, H*0.07, "#e8e0c8", "700", "Georgia, serif");
           say(c, "free chai refills", W/2, H*0.74, W*0.66, H*0.07, "#a8e8c8", "700", "Georgia, serif"); say(c, "open till midnight", W/2, H*0.86, W*0.66, H*0.07, "#a8e8c8", "700", "Georgia, serif"); },
-          ax, g+0.5, az+sg*0.16, sg>0 ? 0 : Math.PI, false, 220); m.rotation.x=-0.18; }
+          ax, g+0.5, az+sg*0.172, sg>0 ? 0 : Math.PI, false, 220); m.rotation.x=-0.18; }
       for(const sg of [1, -1]) ent(boxGeo(0.66, 0.96, 0.02), ax, g+0.5, az+sg*0.15, "#5a3a22", -sg*0.18, 0, 0); addCol(ax-0.33, ax+0.33, az-0.25, az+0.25, g-0.05, g+0.98); }
     // the patio: picnic tables, string lights on posts, planters along its edge, two umbrellas
     { const picnic=(px, pz, c1)=>{ RB(1.8, 0.05, 0.78, px, FR+0.74, pz, c1, 0, 0.015); for(const sg of [1, -1]){ RB(1.8, 0.05, 0.3, px, FR+0.43, pz+sg*0.72, c1, 0, 0.015);
@@ -1008,7 +1011,7 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
       for(let k=0;k<4;k++){ const a=PO[k], b=PO[(k+1)%4], n=Math.round(Math.hypot(b[0]-a[0], b[1]-a[1])/0.16); let p=null;
         for(let j=0;j<=n;j++){ const t=j/n, w=V3(a[0]+(b[0]-a[0])*t, FR+3.0-0.5*4*t*(1-t), a[1]+(b[1]-a[1])*t); if(p) tubeE(p, w, 0.004, "#1a1a1a"); p=w; if(j%4===2) S(0.03, w.x, w.y-0.04, w.z, ["#ffd890","#ff9a5a","#ffb8d8"][(j/4|0)%3], GLW); } }
       for(const [x, z] of [[943.2, -2031.0],[943.2, -2037.0]]){ const Lm={x:x, y:FR+2.6, z:z, color:0xffc080, intensity:0, dist:10, decay:1.4}; LAMPS.push(Lm); NORTHRD.lamps.push(Lm); }
-      for(const z of [-2033.4, -2028.6, -2021.4]){ RB(0.5, 0.5, 2.2, 949.7, FR+0.25, z, "#8a4a2a", 0, 0.04); B(0.42, 0.04, 2.1, 949.7, FR+0.48, z, "#3a2a1e");
+      for(const z of [-2033.4, -2028.6, -2021.4]){ RB(0.5, 0.5, 2.2, 949.7, FR+0.25, z, "#8a4a2a", 0, 0.04); B(0.42, 0.04, 2.1, 949.7, FR+0.51, z, "#3a2a1e");
         for(let k=0;k<7;k++) S(0.13, 949.7+((k%2)-0.5)*0.12, FR+0.6, z-0.9+k*0.3, ["#d86a1a","#e8a01a","#4e7a34"][k%3]); addCol(949.45, 949.95, z-1.1, z+1.1, FR-0.05, FR+0.75); } }
     // the lawn toward the water: a pair of cornhole boards, a giant block tower half played
     { const g=gy(965, -2028); for(const [cx, ry] of [[960.0, Math.PI/2],[972.0, -Math.PI/2]]){ const q=new T.Group(); q.position.set(cx, gy(cx, -2028), -2028); q.rotation.y=ry;
