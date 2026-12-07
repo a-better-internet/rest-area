@@ -1977,3 +1977,34 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
 - A bench's back should not be solid across 0.72 m over its floor.
   `tools/sitters.js` reads that height behind a sitter as a table. Slats
   with a gap there pass.
+
+## Round 60 notes
+
+- The `lamplens` bucket is an outdoor glow: dim by day. A lamp's lens,
+  a display or a screen indoors goes in one of 14w3's `ec_*` buckets
+  (`emitMat(..., "indoor")`: `ec_glow`, `ec_white`, `ec_cool`, `ec_lcd`,
+  `ec_amber`). An emissive colour is not tinted by the vertex colour, so
+  each colour of glow is its own bucket.
+- The hotel lobby (14w3's round 60 block) is lined through `WALLS`
+  (walnut wainscot, picture rail, crown with a lit cove), with beams,
+  sconces, paintings and drum pendants (`HOTELB.drums`). The pantry, the
+  laundry's washer and dryer stacks, the gym and the breakfast station are
+  built after it; keep the corridor and the routes' aisles clear.
+- The Cosmic Owl's records are sleeves with a cover on each face (14mk's
+  `sleeve`, atlas cells 39..58 covers and 59..62 backs), so the crate
+  reads from both sides.
+- The Saffron Lantern is `EAST.north.curry` (04: `road` the lane's
+  clearing, `site`, `level`, `mouth`, `path` the lane's centre line round
+  its curve), graded and in `siteDist`, under `RING_PRETZ` and
+  `EAST.pcan` (both now to z −2080), in 07's `canopyY` list. 14md paves
+  the lane and lot in its union; 14mk gaps the run's north edge line at
+  the mouth, walls the site round the outside (the woods between the lane
+  and the bait shop are open, walkable ground), and builds it with
+  `shed(..., "brick", "plaster")`. Its seats are counted in
+  `NORTHRD.curry.seats`; its people are the `saffron lantern` crowd; its
+  routes are in `NORTHRD.routes`, its warps THE SAFFRON LANTERN and AT THE
+  BUFFET.
+- People move with eased speed, a gait that blends by speed and a
+  crossfade between poses (14b's `_gaitLeg`, `XF_T`; 14q eases each
+  walker's `p.v`). A new job that sets bones does it after `poseP`.
+

@@ -389,19 +389,44 @@ function _idle(p, mode, t){
     B[hand].rotation.x-=g*0.9; B[hand].rotation.z+=(hand===J.shR ? 0.1 : -0.1)*g; B[el].rotation.x-=g*1.25;
   }
 }
+/* A step, as a person takes it (round 60): the left heel strikes at ph 0 and the right at 0.5. The hip swings forward
+   further than back; the knee takes the weight at the strike, straightens through the stance and folds well up in
+   the swing; the pelvis drops at each strike and rises over the standing foot, carries the weight from side to side,
+   turns with the leg that goes forward while the chest turns against it; the arms swing a beat behind the opposite
+   leg, the elbow bending more as the arm comes forward, and the head keeps its line. How far is the person's own
+   (their seed) and the caller's P.gaitAmp (how fast they are going against how fast they walk). */
+const _gw=(x, m, w)=>{ let d=x-m; d-=Math.round(d); return Math.exp(-d*d/(2*w*w)); };
+function _gaitLeg(q){ return {hip:-0.04-0.34*Math.cos(q*6.2832)+0.05*Math.sin(q*6.2832),
+  knee:0.05+0.22*_gw(q, 0.12, 0.06)+1.02*_gw(q, 0.71, 0.1)}; }
+const XF_T=0.34;
 function poseP(p, mode, ph, t){
   const sd=p.seed||0;                            // (a person built without a seed, a custom one, still looks round: not NaN)
   const B=p.B, J=p.j, s=Math.sin(ph*Math.PI*2), c=Math.cos(ph*Math.PI*2);
+  // a change of pose is eased over XF_T from wherever the body was last frame (only on a new frame: a caller that poses
+  // twice in one frame for its own reasons never starts one)
+  if(p._pm!==undefined && p._pm!==mode && p._lt!==t && t>=(p._lt||0)){
+    const n=B.length; if(!p._xr) p._xr=new Float32Array(n*3+3);
+    for(let i=0;i<n;i++){ const r=B[i].rotation; p._xr[i*3]=r.x; p._xr[i*3+1]=r.y; p._xr[i*3+2]=r.z; }
+    const rp=B[J.root].position; p._xr[n*3]=rp.x; p._xr[n*3+1]=rp.y; p._xr[n*3+2]=rp.z; p._xt=t; }
+  if(p._lt!==t) p._pm=mode; p._lt=t;
   for(const b of B) b.rotation.set(0,0,0);
   B[J.root].position.set(0, p.HIP, 0);           // (all of it, every frame: _idle's weight shift moves it sideways, and must not add up)
   if(mode==="walk"){
-    const sL=s, sR=-s;
-    B[J.hpL].rotation.x=-sL*0.42; B[J.hpR].rotation.x=-sR*0.42;
-    B[J.knL].rotation.x=0.08+Math.max(0, c)*0.75; B[J.knR].rotation.x=0.08+Math.max(0,-c)*0.75;
-    B[J.shL].rotation.x=sL*0.34; B[J.shR].rotation.x=sR*0.34;
-    B[J.elL].rotation.x=-0.25-Math.max(0,-sL)*0.25; B[J.elR].rotation.x=-0.25-Math.max(0,-sR)*0.25;
-    B[J.root].position.y=p.HIP+Math.abs(c)*0.025-0.012;
-    B[J.spine].rotation.y=s*0.06; B[J.spine].rotation.x=0.04;
+    const k=_noise1(sd*9.1)*0.5+0.5, A=(p.gaitAmp===undefined ? 1 : p.gaitAmp)*(0.88+0.24*k), AR=A*(0.75+0.5*(_noise1(sd*4.7)*0.5+0.5));
+    const L=_gaitLeg(ph), R=_gaitLeg(ph+0.5);
+    B[J.hpL].rotation.x=L.hip*A; B[J.hpR].rotation.x=R.hip*A;
+    B[J.knL].rotation.x=L.knee*A; B[J.knR].rotation.x=R.knee*A;
+    const bob=0.5-0.5*Math.cos(ph*12.566);                                           // (up over each standing foot, down at each strike)
+    B[J.root].position.y=p.HIP-0.016*A+bob*0.03*A;
+    B[J.root].position.x=-0.02*A*Math.sin(ph*6.2832);
+    B[J.root].rotation.y=0.085*A*c; B[J.root].rotation.z=0.035*A*s;
+    B[J.hpL].rotation.z=-0.035*A*s; B[J.hpR].rotation.z=-0.035*A*s;
+    B[J.spine].rotation.y=-0.15*A*c; B[J.spine].rotation.z=-0.03*A*s; B[J.spine].rotation.x=0.04+0.05*k+0.015*bob;
+    const aL=Math.cos((ph-0.05)*6.2832), aR=-aL;
+    B[J.shL].rotation.x=0.32*AR*aL; B[J.shR].rotation.x=0.32*AR*aR;
+    B[J.shL].rotation.z=-0.07; B[J.shR].rotation.z=0.07;
+    B[J.elL].rotation.x=-0.22-0.32*AR*Math.max(0,-aL); B[J.elR].rotation.x=-0.22-0.32*AR*Math.max(0,-aR);
+    B[J.head].rotation.y=0.065*A*c+0.22*_noise1(t*0.23+sd*7.3); B[J.head].rotation.x=-0.02+0.06*_noise1(t*0.17+sd*3.9)-0.01*bob;
   }else if(mode==="sit"){
     B[J.root].position.y=0.50;
     B[J.hpL].rotation.x=B[J.hpR].rotation.x=-1.50;
@@ -426,6 +451,11 @@ function poseP(p, mode, ph, t){
   }
   if(mode==="sit" || mode==="stand") _idle(p, mode, t);
   else if(mode!=="walk"){ const br=Math.sin(t*1.55+(p.seed||0)*3.1); B[J.spine].rotation.x+=br*0.012; }   // (phone, read, smoke: breathing at least)
+  if(p._xt!==undefined){ const u=(t-p._xt)/XF_T;
+    if(u>=1 || u<0) p._xt=undefined;
+    else { const k=u*u*(3-2*u), m=1-k, X=p._xr, n=B.length;
+      for(let i=0;i<n;i++){ const r=B[i].rotation; r.set(X[i*3]*m+r.x*k, X[i*3+1]*m+r.y*k, X[i*3+2]*m+r.z*k); }
+      const rp=B[J.root].position; rp.set(X[n*3]*m+rp.x*k, X[n*3+1]*m+rp.y*k, X[n*3+2]*m+rp.z*k); } }
 }
 /* ---- a lit cigarette, held in the right hand ------------------------------
    Filter, paper, and a coal at the end that brightens on the drag. It
@@ -622,15 +652,18 @@ function _stepWalker(p, dt, speed){
   }else if(p.side && Math.random()<dt*0.5) p.side=0;
   let dy=want-p.yaw; while(dy>Math.PI) dy-=Math.PI*2; while(dy<-Math.PI) dy+=Math.PI*2;
   p.yaw+=dy*Math.min(1,dt*7);
-  const step=Math.min(d, sp*dt), nx=p.x+Math.sin(p.yaw)*step, nz=p.z+Math.cos(p.yaw)*step;
+  // (round 60) speed eased, slower through a sharp turn; the stride's size follows it
+  const vt=sp*clamp(0.35+0.65*Math.cos(Math.min(Math.abs(dy), 1.4)), 0.3, 1); p.v=p.v===undefined ? vt : p.v+clamp(vt-p.v, -dt*(sp>0 ? 3.2 : 7), dt*1.8);
+  if(p.P) p.P.gaitAmp=clamp(p.v/(speed||1.3), 0.35, 1.1);
+  const step=Math.min(d, p.v*dt), nx=p.x+Math.sin(p.yaw)*step, nz=p.z+Math.cos(p.yaw)*step;
   // never into anything: hold where you are instead, and after a moment
   // give the point up and make for the next one
-  if(step>0 && !loose && _hitAt(nx, nz, y, BODY_R*0.9, p)){ p.stuck=(p.stuck||0)+dt; p.moving=false; return false; }
+  if(step>0 && !loose && _hitAt(nx, nz, y, BODY_R*0.9, p)){ p.stuck=(p.stuck||0)+dt; p.moving=false; p.v=Math.max(0, p.v-dt*7); return false; }
   if(step>0) p.stuck=Math.max(0,(p.stuck||0)-dt*0.5);
   p.x=nx; p.z=nz;
   p.y=surfaceY(p.x, p.z, y+0.45);
   p.ph=(p.ph+step/1.45)%1;
-  p.moving=sp>0.05 && step>0;
+  p.moving=step>0 && p.v>0.12;
   return false;
 }
 // someone coming or going is at this door: it opens for them (17-player).

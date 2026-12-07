@@ -143,7 +143,7 @@ const EAST=(function(){
     // (round 55) and Laurel Court (14mi's second building), back down the road toward the way in, past Ridge Lane's mouth: it
     // meets the lane along its south side, the road along its east
     apts2:{site:{x0:668, x1:721, z0:-1792, z1:-1754}, mouth:{z0:-1776, z1:-1768}},
-    pcan:{x0:640, x1:1024, z0:-2016, z1:-1504},
+    pcan:{x0:640, x1:1024, z0:-2080, z1:-1504},
     // Ridge Lane (14mj): in off Hollow Road south of the bookstore, west along its south side (ew), then north behind the
     // bookstore and the apartments (ns) to the trailhead lot; Hollow Ridge Trail from the lot's west edge (head) up through
     // its woods (woods, walled round) to the overlook (look). The trail itself is laid out below, once the ground's grading is
@@ -154,7 +154,14 @@ const EAST=(function(){
 })();
 // (round 59) the road's centre line from the old end round the bend and east along the run (14md paves it, 14mk lines and walls it)
 { const N=EAST.north, b=N.bend, P=[{x:732, z:-1880}]; for(let k=0;k<=12;k++){ const a=Math.PI+k/12*Math.PI/2; P.push({x:b.x+Math.cos(a)*b.r, z:b.z+Math.sin(a)*b.r}); }
-  P.push({x:N.bait.mouth.x1, z:N.cz}); N.path=P; }
+  P.push({x:N.bait.mouth.x1, z:N.cz}); N.path=P;
+  // (round 60) and a second turn north off the run, short of the bait shop: a lane up past the bait shop's woods that turns
+  // east round a 12 m curve into the Saffron Lantern's lot (14ml), its site north of the bait shop's out to the shore.
+  // road: the lane's clearing; site: the restaurant's ground; level: its lot, building and patio, held level with the road
+  const C={road:{x0:872, x1:888, z0:-1990, z1:-1940}, site:{x0:872, x1:990, z0:-2050, z1:-1986}, level:{x0:872, x1:966, z0:-2048, z1:-1988},
+           mouth:{x0:872, x1:888}, cx:880, turn:{x:892, z:-1990, r:12}}, Q=[{x:C.cx, z:N.cz}, {x:C.cx, z:-1960}];
+  for(let k=0;k<=10;k++){ const a=Math.PI+k/10*Math.PI/2; Q.push({x:C.turn.x+Math.cos(a)*C.turn.r, z:C.turn.z+Math.sin(a)*C.turn.r}); }
+  Q.push({x:906, z:C.turn.z-C.turn.r}); C.path=Q; N.curry=C; }
 
 /* ---- west along US 6N -----------------------------------------------------
    Past the west fields the road goes on into the woods and comes to French Creek Pines, a campground and trailer
@@ -383,7 +390,7 @@ const Terrain=(function(){
     // east along US 6N: the country lies lower and flatter toward the lake, and every clearing is level with the road
     { const ed=Math.min(boxDist(EAST.corr,x,z), boxDist(EAST.store,x,z), boxDist(EAST.town,x,z), boxDist(EAST.beer.road,x,z), boxDist(EAST.beer.lot,x,z), boxDist(EAST.pretz.site,x,z),
         boxDist(EAST.pretz.lake,x,z), boxDist(EAST.office.site,x,z), boxDist(EAST.dive.site,x,z), boxDist(EAST.marina.site,x,z), boxDist(EAST.marina.drive,x,z), boxDist(EAST.books.site,x,z), boxDist(EAST.apts.site,x,z), boxDist(EAST.apts2.site,x,z),
-        boxDist(EAST.lane.ew,x,z), boxDist(EAST.lane.ns,x,z), boxDist(EAST.north.run,x,z), boxDist(EAST.north.bait.site,x,z), boxDist(EAST.north.head.site,x,z));
+        boxDist(EAST.lane.ew,x,z), boxDist(EAST.lane.ns,x,z), boxDist(EAST.north.run,x,z), boxDist(EAST.north.bait.site,x,z), boxDist(EAST.north.head.site,x,z), boxDist(EAST.north.curry.road,x,z), boxDist(EAST.north.curry.site,x,z));
       if(ed<420) h=EDIN.y+(h-EDIN.y)*(0.3+0.7*smoothstep(30, 420, ed));
       if(ed<50) h=toward(h, EDIN.y, ed, 0, 46);
       // the lake: its bed shelving off the shore to six metres; the banks brought down to the water, and never under it.
@@ -397,6 +404,7 @@ const Terrain=(function(){
       { const od=boxDist(EAST.office.level,x,z); if(od<14) h=toward(h, EDIN.y, od, 0, 14); }
       // (and the bait shop's lot and its building, round 59: the lawn goes down to the water only past them)
       { const bd=boxDist(EAST.north.bait.level,x,z); if(bd<12) h=toward(h, EDIN.y, bd, 0, 12); }
+      { const bd=Math.min(boxDist(EAST.north.curry.level,x,z), boxDist(EAST.north.curry.road,x,z)); if(bd<12) h=toward(h, EDIN.y, bd, 0, 12); }   // (and the Saffron Lantern's, round 60)
       // the hillside behind Ridge Lane cut back to a slope you can climb: no steeper than about a third, rising from the lane
       // (eased onto the cut over its last few metres, so it runs into the hill's own slope without a crease)
       // (and the cut eases off between 170 and 330 m out, so the mountain beyond rises from it without a step: its woods
@@ -631,7 +639,7 @@ const Terrain=(function(){
     d=Math.min(d, boxSD(SUBPAD,x,z)+1);
     d=Math.min(d, boxSD(EDIN.plain,x,z));
     d=Math.min(d, boxSD(EAST.corr,x,z), boxSD(EAST.store,x,z), boxSD(EAST.town,x,z), lakeSD(x,z)+3, boxSD(EAST.beer.road,x,z), boxSD(EAST.beer.lot,x,z), boxSD(EAST.pretz.site,x,z),
-      boxSD(EAST.pretz.lake,x,z), boxSD(EAST.office.site,x,z), boxSD(EAST.dive.site,x,z), boxSD(EAST.marina.site,x,z), boxSD(EAST.marina.drive,x,z), boxSD(EAST.books.site,x,z), boxSD(EAST.apts.site,x,z), boxSD(EAST.apts2.site,x,z), boxSD(EAST.lane.ew,x,z), boxSD(EAST.lane.ns,x,z), boxSD(EAST.north.run,x,z), boxSD(EAST.north.bait.site,x,z), boxSD(EAST.north.head.site,x,z));
+      boxSD(EAST.pretz.lake,x,z), boxSD(EAST.office.site,x,z), boxSD(EAST.dive.site,x,z), boxSD(EAST.marina.site,x,z), boxSD(EAST.marina.drive,x,z), boxSD(EAST.books.site,x,z), boxSD(EAST.apts.site,x,z), boxSD(EAST.apts2.site,x,z), boxSD(EAST.lane.ew,x,z), boxSD(EAST.lane.ns,x,z), boxSD(EAST.north.run,x,z), boxSD(EAST.north.bait.site,x,z), boxSD(EAST.north.head.site,x,z), boxSD(EAST.north.curry.road,x,z), boxSD(EAST.north.curry.site,x,z));
     { const W=EAST.pretz.woods; if(x>W.x0-12 && x<W.x1+12 && z>W.z0-12 && z<W.z1+12) d=Math.min(d, distToPath(EAST.pretz.trail,x,z).d-1.6); }   // (the trail: a clearing a path wide)
     { const L=EAST.lane, W=L.woods; if(L.trail && x>W.x0-12 && x<W.x1+12 && z>W.z0-12 && z<W.z1+12){
         d=Math.min(d, Math.hypot(x-L.look.x, z-L.look.z)-9.5, Math.hypot(x-L.summit.x, z-L.summit.z)-15); } }   // (Hollow Ridge Overlook's shelf and the summit's bald top: the trail itself is in pathDist, woods floor either side of it)
@@ -694,7 +702,7 @@ const RING_HWYN={x0:-272, x1:-48, z0:-1752, z1:-336}, RING_HWYS={x0:-272, x1:-48
 // and one at 4 m east along US 6N: the outlet, the street, the park and the lake's near shore (EAST)
 const RING_EAST={x0:640, x1:1472, z0:-1344, z1:-1056};
 // and one at 4 m north of it up Hollow Road, round the pretzel works (EAST.pretz, 14mc)
-const RING_PRETZ={x0:640, x1:1024, z0:-2000, z1:-1344};      // (and the office park up the road, out to the shore)
+const RING_PRETZ={x0:640, x1:1024, z0:-2080, z1:-1344};      // (and the office park up the road, out to the shore)
 // and one at 4 m west of that, over the hillside behind the bookstore and the apartments: Hollow Ridge Trail's woods (14mj)
 const RING_TRAIL={x0:288, x1:640, z0:-2208, z1:-1760};      // (the whole of the mountain's walkable woods, to the summit, round 50)
 // and one at 4 m west along US 6N past the west fields: the road through the woods and French Creek Pines (WEST), holed

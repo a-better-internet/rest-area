@@ -104,7 +104,7 @@ function _crowdNext(p){ const P=p.path, n=P.length, q=P[p.i];
   else { if(p.i+p.dir<0 || p.i+p.dir>=n) p.dir=-p.dir; p.i+=p.dir; }
   p.stuck=0; p.wpT=0; }
 function _crowdWalk(p, dt, G){
-  if(p.wait>0){ p.wait-=dt; return false; }
+  if(p.wait>0){ p.wait-=dt; p.v=Math.max(0, (p.v||0)-dt*2.6); return false; }
   const q=p.path[p.i], dx=q[0]-p.x, dz=q[1]-p.z, d=Math.hypot(dx,dz);
   let sp=p.speed||1.25;
   const floor=(x, z)=>p.yAt ? p.yAt(x, z) : q[2]!==undefined ? q[2] : surfaceY(x, z, p.y+0.45);
@@ -127,12 +127,14 @@ function _crowdWalk(p, dt, G){
     if(!found){ sp=0; p.stuck=(p.stuck||0)+dt; } }
   else if(p.side && Math.random()<dt*0.5) p.side=0;
   let dy=want-p.yawS; while(dy>Math.PI) dy-=Math.PI*2; while(dy<-Math.PI) dy+=Math.PI*2; p.yawS+=dy*Math.min(1, dt*6);
-  const s=Math.min(d, sp*dt); if(s<=0) return false;
+  // (round 60) speed eased up and down, and a sharp turn taken slower, so nobody starts or stops dead or wheels on the spot
+  const vt=sp*clamp(0.35+0.65*Math.cos(Math.min(Math.abs(dy), 1.4)), 0.3, 1); p.v=p.v===undefined ? vt : p.v+clamp(vt-p.v, -dt*(sp>0 ? 3.2 : 7), dt*1.8);
+  const s=Math.min(d, p.v*dt); if(s<=0) return false;
   const nx=p.x+Math.sin(want)*s, nz=p.z+Math.cos(want)*s;
-  if(!loose && _crowdHit(p, G, nx, nz, 0.9)){ p.stuck=(p.stuck||0)+dt; return false; }          // (never into anything: wait instead)
+  if(!loose && _crowdHit(p, G, nx, nz, 0.9)){ p.stuck=(p.stuck||0)+dt; p.v=Math.max(0, p.v-dt*7); return false; }          // (never into anything: wait instead)
   p.stuck=Math.max(0, (p.stuck||0)-dt*0.5);
   p.x=nx; p.z=nz; p.y=floor(p.x, p.z);
-  p.ph=(p.ph+dt*sp/(p.run ? 2.2 : 1.35))%1;
+  p.ph=(p.ph+dt*p.v/(p.run ? 2.2 : 1.35))%1;
   return true; }
 const _dZ=new T.Vector3();
 /* a hand to a point: a two-bone arm turned so the hand is at T (in the spine's frame, where anything a job holds on the
@@ -155,11 +157,13 @@ function _armTo(P, sh, el, T3, pole){
 const _gtS=new T.Vector3(), _gtF=new T.Vector3(), _gtPS=new T.Vector3(-1, 0.45, -0.45).normalize(), _gtPF=new T.Vector3(0.45, -1, -0.3).normalize();
 function _crowdPose(p, now, moving){
   const P=p.P, B=P.B, J=P.j, t=p.t, m=p.mode;
-  if(m==="walk") poseP(P, moving ? "walk" : "stand", p.ph, now);
+  const sp0=p.speed||1.25, going=moving || (m==="walk" && (p.v||0)>0.3 && !(p.wait>0));        // (round 60: a stride carries on through a waypoint)
+  P.gaitAmp=clamp((p.v===undefined ? sp0 : p.v)/sp0, 0.35, 1.1);
+  if(m==="walk") poseP(P, going ? "walk" : "stand", p.ph, now);
   else if(m==="sit") poseP(P, "sit", 0, now);
   else if(m==="phone" || m==="read") poseP(P, m, 0, now);
   else poseP(P, "stand", 0, now);
-  if(m==="walk" && moving && p.run){ B[J.spine].rotation.x=0.14; B[J.elL].rotation.x=B[J.elR].rotation.x=-1.4;
+  if(m==="walk" && going && p.run){ B[J.spine].rotation.x=0.14; B[J.elL].rotation.x=B[J.elR].rotation.x=-1.4;
     B[J.knL].rotation.x*=1.4; B[J.knR].rotation.x*=1.4; B[J.root].position.y+=Math.abs(Math.cos(p.ph*Math.PI*2))*0.03; }
   if(p.sitY!==undefined && m==="sit") B[J.root].position.y=p.sitY;
   // a drink: up to the mouth for a moment every so often
@@ -244,7 +248,7 @@ function updateCrowd(dt, now, dark){
       const out=(!p.dayOnly || dark<0.6) && (!p.when || p.when(p)); if(p.P.g.visible!==out){ p.P.g.visible=out; if(p.D) p.D.g.visible=out; if(p.onShow) p.onShow(p, out); }
       if(!out) continue;
       p.t+=dt; let moving=false;
-      if(p.path && !(p.yield && p.yield(p))) moving=_crowdWalk(p, dt, G);          // (yield: something that drives stops for you)
+      if(p.path && !(p.yield && p.yield(p))) moving=_crowdWalk(p, dt, G); else if(p.v) p.v=Math.max(0, p.v-dt*2.6);          // (yield: something that drives stops for you)
       if(d<70 || (CROWD.t*7+p.P.seed)%1<0.34){                 // (past seventy metres, a third of the frames)
         p.P.g.position.set(p.x, p.y, p.z); p.P.g.rotation.y=p.path ? p.yawS : (p.yaw||0);
         _crowdPose(p, now, moving);
