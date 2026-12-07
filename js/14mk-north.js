@@ -55,7 +55,7 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
                ["#0a2a2a","#2ae8c8","#e83a8a","#f2f05a","#8a5ae8"],["#2a0a1a","#e83a5a","#f28a3a","#5ae8e8","#e8c8f2"],["#101028","#5a5ae8","#e85ac8","#5ae85a","#f2d85a"]];
     const cell=(i, f)=>{ const x0=(i%AC)*AS, y0=((i/AC)|0)*AS; g.save(); g.beginPath(); g.rect(x0, y0, AS, AS); g.clip(); g.translate(x0, y0); f(g, AS, AS); g.restore(); };
     const txt=(c, s, cx, cy, w, h, col, fam)=>{ c.fillStyle=col; c.textAlign="center"; c.textBaseline="middle"; let sz=h; c.font="800 "+sz+"px "+(fam||"Arial");
-      while(sz>6 && c.measureText(s).width>w){ sz-=1; c.font="800 "+sz+"px "+(fam||"Arial"); } c.fillText(s, cx, cy); };
+      while(sz>2 && c.measureText(s).width>w){ sz-=1; c.font="800 "+sz+"px "+(fam||"Arial"); } c.fillText(s, cx, cy); };
     // 0..7 posters: rays, rings, a mushroom, mountains under a moon, waves, the eye, the owl, a mandala
     const WORDS=["FAR OUT","COSMIC","GOOD VIBES","STAY GROOVY","ELK CREEK FREAK FEST","SUNSHINE","DEEP SPACE","PEACE · LOVE · GLASS"];
     for(let i=0;i<8;i++) cell(i, (c, W, H)=>{ const P=PAL[i%PAL.length]; c.fillStyle=P[0]; c.fillRect(0, 0, W, H);
@@ -261,10 +261,10 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
   makeDoor(XF(937.02, BZ1-WT/2, 0), 0, FB+0.01, 0, "HOLLOW ROAD BAIT & TACKLE", true, 0, "vision", 0x3a4a3a); addFlat(937.0, 938.0, BZ1-WT-0.02, BZ1+0.02, FB);
   makeDoor(XF(BX1-WT/2, -1957.62, Math.PI/2), 0, FB+0.01, 0, "HOLLOW ROAD BAIT & TACKLE", false, 0, "steel", 0x4a5a44); addFlat(BX1-WT-0.02, BX1+0.02, -1958.6, -1957.6, FB);
   // the porch: boards on joists along the front at the floor's height, a step down onto the lot, a shed roof on posts
-  { const PZ0=BZ1+0.004, PZ1=BZ1+2.6, n=Math.floor((BX1-BX0+0.4)/0.15);
+  { const PZ0=BZ1+0.07, PZ1=BZ1+2.6, n=Math.floor((BX1-BX0+0.4)/0.15);
     for(let k=0;k<n;k++) B(0.14, 0.04, PZ1-PZ0, BX0-0.2+0.075+k*0.15, FB-0.02, (PZ0+PZ1)/2, k%6 ? "#7a6a52" : "#6a5a44");
-    B(BX1-BX0+0.4, FB-GB+0.2, 0.06, (BX0+BX1)/2, (FB-0.04+GB-0.2)/2, PZ1-0.03, "#4a3e30");
-    B(BX1-BX0+0.4, (FB-LY)/2+0.02, 0.34, (BX0+BX1)/2, LY+(FB-LY)/4-0.01, PZ1+0.17, "#6a5a44");
+    B(BX1-BX0+0.4, FB-GB+0.2, 0.06, (BX0+BX1)/2, (FB-0.04+GB-0.2)/2, PZ1-0.02, "#4a3e30");
+    B(BX1-BX0+0.388, (FB-LY)/2+0.02, 0.36, (BX0+BX1)/2, LY+(FB-LY)/4-0.01, PZ1+0.17, "#6a5a44");
     addFlat(BX0-0.2, BX1+0.2, BZ1, PZ1, FB); addFlat(BX0-0.2, BX1+0.2, PZ1, PZ1+0.34, (FB+LY)/2);
     const PT=EB-0.35, PL=EB-0.85;
     for(const x of [BX0-0.1, BX0+5, 938.9, BX1-5, BX1+0.1]){ B(0.12, PL-FB, 0.12, x, (FB+PL)/2, PZ1-0.12, "#c8b890"); addCol(x-0.06, x+0.06, PZ1-0.18, PZ1-0.06, FB, PL); }
@@ -322,7 +322,7 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
     // the crawler cooler: an upright glass door, cups of crawlers and waxies on its shelves, lit inside
     { const x=X.x0+0.4, z=-1958.7, w=0.72, d=1.4;
       B(w, 2.0, 0.04, x, F+1.0, z-d/2+0.02, "#c8c4b8"); B(w, 2.0, 0.04, x, F+1.0, z+d/2-0.02, "#c8c4b8"); B(0.04, 2.0, d-0.08, x-w/2+0.02, F+1.0, z, "#c8c4b8");
-      B(w, 0.08, d, x, F+0.04, z, "#3a3a3a"); B(w, 0.2, d, x, F+1.9, z, "#c8c4b8");
+      B(w+0.008, 0.08, d+0.008, x, F+0.04, z, "#3a3a3a"); B(w+0.008, 0.208, d+0.008, x, F+1.904, z, "#c8c4b8");
       for(const h of [0.45, 0.85, 1.25, 1.62]){ B(w-0.1, 0.02, d-0.1, x, F+h, z, "#8a8a8a", 0, CH);
         for(let k=0;k<12;k++) CN(0.045, 0.035, 0.08, x-0.2+(k%3)*0.18, F+h+0.05, z-0.5+((k/3)|0)*0.32, "#d8d0c0", 10); }
       push("glass", planeGeo(d-0.12, 1.66, 0), x+w/2-0.02, F+1.02, z, Math.PI/2, "#ffffff");
@@ -428,7 +428,7 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
     addZone(X0, TE[1], TE[2], TE[3], WY-1, WY+6, "HOLLOW ROAD BAIT & TACKLE · THE DOCK");
     // the sign at the end for anyone coming in by water, a lamp on a post at the T, and a bucket by a folding stool
     { const x=TE[1]-0.1, z=ZM; B(0.1, 1.6, 0.1, x, DY+0.8, z+0.9, "#5a4a36"); B(0.1, 1.6, 0.1, x, DY+0.8, z-0.9, "#5a4a36"); addCol(x-0.06, x+0.06, z-0.96, z+0.96, DY-0.5, DY+1.6);
-      B(0.06, 0.66, 1.9, x-0.07, DY+1.25, z, "#2a3a2a");
+      B(0.06, 0.66, 1.86, x-0.07, DY+1.25, z, "#2a3a2a");
       sign(1.8, 0.56, (c, W, H)=>{ c.fillStyle="#2a3a2a"; c.fillRect(0, 0, W, H); say(c, "BAIT & TACKLE", W/2, H*0.38, W*0.8, H*0.34, "#e8d8a8", "800", "Georgia, serif"); say(c, "GAS UP AT THE MARINA · BAIT HERE", W/2, H*0.76, W*0.8, H*0.16, "#d8ccb0", "700"); },
         x, DY+1.25, z, Math.PI/2, false, 520);
       C(0.05, 2.3, TE[0]+0.2, DY+1.15, TE[2]+0.4, "#2a2a2e", 8); S(0.11, TE[0]+0.2, DY+2.35, TE[2]+0.4, "#2a2a2e");
@@ -570,8 +570,8 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
       sign(1.6, 0.3, (c, W, H)=>{ c.fillStyle="#1a1418"; c.fillRect(0, 0, W, H); say(c, "21+ · ID REQUIRED · NO EXCEPTIONS", W/2, H/2, W*0.84, H*0.56, "#f2a8e8", "800"); }, 785.4, F+2.2, zb-0.012, Math.PI, false, 480); }
     // the tall cases on the east wall: water pipes and bubblers on glass shelves behind glass doors, lit from the top
     for(const [z0, z1] of [[-1904.4, -1902.6],[-1902.4, -1900.6]]){ const x0=X.x1-0.5, x1=X.x1-0.02, zm=(z0+z1)/2, h=2.1;
-      B(x1-x0, 0.2, z1-z0, (x0+x1)/2, F+0.1, zm, "#2a2026"); B(x1-x0, 0.1, z1-z0, (x0+x1)/2, F+h-0.05, zm, "#2a2026");
-      B(0.02, h, z1-z0, x1-0.01, F+h/2, zm, "#1a1418"); for(const z of [z0+0.02, z1-0.02]) B(x1-x0, h, 0.03, (x0+x1)/2, F+h/2, z, "#2a2026");
+      B(x1-x0+0.008, 0.2, z1-z0+0.008, (x0+x1)/2, F+0.1, zm, "#2a2026"); B(x1-x0+0.008, 0.108, z1-z0+0.008, (x0+x1)/2, F+h-0.05, zm, "#2a2026");
+      B(0.02, h, z1-z0, x1-0.01, F+h/2, zm, "#1a1418"); for(const z of [z0+0.02, z1-0.02]) B(x1-x0-0.012, h-0.01, 0.03, (x0+x1)/2-0.006, F+h/2, z, "#2a2026");
       for(const t of [0, 1, 2]){ push("glass", boxGeo(x1-x0-0.06, 0.008, z1-z0-0.06), (x0+x1)/2, F+0.22+t*0.6, zm, 0, "#ffffff");
         for(let k=0;k<3;k++) bong(x0+0.24, F+0.226+t*0.6, z0+0.3+k*0.6, 0.22+t*0.04+(k%2)*0.06, GLASS[(k+t*2+(z0<-1903 ? 0 : 4))%8], 1.5); }
       push("glass", planeGeo(z1-z0-0.08, h-0.34, 0), x0+0.012, F+0.2+(h-0.3)/2, zm, -Math.PI/2, "#ffffff"); B(0.02, h-0.3, 0.025, x0+0.01, F+0.2+(h-0.3)/2, zm, "#8a8a92", 0, CH);
@@ -579,7 +579,7 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
       addCol(x0, x1, z0, z1, F-0.05, F+h); }
     // the wellness shelf: CBD tinctures, hemp lotions, gummies, botanicals in big jars, under its own sign
     { const x0=X.x1-0.46, x1=X.x1-0.02, z0=-1900.2, z1=-1898.4, zm=(z0+z1)/2, xm=(x0+x1)/2;
-      for(const z of [z0+0.02, z1-0.02]) B(x1-x0, 1.8, 0.03, xm, F+0.9, z, "#6a5a3a"); B(0.02, 1.8, z1-z0, x1-0.01, F+0.9, zm, "#5a4a30");
+      for(const z of [z0+0.02, z1-0.02]) B(x1-x0-0.012, 1.8, 0.03, xm-0.006, F+0.9, z, "#6a5a3a"); B(0.02, 1.81, z1-z0, x1-0.01, F+0.905, zm, "#5a4a30");
       for(let t=0;t<4;t++){ const y=F+0.12+t*0.45; B(x1-x0-0.02, 0.025, z1-z0-0.06, xm, y, zm, "#7a6a48");
         for(let k=0;k<8;k++){ const z=z0+0.14+k*0.2;
           if(t===0){ CN(0.09, 0.09, 0.26, xm-0.04, y+0.14, z, "#a8b8b0", 14, GL); C(0.07, 0.18, xm-0.04, y+0.11, z, ["#5a6a3a","#6a5a3a","#3a5a3a","#7a6a4a"][k%4], 12); C(0.092, 0.03, xm-0.04, y+0.28, z, "#2a2a2a", 14); }
@@ -606,7 +606,7 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
       addCol(X.x0, X.x0+0.28, -1903.6, -1899.1, F+0.25, F+2.2);
       const rx=775.2, rz=-1902.0; C(0.025, 1.5, rx, F+0.75, rz, "#8a8a92", 8, 0, 0, 0, CH); C(0.3, 0.03, rx, F+0.015, rz, "#3a3a3e", 16);
       ent(new T.TorusGeometry(0.45, 0.012, 6, 28), rx, F+1.5, rz, "#8a8a92", Math.PI/2, 0, 0, CH);
-      for(let k=0;k<12;k++){ const a=k/12*6.283; RB(0.12, 0.78, 0.52, rx+Math.cos(a)*0.45, F+1.08, rz+Math.sin(a)*0.45, ["#3a3a5a","#5a2a3a","#2a4a3a","#6a5a3a","#2a2a2e"][k%5], -a, 0.04); }
+      for(let k=0;k<12;k++){ const a=k/12*6.283; RB(0.12, 0.78-(k%3)*0.012, 0.52, rx+Math.cos(a)*0.45, F+1.08+(k%3)*0.012, rz+Math.sin(a)*0.45, ["#3a3a5a","#5a2a3a","#2a4a3a","#6a5a3a","#2a2a2e"][k%5], -a, 0.04); }
       addCol(rx-0.62, rx+0.62, rz-0.62, rz+0.62, F-0.05, F+1.55); }
     // posters along the upper walls, the east above the cases, the front between the windows' heads and the eave
     for(let k=0;k<4;k++) AP(0.8, 0.8, 3+k, X.x1-0.035, F+2.55, -1904.0+k*1.1, -Math.PI/2);
