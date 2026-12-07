@@ -101,9 +101,11 @@ function funParkBuild(K){
   // the walks: from the lot round the clubhouse to the pool's deck, the cages' front and the picnic lawn, one surface
   { const out=(x, z)=>-(trackSD(x, z)-0.3);
     const sd=sdUnion([SD_rect(961.5, 966.3, -2093.2, -2075.5), SD_rect(966.0, 989.8, -2099.6, -2091.7), SD_rect(981.7, 989.8, -2092.2, -2076.2),
-                      SD_rect(961.5, 1032, -2078.2, -2074.0), SD_rect(986, 1017.5, -2110.4, -2102.3), SD_rect(986.5, 989.8, -2104, -2096)], 1.4);
-    push("walkflat", sdPaveGeo((x, z)=>Math.max(sd(x, z), out(x, z)), 960, 1034, -2112, -2073, 0.25, 0.66), 0, Y+0.042, 0, 0, "#b8b4a8");
-    for(const b of [[961.5, 966.3, -2093.2, -2075.5],[966.0, 989.8, -2099.6, -2091.7],[981.7, 989.8, -2092.2, -2076.2],[961.5, 1032, -2078.2, -2074.0],[986, 1017.5, -2110.4, -2102.3]]) addPaveRect(b[0], b[1], b[2], b[3], Y+0.012); }
+                      SD_rect(961.5, 1032, -2078.2, -2074.0), SD_rect(986, 1017.5, -2110.4, -2102.3), SD_rect(986.5, 989.8, -2104, -2096),
+                      SD_rect(1017, 1041.2, -2112.4, -2102.3), SD_rect(1016.5, 1045, -2153.5, -2112), SD_rect(1014.7, 1016.9, -2140, -2110), SD_rect(1004, 1016.9, -2139.2, -2137.3)], 1.4);       // (round 62: on to the Dipper, the mini golf's pad, the path down to the playground)
+    push("walkflat", sdPaveGeo((x, z)=>Math.max(sd(x, z), out(x, z)), 960, 1046, -2155, -2073, 0.25, 0.66), 0, Y+0.042, 0, 0, "#b8b4a8");
+    for(const b of [[961.5, 966.3, -2093.2, -2075.5],[966.0, 989.8, -2099.6, -2091.7],[981.7, 989.8, -2092.2, -2076.2],[961.5, 1032, -2078.2, -2074.0],[986, 1017.5, -2110.4, -2102.3],
+                    [1017, 1041.2, -2112.4, -2102.3],[1016.5, 1045, -2153.5, -2112],[1014.7, 1016.9, -2140, -2110],[1004, 1016.9, -2139.2, -2137.3]]) addPaveRect(b[0], b[1], b[2], b[3], Y+0.012); }
 
   /* ================================================================ the clubhouse ================================================================ */
   const X0=966, X1=982, Z0=-2092, Z1=-2080, FL=Y+0.17, EH=FL+3.2, WT=0.2;
@@ -297,6 +299,129 @@ function funParkBuild(K){
       for(const s of [-1, 1]) for(const dx of [-0.5, 0.5]){ const yaw=s>0 ? 0 : Math.PI; addSeat(x+dx, z+s*0.62, Y, yaw, "A PICNIC TABLE BY THE LAKE"); FP.seats.push([x+dx, z+s*0.62, yaw, Y]); PICNICS.push({x:x+dx, z:z+s*0.62, yaw:yaw, tz:z}); } };
     [[999.0, -2070.6, "#b8281e"],[1006.5, -2069.6, "#2a5ab8"],[1014.0, -2070.6, "#d8a82a"],[1021.5, -2069.8, "#2a8a4a"],[1028.6, -2071.0, "#b8281e"]].forEach(([x, z, c])=>table(x, z, c)); }
 
+  /* ================================================================ round 62: the mini golf, the ice cream, the playground ================================================================ */
+  // nine holes east of the cages, three rows of three, played north to south in a snake; each hole a felt green raised on the
+  // course's pad, walled round with timber or brick, its tee mat and its cup with a flag; what is on it (blocks, posts, a wall
+  // to bank off, the sliding gate, a pond) is in FP.golf for 18z8's putts
+  { const GT=Y+0.1, CX=[1017.5, 1026.5, 1035.5], RZ=[-2115, -2128, -2141];
+    const HOLES=[
+      {par:2, poly:[[2.6,0.5],[5.4,0.5],[5.4,11],[2.6,11]], tee:[4,1.4], cup:[4,10.1]},
+      {par:2, poly:[[2,0.5],[6,0.5],[6,11],[2,11]], tee:[4,1.4], cup:[4,10.1], blocks:[[3.3,5.2,4.7,6.0]]},
+      {par:3, poly:[[1,0.5],[4,0.5],[4,7.5],[7.3,7.5],[7.3,11],[1,11]], tee:[2.5,1.4], cup:[6.2,9.3]},
+      {par:3, poly:[[1.4,0.5],[6.6,0.5],[6.6,11],[1.4,11]], tee:[4,1.4], cup:[4,10.1], posts:[[2.8,4,0.22],[5.2,4,0.22],[4,6,0.22],[2.6,8.2,0.22],[5.4,8.2,0.22]]},
+      {par:3, poly:[[1,0.5],[7,0.5],[7,11],[1,11]], tee:[6,1.4], cup:[2,10.1], walls:[[1,6.2,5.4,4.6]]},
+      {par:3, poly:[[0.8,0.5],[7.2,0.5],[7.2,11],[0.8,11]], tee:[2.4,1.4], cup:[5.6,1.6], walls:[[4,0.5,4,8]]},
+      {par:3, poly:[[2,0.5],[6,0.5],[6,11],[2,11]], tee:[4,1.4], cup:[4,10.1], walls:[[2,6,3.55,6],[4.45,6,6,6]], mover:{u:4, v:6.27, w:0.9, d:0.16, amp:1.15, sp:1.25}},
+      {par:3, poly:[[1,0.5],[7,0.5],[7,11],[1,11]], tee:[4,1.4], cup:[4,10.1], water:[4,6,1.3]},
+      {par:3, poly:[[2,0.5],[6,0.5],[6,11],[2,11]], tee:[4,1.4], cup:[4,10.5], walls:[[2,8.2,3.55,10.2],[6,8.2,4.45,10.2]], posts:[[3.2,4.5,0.22],[4.8,4.5,0.22],[4,3,0.22]]}];
+    const ORDER=[[0,0],[1,0],[2,0],[2,1],[1,1],[0,1],[0,2],[1,2],[2,2]], WC=["#7a5034","#8a3e30"], FELT="#2e7a3e";
+    FP.golf={y:GT, holes:[], use:null};
+    HOLES.forEach((H, k)=>{ const [ci, ri]=ORDER[k], x0=CX[ci], z0=RZ[ri], W=(u, v)=>[x0+u, z0-v];
+      const poly=H.poly.map(p=>W(p[0], p[1])), segs=[], hole={n:k+1, par:H.par, poly:poly, tee:W(...H.tee), cup:W(...H.cup), segs:segs, posts:[], water:null, mover:null};
+      // the green: the outline extruded, its top the felt
+      { const sh=new T.Shape(); poly.forEach((p, i)=>i ? sh.lineTo(p[0], -p[1]) : sh.moveTo(p[0], -p[1]));
+        const g=new T.ExtrudeGeometry(sh, {depth:GT-Y-0.03, bevelEnabled:false}); g.rotateX(-Math.PI/2); ent(g, 0, Y+0.03, 0, FELT); }
+      // the walls round it: a box an edge, its inner face on the edge, alternate edges a little taller so no two tops share a plane
+      const n=poly.length; for(let i=0;i<n;i++){ const a=poly[i], b=poly[(i+1)%n], L=Math.hypot(b[0]-a[0], b[1]-a[1]), ux=(b[0]-a[0])/L, uz=(b[1]-a[1])/L;
+        let nx=uz, nz=-ux; const mx=(a[0]+b[0])/2, mz=(a[1]+b[1])/2; { let cx=0, cz=0; for(const p of poly){ cx+=p[0]; cz+=p[1]; } cx/=n; cz/=n; if((cx-mx)*nx+(cz-mz)*nz>0){ nx=-nx; nz=-nz; } }
+        const hh=0.13+(i%2)*0.004+(i===n-1 && n%2 ? 0.008 : 0);
+        B(L+0.2, hh, 0.1, mx+nx*0.05, GT+hh/2-0.03, mz+nz*0.05, WC[k%2], Math.atan2(-uz, ux)); segs.push([a[0], a[1], b[0], b[1], 0]); }
+      for(const w of H.walls||[]){ const a=W(w[0], w[1]), b=W(w[2], w[3]), L=Math.hypot(b[0]-a[0], b[1]-a[1]), ux=(b[0]-a[0])/L, uz=(b[1]-a[1])/L;
+        B(L+0.1, 0.142, 0.1, (a[0]+b[0])/2, GT+0.071-0.03, (a[1]+b[1])/2, WC[(k+1)%2], Math.atan2(-uz, ux)); segs.push([a[0], a[1], b[0], b[1], 0.05]); }
+      for(const bk of H.blocks||[]){ const a=W(bk[0], bk[1]), b=W(bk[2], bk[3]), xa=Math.min(a[0], b[0]), xb=Math.max(a[0], b[0]), za=Math.min(a[1], b[1]), zb=Math.max(a[1], b[1]);
+        B(xb-xa, 0.24, zb-za, (xa+xb)/2, GT+0.09, (za+zb)/2, "#b8a070"); B(xb-xa+0.06, 0.05, zb-za+0.06, (xa+xb)/2, GT+0.235, (za+zb)/2, "#8a3e30");
+        segs.push([xa, za, xb, za, 0],[xb, za, xb, zb, 0],[xb, zb, xa, zb, 0],[xa, zb, xa, za, 0]); }
+      for(const p of H.posts||[]){ const [x, z]=W(p[0], p[1]); C(p[2], 0.34, x, GT+0.14, z, "#6a6a62", 16); C(p[2]+0.03, 0.05, x, GT+0.33, z, "#b8281e", 16); hole.posts.push([x, z, p[2]]); }
+      if(H.water){ const [x, z]=W(H.water[0], H.water[1]), r=H.water[2];
+        ent(new T.CircleGeometry(r, 36), x, GT+0.006, z, "#2a5a72", -Math.PI/2, 0, 0); for(let i=0;i<22;i++){ const a=i/22*Math.PI*2; S(0.09+0.03*q(), x+Math.cos(a)*(r+0.05), GT+0.03, z+Math.sin(a)*(r+0.05), i%3 ? "#8a8478" : "#6a665e"); }
+        hole.water=[x, z, r]; }
+      if(H.mover){ const M=H.mover, [x, z]=W(M.u, M.v); hole.mover={x:x, z:z, w:M.w, d:M.d, amp:M.amp, sp:M.sp, ph:k};
+        // the gate's frame over the gap: two posts and a beam it runs under, a lighthouse on top
+        for(const s of [-1, 1]){ C(0.06, 0.9, x+s*(M.amp+M.w/2+0.15), GT+0.42, z+0.2, "#d8d0c0", 12); }
+        B(2*(M.amp+M.w/2+0.15)+0.12, 0.1, 0.1, x, GT+0.9, z+0.2, "#b8281e");
+        CN(0.18, 0.24, 0.9, x, GT+1.4, z+0.2, "#d8d0c0", 16); for(let i=0;i<3;i++) CN(0.18+i*0.02+0.012, 0.18+(i+0.5)*0.02+0.012, 0.12, x, GT+1.05+i*0.3, z+0.2, "#b8281e", 16);
+        CN(0.12, 0.14, 0.2, x, GT+1.95, z+0.2, "#e8d8a0", 14, GLW); CN(0.0, 0.17, 0.18, x, GT+2.14, z+0.2, "#2a2a2e", 14); }
+      // the tee's mat, the cup (a dark disc let into the felt) and its flag
+      { const [tx, tz]=hole.tee; B(0.5, 0.012, 0.36, tx, GT+0.006, tz, "#1e4a2a"); const [cx, cz]=hole.cup;
+        ent(new T.CircleGeometry(0.054, 20), cx, GT+0.005, cz, "#141414", -Math.PI/2, 0, 0);
+        C(0.006, 0.7, cx, GT+0.35, cz, "#d8d0c0", 6); ent(new T.ExtrudeGeometry((()=>{ const s2=new T.Shape(); s2.moveTo(0, 0); s2.lineTo(0.22, -0.07); s2.lineTo(0, -0.14); s2.lineTo(0, 0); return s2; })(), {depth:0.004, bevelEnabled:false}), cx+0.006, GT+0.69, cz, ["#b8281e","#d8a82a","#2a5ab8"][k%3]); }
+      // the hole's board at the tee end, outside the wall, read from the walk: its stake behind it
+      { const [bx, bz]=W((H.poly[0][0]+H.poly[1][0])/2, 0.12); B(0.05, 0.62, 0.05, bx, Y+0.31, bz-0.06, "#5a4030"); addCol(bx-0.06, bx+0.06, bz-0.12, bz, Y-0.5, Y+0.62);
+        sign(0.56, 0.3, (c, Wd, Hh)=>{ c.fillStyle="#1e4a2a"; c.fillRect(0, 0, Wd, Hh); c.strokeStyle="#d8c890"; c.lineWidth=Hh*0.06; c.strokeRect(Wd*0.05, Hh*0.08, Wd*0.9, Hh*0.84);
+          say(c, "HOLE "+(k+1), Wd/2, Hh*0.4, Wd*0.7, Hh*0.3, "#d8c890"); say(c, "PAR "+H.par, Wd/2, Hh*0.7, Wd*0.5, Hh*0.2, "#e0d8c4", "700", "Arial"); }, bx, Y+0.55, bz-0.02, 0); }
+      addFlat(Math.min(...poly.map(p=>p[0])), Math.max(...poly.map(p=>p[0])), Math.min(...poly.map(p=>p[1])), Math.max(...poly.map(p=>p[1])), GT);
+      FP.golf.holes.push(hole); });
+    // the course's board on the walk, two posts beyond its ends; the rack of putters and the bucket of balls
+    { const x=1021.0, z=-2112.6; for(const dx of [-1.25, 1.25]){ C(0.05, 2.5, x+dx, Y+1.25, z, "#3a3a3e", 10); addCol(x+dx-0.06, x+dx+0.06, z-0.06, z+0.06, Y-0.5, Y+2.5); }
+      sign(2.3, 0.75, (c, W, H)=>{ c.fillStyle="#1e4a2a"; c.fillRect(0, 0, W, H); c.strokeStyle="#d8a82a"; c.lineWidth=H*0.05; c.strokeRect(W*0.03, H*0.08, W*0.94, H*0.84);
+        say(c, "LAKESHORE LINKS", W/2, H*0.42, W*0.7, H*0.34, "#d8c890"); say(c, "NINE HOLES OF MINI GOLF", W/2, H*0.74, W*0.6, H*0.14, "#e0d8c4", "700", "Arial"); }, x, Y+2.0, z+0.02, 0);
+      const rx=1023.8, rz=-2112.3; B(0.9, 0.06, 0.3, rx, Y+0.9, rz, "#5a4030"); for(const s of [-1, 1]) B(0.05, 0.9, 0.05, rx+s*0.42, Y+0.45, rz, "#5a4030");
+      for(let i=0;i<6;i++){ const px=rx-0.32+i*0.13; tubeE(V3(px, Y+0.93, rz), V3(px, Y+0.08, rz+0.02), 0.008, "#8a8e92"); B(0.1, 0.035, 0.03, px+0.03, Y+0.08, rz+0.03, ["#b8281e","#2a5ab8","#d8a82a","#2a8a4a","#7a2a8a","#d8682a"][i]); }
+      addCol(rx-0.48, rx+0.48, rz-0.18, rz+0.18, Y-0.5, Y+0.95);
+      C(0.14, 0.3, rx+0.75, Y+0.15, rz, "#2a5ab8", 14); for(let i=0;i<7;i++) S(0.021, rx+0.75+(q()-0.5)*0.16, Y+0.31+q()*0.02, rz+(q()-0.5)*0.16, ["#d8d2c4","#d8a82a","#b8281e"][i%3]);
+      FP.golf.use=[x, z-0.6]; }
+    FP.golfBox={x0:1016.5, x1:1045, z0:-2153.5, z1:-2112};
+
+    // ---- the ice cream stand at the walk's east end: a little shed with a striped awning, its window onto the walk, a cone on the roof ----
+    { const X0=1041.0, X1=1045.0, Z0=-2113.2, Z1=-2108.4, F0=Y+0.05, EH=F0+2.7, cz=(Z0+Z1)/2;
+      B(X1-X0, EH-F0, Z1-Z0, (X0+X1)/2, (F0+EH)/2, cz, "#d8c8a8"); addCol(X0, X1, Z0, Z1, Y-0.5, EH);
+      for(let i=0;i<6;i++) B(0.012, 2.6, (Z1-Z0)/6-0.02, X0-0.006, F0+1.3, Z0+(i+0.5)*(Z1-Z0)/6, i%2 ? "#e0b8c0" : "#d8c8a8");
+      B(0.03, 0.9, 2.6, X0-0.03, F0+1.55, cz, "#2a2a2e"); B(0.04, 0.06, 2.8, X0-0.06, F0+1.06, cz, "#8a6a4a"); B(0.5, 0.05, 2.8, X0-0.25, F0+1.02, cz, "#e0d0b0");
+      for(let i=0;i<8;i++){ const z=Z0+0.25+i*0.6; ent(new T.PlaneGeometry(0.6, 1.3), X0-0.65, EH+0.2, z, i%2 ? "#d8c0c8" : "#c8404a", -Math.PI/2+0.55, Math.PI/2, 0); }
+      B(X1-X0+0.4, 0.14, Z1-Z0+0.4, (X0+X1)/2, EH+0.07, cz, "#8a3e4a");
+      CN(0.0, 0.42, 1.3, (X0+X1)/2, EH+0.82, cz, "#c8945a", 18); S(0.5, (X0+X1)/2, EH+1.55, cz, "#e0c0c8"); S(0.36, (X0+X1)/2+0.05, EH+1.95, cz, "#8a5a3a"); S(0.09, (X0+X1)/2+0.05, EH+2.33, cz, "#b8281e");
+      sign(2.4, 0.5, (c, W, H)=>{ c.fillStyle="#8a3e4a"; c.fillRect(0, 0, W, H); say(c, "THE DIPPER", W/2, H*0.5, W*0.75, H*0.6, "#f0e0c8"); }, X0-0.03, EH-0.4, cz, -Math.PI/2);
+      sign(1.0, 1.1, (c, W, H)=>{ c.fillStyle="#2a1e16"; c.fillRect(0, 0, W, H); say(c, "FLAVORS", W/2, H*0.12, W*0.7, H*0.12, "#e0c0c8");
+        ["VANILLA","CHOCOLATE","STRAWBERRY","BLACK RASPBERRY","MOOSE TRACKS","BUTTER PECAN","TWIST · SOFT SERVE"].forEach((f, i)=>say(c, f, W/2, H*(0.27+i*0.105), W*0.8, H*0.07, "#e0d8c4", "700", "Arial")); }, X0-0.03, F0+1.55, Z0+0.45, -Math.PI/2);
+      // a bench across the walk for eating them on, facing the stand
+      { const bx=1036.4, bz=-2106.0; B(0.42, 0.05, 1.6, bx, Y+0.46, bz, "#3a6a8a"); B(0.05, 0.4, 1.6, bx-0.23, Y+0.72, bz, "#3a6a8a");
+        for(const dz of [-0.65, 0.65]) B(0.42, 0.46, 0.06, bx, Y+0.23, bz+dz, "#5a5a5e"); addCol(bx-0.26, bx+0.21, bz-0.8, bz+0.8, Y-0.5, Y+0.48);
+        for(const dz of [-0.4, 0.4]){ addSeat(bx, bz+dz, Y, -Math.PI/2, "A BENCH BY THE DIPPER"); FP.seats.push([bx, bz+dz, -Math.PI/2, Y]); } }
+      FP.dipper={x:X0-0.7, z:cz}; addZone(X0, X1, Z0, Z1, Y-1, EH, "LAKESHORE FUN PARK · THE DIPPER", true); }
+
+    // ---- the playground south of the cages, on its bark: the swings, the slide off its deck, two spring riders, the sandbox, the parents' bench ----
+    { const PX0=994.5, PX1=1013.5, PZ0=-2152.5, PZ1=-2139.0, PG=Y+0.035;
+      push("mulchbed", planeGeo(PX1-PX0, PZ1-PZ0, 0.5), (PX0+PX1)/2, PG, (PZ0+PZ1)/2, 0, "#ffffff", -Math.PI/2, 0);
+      // the timber border round it
+      for(const [a, b, c2, d] of [[PX0, PX1, PZ0-0.08, PZ0],[PX0, PX1, PZ1, PZ1+0.08],[PX0-0.08, PX0, PZ0-0.084, PZ1+0.084],[PX1, PX1+0.08, PZ0-0.084, PZ1+0.084]]) B(b-a, 0.16+(a===PX0-0.08||a===PX1 ? 0.004 : 0), d-c2, (a+b)/2, Y+0.08, (c2+d)/2, "#6a4a30");
+      // the swings: an A-frame each end, the beam, three seats on chains
+      { const sx=999.0, sz=-2146.0, bw=5.2;
+        for(const s of [-1, 1]){ for(const d of [-1, 1]) tubeE(V3(sx+s*bw/2, PG, sz+d*0.9), V3(sx+s*bw/2, Y+2.45, sz), 0.045, "#2a5ab8"); addCol(sx+s*bw/2-0.08, sx+s*bw/2+0.08, sz-1.0, sz+1.0, Y-0.5, Y+2.45); }
+        tubeE(V3(sx-bw/2-0.08, Y+2.45, sz), V3(sx+bw/2+0.08, Y+2.45, sz), 0.05, "#d8a82a");
+        for(const dx of [-1.6, 0, 1.6]){ for(const e of [-0.22, 0.22]) tubeE(V3(sx+dx+e, Y+2.42, sz), V3(sx+dx+e, Y+0.5, sz), 0.006, "#8a8e92");
+          B(0.5, 0.03, 0.2, sx+dx, Y+0.48, sz, "#1a1a1a"); } }
+      // the deck and its slide: four posts, a deck, a ladder up the back, a roof, the slide down the front
+      { const dx=1007.5, dz=-2147.5, DH=Y+1.4;
+        for(const [a, b] of [[-0.75,-0.75],[0.75,-0.75],[-0.75,0.75],[0.75,0.75]]) B(0.12, 2.9, 0.12, dx+a, Y+1.45, dz+b, "#d8a82a");
+        B(1.62, 0.08, 1.62, dx, DH, dz, "#8a5a3a"); addCol(dx-0.82, dx+0.82, dz-0.82, dz+0.82, Y-0.5, DH);
+        for(const s of [-1, 1]) B(0.05, 0.6, 1.5, dx+s*0.78, DH+0.34, dz, "#2a8a4a");
+        ent(new T.ConeGeometry(1.25, 0.8, 4), dx, Y+3.3, dz, "#b8281e", 0, Math.PI/4, 0);
+        for(let i=0;i<5;i++) B(0.6, 0.04, 0.06, dx, Y+0.28+i*0.27, dz-0.88, "#2a2a2e"); for(const s of [-1, 1]) B(0.05, 1.5, 0.05, dx+s*0.32, Y+0.75, dz-0.88, "#2a5ab8");
+        const L=2.4, a=Math.atan2(DH-Y-0.25, L); { const g=new T.BoxGeometry(0.62, 0.04, Math.hypot(L, DH-Y-0.25)); ent(g, dx, (DH+Y+0.25)/2, dz+0.8+L/2, "#c8281e", a, 0, 0);
+          for(const s of [-1, 1]) ent(new T.BoxGeometry(0.05, 0.16, Math.hypot(L, DH-Y-0.25)), dx+s*0.33, (DH+Y+0.25)/2+0.08, dz+0.8+L/2, "#c8281e", a, 0, 0); }
+        addCol(dx-0.36, dx+0.36, dz+0.8, dz+0.8+L, Y-0.5, Y+0.6); }
+      // two spring riders: a horse and a duck
+      for(const [x, z, c] of [[1003.0, -2141.4, "#b8281e"],[1011.0, -2141.4, "#d8a82a"]]){ for(let i=0;i<6;i++) ent(new T.TorusGeometry(0.1, 0.018, 6, 14), x, Y+0.08+i*0.06, z, "#8a8e92", Math.PI/2, 0, 0);
+        RB(0.26, 0.3, 0.7, x, Y+0.6, z, c, 0, 0.1); S(0.16, x, Y+0.86, z+0.32, c); B(0.3, 0.03, 0.03, x, Y+0.86, z+0.2, "#2a2a2e"); addCol(x-0.2, x+0.2, z-0.38, z+0.42, Y-0.5, Y+0.9); }
+      // the sandbox, a pail and a spade in it
+      { const x=996.8, z=-2141.2; for(const [w, d, ox, oz] of [[2.0, 0.12, 0, -0.94],[2.0, 0.12, 0, 0.94],[0.12, 1.76, -0.94, 0],[0.12, 1.76, 0.94, 0]]) B(w, 0.26+(d>1 ? 0.006 : 0), d, x+ox, Y+0.13, z+oz, "#8a5a3a");
+        B(1.76, 0.02, 1.76, x, Y+0.12, z, "#c8b48a"); CN(0.08, 0.1, 0.14, x+0.3, Y+0.2, z-0.2, "#2a8ad8", 12); B(0.06, 0.012, 0.3, x-0.3, Y+0.136, z+0.2, "#d8a82a", 0.6); addFlat(x-1.0, x+1.0, z-1.0, z+1.0, Y+0.13); }
+      // the parents' bench on the north edge, facing in
+      { const bx=1005.0, bz=-2138.2; B(1.8, 0.05, 0.42, bx, Y+0.46, bz, "#3a6a8a"); B(1.8, 0.4, 0.05, bx, Y+0.72, bz+0.23, "#3a6a8a");
+        for(const dx of [-0.75, 0.75]) B(0.06, 0.46, 0.42, bx+dx, Y+0.23, bz, "#5a5a5e"); addCol(bx-0.9, bx+0.9, bz-0.21, bz+0.26, Y-0.5, Y+0.48);
+        for(const dx of [-0.45, 0.45]){ addSeat(bx+dx, bz, Y, 0, "A BENCH BY THE PLAYGROUND"); FP.seats.push([bx+dx, bz, 0, Y]); } }
+      FP.play={x0:PX0, x1:PX1, z0:PZ0, z1:PZ1, swing:[999.0, -2146.0], slide:[1007.5, -2147.5]};
+      addZone(PX0, PX1, PZ0, PZ1, Y-4, Y+20, "LAKESHORE FUN PARK · THE PLAYGROUND"); }
+
+    // ---- string lights along the walk past the cages to the Dipper: posts either side, bulbs on a sagging line between ----
+    { const pts=[[995.0, -2102.7],[1003.0, -2102.7],[1011.0, -2102.7],[1019.0, -2102.7],[1027.0, -2102.7],[1035.0, -2102.7]];
+      for(const [x, z] of pts){ C(0.05, 3.0, x, Y+1.5, z, "#3a3a3e", 10); addCol(x-0.06, x+0.06, z-0.06, z+0.06, Y-0.5, Y+3.0); }
+      for(let i=0;i<pts.length-1;i++){ const [ax, az]=pts[i], [bx2, bz]=pts[i+1];
+        for(let k=0;k<=16;k++){ const t=k/16, x=ax+(bx2-ax)*t, z=az+(bz-az)*t, y=Y+2.95-Math.sin(t*Math.PI)*0.45;
+          if(k<16){ const t2=(k+1)/16; tubeE(V3(x, y, z), V3(ax+(bx2-ax)*t2, Y+2.95-Math.sin(t2*Math.PI)*0.45, az+(bz-az)*t2), 0.004, "#1a1a1a"); }
+          if(k%2) S(0.035, x, y-0.05, z, ["#f0c878","#f0a868","#e8d8a0"][k%3], GLW); } } }
+  }
+
   /* ================================================================ the signs ================================================================ */
   // where the lane goes on past the restaurant's lot: the park's arrow
   { const x=874.6, z=-2001.5, g=K.post(x-0.7, z+0.05, 2.7, "#3a3a3e"); K.post(x+0.7, z+0.05, 2.7, "#3a3a3e");
@@ -353,7 +478,7 @@ function funParkBuild(K){
     { const R=26, cx=F.turn.x, cz=F.turn.z; for(let k=0;k<=8;k++){ const a=Math.PI-k/8*Math.PI/2; for(const dep of [2.2, 7.5, 13]){ if(rq()<0.2) continue; tree(rq()<0.4 ? "hemlock" : "hard", cx+Math.cos(a)*(R+dep), cz-Math.sin(a)*(R+dep), 0.85+rq()*0.35); } } }
     row(898, F.turn.z-26, 915, F.turn.z-26, 0, -1); row(915, F.turn.z-26, 915, F.site.z0, -1, 0); row(915, F.site.z0, F.site.x1, F.site.z0, 0, -1); row(F.site.x1, F.site.z0, F.site.x1, -2072, 1, 0);
     // shade over the picnic lawn and by the cages' benches; a few by the lot
-    for(const [x, z] of [[995.0, -2067.4],[1010.5, -2066.8],[1025.0, -2067.6],[1040.5, -2084.0],[1042.0, -2128.0],[1030.0, -2145.0],[1020.5, -2108.0],[920.5, -2080.0],[920.5, -2100.0]]) tree(rq()<0.6 ? "lawn" : "edge", x, z, 0.9+rq()*0.25);
+    for(const [x, z] of [[995.0, -2067.4],[1010.5, -2066.8],[1025.0, -2067.6],[1040.5, -2084.0],[1048.6, -2124.0],[1048.6, -2140.0],[992.0, -2156.0],[1016.0, -2156.4],[920.5, -2080.0],[920.5, -2100.0]]) tree(rq()<0.6 ? "lawn" : "edge", x, z, 0.9+rq()*0.25);
     for(const [x, z] of [[963.6, -2079.2],[963.6, -2089.6],[984.5, -2078.4]]) FOREST.plant("shrub", x, z, {scale:0.85, solid:false}); }
 
   /* ================================================================ the people ================================================================ */
@@ -385,6 +510,23 @@ function funParkBuild(K){
       C(0.03, 0.11, s.x+0.18, Y+0.825, pz, ["#b8281e","#2a5ab8","#d8a82a"][j%3], 10);
       crowdAdd(G, {look:L({shirt:["#b8281e","#2a6a8a","#d8a82a","#5a8a3a","#8a3a6a","#3a3a5a"][j], shorts:true, h:kid ? 0.74 : 1.0, female:j%2===1, long:j%2===1}),
         x:s.x, z:s.z, y:Y, yaw:s.yaw+Math.PI, mode:"sit", sitY:0.505, held:"fork", job:"eat", plate:{x:s.x, y:Y+0.78, z:pz}, sway:0.12}); });
+    // (round 62) the Dipper: the girl at the window, two waiting, one on the bench with a cup of it
+    { const D=FP.dipper; crowdAdd(G, {look:L({shirt:"#8a3e4a", cap:"#d8c0c8", female:true, long:true, hairStyle:"pony"}), x:D.x+1.2, z:D.z, y:Y+0.05, yaw:-Math.PI/2, mode:"stand", sway:0.4, inside:true});
+      crowdAdd(G, {look:L({shirt:"#2a6a8a", shorts:true}), x:D.x-0.25, z:D.z+0.3, y:Y, yaw:Math.PI/2, mode:"stand", sway:0.4});
+      crowdAdd(G, {look:L({shirt:"#d8a82a", shorts:true, h:0.72}), x:D.x-0.35, z:D.z-0.45, y:Y, yaw:Math.PI/2+0.3, mode:"stand", sway:0.6});
+      crowdAdd(G, {look:L({shirt:"#5a8a3a", female:true, long:true, hairStyle:"bun"}), x:1036.4, z:-2105.6, y:Y, yaw:Math.PI/2, mode:"sit", sitY:0.515, held:"cup", drink:true, sway:0.2}); }
+    // the playground: a mother on the bench watching, a kid at the sandbox, two at the swings, one at the slide's ladder
+    { const PG=Y+0.035; crowdAdd(G, {look:L({shirt:"#c86a8a", female:true, long:true}), x:1005.45, z:-2138.2, y:Y, yaw:Math.PI, mode:"sit", sitY:0.515, sway:0.2, job:"phone"});
+      crowdAdd(G, {look:L({shirt:"#2a8ad8", shorts:true, h:0.62}), x:996.8, z:-2142.75, y:PG, yaw:0, mode:"stand", sway:0.5});
+      crowdAdd(G, {look:L({shirt:"#b8281e", shorts:true, h:0.7}), x:999.0, z:-2144.9, y:PG, yaw:Math.PI, mode:"stand", sway:0.7});
+      crowdAdd(G, {look:L({shirt:"#7a3a8a", shorts:true, h:0.74, female:true, long:true, hairStyle:"pony"}), x:1000.6, z:-2144.9, y:PG, yaw:Math.PI+0.3, mode:"stand", sway:0.7});
+      crowdAdd(G, {look:L({shirt:"#d8682a", shorts:true, h:0.68}), x:1007.5, z:-2149.0, y:PG, yaw:0, mode:"stand", sway:0.6}); }
+    // the mini golf: a father and his boy at the fourth hole's tee, a couple walking off the first
+    { const H4=FP.golf.holes[3], H1=FP.golf.holes[0];
+      crowdAdd(G, {look:L({shirt:"#3a5a7a", cap:"#2a2a2e", beard:"#4a3020", beardStyle:"short"}), x:H4.tee[0]+0.8, z:H4.tee[1]+0.2, y:FP.golf.y, yaw:-Math.PI/2, mode:"stand", sway:0.4});
+      crowdAdd(G, {look:L({shirt:"#d8a82a", shorts:true, h:0.72}), x:H4.tee[0]-0.3, z:H4.tee[1]+0.1, y:FP.golf.y, yaw:Math.PI, mode:"stand", sway:0.6});
+      crowdAdd(G, {look:L({shirt:"#8a5a3a", female:true, long:true}), x:H1.cup[0]+0.6, z:H1.cup[1]-0.5, y:FP.golf.y, yaw:-Math.PI/2+0.4, mode:"stand", sway:0.4});
+      crowdAdd(G, {look:L({shirt:"#4a6a3a"}), x:H1.cup[0]-0.6, z:H1.cup[1]-0.4, y:FP.golf.y, yaw:Math.PI/2-0.3, mode:"stand", sway:0.4}); }
     FP.crowd=G; }
 
   /* ================================================================ the ways round it, for tools/walk.js ================================================================ */
@@ -396,6 +538,9 @@ function funParkBuild(K){
     "fun park: along the pool's fence to its gate (a chain the attendant minds: E takes the boats)":[[995.0, -2074.5],[1013.25, -2074.5],[1013.25, -2076.6],[1013.25, -2074.5],[1030.0, -2074.5]],
     "fun park: from the hatch to the picnic tables":[[986.2, -2085],[986.2, -2076],[996.0, -2075.6],[1010.0, -2073.0],[1018.0, -2073.0]]};
   for(const c of FP.cages) FP.routes["fun park: into cage "+(c.i+1)+" to the plate"]=[[c.door.x, c.z1+2.6],[c.door.x, c.z1+0.6],[c.door.x, c.z1-0.6],[c.bat.x+0.1, c.plate.z+0.6]];
+  FP.routes["fun park: down the walk to the Dipper"]=[[1012.0, -2106.0],[1030.0, -2106.0],[1038.5, -2108.6]];
+  FP.routes["fun park: to the mini golf's board"]=[[1015.0, -2106.0],[1021.0, -2106.0],[1021.0, -2111.6]];
+  FP.routes["fun park: down the path to the playground"]=[[1012.0, -2106.0],[1015.8, -2111.0],[1015.8, -2138.2],[1009.0, -2138.2],[1009.0, -2143.0],[1004.5, -2143.0]];
 }
 /* the water drifts, the flood lights come on after dark */
 function updateFunPark(dt, dark){

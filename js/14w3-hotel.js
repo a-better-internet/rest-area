@@ -509,7 +509,7 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
 
   /* ---- the ground floor's middle: the great room, the market, the breakfast room, the hall to the pool, the gym ---- */
   { const y=FF, ZM0=bz0(9)+PT/2, ZM1=bz1(14)-PT/2;
-    lay("wood", [[XI0, RW0, ZM0, ZM1],[RW0, CX1+0.075, ZM0, ZM1]], y, "#a08868", 0.6);
+    lay("wood", [[XI0, RW0, ZM0, ZM1],[RW0, CX1+0.075, ZM0, ZM1],[X0+0.01, XI0, LINK.o0, LINK.o1]], y, "#a08868", 0.6);       // (round 62: and across the wall's depth at the link, where a grey band of the wall's footing showed)
     // the breakfast room (bays 9 and 10, east): the buffet along its north wall, tables and chairs, the coffee; the hall and the gym after it
     const BZ0=ZM0, BZ1=bz1(10)-PT/2, BX0=RE0, BX1=XI1;
     lay("wood", [[BX0, BX1, BZ0, BZ1]], y, "#a08868", 0.6);
@@ -537,26 +537,8 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
       push("tube", boxGeo(0.3, 0.05, 1.2), -15.2, y+CH-0.045, (zz0+zz1)/2, 0, "#ffffff");
       LAMPS.push({x:-15.2, y:y+CH-0.3, z:(zz0+zz1)/2, color:0xf0f2f0, intensity:0.6, dist:9, decay:1.5, indoor:true, vol:[RE0, XI1, zz0, zz1, y-0.2, y+CH]});
       addZone(RE0, XI1, zz0, zz1, y-0.3, y+CH, NAME+" · "+nm, true); }
-    // the great room: the market by the north wall, a sofa and chairs, the long table and its stools, the guests' computer
-    { const mz=ZM0;
-      void mz;
-      // a sofa and two chairs round a low table, facing the link's way in
-      const sofa=(x, z, yw, w, cc, label)=>{ const fx=-Math.sin(yw), fz=-Math.cos(yw), c2=Math.cos(yw), s2=Math.sin(yw);
-        ent(rboxGeo(w, 0.42, 0.84, 0.06, 2), x, y+0.21, z, cc, 0, yw, 0); ent(rboxGeo(w, 0.5, 0.2, 0.06, 2), x-fx*0.32, y+0.66, z-fz*0.32, cc, 0, yw, 0);
-        for(const s of [-1, 1]) ent(rboxGeo(0.18, 0.24, 0.8, 0.05, 2), x+s*(w/2-0.09)*c2, y+0.53, z-s*(w/2-0.09)*s2, cc, 0, yw, 0);
-        const hx=Math.abs(c2)*w/2+Math.abs(s2)*0.42, hz=Math.abs(s2)*w/2+Math.abs(c2)*0.42; addCol(x-hx, x+hx, z-hz, z+hz, y-0.05, y+0.6);
-        const n=Math.max(1, Math.round(w/0.7)); for(let i=0;i<n;i++){ const o=(i-(n-1)/2)*0.62; addSeat(x+o*c2+fx*0.05, z-o*s2+fz*0.05, y, yw, label); } };
-      // (north of the way through from the link, round a low table)
-      sofa(-26.2, -3707.7, Math.PI, 2.1, "#4a5a6a", "THE SOFA IN THE GREAT ROOM");
-      sofa(-27.75, -3706.1, -Math.PI/2, 0.86, "#8ab0c4", "A CHAIR IN THE GREAT ROOM"); sofa(-24.65, -3706.1, Math.PI/2, 0.86, "#8ab0c4", "A CHAIR IN THE GREAT ROOM");
-      RB(1.2, 0.42, 0.7, -26.2, y+0.21, -3706.1, "#5a3e2a", 0, 0.03); addCol(-26.8, -25.6, -3706.45, -3705.75, y-0.05, y+0.44);
-      B(3.0, 0.05, 0.9, -24.6, y+0.9, -3693.0, "#4a3626"); for(const [a, b] of [[-1,-1],[1,-1],[-1,1],[1,1]]) B(0.05, 0.88, 0.05, -24.6+a*1.42, y+0.44, -3693.0+b*0.4, "#2a2c2e");
-      addCol(-26.1, -23.1, -3693.45, -3692.55, y-0.05, y+0.92);
-      for(let i=0;i<4;i++) for(const s of [-1, 1]){ const x=-25.725+i*0.75, z=-3693.0+s*0.72; C(0.17, 0.04, x, y+0.66, z, "#6a4a32", 14); C(0.025, 0.64, x, y+0.32, z, "#2a2c2e", 8);
-        addCol(x-0.18, x+0.18, z-0.18, z+0.18, y-0.05, y+0.68); addSeat(x, z, y, s<0 ? Math.PI : 0, "A STOOL AT THE LONG TABLE", false, 0.34); }
-      B(1.4, 0.75, 0.65, -28.9, y+0.375, -3697.0, "#5a3e2a"); B(1.42, 0.04, 0.67, -28.91, y+0.77, -3697.0, "#b4ac9e"); addCol(-29.7, -28.2, -3697.35, -3696.65, y-0.05, y+0.8);
-      B(0.04, 0.34, 0.52, -29.5, y+1.08, -3697.0, "#1a1c1e"); B(0.006, 0.3, 0.48, -29.476, y+1.08, -3697.0, "#1e3a5a"); }
-    for(const [lx, lz] of [[-26.0, -3709.0],[-26.0, -3701.6],[-26.0, -3694.2],[-20.4, -3709.0],[-20.4, -3694.2]]){
+    // (the great room's furniture is round 62's, at the end: the pantry, the lounge, the work table, the business corner, the TV nook)
+    for(const [lx, lz] of [[-26.0, -3701.6],[-20.4, -3709.0],[-20.4, -3694.2]]){
       HOTELB.drums.push([lx, lz, y+CH, y+2.2, 0.32]);
       LAMPS.push({x:lx, y:y+2.1, z:lz, color:0xffd2a0, intensity:0.6, dist:11, decay:1.5, indoor:true, vol:[XI0, CX1, ZM0, ZM1, y-0.2, y+CH]}); }
     addZone(XI0, CX1, ZM0, ZM1, y-0.3, y+CH, NAME+" · THE GREAT ROOM", true); }
@@ -1283,11 +1265,6 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
       sign(1.6, 0.32, (c, Wd, Hh)=>{ c.fillStyle="#3a2a1e"; c.fillRect(0, 0, Wd, Hh); c.fillStyle="#d8c8a0"; fitText(c, "WAFFLES · JUICE · CEREAL", Wd*0.8, Hh*0.5, Wd/2, Hh/2, "700", "Georgia, serif"); },
         scx, y+2.0, MZ+0.025, 0, false); }
 
-    // ---- the guests' computer: a desk chair in front of it, a printer on the desk ----
-    { const x=-27.9, z=-3697.0, yw=Math.PI/2; RB(0.48, 0.08, 0.48, x, y+0.47, z, "#2a2c2e", 0, 0.03); RB(0.08, 0.5, 0.46, x+0.23, y+0.82, z, "#2a2c2e", 0, 0.03);
-      C(0.025, 0.4, x, y+0.25, z, STL, 8); for(let i=0;i<5;i++){ const a=i*1.2566; tubeE(V3(x, y+0.06, z), V3(x+Math.cos(a)*0.28, y+0.04, z+Math.sin(a)*0.28), 0.015, DKG); }
-      addCol(x-0.25, x+0.25, z-0.25, z+0.25, y-0.05, y+0.5); addSeat(x, z, y, yw, "THE GUESTS' COMPUTER");
-      RB(0.4, 0.2, 0.34, -28.55, y+0.89, -3697.42, "#3a3c3e", 0, 0.02); B(0.14, 0.016, 0.42, -29.12, y+0.798, -3697.0, "#1a1a1a"); }
   }
 
   /* ---- round 61: the lobby taken further. A round wool rug under the drum's table and a runner from it to the desk, the
@@ -1347,6 +1324,104 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
         tubeE(V3(x-0.08, y+0.05+h, z), V3(x-0.08, y+0.3+h, z), 0.008, "#2a2a2a"); tubeE(V3(x+0.08, y+0.05+h, z), V3(x+0.08, y+0.3+h, z), 0.008, "#2a2a2a"); tubeE(V3(x-0.08, y+0.3+h, z), V3(x+0.08, y+0.3+h, z), 0.012, "#2a2a2a");
         addCol(x-w/2, x+w/2, z-0.14, z+0.14, y-0.05, y+0.05+h); } }
   }
+  /* ---- round 62: the great room laid out as rooms within a room. North to south: the pantry along the north wall (round 60's);
+     the lounge on its rug (two sofas face to face over a low table, a chair at each end, lamps); the way through from the link
+     to the elevators kept clear on its runner; the work table under its pendants; the business corner against the break room's
+     wall; the TV nook in the south-east corner. The long high table and its stools by the staff door are gone. In the lobby,
+     a pair of wingbacks wait in the corner by the desk ---- */
+  { const y=FF, WAL="#4a3222", WDK="#2e1e14", BRZ="#8a6a3a", DKG="#26282a", STL="#8a8e92", GVOL=[XI0, CX1, bz0(9)+PT/2, bz1(14)-PT/2, y-0.2, y+CH];
+    const rug=(w, d, x, z, lift, po, S, draw)=>{ const c=cvs(S, Math.round(S*d/w)), g=c.getContext("2d"); draw(g, c.width, c.height); const t=new T.CanvasTexture(c); t.anisotropy=4;
+      const m=new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshStandardMaterial({map:t, roughness:0.95, polygonOffset:true, polygonOffsetFactor:po, polygonOffsetUnits:po}));
+      m.rotation.x=-Math.PI/2; m.position.set(x, y+lift, z); m.receiveShadow=true; m.matrixAutoUpdate=false; m.updateMatrix(); scene.add(m); };
+    const border=(g, W, H, ground, bands)=>{ g.fillStyle=ground; g.fillRect(0, 0, W, H); let k=0;
+      for(const [c, t] of bands){ g.strokeStyle=c; g.lineWidth=t; g.strokeRect(k+t/2, k+t/2, W-2*k-t, H-2*k-t); k+=t+4; }
+      g.globalAlpha=0.1; for(let i=0;i<3000;i++){ g.fillStyle=i%2 ? "#000" : "#fff"; g.fillRect((i*73)%W, (i*151)%H, 2, 2); } g.globalAlpha=1; };
+    // a sofa (or an armchair, w 0.9) facing (−sin yw, −cos yw): its seats, the back behind them, the arms
+    const sofa=(x, z, yw, w, cc, label)=>{ const fx=-Math.sin(yw), fz=-Math.cos(yw), c2=Math.cos(yw), s2=Math.sin(yw);
+      ent(rboxGeo(w, 0.42, 0.86, 0.06, 2), x, y+0.21, z, cc, 0, yw, 0); ent(rboxGeo(w, 0.52, 0.2, 0.06, 2), x-fx*0.33, y+0.67, z-fz*0.33, cc, 0, yw, 0);
+      for(const s of [-1, 1]) ent(rboxGeo(0.18, 0.26, 0.82, 0.05, 2), x+s*(w/2-0.09)*c2, y+0.54, z-s*(w/2-0.09)*s2, cc, 0, yw, 0);
+      const hx=Math.abs(c2)*w/2+Math.abs(s2)*0.43, hz=Math.abs(s2)*w/2+Math.abs(c2)*0.43; addCol(x-hx, x+hx, z-hz, z+hz, y-0.05, y+0.62);
+      const n=Math.max(1, Math.round(w/0.75)); for(let i=0;i<n;i++){ const o=(i-(n-1)/2)*0.62; addSeat(x+o*c2+fx*0.06, z-o*s2+fz*0.06, y, yw, label); } };
+    // a wooden chair facing (−sin yw, −cos yw)
+    const chair=(x, z, yw, cc, label)=>{ const fx=-Math.sin(yw), fz=-Math.cos(yw), c2=Math.cos(yw), s2=Math.sin(yw);
+      RB(0.44, 0.06, 0.44, x, y+0.46, z, cc, yw, 0.02); B(0.42, 0.46, 0.05, x-fx*0.2, y+0.75, z-fz*0.2, cc, yw);
+      for(const [a, b] of [[-1,-1],[1,-1],[-1,1],[1,1]]) B(0.035, 0.44, 0.035, x+(a*c2+b*s2)*0.18, y+0.22, z+(-a*s2+b*c2)*0.18, WDK);
+      addCol(x-0.22, x+0.22, z-0.22, z+0.22, y-0.05, y+0.48); addSeat(x, z, y, yw, label); };
+    const lampT=(x, z, top)=>{ C(0.07, 0.32, x, top+0.16, z, "#3a4a5a", 14); C(0.012, 0.1, x, top+0.37, z, BRZ, 8);
+      push("ec_glow", new T.CylinderGeometry(0.12, 0.16, 0.22, 18, 1, true), x, top+0.52, z, 0, "#f0d0a0");
+      LAMPS.push({x:x, y:top+0.5, z:z, color:0xffcf98, intensity:0.28, dist:4.5, decay:1.6, indoor:true, vol:GVOL}); };
+    const sideT=(x, z)=>{ C(0.24, 0.03, x, y+0.56, z, WAL, 20); C(0.03, 0.54, x, y+0.28, z, WDK, 8); C(0.16, 0.02, x, y+0.01, z, WDK, 14);
+      addCol(x-0.25, x+0.25, z-0.25, z+0.25, y-0.05, y+0.6); lampT(x, z, y+0.575); };
+    const drum=(x, z, hy, r)=>{ tubeE(V3(x, y+CH+0.01, z), V3(x, hy+0.12, z), 0.006, "#2a2624");
+      push("ec_glow", new T.CylinderGeometry(r, r, 0.24, 28, 1, true), x, hy, z, 0, "#f2c890");
+      for(const s of [-1, 1]) ent(new T.TorusGeometry(r+0.004, 0.008, 6, 32), x, hy+s*0.12, z, BRZ, Math.PI/2, 0, 0);
+      push("ec_glow", new T.CircleGeometry(r-0.01, 24), x, hy-0.1, z, 0, "#d8b484", Math.PI/2);
+      LAMPS.push({x:x, y:hy-0.2, z:z, color:0xffd2a0, intensity:0.5, dist:8, decay:1.5, indoor:true, vol:GVOL}); };
+
+    // ---- the lounge: the rug, two sofas face to face, a chair at each end, the low table, lamps either end of the north sofa ----
+    const LX=-26.1, LZ=-3706.25;
+    rug(5.4, 4.5, LX, LZ, 0.012, -3, 640, (g, W, H)=>{ border(g, W, H, "#8a7a62", [["#3a2a2a", 10],["#7a3a2a", 6],["#c8b898", 3]]);
+      g.strokeStyle="#5a4a3a"; g.lineWidth=3; for(let i=1;i<9;i++){ g.beginPath(); g.moveTo(W*i/9, H*0.12); g.lineTo(W*i/9, H*0.88); g.stroke(); }
+      g.fillStyle="#2a3a5a"; for(let i=0;i<8;i++) for(let j=0;j<5;j++){ g.beginPath(); g.arc(W*(i+0.5+0.5)/9, H*(0.2+j*0.15), 5, 0, 7); g.fill(); } });
+    sofa(LX, LZ-1.9, Math.PI, 2.2, "#4a5a6a", "THE SOFA IN THE GREAT ROOM"); sofa(LX, LZ+1.9, 0, 2.2, "#5a4a3e", "THE SOFA IN THE GREAT ROOM");
+    sofa(LX-2.25, LZ, -Math.PI/2, 0.9, "#8aa0b4", "A CHAIR IN THE GREAT ROOM"); sofa(LX+2.25, LZ, Math.PI/2, 0.9, "#8aa0b4", "A CHAIR IN THE GREAT ROOM");
+    RB(1.3, 0.4, 0.66, LX, y+0.2, LZ, WAL, 0, 0.03); B(1.2, 0.02, 0.56, LX, y+0.41, LZ, WDK); addCol(LX-0.65, LX+0.65, LZ-0.33, LZ+0.33, y-0.05, y+0.42);
+    for(let i=0;i<3;i++) RB(0.28, 0.04, 0.2, LX-0.3, y+0.44+i*0.04, LZ+0.05, ["#2a3a4a","#6a2a22","#c8b890"][i], 0.2*i, 0.008);
+    C(0.1, 0.12, LX+0.35, y+0.48, LZ-0.05, "#3a5a6a", 16); for(let i=0;i<6;i++) ent(new T.SphereGeometry(0.06, 8, 6), LX+0.35+Math.cos(i)*0.06, y+0.6+0.03*(i%2), LZ-0.05+Math.sin(i)*0.06, i%2 ? "#3e5a2e" : "#c8a8c8");
+    sideT(LX-1.5, LZ-1.95); sideT(LX+1.5, LZ-1.95);
+    drum(LX, LZ, y+2.15, 0.45);
+    // ---- the way through: a runner from the link's threshold to the corridor, kept clear ----
+    rug(7.6, 1.3, -25.45, -3701.6, 0.012, -3, 512, (g, W, H)=>{ border(g, W, H, "#6a2a22", [["#2a3a5a", 8],["#c8b088", 3]]);
+      g.fillStyle="#c8a868"; for(let i=0;i<12;i++){ const xx=W*(i+0.5)/12; g.beginPath(); g.moveTo(xx-H*0.18, H/2); g.lineTo(xx, H*0.3); g.lineTo(xx+H*0.18, H/2); g.lineTo(xx, H*0.7); g.fill(); } });
+    // ---- the work table: walnut on two trestles, six chairs, a lamp and a power strip down its middle; two pendants over it ----
+    { const tx=-26.2, tz=-3697.6, TL=4.4;
+      RB(TL, 0.05, 0.95, tx, y+0.75, tz, WAL, 0, 0.012);
+      for(const s of [-1, 1]){ B(0.08, 0.7, 0.7, tx+s*(TL/2-0.5), y+0.375, tz, WDK); B(0.1, 0.04, 0.85, tx+s*(TL/2-0.5), y+0.02, tz, WDK); }
+      B(TL-1.1, 0.06, 0.06, tx, y+0.3, tz, WDK);
+      addCol(tx-TL/2, tx+TL/2, tz-0.48, tz+0.48, y-0.05, y+0.78);
+      B(1.6, 0.03, 0.08, tx, y+0.79, tz, "#2a2c2e"); for(let i=0;i<6;i++) B(0.03, 0.006, 0.03, tx-0.6+i*0.24, y+0.808, tz, "#8a8e92");
+      for(const cx of [-1.5, 0, 1.5]){ chair(tx+cx, tz-0.74, Math.PI, "#5a4030", "A CHAIR AT THE WORK TABLE"); chair(tx+cx, tz+0.74, 0, "#5a4030", "A CHAIR AT THE WORK TABLE"); }
+      // (two laptops open where the guests sit, a mug, a notebook)
+      for(const [lx, s] of [[tx-1.5, 1],[tx+1.5, -1]]){ const lz=tz+s*0.28; B(0.32, 0.015, 0.22, lx, y+0.783, lz, "#3a3c3e");
+        B(0.32, 0.21, 0.012, lx, y+0.88, lz-s*0.115, "#2a2c2e", 0, -s*0.25); B(0.29, 0.18, 0.004, lx, y+0.88, lz-s*0.108, "#2a4a6a", 0, -s*0.25); }
+      C(0.04, 0.09, tx+0.4, y+0.82, tz-0.3, "#c8b890", 12); BB(tx-0.4, tx-0.18, y+0.776, y+0.79, tz+0.2, tz+0.36, "#7a2a22");
+      drum(tx-1.1, tz, y+2.0, 0.3); drum(tx+1.1, tz, y+2.0, 0.3); }
+    // ---- the business corner: two carrels against the break room's wall, a computer and a lamp in each, a printer between ----
+    { const PZ=-3694.2, wz=PZ-0.05;
+      for(const [cx, nm] of [[-29.0, "GUEST COMPUTER"],[-27.75, "GUEST COMPUTER"]]){
+        RB(1.1, 0.04, 0.6, cx, y+0.75, wz-0.31, WAL, 0, 0.01); for(const s of [-1, 1]) B(0.04, 0.73, 0.58, cx+s*0.52, y+0.365, wz-0.31, WDK);
+        B(1.1, 0.5, 0.03, cx, y+1.04, wz-0.035, WDK); for(const s of [-1, 1]) B(0.03, 0.5, 0.36, cx+s*0.535, y+1.04, wz-0.2, WDK);
+        addCol(cx-0.56, cx+0.56, wz-0.62, wz, y-0.05, y+0.78);
+        B(0.5, 0.32, 0.03, cx, y+1.06, wz-0.14, "#1a1c1e"); B(0.46, 0.28, 0.006, cx, y+1.06, wz-0.157, "#2a4a6a"); B(0.06, 0.18, 0.06, cx, y+0.86, wz-0.13, "#1a1c1e");
+        B(0.42, 0.02, 0.14, cx, y+0.78, wz-0.38, "#2a2c2e"); RB(0.06, 0.03, 0.1, cx+0.3, y+0.785, wz-0.38, "#2a2c2e", 0, 0.01);
+        chair(cx, wz-0.95, Math.PI, "#3a4a5a", "A GUEST COMPUTER");
+        sign(0.4, 0.1, (c, Wd, Hh)=>{ c.fillStyle="#2e2018"; c.fillRect(0, 0, Wd, Hh); c.fillStyle="#e0c48a"; fitText(c, nm, Wd*0.8, Hh*0.55, Wd/2, Hh/2, "700", "Georgia, serif"); }, cx, y+1.35, wz-0.045, Math.PI, false, 200); }
+      RB(0.42, 0.22, 0.34, -28.37, y+0.88, wz-0.3, "#3a3c3e", 0, 0.02); B(0.16, 0.012, 0.22, -28.37, y+0.996, wz-0.32, "#d8d0c0");
+      drum(-28.37, wz-0.6, y+2.1, 0.26);
+      sign(1.0, 0.2, (c, Wd, Hh)=>{ c.fillStyle="#2e2018"; c.fillRect(0, 0, Wd, Hh); c.fillStyle="#e0c48a"; fitText(c, "BUSINESS CORNER", Wd*0.8, Hh*0.55, Wd/2, Hh/2, "700", "Georgia, serif"); }, -28.37, y+2.0, wz-0.03, Math.PI, false, 360); }
+    // ---- the TV nook in the south-east corner: the set on its console, a sofa facing it, a chair turned to it, a rug ----
+    { const tx=-23.9, ZW=bz1(14)-PT/2;
+      rug(3.2, 2.6, tx, ZW-2.0, 0.012, -3, 384, (g, W, H)=>{ border(g, W, H, "#5a6a5a", [["#2a2a2a", 8],["#c8b898", 3]]);
+        g.strokeStyle="#4a5a4a"; g.lineWidth=2; for(let i=1;i<12;i++){ g.beginPath(); g.moveTo(W*0.08, H*i/12); g.lineTo(W*0.92, H*i/12); g.stroke(); } });
+      RB(1.8, 0.5, 0.44, tx, y+0.25, ZW-0.25, WAL, 0, 0.02); for(const s of [-1, 1]) B(0.8, 0.36, 0.012, tx+s*0.43, y+0.27, ZW-0.474, WDK);
+      addCol(tx-0.9, tx+0.9, ZW-0.47, ZW, y-0.05, y+0.52);
+      B(1.3, 0.76, 0.05, tx, y+1.35, ZW-0.05, "#141414"); B(1.24, 0.7, 0.006, tx, y+1.35, ZW-0.077, "#1e2e3a");
+      B(0.6, 0.08, 0.1, tx, y+0.54, ZW-0.25, "#1a1a1a"); RB(0.2, 0.1, 0.2, tx-0.6, y+0.55, ZW-0.25, "#5a7a8a", 0, 0.03);
+      sofa(tx, ZW-3.0, Math.PI, 2.2, "#3a5048", "THE SOFA BY THE TV");
+      { const ax=-22.0, az=ZW-2.1, yw=Math.atan2(-(tx-ax), -(ZW-az)); sofa(ax, az, yw, 0.9, "#8a6a4a", "A CHAIR BY THE TV"); }
+      sideT(tx-1.45, ZW-3.05); }
+    LAMPS.push({x:-23.9, y:y+2.3, z:-3691.0, color:0xffd2a0, intensity:0.45, dist:7, decay:1.5, indoor:true, vol:GVOL});
+
+    // ---- the lobby: two wingbacks in the corner east of the desk, a lamp table between ----
+    { const wx=LB.x1-WT-0.6;
+      const wing=(z, cc)=>{ const yw=Math.PI/2; sofa(wx, z, yw, 0.86, cc, "A CHAIR BY THE DESK");
+        ent(rboxGeo(0.12, 0.4, 0.3, 0.04, 2), wx+0.36, y+1.02, z-0.33, cc, 0, yw, 0); ent(rboxGeo(0.12, 0.4, 0.3, 0.04, 2), wx+0.36, y+1.02, z+0.33, cc, 0, yw, 0);
+        ent(rboxGeo(0.2, 0.38, 0.84, 0.05, 2), wx+0.33, y+1.08, z, cc, 0, 0, 0); };
+      wing(-3694.95, "#6a2a2a"); wing(-3692.45, "#6a2a2a");
+      C(0.26, 0.03, wx-0.05, y+0.6, -3693.7, WAL, 20); C(0.03, 0.58, wx-0.05, y+0.3, -3693.7, WDK, 8); C(0.17, 0.02, wx-0.05, y+0.01, -3693.7, WDK, 14);
+      addCol(wx-0.32, wx+0.22, -3693.98, -3693.42, y-0.05, y+0.62); lampT(wx-0.05, -3693.7, y+0.615);
+    }
+  }
   function S2(r, x, yy, z, c){ ent(new T.SphereGeometry(r, 10, 7), x, yy, z, c); }
 
   /* ---- the cars: guests' cars, fuller by the doors; the shuttle under the porte-cochère ---- */
@@ -1389,6 +1464,14 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
     { const x=-20.0, z=-3725.6, y=LV[1]; B(0.5, 0.9, 1.1, x, y+0.5, z, "#5a3e2a"); B(0.52, 0.04, 1.12, x, y+0.97, z, "#3a2a1e");
       for(let i=0;i<3;i++) B(0.44, 0.12, 0.9, x, y+0.25+i*0.26, z, ["#d0c8b4","#cfc9bc","#c8bca4"][i]); C(0.17, 0.5, x, y+0.3, z+0.7, "#2a3a6a", 12);
       addCol(x-0.28, x+0.28, z-0.6, z+0.9, y-0.05, y+1.0); }
+    // (round 62) the great room: one reading on the lounge's sofa, two at the work table with laptops, one at a guest computer,
+    // one watching the TV; in the lobby, a man waiting in a wingback. Each takes the seat's yaw + π, so faces the way it does
+    crowdAdd(G, {look:look({female:true, skin:SKINS[0], hair:HAIRS[3], shirt:"#6a5a7a", pants:"#2a2c30", long:true}), x:-26.1+0.31, z:-3708.15+0.06, y:FF, yaw:0, mode:"sit", sitY:0.475, held:"paper", sway:0.2});
+    crowdAdd(G, {look:look({skin:SKINS[2], hair:HAIRS[1], shirt:"#3a4a6a", pants:"#2a2c30"}), x:-27.7, z:-3697.6+0.74, y:FF, yaw:Math.PI, mode:"sit", sitY:0.545, sway:0.15});
+    crowdAdd(G, {look:look({female:true, skin:SKINS[1], hair:HAIRS[4], shirt:"#8a6a3a", pants:"#3b4a66", long:true}), x:-24.7, z:-3697.6-0.74, y:FF, yaw:0, mode:"sit", sitY:0.545, held:"cup", drink:true, sway:0.15});
+    crowdAdd(G, {look:look({skin:SKINS[3], hair:HAIRS[5], shirt:"#5a6a5a", pants:"#2a2c30", beard:"#1a1716"}), x:-29.0, z:-3694.25-0.95, y:FF, yaw:0, mode:"sit", sitY:0.545, sway:0.1});
+    crowdAdd(G, {look:look({skin:SKINS[1], hair:HAIRS[2], shirt:"#c87a2a", pants:"#2a3a5a", shorts:true}), x:-23.9-0.31, z:bz1(14)-PT/2-3.0+0.06, y:FF, yaw:0, mode:"sit", sitY:0.475, held:"can", drink:true, sway:0.2});
+    crowdAdd(G, {look:look({skin:SKINS[0], hair:HAIRS[1], shirt:"#4a4a4a", pants:"#5a4a3a"}), x:LB.x1-WT-0.6-0.06, z:-3692.45, y:FF, yaw:-Math.PI/2, mode:"sit", sitY:0.475, held:"phone", sway:0.2});
     // (round 59) the housekeeper on her break, a guest waiting on the dryer, one filling a bucket upstairs
     crowdAdd(G, {look:look({female:true, skin:SKINS[3], hair:HAIRS[2], shirt:"#5a7a8a", pants:"#2a2c30", long:true}), x:-28.81+0.05, z:-3690.35, y:FF, yaw:Math.PI/2, mode:"sit", sitY:0.545, held:"cup", drink:true, sway:0.2});
     crowdAdd(G, {look:look({skin:SKINS[0], hair:HAIRS[1], shirt:"#8a3a2a", pants:"#3b4a66", beard:"#5a4030"}), x:-14.55, z:-3697.775-0.05, y:FF, yaw:Math.PI, mode:"sit", sitY:0.545, held:"phone", sway:0.2});
@@ -1414,8 +1497,8 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
   const inRoom=(num)=>{ const e=NUMS.find(r=>r[0]===num); if(!e) return null; const [, side, k, f]=e, mir=mirOf(side, k), Rr=roomU(k, mir), sv=side==="w" ? -1 : 1, x0=side==="w" ? RW0 : RE0, X=v=>x0+sv*v, P=(u, v)=>[X(v), Rr.Z(u)];
     const go=[P(0.74, -0.9), P(0.74, -0.05), P(0.74, 0.6), P(0.95, 1.35), P(2.1, 1.35), P(2.45, 1.35), P(2.1, 1.35), P(0.95, 1.35), P(1.3, 2.6), P(1.3, 3.6), P(1.3, 5.0), P(1.3, 6.2), P(1.25, 7.0)];
     return {gate:true, y0:LV[f]+0.3, pts:go.concat(go.slice(0, -1).reverse())}; };
-  R["elk creek suites: the break room and the snack bar"]=PT0([[-28.4,-3701.6],[-26.5,-3699.0],[-26.5,-3692.4],[-27.6,-3692.4],[-28.4,-3692.4],[-27.6,-3692.4],[-26.5,-3692.4],[-26.5,-3699.0],
-    [-28.4,-3701.6],[-28.6,-3708.0],[-28.6,-3712.6],[-28.0,-3712.6],[-28.6,-3712.6],[-28.6,-3708.0],[-28.4,-3701.6]]);
+  R["elk creek suites: the break room and the snack bar"]=PT0([[-28.4,-3701.6],[-23.4,-3699.6],[-23.4,-3695.6],[-26.3,-3695.6],[-26.3,-3692.4],[-27.6,-3692.4],[-28.4,-3692.4],[-27.6,-3692.4],
+    [-26.3,-3692.4],[-26.3,-3695.6],[-23.4,-3695.6],[-23.4,-3699.6],[-28.4,-3701.6],[-29.25,-3703.2],[-29.25,-3709.3],[-28.6,-3712.6],[-28.0,-3712.6],[-28.6,-3712.6],[-29.25,-3709.3],[-29.25,-3703.2],[-28.4,-3701.6]]);
   R["elk creek suites: the guest laundry"]=PT0([[-20.4,-3704.8],[-18.4,-3704.8],[-15.0,-3704.8],[-13.2,-3702.5],[-13.2,-3699.6],[-14.5,-3699.0],[-13.2,-3699.6],[-13.2,-3702.5],[-15.0,-3704.8],[-18.4,-3704.8],[-20.4,-3704.8]]);
   R["elk creek suites: the lobby's game table and the clock"]=PT0([[-38.6,-3702.6],[-35.8,-3702.8],[-35.0,-3705.6],[-34.35,-3706.4],[-34.3,-3709.4],[-34.35,-3706.4],[-35.0,-3705.6],[-35.8,-3702.8],[-38.6,-3702.6]]);
   R["elk creek suites: the pantry"]=PT0([[-23.0,-3701.6],[-22.9,-3705.0],[-23.0,-3709.6],[-25.0,-3709.9],[-27.0,-3710.0],[-27.0,-3712.6],[-24.0,-3712.6],[-22.9,-3712.6],[-23.0,-3709.6],[-22.9,-3705.0],[-23.0,-3701.6]]);

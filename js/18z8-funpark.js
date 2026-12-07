@@ -21,17 +21,25 @@
    BUMPER BOATS. Three minutes in the pool with four others: W / S the
    throttle, A / D the wheel, Space (or the mouse) the squirt gun on the bow.
    Every drop that lands in another boat counts; theirs on you count against.
-   BATTING. Twenty pitches at the cage's speed. Look where it comes in (the
-   bat's height follows your eyes) and swing with Space or the mouse. The
-   timing sends it to left or right, the height under or over it; how far it
-   would have gone is worked out as if the net were not there.
+   BATTING (round 62). Seen from behind and over your own shoulder, you in
+   the box with the bat. The light on the machine goes red, amber, green as
+   the pitch comes. Move the ring over the plate with the mouse (or W A S D)
+   to where the ball will cross, and swing with Space or a click. The ring
+   off the ball's middle lifts it (under) or beats it into the ground (over);
+   early pulls it to left, late pushes it to right. Each hit is put on the
+   chart where it would have landed if the net were not there: a single 1,
+   a double 2, a triple 3, a home run 4, and three hits running double what
+   the next one is worth. The best round is kept (`restarea.fun.score`).
+   MINI GOLF (round 62). Lakeshore Links' nine holes (14ml's `FP.golf`), from
+   the board on the walk. Seen from behind the ball down the line: aim with
+   the mouse or A / D, hold Space or the button and let go to putt.
    ---------------------------------------------------------------------- */
 const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:null, panel:null, t:0, camYaw:0, camPitch:0.22,
-           race:null, bout:null, bat:null, best:{lap:0, drive:0}};
+           race:null, bout:null, bat:null, best:{lap:0, drive:0, score:0}};
 (function funRides(){
   if(typeof FUNPARK==="undefined" || !FUNPARK.track) return;
   const FP=FUNPARK, U=FUN, Y=FP.Y, n=FP.track.length, L=FP.len;
-  try{ U.best.lap=+(localStorage.getItem("restarea.fun.lap")||0); U.best.drive=+(localStorage.getItem("restarea.fun.drive")||0); }catch(e){}
+  try{ U.best.lap=+(localStorage.getItem("restarea.fun.lap")||0); U.best.drive=+(localStorage.getItem("restarea.fun.drive")||0); U.best.score=+(localStorage.getItem("restarea.fun.score")||0); }catch(e){}
   const kmat=new T.MeshStandardMaterial({vertexColors:true, roughness:0.55, metalness:0.15});
   const E=(list, geo, x, y, z, c, rx, ry, rz)=>list.push({geo:geo, matrix:new T.Matrix4().compose(V3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx||0, ry||0, rz||0, "YXZ")), V3(1,1,1)), color:new T.Color(c)});
   const LOOKS=[{shirt:"#b8281e", h:0.82},{shirt:"#2a6a8a", h:0.96, female:true, long:true, hairStyle:"pony"},{shirt:"#d8a82a", h:0.76},{shirt:"#5a8a3a", h:1.0, beard:"#4a3020", beardStyle:"short"},
@@ -112,9 +120,14 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
     E(M, new T.SphereGeometry(0.034, 12, 8, 0, 6.283, 0, 1.57), 0, 0.97, 0, "#a8acb4"); E(M, new T.CylinderGeometry(0.0145, 0.0145, 0.24, 10), 0, 0.12, 0, "#1a1a1e");
     E(M, new T.CylinderGeometry(0.025, 0.025, 0.02, 12), 0, -0.005, 0, "#1a1a1e"); E(M, new T.SphereGeometry(0.045, 10, 8), 0, 0.08, 0.01, "#b8281e"); E(M, new T.SphereGeometry(0.045, 10, 8), 0, 0.17, 0.01, "#b8281e");
     U.batM=new T.Mesh(mergeEntries(M), kmat); U.batM.visible=false; U.batM.userData.noCull=true; scene.add(U.batM); }
-  // where the bat will meet it: a ring over the plate at the bat's height (the bat follows your eyes up and down)
-  U.aim=new T.Mesh(new T.TorusGeometry(0.11, 0.008, 6, 24), new T.MeshBasicMaterial({color:0xf4c430, transparent:true, opacity:0.55, depthWrite:false, toneMapped:false}));
-  U.aim.visible=false; U.aim.userData.noCull=true; scene.add(U.aim);
+  // where you mean to meet it: a ring and a dot in the plane over the plate, moved with the mouse; the strike zone's frame; the machine's light
+  { const gm=new T.MeshBasicMaterial({color:0xf4c430, transparent:true, opacity:0.8, depthWrite:false, toneMapped:false});
+    U.aim=new T.Group(); U.aim.add(new T.Mesh(new T.TorusGeometry(0.1, 0.007, 6, 28), gm)); U.aim.add(new T.Mesh(new T.CircleGeometry(0.014, 12), gm)); U.aimM=gm;
+    U.aim.visible=false; U.aim.userData.noCull=true; scene.add(U.aim);
+    const zg=new T.BufferGeometry().setFromPoints([V3(-0.22, 0, 0), V3(0.22, 0, 0), V3(0.22, 0.6, 0), V3(-0.22, 0.6, 0), V3(-0.22, 0, 0)]);
+    U.zone=new T.Line(zg, new T.LineBasicMaterial({color:0xd8d0c0, transparent:true, opacity:0.35, depthWrite:false, toneMapped:false})); U.zone.visible=false; U.zone.userData.noCull=true; scene.add(U.zone);
+    U.lightM=new T.MeshBasicMaterial({color:0x5a1a14, toneMapped:false}); U.light=new T.Mesh(new T.SphereGeometry(0.07, 14, 10), U.lightM); U.light.visible=false; U.light.userData.noCull=true; scene.add(U.light);
+    U.shadow=new T.Mesh(new T.CircleGeometry(0.045, 14), new T.MeshBasicMaterial({color:0x0a140c, transparent:true, opacity:0.45, depthWrite:false})); U.shadow.rotation.x=-Math.PI/2; U.shadow.visible=false; U.shadow.userData.noCull=true; scene.add(U.shadow); }
   U.balls=[]; for(let k=0;k<3;k++){ const m=new T.Mesh(new T.SphereGeometry(0.037, 14, 10), new T.MeshStandardMaterial({color:0xd8d2c4, roughness:0.6})); m.visible=false; m.castShadow=true; m.userData.noCull=true; scene.add(m);
     U.balls.push({m:m, p:new T.Vector3(), v:new T.Vector3(), st:"idle", t:0}); }
 
@@ -156,9 +169,13 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
       B.x=(PO.dock.x0+PO.dock.x1)/2; B.z=PO.dock.z0-1.5; B.h=Math.PI; B.vx=B.vz=B.w=0; B.soaked=0; U.boats.forEach(b=>b.soaked=0);
       U.bout={t:180, hit:0, got:0, msg:""};
       U.show("BUMPER BOATS", "<b>W</b> / <b>S</b> throttle · <b>A</b> / <b>D</b> steer · hold <b>SPACE</b> or the <b>MOUSE</b> to squirt · <b>E</b> climb out"); }
-    else { U.ride=true; U.cam=false; U.bat={c:cage, n:0, hits:0, hr:0, best:0, wait:2.2, sw:-1, last:"", lastC:"#cfe0d4", ball:null};
-      player.pos.set(cage.plate.x-0.62, 0, cage.plate.z+1.55); player.feetY=Y+0.03; player.yaw=0.06; player.pitch=-0.1; U.batM.visible=true; U.aim.visible=true;
-      U.show("BATTING · CAGE "+(cage.i+1)+" · "+cage.mph+" MPH", "<b>LOOK</b> where the pitch comes in · <b>SPACE</b> or the <b>MOUSE</b> to swing · twenty pitches · <b>E</b> step out"); }
+    else if(mode==="golf"){ U.ride=U.cam=true; U.golfStart(); }
+    else { U.ride=U.cam=true; U.bat={c:cage, n:0, hits:0, hr:0, best:0, pts:0, run:0, wait:2.6, sw:-1, last:"", lastC:"#cfe0d4", ball:null, ax:cage.plate.x, ay:Y+0.82, marks:[], pop:0, popT:"", popC:"#f4c430"};
+      player.pos.set(cage.plate.x-0.68, 0, cage.plate.z+0.05); player.feetY=Y+0.03; player.yaw=-Math.PI/2; U.batM.visible=true; U.aim.visible=U.zone.visible=U.light.visible=true;
+      scene.add(U.me.g); U.me.g.visible=true; U.helm.visible=true; U.me.B[U.me.j.spine].add(U.batM); U.batM.position.set(0, 0, 0);
+      U.zone.position.set(cage.plate.x, Y+0.5, cage.plate.z); U.light.position.set(cage.mach.x+0.28, Y+1.32, cage.mach.z+0.1);
+      U.show("BATTING · CAGE "+(cage.i+1)+" · "+cage.mph+" MPH", "<b>MOUSE</b> or <b>W A S D</b> move the ring to the pitch · <b>SPACE</b> or <b>CLICK</b> swing · watch the light: red, amber, <b>GREEN</b> · twenty pitches · <b>E</b> step out");
+      chartDraw(U.bat); }
     toast(mode==="kart" ? "STRAP IN" : mode==="boat" ? "CAST OFF" : "STEP IN", "#f4c430");
   };
   U.stop=function(msg){
@@ -166,21 +183,25 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
     if(mode==="kart"){ U.myKart.g.visible=false; scene.add(U.me.g); U.me.g.visible=false; U.helm.visible=false; player.pos.set(FP.pit.x, 0, FP.pit.z); player.feetY=FP.TY; player.yaw=0;
       U.karts.forEach(k2=>{ k2.v*=0.5; }); }
     else if(mode==="boat"){ U.myBoat.g.visible=false; scene.add(U.me.g); U.me.g.visible=false; player.pos.set(PO.gate.x, 0, PO.dock.z1+0.5); player.feetY=PO.DK+0.012; player.yaw=Math.PI; }
-    else { U.batM.visible=false; U.aim.visible=false; for(const b of U.balls){ b.m.visible=false; b.st="idle"; } const c=U.bat.c; player.pos.set(c.door.x, 0, c.door.z+0.6); player.feetY=Y+0.04; player.yaw=0; }
-    U.on=false; U.ride=false; U.cam=false; U.mode=null; U.race=U.bout=U.bat=null; el.classList.remove("show");
+    else if(mode==="golf") U.golfStop();
+    else { U.batM.visible=false; U.aim.visible=U.zone.visible=U.light.visible=U.shadow.visible=false; for(const b of U.balls){ b.m.visible=false; b.st="idle"; } const c=U.bat.c; player.pos.set(c.door.x, 0, c.door.z+0.6); player.feetY=Y+0.04; player.yaw=0;
+      U.me.g.visible=false; U.helm.visible=false; chartEl.style.display="none"; }
+    U.on=false; U.ride=false; U.cam=false; U.mode=null; U.race=U.bout=U.bat=U.golf=null; el.classList.remove("show");
     if(msg) toast(msg, "#cfe0d4");
   };
   U.key=function(e){
     if(!U.on) return false; const c=e.code;
-    if(c==="KeyE" || c==="Escape"){ if(!e.repeat) U.stop(U.mode==="kart" ? "YOU CLIMB OUT IN THE PIT" : U.mode==="boat" ? "YOU STEP UP ONTO THE DOCK" : "YOU HANG THE BAT BACK UP"); return true; }
-    if(c==="Space"){ if(!e.repeat){ if(U.mode==="bat") U.swing(); } if(U.mode==="boat") U.firing=true; return true; }
+    if(c==="KeyE" || c==="Escape"){ if(!e.repeat) U.stop(U.mode==="kart" ? "YOU CLIMB OUT IN THE PIT" : U.mode==="boat" ? "YOU STEP UP ONTO THE DOCK" : U.mode==="golf" ? "YOU HAND THE PUTTER BACK" : "YOU HANG THE BAT BACK UP"); return true; }
+    if(c==="Space"){ if(!e.repeat){ if(U.mode==="bat") U.swing(); else if(U.mode==="golf") U.golfPress(); } if(U.mode==="boat") U.firing=true; return true; }
     if(["KeyC","KeyF","KeyK","KeyJ","KeyO","KeyI","KeyL","Enter","NumpadEnter"].includes(c)) return true;
     return false; };
-  U.keyup=function(e){ if(e.code==="Space") U.firing=false; };
-  U.mouse=function(dx, dy){ U.camYaw-=dx*0.0042; U.camPitch=clamp(U.camPitch-dy*0.003, 0.02, 0.9); };
-  U.prompt=()=>"E  ·  "+(U.mode==="kart" ? "CLIMB OUT" : U.mode==="boat" ? "STEP OFF" : "STEP OUT");
-  renderer.domElement.addEventListener("mousedown", (e)=>{ if(!U.on || e.button!==0) return; if(U.mode==="bat") U.swing(); else if(U.mode==="boat") U.firing=true; });
-  addEventListener("mouseup", ()=>{ U.firing=false; });
+  U.keyup=function(e){ if(e.code==="Space"){ U.firing=false; if(U.mode==="golf") U.golfRelease(); } };
+  U.mouse=function(dx, dy){ if(U.mode==="golf" && U.golf){ const G=U.golf; if(!G.moving && !G.sunk) G.a-=dx*0.0016; return; }
+    if(U.mode==="bat" && U.bat){ const b=U.bat, c=b.c; b.ax=clamp(b.ax+dx*0.0011, c.plate.x-0.36, c.plate.x+0.36); b.ay=clamp(b.ay-dy*0.0011, Y+0.38, Y+1.3); return; }
+    U.camYaw-=dx*0.0042; U.camPitch=clamp(U.camPitch-dy*0.003, 0.02, 0.9); };
+  U.prompt=()=>"E  ·  "+(U.mode==="kart" ? "CLIMB OUT" : U.mode==="boat" ? "STEP OFF" : U.mode==="golf" ? "WALK OFF THE COURSE" : "STEP OUT");
+  renderer.domElement.addEventListener("mousedown", (e)=>{ if(!U.on || e.button!==0) return; if(U.mode==="bat") U.swing(); else if(U.mode==="golf") U.golfPress(); else if(U.mode==="boat") U.firing=true; });
+  addEventListener("mouseup", ()=>{ U.firing=false; if(U.on && U.mode==="golf") U.golfRelease(); });
 
   /* ================================================================ the karts ================================================================ */
   const kartStep=(K, dt, thr, brk, st)=>{
@@ -259,56 +280,199 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
     if(B.P && B.g.visible) seatPose(B.P, t, "boat", B.w*0.5); };
 
   /* ================================================================ batting ================================================================ */
-  const G=9.8, PZ0=(c)=>c.plate.z;
-  const batY=()=>clamp(Y+1.02+(player.pitch+0.12)*1.5, Y+0.45, Y+1.28);
-  const batPose=(b, u)=>{ // the bat in the world for swing phase u (−1 at rest), at the height the eyes set
-    const c=b.c, by=batY(), hx=c.bat.x+0.32, hz=c.plate.z+0.05;
-    let th, el, px=hx, pz=hz+0.18, py=by+0.25;
-    if(u<0){ th=0.25; el=1.15; }
-    else { const k=u; th=0.25+k*3.0; el=k<0.45 ? 1.15*(1-k/0.45) : (k-0.45)*1.1; px=hx+Math.sin(k*Math.PI)*0.12; pz=hz+0.18-k*0.36; py=by+0.25*(1-Math.min(1, k/0.45))+(k>0.45 ? (k-0.45)*0.5 : 0); }
-    const d=V3(Math.sin(th)*Math.cos(el), Math.sin(el), Math.cos(th)*Math.cos(el));
-    return {p:V3(px, py, pz), d:d, by:by}; };
+  const G=9.8;
+  // the spray chart: a field drawn small in the panel, each hit put where it would have landed
+  const chartEl=document.createElement("canvas"); chartEl.width=440; chartEl.height=250; chartEl.style.cssText="display:none;width:220px;height:125px;margin:6px auto 0;";
+  el.insertBefore(chartEl, Q(".keys"));
+  const FENCE=300, CS=0.62;                                                       // (the fence at 300 ft; feet to chart pixels)
+  const chartDraw=(b)=>{ chartEl.style.display="block"; const g=chartEl.getContext("2d"), W=chartEl.width, H=chartEl.height, hx=W/2, hy=H-12;
+    g.clearRect(0, 0, W, H); const P=(ft, a)=>[hx+Math.sin(a)*ft*CS, hy-Math.cos(a)*ft*CS];
+    g.fillStyle="#2a5a32"; g.beginPath(); g.moveTo(hx, hy); for(let a=-0.785;a<=0.786;a+=0.05){ const p=P(FENCE, a); g.lineTo(p[0], p[1]); } g.closePath(); g.fill();
+    g.fillStyle="#7a6040"; g.beginPath(); g.moveTo(hx, hy); for(let a=-0.785;a<=0.786;a+=0.1){ const p=P(125, a); g.lineTo(p[0], p[1]); } g.closePath(); g.fill();
+    g.fillStyle="#3a7a40"; g.beginPath(); const d=90*CS/Math.SQRT2; g.moveTo(hx, hy-9); g.lineTo(hx+d-8, hy-d); g.lineTo(hx, hy-2*d+9); g.lineTo(hx-d+8, hy-d); g.closePath(); g.fill();
+    g.strokeStyle="#d8d0c0"; g.lineWidth=2; g.beginPath(); { const a=P(FENCE+6, -0.785), c2=P(FENCE+6, 0.785); g.moveTo(a[0], a[1]); g.lineTo(hx, hy); g.lineTo(c2[0], c2[1]); } g.stroke();
+    g.strokeStyle="#c8a040"; g.lineWidth=4; g.beginPath(); for(let a=-0.785;a<=0.786;a+=0.05){ const p=P(FENCE, a); if(a<-0.78) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]); } g.stroke();
+    g.fillStyle="rgba(216,208,192,0.55)"; g.font="600 15px 'JetBrains Mono',monospace"; g.textAlign="center"; g.fillText(FENCE+" FT", hx, hy-FENCE*CS-6);
+    for(const m of b.marks){ const p=P(m.ft, m.a); g.fillStyle=m.c; g.beginPath(); g.arc(p[0], p[1], m.last ? 7 : 5, 0, 7); g.fill(); if(m.last){ g.strokeStyle="#ffffff"; g.lineWidth=2; g.stroke(); } } };
+  // the swing in the spine's frame (the body faces +z, its right is −x; the pitch comes from +x): the grip and the way the bat points, by phase
+  const SWK=[{u:-1, g:[-0.2, 0.43, 0.14], d:[-0.35, 0.9, -0.2], tw:-0.32},{u:0, g:[-0.22, 0.46, 0.1], d:[-0.45, 0.85, -0.25], tw:-0.42},
+             {u:0.45, g:[0.04, 0.2, 0.38], d:[0.02, -0.08, 1], tw:0.25},{u:0.75, g:[0.24, 0.34, 0.2], d:[0.3, 0.35, -0.6], tw:0.62},{u:1, g:[0.26, 0.44, 0.06], d:[-0.25, 0.4, -0.88], tw:0.7},{u:1.6, g:[-0.2, 0.43, 0.14], d:[-0.35, 0.9, -0.2], tw:-0.32}];
+  const _bg=new T.Vector3(), _bd=new T.Vector3(), _ba=new T.Vector3(), _bb=new T.Vector3(), _hl=new T.Vector3(), _hr=new T.Vector3(), _pL=new T.Vector3(-0.6, -1, -0.3).normalize(), _pR=new T.Vector3(0.6, -1, -0.3).normalize();
+  const swingAt=(u)=>{ let i=0; while(i<SWK.length-2 && u>SWK[i+1].u) i++; const A=SWK[i], Bk=SWK[i+1], f=smoothstep(0, 1, clamp((u-A.u)/(Bk.u-A.u), 0, 1));
+    _bg.set(A.g[0]+(Bk.g[0]-A.g[0])*f, A.g[1]+(Bk.g[1]-A.g[1])*f, A.g[2]+(Bk.g[2]-A.g[2])*f);
+    _ba.set(A.d[0], A.d[1], A.d[2]).normalize(); _bb.set(Bk.d[0], Bk.d[1], Bk.d[2]).normalize(); _bd.copy(_ba).lerp(_bb, f).normalize(); return A.tw+(Bk.tw-A.tw)*f; };
+  const poseBatter=(b, t)=>{ const P=U.me, Bn=P.B, J=P.j, c=b.c, u=b.sw>=0 ? Math.min(1.6, b.sw) : -1;
+    P.g.position.set(c.plate.x-0.7, Y+0.03, c.plate.z+0.04); P.g.rotation.set(0, Math.PI/2, 0);
+    poseP(P, "stand", 0, t);
+    const tw=swingAt(u), low=clamp((Y+0.82-b.ay)*0.55, -0.12, 0.25);             // (a low pitch: the knees give and the hands come down)
+    Bn[J.root].position.y-=low*0.35; Bn[J.root].rotation.y=tw*0.45; Bn[J.spine].rotation.set(0.12+low*0.4, tw*0.55, 0);
+    Bn[J.hpL].rotation.set(-0.25-low, 0, -0.22); Bn[J.hpR].rotation.set(-0.1-low, 0, 0.22+(u>0.3 ? 0.2 : 0)); Bn[J.knL].rotation.x=0.35+low*1.6; Bn[J.knR].rotation.x=0.3+low*1.6+(u>0.3 ? 0.35 : 0);
+    if(u>=0 && u<0.4){ const k=Math.sin(u/0.4*Math.PI); Bn[J.hpR].rotation.x-=0.12*k; }                 // (the front foot strides)
+    Bn[J.head].rotation.set(0.05, clamp(1.35-tw, 0.5, 1.6), 0);                                          // (eyes on the machine)
+    // (through the zone the barrel comes down or up to the ring's height: the ring's height in the spine's frame)
+    { const w=u<0 ? 0 : smoothstep(0.08, 0.45, u)*(1-smoothstep(0.45, 0.8, u));
+      if(w>0){ const tl=b.ay-(Y+0.03)-Bn[J.root].position.y-Bn[J.spine].position.y, want=clamp((tl-_bg.y)/0.62, -0.85, 0.35); _bd.y+=(want-_bd.y)*w; _bd.normalize(); } }
+    U.batM.position.copy(_bg).addScaledVector(_bd, -0.07); U.batM.quaternion.setFromUnitVectors(V3(0, 1, 0), _bd);
+    _hl.copy(_bg); _hr.copy(_bg).addScaledVector(_bd, 0.1);
+    _armTo(P, J.shR, J.elR, _hl, _pR); _armTo(P, J.shL, J.elL, _hr, _pL); };
   U.swing=function(){ const b=U.bat; if(!b || b.sw>=0) return; b.sw=0; if(typeof AUDIO!=="undefined") AUDIO.blip("whoosh", player.pos.x, player.pos.z); };
-  const pitch=(b)=>{ const c=b.c, ball=U.balls.find(x=>x.st==="idle")||U.balls[0], m=c.mach;
-    const tx=c.plate.x+(Math.random()-0.5)*0.3, ty=Y+0.55+Math.random()*0.5, tz=c.plate.z, sp=c.mph*0.447*(0.96+Math.random()*0.06);
-    const dx=tx-m.x, dy0=ty-m.y, dz=tz-m.z, dist=Math.hypot(dx, dz), T2=dist/sp;
-    ball.p.set(m.x, m.y, m.z); ball.v.set(dx/T2, dy0/T2+0.5*G*T2, dz/T2); ball.st="pitch"; ball.t=0; ball.m.visible=true; b.ball=ball; b.n++;
+  const pitch=(b)=>{ const c=b.c, ball=U.balls.find(x=>x.st==="idle")||U.balls[0], m=c.mach, inZ=Math.random()<0.78;
+    const tx=c.plate.x+(Math.random()-0.5)*(inZ ? 0.38 : 0.8), ty=inZ ? Y+0.55+Math.random()*0.5 : (Math.random()<0.5 ? Y+0.3+Math.random()*0.2 : Y+1.12+Math.random()*0.22), tz=c.plate.z;
+    const sp=c.mph*0.447*(0.96+Math.random()*0.06), dx=tx-m.x, dy0=ty-m.y, dz=tz-m.z, dist=Math.hypot(dx, dz), T2=dist/sp;
+    ball.p.set(m.x, m.y, m.z); ball.v.set(dx/T2, dy0/T2+0.5*G*T2, dz/T2); ball.st="pitch"; ball.t=0; ball.m.visible=true; b.ball=ball; b.n++; b.inZone=Math.abs(tx-c.plate.x)<0.24 && ty>Y+0.48 && ty<Y+1.12;
     if(typeof AUDIO!=="undefined") AUDIO.blip("thump", m.x, m.z); };
   const carry=(v0, ang)=>{ let x=0, y=1.0, vx=v0*Math.cos(ang), vy=v0*Math.sin(ang); const k=0.0052, dt=0.01;
     for(let i=0;i<4000 && y>0;i++){ const s2=Math.hypot(vx, vy); vx-=k*s2*vx*dt; vy-=(G+k*s2*vy)*dt; x+=vx*dt; y+=vy*dt; } return x*3.281; };
-  const batStep=(dt)=>{ const b=U.bat, c=b.c;
-    if(b.sw>=0){ b.sw+=dt/0.26; if(b.sw>=1.25) b.sw=-1; }
-    if(!b.ball || b.ball.st==="idle" || b.ball.st==="dead"){ b.wait-=dt; if(b.wait<=0){ if(b.n>=20){ b.wait=99; U.set(".big", "ROUND OVER");
-          const line="TWENTY PITCHES · "+b.hits+" HIT"+(b.hits===1 ? "" : "S")+(b.hr ? " · "+b.hr+" HOME RUN"+(b.hr>1 ? "S" : "") : "")+(b.best ? " · LONGEST "+Math.round(b.best)+" FT" : "");
-          toast(line, "#f4c430"); setTimeout(()=>{ if(U.bat===b) U.stop(); }, 3500); }
-        else { pitch(b); b.wait=1.4; } } }
+  // what a ball off the bat comes to: [what it is, bases, colour]
+  const judge=(ft, launch, spray, ev)=>{
+    if(Math.abs(spray)>0.785) return ["FOUL BALL", 0, "#9aa1ab"];
+    if(launch<0.16) return ev>33 && Math.abs(spray)>0.12 ? ["A GROUNDER THROUGH THE HOLE · SINGLE", 1, "#cfe0d4"] : ["A GROUNDER · OUT", 0, "#9aa1ab"];
+    if(launch>0.9) return ["A POP UP · OUT", 0, "#9aa1ab"];
+    if(ft>=FENCE) return ["HOME RUN! · "+Math.round(ft)+" FT", 4, "#f4c430"];
+    if(launch<0.45){ if(ft<200) return ["A LINE DRIVE SINGLE · "+Math.round(ft)+" FT", 1, "#cfe0d4"]; if(ft<268 || Math.abs(spray)<0.25) return ["A DOUBLE IN THE GAP · "+Math.round(ft)+" FT", 2, "#e8d8a0"]; return ["A TRIPLE IN THE CORNER · "+Math.round(ft)+" FT", 3, "#f0c878"]; }
+    if(ft<255) return ["A FLY BALL · CAUGHT · "+Math.round(ft)+" FT", 0, "#9aa1ab"];
+    return ["OFF THE WALL · DOUBLE · "+Math.round(ft)+" FT", 2, "#e8d8a0"]; };
+  const batStep=(dt)=>{ const b=U.bat, c=b.c, W=0.24-(c.mph-40)*0.002;   // (the window either side of the sweet moment, in swing phase: wider at the slow cages)
+    if(b.sw>=0){ b.sw+=dt/0.26; if(b.sw>=1.6) b.sw=-1; }
+    // the reticle: the keys nudge it as well
+    { const kx=(keys.KeyD||keys.ArrowRight ? 1 : 0)-(keys.KeyA||keys.ArrowLeft ? 1 : 0), ky=(keys.KeyW||keys.ArrowUp ? 1 : 0)-(keys.KeyS||keys.ArrowDown ? 1 : 0);
+      b.ax=clamp(b.ax+kx*dt*0.9, c.plate.x-0.36, c.plate.x+0.36); b.ay=clamp(b.ay+ky*dt*0.9, Y+0.38, Y+1.3); }
+    let lc=0x5a1a14;
+    if(!b.ball || b.ball.st==="idle" || b.ball.st==="dead" || b.ball.st==="net"){ b.wait-=dt;
+      if(b.n<20 && b.wait<1.3) lc=b.wait<0.5 ? 0xf0b030 : 0xd8381e;
+      if(b.wait<=0){ if(b.n>=20){ b.wait=99; U.set(".big", "ROUND OVER");
+          const rec=b.pts>U.best.score; if(rec){ U.best.score=b.pts; try{ localStorage.setItem("restarea.fun.score", String(b.pts)); }catch(e){} }
+          toast("TWENTY PITCHES · "+b.pts+" POINTS · "+b.hits+" HIT"+(b.hits===1 ? "" : "S")+(b.hr ? " · "+b.hr+" HOME RUN"+(b.hr>1 ? "S" : "") : "")+(rec ? " · A NEW BEST" : ""), "#f4c430");
+          setTimeout(()=>{ if(U.bat===b) U.stop(); }, 4000); }
+        else { pitch(b); b.wait=1.9; } } }
+    else if(b.ball.st==="pitch" && b.ball.t<0.12) lc=0x4ad86a;
+    U.lightM.color.setHex(lc);
     const ball=b.ball;
     if(ball && ball.st!=="idle"){ ball.t+=dt; const prevZ=ball.p.z; ball.v.y-=G*dt; ball.p.addScaledVector(ball.v, dt);
-      if(ball.st==="pitch" && prevZ<c.plate.z && ball.p.z>=c.plate.z){ // at the plate: did the bat meet it?
-        const u=b.sw, P=batPose(b, u>=0 ? Math.min(u, 1) : -1), dy=ball.p.y-P.by;
-        if(u>=0 && Math.abs(u-0.45)<0.14 && Math.abs(dy)<0.2){ const qt=1-Math.abs(u-0.45)/0.14, qh=1-Math.abs(dy)/0.2, qq=qt*0.6+qh*0.4;
-          const spray=(u-0.45)/0.14*0.72, launch=(0.26+dy/0.2*0.42)+(Math.random()-0.5)*0.1, ev=(0.45+0.55*qq)*(31+c.mph*0.25);
-          ball.v.set(-Math.sin(spray)*Math.cos(launch)*ev, Math.sin(launch)*ev, -Math.cos(spray)*Math.cos(launch)*ev); ball.st="hit";
-          const ft=carry(ev, launch), foul=Math.abs(spray)>0.78; let what, col="#cfe0d4";
-          if(foul){ what="FOUL BALL"; col="#9aa1ab"; }
-          else if(launch<0.02){ what="A GROUNDER · "+Math.round(ft*0.45)+" FT"; b.hits++; }
-          else if(launch>0.9){ what="A POP UP · "+Math.round(ft)+" FT"; b.hits++; }
-          else if(ft>265 && launch>0.3){ what="HOME RUN! · "+Math.round(ft)+" FT"; col="#f4c430"; b.hits++; b.hr++; if(typeof AUDIO!=="undefined") AUDIO.blip("bell", ball.p.x, ball.p.z); }
-          else { what=(launch<0.28 ? "A LINE DRIVE · " : "A FLY BALL · ")+Math.round(ft)+" FT"; b.hits++; col="#e8d8a0"; }
-          if(!foul && launch>=0.02){ b.best=Math.max(b.best, ft); if(ft>U.best.drive){ U.best.drive=ft; try{ localStorage.setItem("restarea.fun.drive", String(Math.round(ft))); }catch(e){} } }
-          b.last=what; b.lastC=col; if(typeof AUDIO!=="undefined") AUDIO.blip("rim", ball.p.x, ball.p.z); }
-        else if(u>=0){ b.last="SWING AND A MISS"; b.lastC="#ff8a6a"; } else { b.last=dy>0.35 ? "HIGH · YOU TOOK IT" : dy<-0.35 ? "LOW · YOU TOOK IT" : "A STRIKE · YOU TOOK IT"; b.lastC="#9aa1ab"; } }
+      if(ball.st==="pitch" && prevZ<c.plate.z && ball.p.z>=c.plate.z){ // at the plate: was the bat there, and where on it?
+        const f=(c.plate.z-prevZ)/(ball.p.z-prevZ), bx=ball.p.x-ball.v.x*dt*(1-f), by=ball.p.y-ball.v.y*dt*(1-f), u=b.sw, dx=bx-b.ax, dy=by-b.ay, dd=Math.hypot(dx, dy);
+        if(u>=0 && Math.abs(u-0.45)<W && dd<0.15){ const qt=1-Math.abs(u-0.45)/W, qh=1-dd/0.15, qq=qt*0.5+qh*0.5;
+          const spray=(u-0.45)/W*0.72+dx*0.8+(Math.random()-0.5)*0.08, launch=0.2+dy/0.15*0.7+(Math.random()-0.5)*0.08, ev=(0.5+0.5*qq)*(30+c.mph*0.2);
+          ball.v.set(Math.sin(spray)*Math.cos(launch)*ev, Math.sin(launch)*ev, -Math.cos(spray)*Math.cos(launch)*ev); ball.st="hit";
+          const ft=carry(ev, Math.max(launch, 0.02)), J2=judge(ft, launch, spray, ev);
+          let pts=J2[1]; if(pts){ b.run++; b.hits++; if(b.run>3){ pts*=2; } if(J2[1]===4) b.hr++; b.pts+=pts; } else if(J2[0]!=="FOUL BALL") b.run=0;
+          if(J2[1]===4 && typeof AUDIO!=="undefined") AUDIO.blip("bell", ball.p.x, ball.p.z);
+          if(Math.abs(spray)<=0.785){ for(const m of b.marks) m.last=false; b.marks.push({ft:launch<0.16 ? Math.min(ft*0.5, 140) : Math.min(ft, FENCE+40), a:spray, c:J2[2], last:true});
+            b.best=Math.max(b.best, ft); if(J2[1] && ft>U.best.drive){ U.best.drive=ft; try{ localStorage.setItem("restarea.fun.drive", String(Math.round(ft))); }catch(e){} } chartDraw(b); }
+          b.last=J2[0]+(pts>J2[1] ? " · HOT STREAK, DOUBLED" : ""); b.lastC=J2[2]; b.pop=1.6; b.popT=["","SINGLE","DOUBLE","TRIPLE","HOME RUN!"][J2[1]]||(J2[0]==="FOUL BALL" ? "FOUL" : "OUT"); b.popC=J2[2];
+          if(typeof AUDIO!=="undefined") AUDIO.blip("rim", ball.p.x, ball.p.z); }
+        else if(u>=0){ b.run=0; const early=u<0.45-W, late=u>0.45+W; b.last="SWING AND A MISS"+(dd>=0.15 ? (dy>0 ? " · IT WAS OVER THE RING" : " · IT WAS UNDER THE RING") : early ? " · TOO EARLY" : late ? " · TOO LATE" : ""); b.lastC="#ff8a6a"; b.pop=1.0; b.popT="STRIKE"; b.popC="#ff8a6a"; }
+        else { b.last=b.inZone ? "A STRIKE · YOU TOOK IT" : "BALL · GOOD EYE"; b.lastC="#9aa1ab"; if(b.inZone) b.run=0; } }
       // the net: the cage's sides, back and roof soak it up; the ground
       if(ball.st!=="dead"){ const inX=ball.p.x<c.x0+0.06 || ball.p.x>c.x1-0.06, back=ball.p.z<c.z0+0.06, front=ball.p.z>c.z1-0.06, roof=ball.p.y>c.top-0.05;
         if(inX || back || front || roof){ ball.p.x=clamp(ball.p.x, c.x0+0.07, c.x1-0.07); ball.p.z=clamp(ball.p.z, c.z0+0.07, c.z1-0.07); ball.p.y=Math.min(ball.p.y, c.top-0.06); ball.v.multiplyScalar(0.08); if(ball.st==="hit") ball.st="net"; }
         if(ball.p.y<Y+0.07){ ball.p.y=Y+0.07; ball.v.y=Math.abs(ball.v.y)*0.35; ball.v.x*=0.7; ball.v.z*=0.7; if(Math.hypot(ball.v.x, ball.v.z)<0.4 && ball.v.y<0.4){ ball.st="dead"; } }
         if(ball.p.z>c.plate.z+1.2 && ball.st==="pitch") ball.st="net"; }
-      ball.m.position.copy(ball.p);
-      if(ball.t>5){ ball.st="idle"; ball.m.visible=false; } }
-    U.set(".sc", "PITCH "+Math.min(20, b.n)+" / 20"); U.set(".r1", "HITS <b>"+b.hits+"</b> · HOME RUNS <b>"+b.hr+"</b> · LONGEST <b>"+Math.round(b.best)+" FT</b>"+(U.best.drive ? " · YOUR BEST <b>"+Math.round(U.best.drive)+" FT</b>" : ""));
+      ball.m.position.copy(ball.p); U.shadow.visible=true; U.shadow.position.set(ball.p.x, Y+0.045, ball.p.z);
+      if(ball.t>5){ ball.st="idle"; ball.m.visible=false; U.shadow.visible=false; } }
+    if(b.pop>0){ b.pop-=dt; U.set(".big", '<span style="color:'+b.popC+'">'+b.popT+"</span>"); } else if(b.n<20) U.set(".big", "");
+    U.set(".sc", "PITCH "+Math.min(20, b.n)+" / 20 · "+b.pts+" PTS");
+    U.set(".r1", "HITS <b>"+b.hits+"</b> · HOME RUNS <b>"+b.hr+"</b> · STREAK <b>"+b.run+"</b> · LONGEST <b>"+Math.round(b.best)+" FT</b>"+(U.best.score ? " · YOUR BEST ROUND <b>"+U.best.score+"</b>" : ""));
     U.set(".r2", '<span style="color:'+b.lastC+'">'+b.last+"</span>"); };
-  const placeBat=()=>{ const b=U.bat, P=batPose(b, b.sw>=0 ? Math.min(1, b.sw) : -1); U.batM.position.copy(P.p); U.batM.quaternion.setFromUnitVectors(V3(0, 1, 0), P.d);
-    U.aim.position.set(b.c.plate.x, P.by, b.c.plate.z); U.aim.rotation.set(0, 0, 0); U.aim.material.opacity=b.sw>=0 ? 0.15 : 0.55; };
+  const placeBat=(t)=>{ const b=U.bat; poseBatter(b, t);
+    U.aim.position.set(b.ax, b.ay, b.c.plate.z); U.aimM.opacity=b.sw>=0 ? 0.35 : 0.85; };
+
+
+  /* ================================================================ the mini golf (round 62) ================================================================ */
+  // nine holes in a row: aim with the mouse (or A / D), hold Space or the button to draw the putter back (the meter swings up and down),
+  // let go to putt. The ball rolls on the felt with a rolling drag, banks off the walls and posts, is knocked by the gate on the 7th,
+  // drops if it comes over the cup slow enough and lips past if not; the pond on the 8th costs a stroke and puts it back where it
+  // was struck from. Six strokes and it is picked up. The best round is the fewest strokes (`restarea.fun.golf`).
+  const GF=FP.golf;
+  if(GF){
+    try{ U.best.golf=+(localStorage.getItem("restarea.fun.golf")||0); }catch(e){}
+    const RB=0.0213, GY=GF.y;
+    U.gball=new T.Mesh(new T.SphereGeometry(RB, 16, 12), new T.MeshStandardMaterial({color:0xd8a020, roughness:0.45})); U.gball.castShadow=true; U.gball.visible=false; U.gball.userData.noCull=true; scene.add(U.gball);
+    const pm=new T.MeshStandardMaterial({color:0x9a9ea2, roughness:0.35, metalness:0.7}), gm2=new T.MeshStandardMaterial({color:0x1a1a1a, roughness:0.8});
+    U.putter=new T.Group(); U.putShaft=new T.Mesh(new T.CylinderGeometry(0.0055, 0.0055, 1, 8), pm); U.putGrip=new T.Mesh(new T.CylinderGeometry(0.012, 0.01, 0.24, 10), gm2);
+    U.putHead=new T.Mesh(new T.BoxGeometry(0.11, 0.028, 0.03), pm); U.putter.add(U.putShaft, U.putGrip, U.putHead); U.putter.visible=false; U.putter.userData.noCull=true; scene.add(U.putter);
+    { const lg=new T.BufferGeometry(); lg.setAttribute("position", new T.BufferAttribute(new Float32Array(6), 3));
+      U.gline=new T.Line(lg, new T.LineDashedMaterial({color:0xf0e0a0, dashSize:0.08, gapSize:0.06, transparent:true, opacity:0.8, toneMapped:false})); U.gline.visible=false; U.gline.userData.noCull=true; U.gline.frustumCulled=false; scene.add(U.gline); }
+    addUse(GF.use[0], GF.use[1], Y, "PLAY LAKESHORE LINKS · NINE HOLES", ()=>U.start("golf"), 1.8, free);
+
+    const holeAt=(G, k)=>{ const H=GF.holes[k]; G.k=k; G.H=H; G.strokes=0; G.bx=H.tee[0]; G.bz=H.tee[1]; G.vx=G.vz=0; G.moving=false; G.sunk=0; G.from=[G.bx, G.bz];
+      G.a=Math.atan2(H.cup[0]-G.bx, H.cup[1]-G.bz); G.pw=0; G.charging=false; G.swing=0; G.msg="";
+      U._camInit=false; };
+    U.golfStart=()=>{ const G={card:[], t:0}; U.golf=G; holeAt(G, 0); U.gball.visible=U.putter.visible=U.gline.visible=true; scene.add(U.me.g); U.me.g.visible=true; U.helm.visible=false;
+      U.show("LAKESHORE LINKS", "<b>MOUSE</b> or <b>A</b> / <b>D</b> aim · hold <b>SPACE</b> or the <b>BUTTON</b> and let go to putt · <b>E</b> walk off the course"); golfPanel(); };
+    U.golfStop=()=>{ U.gball.visible=U.putter.visible=U.gline.visible=false; U.me.g.visible=false; const H=U.golf.H; player.pos.set(H.tee[0], 0, H.tee[1]+0.6); player.feetY=GY; U.golf=null; };
+    const golfPanel=()=>{ const G=U.golf; if(!G) return; let tot=0, par=0; G.card.forEach((s, i)=>{ tot+=s; par+=GF.holes[i].par; });
+      U.set(".sc", "HOLE "+(G.k+1)+" · PAR "+G.H.par);
+      U.set(".r1", "STROKES <b>"+G.strokes+"</b> · ROUND <b>"+tot+"</b>"+(G.card.length ? " ("+(tot-par>0 ? "+" : "")+(tot-par===0 ? "E" : tot-par)+")" : "")+(U.best.golf ? " · BEST <b>"+U.best.golf+"</b>" : ""));
+      U.set(".r2", G.card.map((s, i)=>'<span style="color:'+(s<GF.holes[i].par ? "#8ad88a" : s>GF.holes[i].par ? "#e89a7a" : "#cfe0d4")+'">'+s+"</span>").join(" · ")); };
+    U.golfPress=()=>{ const G=U.golf; if(!G || G.moving || G.sunk || G.done) return; G.charging=true; G.pw=0; G.pd=1; };
+    U.golfRelease=()=>{ const G=U.golf; if(!G || !G.charging) return; G.charging=false; if(G.pw<0.03){ G.pw=0; return; }
+      const v=0.35+G.pw*G.pw*5.2+G.pw*0.9; G.vx=Math.sin(G.a)*v; G.vz=Math.cos(G.a)*v; G.moving=true; G.from=[G.bx, G.bz]; G.strokes++; G.swing=1; G.shotPw=G.pw;
+      if(typeof AUDIO!=="undefined") AUDIO.blip("tick", G.bx, G.bz); golfPanel(); };
+    const moverAt=(M, t)=>({x:M.x+Math.sin(t*M.sp+M.ph)*M.amp, vx:Math.cos(t*M.sp+M.ph)*M.amp*M.sp});
+    const bounce=(G, nx, nz, pen, vx0, damp)=>{ G.bx+=nx*pen; G.bz+=nz*pen; const rvx=G.vx-(vx0||0), vn=rvx*nx+G.vz*nz;
+      if(vn<0){ G.vx-=(1+damp)*vn*nx; G.vz-=(1+damp)*vn*nz; if(-vn>0.4 && typeof AUDIO!=="undefined") AUDIO.blip("tick", G.bx, G.bz); } };
+    const inPoly=(poly, x, z)=>{ let c=false; for(let i=0, j=poly.length-1;i<poly.length;j=i++){ const a=poly[i], b=poly[j]; if((a[1]>z)!==(b[1]>z) && x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0]) c=!c; } return c; };
+    const golfStep=U.golfStep=(dt)=>{ const G=U.golf, H=G.H, k=(a, b2)=>(keys[a] || keys[b2]) ? 1 : 0; G.t+=dt;
+      if(!G.moving && !G.sunk) G.a+=(k("KeyA", "ArrowLeft")-k("KeyD", "ArrowRight"))*dt*0.9;
+      if(G.charging){ G.pw+=G.pd*dt*0.75; if(G.pw>=1){ G.pw=1; G.pd=-1; } if(G.pw<=0){ G.pw=0; G.pd=1; } }
+      if(G.swing>0) G.swing=Math.max(0, G.swing-dt*2.2);
+      if(!G.moving) return;
+      const sp0=Math.hypot(G.vx, G.vz), n=Math.max(1, Math.ceil(sp0*dt/0.012)), h=dt/n;
+      for(let s=0;s<n;s++){ const px=G.bx, pz=G.bz;
+        G.bx+=G.vx*h; G.bz+=G.vz*h;
+        for(const sg of H.segs){ const ax=sg[0], az=sg[1], ex=sg[2]-ax, ez=sg[3]-az, L2=ex*ex+ez*ez, tt=clamp(((G.bx-ax)*ex+(G.bz-az)*ez)/L2, 0, 1), cx=ax+ex*tt, cz=az+ez*tt;
+          let dx=G.bx-cx, dz=G.bz-cz; const d=Math.hypot(dx, dz), R=RB+sg[4]; if(d<R && d>1e-6){ bounce(G, dx/d, dz/d, R-d, 0, 0.72); } }
+        for(const p of H.posts){ const dx=G.bx-p[0], dz=G.bz-p[1], d=Math.hypot(dx, dz), R=RB+p[2]+0.005; if(d<R && d>1e-6) bounce(G, dx/d, dz/d, R-d, 0, 0.7); }
+        if(H.mover){ const M=H.mover, m=moverAt(M, G.t), hx=M.w/2, hz=M.d/2, cx=clamp(G.bx, m.x-hx, m.x+hx), cz=clamp(G.bz, M.z-hz, M.z+hz);
+          let dx=G.bx-cx, dz=G.bz-cz, d=Math.hypot(dx, dz); if(d<RB){ if(d<1e-6){ dx=G.bz<M.z ? 0 : 0; dz=G.bz<M.z ? -1 : 1; d=1; } else { dx/=d; dz/=d; } bounce(G, dx, dz, RB-Math.min(d, RB), m.vx, 0.6); } }
+        if(!inPoly(H.poly, G.bx, G.bz)){ G.bx=px; G.bz=pz; G.vx=-G.vx*0.6; G.vz=-G.vz*0.6; }
+        // the cup: slow enough over it and it drops, quicker and it lips past bent a little
+        { const dx=H.cup[0]-G.bx, dz=H.cup[1]-G.bz, d=Math.hypot(dx, dz), v=Math.hypot(G.vx, G.vz);
+          if(d<0.05){ if(v<1.35){ G.moving=false; G.sunk=1; G.bx=H.cup[0]; G.bz=H.cup[1]; G.vx=G.vz=0; sink(G); return; } G.vx+=dx/d*v*0.9*h*6; G.vz+=dz/d*v*0.9*h*6; } }
+        if(H.water){ const w=H.water; if(Math.hypot(G.bx-w[0], G.bz-w[1])<w[2]-0.02){ G.strokes++; G.bx=G.from[0]; G.bz=G.from[1]; G.vx=G.vz=0; G.moving=false;
+          toast("IN THE POND · ONE STROKE, AND IT GOES BACK", "#8ad8f2"); if(typeof AUDIO!=="undefined") AUDIO.blip("drip", G.bx, G.bz); golfPanel(); afterPutt(G); return; } } }
+      // the felt's drag: a rolling ball slows by about a metre a second every second, a little more when it is quick
+      const v=Math.hypot(G.vx, G.vz), nv=Math.max(0, v-(0.78+v*0.12)*dt); if(nv<0.02){ G.vx=G.vz=0; G.moving=false; afterPutt(G); } else { G.vx*=nv/v; G.vz*=nv/v; } };
+    const afterPutt=(G)=>{ if(G.sunk) return; if(G.strokes>=6){ G.sunk=2; G.msg="PICKED UP"; toast("SIX · PICKED UP", "#e89a7a"); finishHole(G); return; }
+      G.a=Math.atan2(G.H.cup[0]-G.bx, G.H.cup[1]-G.bz); };
+    const NAMESC={"-3":"ALBATROSS", "-2":"EAGLE", "-1":"BIRDIE", "0":"PAR", "1":"BOGEY", "2":"DOUBLE BOGEY"};
+    const sink=(G)=>{ const s=G.strokes, d=s-G.H.par; G.msg=s===1 ? "HOLE IN ONE!" : (NAMESC[d]||("+"+d));
+      toast(G.msg+" · "+s+(s===1 ? " STROKE" : " STROKES"), s===1 ? "#f4c430" : d<0 ? "#8ad88a" : d===0 ? "#cfe0d4" : "#e89a7a"); if(typeof AUDIO!=="undefined") AUDIO.blip(s===1 ? "jingle" : "coin", G.bx, G.bz); finishHole(G); };
+    const finishHole=(G)=>{ G.card.push(G.strokes); golfPanel(); U.set(".big", G.msg);
+      setTimeout(()=>{ if(U.golf!==G) return; U.set(".big", "");
+        if(G.k<GF.holes.length-1){ holeAt(G, G.k+1); golfPanel(); return; }
+        const tot=G.card.reduce((a, b2)=>a+b2, 0), par=GF.holes.reduce((a, H)=>a+H.par, 0); G.done=true;
+        U.set(".big", "ROUND "+tot+" · "+(tot-par>0 ? "+"+(tot-par) : tot===par ? "EVEN" : tot-par)+" "+(tot-par<=0 ? "UNDER PAR" : "OVER PAR").replace("EVEN UNDER PAR", "EVEN PAR"));
+        if(!U.best.golf || tot<U.best.golf){ U.best.golf=tot; try{ localStorage.setItem("restarea.fun.golf", ""+tot); }catch(e){} toast("YOUR BEST ROUND · "+tot, "#f4c430"); }
+        golfPanel(); setTimeout(()=>{ if(U.golf===G) U.stop("YOU HAND THE PUTTER BACK"); }, 6000); }, 2600); };
+    // the golfer: side-on to the line, the ball off the front foot, bent over the putter; the putter drawn back as the meter fills
+    const _gdir=new T.Vector3(), _ghead=new T.Vector3(), _gg=new T.Vector3(), _gl=new T.Vector3(), _gr=new T.Vector3(), _gp=new T.Vector3(-0.4, -1, 0.5).normalize(), _gq=new T.Vector3(0.4, -1, 0.5).normalize();
+    const golfPose=(t)=>{ const G=U.golf, P=U.me, Bn=P.B, J=P.j, dx=Math.sin(G.a), dz=Math.cos(G.a), yaw=G.a-Math.PI/2, fx=Math.sin(yaw), fz=Math.cos(yaw);
+      const bx=G.moving||G.sunk ? G.from[0] : G.bx, bz=G.moving||G.sunk ? G.from[1] : G.bz;
+      P.g.position.set(bx-fx*0.5-dx*0.06, GY, bz-fz*0.5-dz*0.06); P.g.rotation.set(0, yaw, 0); poseP(P, "stand", 0, t);
+      Bn[J.spine].rotation.x=0.42; Bn[J.head].rotation.set(0.45, 0, 0); Bn[J.knL].rotation.x=0.18; Bn[J.knR].rotation.x=0.18; Bn[J.hpL].rotation.x=-0.18; Bn[J.hpR].rotation.x=-0.18; Bn[J.hpL].rotation.z=-0.12; Bn[J.hpR].rotation.z=0.12;
+      const back=G.charging ? G.pw*0.32 : G.swing>0 ? -(1-G.swing)*G.shotPw*0.3*(G.swing>0.5 ? 1 : 2*G.swing) : 0;
+      _ghead.set(bx-dx*(0.05+back), GY+0.016, bz-dz*(0.05+back));
+      _gg.set(bx-fx*0.27-dx*back*0.35, GY+0.8, bz-fz*0.27-dz*back*0.35);
+      const L=_gdir.copy(_gg).sub(_ghead).length(); _gdir.normalize();
+      U.putter.position.set(0, 0, 0); U.putShaft.position.copy(_ghead).addScaledVector(_gdir, L/2); U.putShaft.scale.set(1, L, 1); U.putShaft.quaternion.setFromUnitVectors(V3(0, 1, 0), _gdir);
+      U.putGrip.position.copy(_gg).addScaledVector(_gdir, -0.1); U.putGrip.quaternion.copy(U.putShaft.quaternion);
+      U.putHead.position.copy(_ghead).addScaledVector(V3(fx, 0, fz), 0.0); U.putHead.position.y=GY+0.016; U.putHead.rotation.set(0, yaw, 0);
+      P.g.updateMatrixWorld(true); const sp=Bn[J.spine];
+      _gl.copy(_gg).addScaledVector(_gdir, -0.05); _gr.copy(_gg).addScaledVector(_gdir, -0.15); sp.worldToLocal(_gl); sp.worldToLocal(_gr);
+      _armTo(P, J.shL, J.elL, _gr, _gp); _armTo(P, J.shR, J.elR, _gl, _gq); };
+    U.golfFrame=(t)=>{ const G=U.golf; if(!G) return; const yb=GY+RB; U.gball.position.set(G.bx, G.sunk===1 ? yb-0.05 : yb, G.bz);
+      if(G.moving){ const v=Math.hypot(G.vx, G.vz); U.gball.rotation.x+=v*0.016/RB*Math.cos(Math.atan2(G.vx, G.vz)); U.gball.rotation.z-=v*0.016/RB*Math.sin(Math.atan2(G.vx, G.vz)); }
+      golfPose(t);
+      const show=!G.moving && !G.sunk && !G.done; U.gline.visible=show;
+      if(show){ const len=0.5+(G.charging ? G.pw : 0.15)*3.2, a=U.gline.geometry.attributes.position; a.setXYZ(0, G.bx, GY+0.006, G.bz); a.setXYZ(1, G.bx+Math.sin(G.a)*len, GY+0.006, G.bz+Math.cos(G.a)*len); a.needsUpdate=true; U.gline.computeLineDistances(); U.gline.geometry.computeBoundingSphere(); }
+      if(!G.sunk && !G.done) U.set(".big", G.charging ? '<span style="display:inline-block;width:200px;height:12px;border:1px solid #cfe0d4;border-radius:6px;overflow:hidden;vertical-align:middle"><span style="display:block;height:100%;width:'+Math.round(G.pw*100)+'%;background:linear-gradient(90deg,#8ad88a,#f4c430,#e8603a)"></span></span>' : ""); };
+    U.golfCam=(delta)=>{ const G=U.golf; let ox=G.bx, oz=G.bz; const a=G.a, dist=G.moving ? 3.4 : 2.5, h=G.moving ? 2.0 : 1.35;
+      _fcp.set(ox-Math.sin(a)*dist, GY+h, oz-Math.cos(a)*dist);
+      if(!U._camInit){ camera.position.copy(_fcp); U._camInit=true; } else camera.position.lerp(_fcp, 1-Math.exp(-(G.moving ? 3 : 7)*delta));
+      _cl.set(ox+Math.sin(a)*2.2, GY+0.05, oz+Math.cos(a)*2.2); camera.up.set(0, 1, 0); camera.lookAt(_cl); };
+  }
 
   /* ================================================================ the step: on the physics tick while you ride ================================================================ */
   U.step=function(dt){ player.sit+=(0-player.sit)*Math.min(1, dt*6); player.bob+=(0-player.bob)*Math.min(1, dt*6);
@@ -320,12 +484,17 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
     else if(U.mode==="boat"){ const B=U.myBoat; B.live=true; boatStep(B, dt, k("KeyW", "ArrowUp")-k("KeyS", "ArrowDown")*0.6, k("KeyA", "ArrowLeft")-k("KeyD", "ArrowRight"));
       if(U.firing && U.bout && U.bout.t>0){ B.gunT-=dt; if(B.gunT<=0){ B.gunT=0.05; squirt(B, 4); } }
       player.pos.set(B.x, 0, B.z); player.feetY=PO.WY+0.2; player.yaw=B.h+Math.PI; }
-    else if(U.mode==="bat"){ const c=U.bat.c; player.pos.set(c.plate.x-0.62, 0, c.plate.z+1.55); player.feetY=Y+0.03; }
+    else if(U.mode==="golf"){ U.golfStep(dt); const P=U.me.g.position; player.pos.set(P.x, 0, P.z); player.feetY=GF.y; }
+    else if(U.mode==="bat"){ const c=U.bat.c; player.pos.set(c.plate.x-0.7, 0, c.plate.z+0.04); player.feetY=Y+0.03; }
   };
 
   /* ================================================================ every frame ================================================================ */
   const _fcp=new T.Vector3(), _cl=new T.Vector3();
   U.applyCam=function(delta){ _wasChase=true;
+    if(U.mode==="golf" && U.golf){ U.golfCam(delta); return; }
+    if(U.mode==="bat" && U.bat){ const c=U.bat.c; _fcp.set(c.plate.x+0.42, Y+1.72, c.plate.z+2.35);                // (behind the plate and over your shoulder, down the cage at the machine)
+      if(!U._camInit){ camera.position.copy(_fcp); U._camInit=true; } else camera.position.lerp(_fcp, 1-Math.exp(-6*delta));
+      _cl.set(c.plate.x-0.05, Y+0.95, c.plate.z-8); camera.up.set(0, 1, 0); camera.lookAt(_cl); return; }
     const o=U.mode==="kart" ? U.myKart : U.myBoat, base=U.mode==="kart" ? 4.6 : 6.2, hgt=U.mode==="kart" ? 1.2 : 1.6, a=o.h+Math.PI+U.camYaw, hz=base*Math.cos(U.camPitch);
     const oy=U.mode==="kart" ? FP.TY : PO.WY;
     _fcp.set(o.x+Math.sin(a)*hz, oy+hgt+base*Math.sin(U.camPitch), o.z+Math.cos(a)*hz);
@@ -362,7 +531,8 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
           if(bo.t<=0 && !bo.over){ bo.over=true; U.set(".big", "TIME'S UP"); toast(bo.hit>=bo.got ? "THE DRIEST BOAT IN THE POOL · "+bo.hit+" TO "+bo.got : "SOAKED · "+bo.got+" TO "+bo.hit, "#8ad8f2");
             setTimeout(()=>{ if(U.bout===bo) U.stop("BACK ON THE DOCK"); }, 3500); } } } }
     // the bat
-    if(U.mode==="bat" && U.bat){ batStep(dt); placeBat(); }
+    if(U.mode==="bat" && U.bat){ batStep(dt); placeBat(t); }
+    if(U.mode==="golf" && U.golf) U.golfFrame(t);
   };
 })();
 function updateFun(dt){ if(typeof FUN!=="undefined" && FUN.update) FUN.update(dt); }

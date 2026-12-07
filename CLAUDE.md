@@ -2056,3 +2056,35 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   the walls round `box`, and real trees over the ridge (07's `canopyY`
   holds the shell low there). A building in the clearing goes on its
   level ground; keep the road's line and the turnaround clear.
+
+## Round 62 notes
+
+- Elk Creek Suites' great room (14w3, the round 62 block before `S2`) is laid
+  out in zones, nothing left standing loose: the lounge (a rug, two sofas
+  facing over a coffee table, two armchairs), a runner along the way through,
+  the work table with its chairs facing it, the business corner's carrels
+  against the break room's partition, the TV nook on the south wall, and two
+  wingbacks in the lobby. The link's wall thickness is floored, so no grey
+  band crosses the way in. Keep the corridor and the routes' aisles clear.
+- `tools/sitters.js` also tests every seat for a chair's back (or anything)
+  close in front of it at chest height, above any table, with nothing
+  behind: a seat put down back to front. Run it after placing any seat.
+  The lake bench past the pretzel works (14mc) was the one it found.
+- Batting (18z8): seen from behind the plate over your shoulder, you in the
+  box (`U.me` on the spine with the bat, `poseBatter` from the keyframes
+  `SWK` in the spine's frame). The mouse or WASD moves a ring over the plate,
+  the machine's light runs red, amber, green, and the hit is worked out from
+  timing (early pulls) and the ring off the ball (under lifts). Hits land on
+  a spray chart and score by bases, doubled on a run of three.
+- Lakeshore Links (14ml's round 62 block, `FP.golf`): nine holes east of the
+  cages, each a felt green extruded from its outline with walls a box an
+  edge (alternate edges 4 mm taller), and blocks, posts, walls, the gate on
+  the 7th (`mover`) and the pond on the 8th recorded for 18z8's `golf` mode:
+  a chase view behind the ball, aim with the mouse or A / D, hold Space or
+  the button for the meter, let go to putt; walls bank at 0.72, the cup takes
+  a ball under 1.35 m/s, the pond costs a stroke. Best round
+  `restarea.fun.golf`. The walk runs on to The Dipper (ice cream) and down to
+  the playground (swings, a slide off its deck, spring riders, a sandbox, the
+  parents' bench); string lights hang along the walk. Their people are in
+  the fun park's crowd; routes in `FP.routes`; warps THE MINI GOLF, THE
+  PLAYGROUND and THE DIPPER.

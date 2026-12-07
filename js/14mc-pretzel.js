@@ -518,8 +518,8 @@ const PRETZ={routes:{}, lamps:[], bulbs:null, belt:null, lines:null};
     // the clearing: a bench looking out over the water, a picnic table, two kayaks turned over on the bank
     { const bx=950.5, bz=-1596.5, g=Terrain.groundAt(bx, bz);
       for(const dz of [-0.75, 0.75]) B(0.4, 0.42, 0.08, bx, g+0.21, bz+dz, "#3a3a3a");
-      for(let k=0;k<3;k++) B(0.12, 0.04, 1.8, bx-0.14+k*0.14, g+0.44, bz, "#8a6a4a"); for(let k=0;k<2;k++) B(0.04, 0.11, 1.8, bx+0.21, g+0.62+k*0.14, bz, "#8a6a4a");
-      addCol(bx-0.22, bx+0.26, bz-0.9, bz+0.9, g-0.5, g+0.9); for(const dz of [-0.45, 0.45]) addSeat(bx-0.02, bz+dz, g, -Math.PI/2, "A BENCH BY THE LAKE"); }
+      for(let k=0;k<3;k++) B(0.12, 0.04, 1.8, bx-0.14+k*0.14, g+0.44, bz, "#8a6a4a"); for(let k=0;k<2;k++) B(0.04, 0.11, 1.8, bx-0.21, g+0.62+k*0.14, bz, "#8a6a4a");        // (round 62: the back on the land side, the seat looking out over the water)
+      addCol(bx-0.26, bx+0.22, bz-0.9, bz+0.9, g-0.5, g+0.9); for(const dz of [-0.45, 0.45]) addSeat(bx-0.02, bz+dz, g, -Math.PI/2, "A BENCH BY THE LAKE"); }
     { const px=940.0, pz=-1612.0, g=Terrain.groundAt(px, pz);
       B(0.8, 0.05, 1.9, px, g+0.76, pz, "#9a7a52"); for(const s of [-1, 1]){ B(0.26, 0.04, 1.9, px+s*0.62, g+0.45, pz, "#9a7a52");
         for(const dz of [-0.75, 0.75]) B(1.5, 0.06, 0.06, px, g+0.38, pz+dz, "#7a5a3a", 0); }
