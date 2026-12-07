@@ -323,7 +323,7 @@ function funParkBuild(K){
         const g=new T.ExtrudeGeometry(sh, {depth:GT-Y-0.03, bevelEnabled:false}); g.rotateX(-Math.PI/2); ent(g, 0, Y+0.03, 0, FELT); }
       // the walls round it: a box an edge, its inner face on the edge, alternate edges a little taller so no two tops share a plane
       const n=poly.length; for(let i=0;i<n;i++){ const a=poly[i], b=poly[(i+1)%n], L=Math.hypot(b[0]-a[0], b[1]-a[1]), ux=(b[0]-a[0])/L, uz=(b[1]-a[1])/L;
-        let nx=uz, nz=-ux; const mx=(a[0]+b[0])/2, mz=(a[1]+b[1])/2; { let cx=0, cz=0; for(const p of poly){ cx+=p[0]; cz+=p[1]; } cx/=n; cz/=n; if((cx-mx)*nx+(cz-mz)*nz>0){ nx=-nx; nz=-nz; } }
+        let nx=uz, nz=-ux; const mx=(a[0]+b[0])/2, mz=(a[1]+b[1])/2; { const px=mx+nx*0.02, pz=mz+nz*0.02; let ins=false; for(let j=0, m=n-1;j<n;m=j++){ const P=poly[j], Q=poly[m]; if((P[1]>pz)!==(Q[1]>pz) && px<(Q[0]-P[0])*(pz-P[1])/(Q[1]-P[1])+P[0]) ins=!ins; } if(ins){ nx=-nx; nz=-nz; } }
         const hh=0.13+(i%2)*0.004+(i===n-1 && n%2 ? 0.008 : 0);
         B(L+0.2, hh, 0.1, mx+nx*0.05, GT+hh/2-0.03, mz+nz*0.05, WC[k%2], Math.atan2(-uz, ux)); segs.push([a[0], a[1], b[0], b[1], 0]); }
       for(const w of H.walls||[]){ const a=W(w[0], w[1]), b=W(w[2], w[3]), L=Math.hypot(b[0]-a[0], b[1]-a[1]), ux=(b[0]-a[0])/L, uz=(b[1]-a[1])/L;
@@ -366,7 +366,7 @@ function funParkBuild(K){
     { const X0=1041.0, X1=1045.0, Z0=-2113.2, Z1=-2108.4, F0=Y+0.05, EH=F0+2.7, cz=(Z0+Z1)/2;
       B(X1-X0, EH-F0, Z1-Z0, (X0+X1)/2, (F0+EH)/2, cz, "#d8c8a8"); addCol(X0, X1, Z0, Z1, Y-0.5, EH);
       for(let i=0;i<6;i++) B(0.012, 2.6, (Z1-Z0)/6-0.02, X0-0.006, F0+1.3, Z0+(i+0.5)*(Z1-Z0)/6, i%2 ? "#e0b8c0" : "#d8c8a8");
-      B(0.03, 0.9, 2.6, X0-0.03, F0+1.55, cz, "#2a2a2e"); B(0.04, 0.06, 2.8, X0-0.06, F0+1.06, cz, "#8a6a4a"); B(0.5, 0.05, 2.8, X0-0.25, F0+1.02, cz, "#e0d0b0");
+      B(0.03, 0.9, 2.6, X0-0.03, F0+1.55, cz, "#2a2a2e"); B(0.04, 0.06, 2.86, X0-0.06, F0+1.06, cz, "#8a6a4a"); B(0.47, 0.05, 2.8, X0-0.265, F0+1.02, cz, "#e0d0b0");
       for(let i=0;i<8;i++){ const z=Z0+0.25+i*0.6; ent(new T.PlaneGeometry(0.6, 1.3), X0-0.65, EH+0.2, z, i%2 ? "#d8c0c8" : "#c8404a", -Math.PI/2+0.55, Math.PI/2, 0); }
       B(X1-X0+0.4, 0.14, Z1-Z0+0.4, (X0+X1)/2, EH+0.07, cz, "#8a3e4a");
       CN(0.0, 0.42, 1.3, (X0+X1)/2, EH+0.82, cz, "#c8945a", 18); S(0.5, (X0+X1)/2, EH+1.55, cz, "#e0c0c8"); S(0.36, (X0+X1)/2+0.05, EH+1.95, cz, "#8a5a3a"); S(0.09, (X0+X1)/2+0.05, EH+2.33, cz, "#b8281e");
@@ -375,7 +375,7 @@ function funParkBuild(K){
         ["VANILLA","CHOCOLATE","STRAWBERRY","BLACK RASPBERRY","MOOSE TRACKS","BUTTER PECAN","TWIST · SOFT SERVE"].forEach((f, i)=>say(c, f, W/2, H*(0.27+i*0.105), W*0.8, H*0.07, "#e0d8c4", "700", "Arial")); }, X0-0.03, F0+1.55, Z0+0.45, -Math.PI/2);
       // a bench across the walk for eating them on, facing the stand
       { const bx=1036.4, bz=-2106.0; B(0.42, 0.05, 1.6, bx, Y+0.46, bz, "#3a6a8a"); B(0.05, 0.4, 1.6, bx-0.23, Y+0.72, bz, "#3a6a8a");
-        for(const dz of [-0.65, 0.65]) B(0.42, 0.46, 0.06, bx, Y+0.23, bz+dz, "#5a5a5e"); addCol(bx-0.26, bx+0.21, bz-0.8, bz+0.8, Y-0.5, Y+0.48);
+        for(const dz of [-0.65, 0.65]) B(0.38, 0.46, 0.06, bx, Y+0.23, bz+dz, "#5a5a5e"); addCol(bx-0.26, bx+0.21, bz-0.8, bz+0.8, Y-0.5, Y+0.48);
         for(const dz of [-0.4, 0.4]){ addSeat(bx, bz+dz, Y, -Math.PI/2, "A BENCH BY THE DIPPER"); FP.seats.push([bx, bz+dz, -Math.PI/2, Y]); } }
       FP.dipper={x:X0-0.7, z:cz}; addZone(X0, X1, Z0, Z1, Y-1, EH, "LAKESHORE FUN PARK · THE DIPPER", true); }
 
@@ -393,7 +393,7 @@ function funParkBuild(K){
       // the deck and its slide: four posts, a deck, a ladder up the back, a roof, the slide down the front
       { const dx=1007.5, dz=-2147.5, DH=Y+1.4;
         for(const [a, b] of [[-0.75,-0.75],[0.75,-0.75],[-0.75,0.75],[0.75,0.75]]) B(0.12, 2.9, 0.12, dx+a, Y+1.45, dz+b, "#d8a82a");
-        B(1.62, 0.08, 1.62, dx, DH, dz, "#8a5a3a"); addCol(dx-0.82, dx+0.82, dz-0.82, dz+0.82, Y-0.5, DH);
+        B(1.58, 0.08, 1.58, dx, DH, dz, "#8a5a3a"); addCol(dx-0.82, dx+0.82, dz-0.82, dz+0.82, Y-0.5, DH);
         for(const s of [-1, 1]) B(0.05, 0.6, 1.5, dx+s*0.78, DH+0.34, dz, "#2a8a4a");
         ent(new T.ConeGeometry(1.25, 0.8, 4), dx, Y+3.3, dz, "#b8281e", 0, Math.PI/4, 0);
         for(let i=0;i<5;i++) B(0.6, 0.04, 0.06, dx, Y+0.28+i*0.27, dz-0.88, "#2a2a2e"); for(const s of [-1, 1]) B(0.05, 1.5, 0.05, dx+s*0.32, Y+0.75, dz-0.88, "#2a5ab8");
@@ -408,7 +408,7 @@ function funParkBuild(K){
         B(1.76, 0.02, 1.76, x, Y+0.12, z, "#c8b48a"); CN(0.08, 0.1, 0.14, x+0.3, Y+0.2, z-0.2, "#2a8ad8", 12); B(0.06, 0.012, 0.3, x-0.3, Y+0.136, z+0.2, "#d8a82a", 0.6); addFlat(x-1.0, x+1.0, z-1.0, z+1.0, Y+0.13); }
       // the parents' bench on the north edge, facing in
       { const bx=1005.0, bz=-2138.2; B(1.8, 0.05, 0.42, bx, Y+0.46, bz, "#3a6a8a"); B(1.8, 0.4, 0.05, bx, Y+0.72, bz+0.23, "#3a6a8a");
-        for(const dx of [-0.75, 0.75]) B(0.06, 0.46, 0.42, bx+dx, Y+0.23, bz, "#5a5a5e"); addCol(bx-0.9, bx+0.9, bz-0.21, bz+0.26, Y-0.5, Y+0.48);
+        for(const dx of [-0.75, 0.75]) B(0.06, 0.46, 0.38, bx+dx, Y+0.23, bz, "#5a5a5e"); addCol(bx-0.9, bx+0.9, bz-0.21, bz+0.26, Y-0.5, Y+0.48);
         for(const dx of [-0.45, 0.45]){ addSeat(bx+dx, bz, Y, 0, "A BENCH BY THE PLAYGROUND"); FP.seats.push([bx+dx, bz, 0, Y]); } }
       FP.play={x0:PX0, x1:PX1, z0:PZ0, z1:PZ1, swing:[999.0, -2146.0], slide:[1007.5, -2147.5]};
       addZone(PX0, PX1, PZ0, PZ1, Y-4, Y+20, "LAKESHORE FUN PARK · THE PLAYGROUND"); }
