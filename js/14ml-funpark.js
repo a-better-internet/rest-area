@@ -288,7 +288,7 @@ function funParkBuild(K){
       B(0.5, 0.12, 0.3, c.cx, TOP-0.1, c.plate.z-4, "#3a3a3e"); B(0.44, 0.015, 0.24, c.cx, TOP-0.165, c.plate.z-4, "#fff0c0", 0, GLW); }
     { const bz=CG.z1+3.8; for(const bx3 of [999.0, 1006.0, 1013.0]){ B(2.4, 0.05, 0.36, bx3, Y+0.46, bz, "#3a6a8a"); B(2.4, 0.4, 0.05, bx3, Y+0.7, bz+0.2, "#3a6a8a");
         for(const dx of [-1.0, 1.0]) B(0.06, 0.46, 0.4, bx3+dx, Y+0.23, bz+0.02, "#5a5a5e");
-        addCol(bx3-1.2, bx3+1.2, bz-0.18, bz+0.23, Y-0.5, Y+0.48); for(const dx of [-0.6, 0.6]){ addSeat(bx3+dx, bz, Y, Math.PI, "A BENCH BY THE CAGES"); FP.seats.push([bx3+dx, bz, Math.PI, Y]); } } }
+        addCol(bx3-1.2, bx3+1.2, bz-0.18, bz+0.23, Y-0.5, Y+0.48); for(const dx of [-0.6, 0.6]){ addSeat(bx3+dx, bz, Y, 0, "A BENCH BY THE CAGES"); FP.seats.push([bx3+dx, bz, 0, Y]); } } }
     FP.cagesBox={x0:CG.x0, x1:CG.x1, z0:CG.z0, z1:CG.z1}; }
 
   /* ================================================================ the lake lawn: picnic tables under the trees ================================================================ */
@@ -498,7 +498,7 @@ function funParkBuild(K){
     crowdAdd(G, {look:L({shirt:"#2a6a8a", cap:"#d8c890", female:true, hairStyle:"pony", long:true}), x:1015.4, z:-2077.4, y:Y, yaw:Math.PI, mode:"stand", sway:0.4});
     crowdAdd(G, {look:L({shirt:"#c8784a", female:true, long:true, hairStyle:"bun"}), x:1000.0, z:-2077.0, y:Y, yaw:Math.PI, mode:"stand", sway:0.4, job:"phone"});
     // by the cages: one waiting on a bench, a dad watching through the net
-    crowdAdd(G, {look:L({shirt:"#2a4a8a", shorts:true, h:0.8, cap:"#2a4a8a"}), x:1006.6, z:-2106.2, y:Y, yaw:0, mode:"sit", sitY:0.515, sway:0.3});
+    crowdAdd(G, {look:L({shirt:"#2a4a8a", shorts:true, h:0.8, cap:"#2a4a8a"}), x:1006.6, z:-2106.2, y:Y, yaw:Math.PI, mode:"sit", sitY:0.515, sway:0.3});
     crowdAdd(G, {look:L({shirt:"#6a6a62", cap:"#b8281e", beard:"#6b4a2b"}), x:1011.2, z:-2109.0, y:Y, yaw:Math.PI, mode:"stand", sway:0.4});
     // a family at the picnic tables, eating
     const eat=[0, 1, 5, 9, 12, 14];

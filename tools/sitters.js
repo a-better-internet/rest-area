@@ -27,7 +27,7 @@ const path=require("path"), { chromium } = require("playwright"); const ROOT=pat
       { const fy=q.y!==undefined ? q.y : Terrain.groundAt(q.x, q.z), f=new T.Vector3(fx, 0, fz), o=new T.Vector3(q.x, fy+0.74, q.z);
         const F=hit(o, f), Bk=hit(o.clone().addScaledVector(f, -0.5), f.clone().negate());
         const Bw=hit(o.clone().addScaledVector(f, -0.5).add(new T.Vector3(0, 0.6, 0)), f.clone().negate());      // (a wall reaches on up past a table's top: that is not a table)
-        if(Bk<0.45 && F>0.8 && Bw>Bk+0.25 && q.job!=="recline" && q.job!=="lounge") backTo.push(tag.concat(["a table behind, nothing in front", +Bk.toFixed(2)])); }
+        if(Bk>0.2 && Bk<0.45 && F>0.8 && Bw>Bk+0.25 && q.job!=="recline" && q.job!=="lounge") backTo.push(tag.concat(["a table behind, nothing in front", +Bk.toFixed(2)])); }
       if(!best){ lone.push(tag); continue; }
       const dot=fx*(-Math.sin(best.yaw))+fz*(-Math.cos(best.yaw)); if(dot<0.5) wrong.push(tag.concat([best.label, +best.yaw.toFixed(2), +dot.toFixed(2)])); }
     // (round 62) every seat: a chair's back (or anything else) close in front of where you sit, at chest height above any table's top,
@@ -47,8 +47,15 @@ const path=require("path"), { chromium } = require("playwright"); const ROOT=pat
             const qx=sy*e1z-sz*e1y, qy=sz*e1x-sx*e1z, qz=sx*e1y-sy*e1x, v=(dx*qx+dz*qz)*inv; if(v<0 || u+v>1) continue;
             const d=(e2x*qx+e2y*qy+e2z*qz)*inv; if(d>0.02 && d<best) best=d; } }
         return best; };
+      // (straight down from above a point: the height of the first thing under it, or -1e9)
+      const down=(x, y, z)=>{ let best=-1e9; const L=cell.get(key(Math.floor(x/C), Math.floor(z/C))); if(!L) return best;
+        for(const t of L){ const ax=t[0], az=t[2], bx=t[3], bz=t[5], cx=t[6], cz=t[8], d=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz); if(Math.abs(d)<1e-12) continue;
+          const l1=((bz-cz)*(x-cx)+(cx-bx)*(z-cz))/d, l2=((cz-az)*(x-cx)+(ax-cx)*(z-cz))/d, l3=1-l1-l2; if(l1<0 || l2<0 || l3<0) continue;
+          const h=l1*t[1]+l2*t[4]+l3*t[7]; if(h<y && h>best) best=h; } return best; };
       for(const s of ss){ const top=(s.y||0)+1.12-(s.drop!==undefined ? s.drop : 0.66), fx=-Math.sin(s.yaw), fz=-Math.cos(s.yaw); let F=9, Bk=9;
         for(const h of [0.35, 0.5]){ F=Math.min(F, ray(s.x, top+h, s.z, fx, fz, 0.9)); Bk=Math.min(Bk, ray(s.x, top+h, s.z, -fx, -fz, 0.9)); }
+        // (what is in front is a table, a bar or a counter if a little further on there is a top just under the ray: a chair's back is thin)
+        if(F<0.35 && Bk>0.6){ const fx2=s.x+fx*(F+0.14), fz2=s.z+fz*(F+0.14), y2=down(fx2, top+0.7, fz2); if(y2>top+0.05 && y2<top+0.5) continue; }
         if(F<0.35 && Bk>0.6) facing.push([s.label, +s.x.toFixed(2), +s.z.toFixed(2), +s.yaw.toFixed(2), "something "+F.toFixed(2)+" m in front, nothing behind"]); } }
     return {n:n, wrong:wrong, lone:lone, backTo:backTo, facing:facing}; });
   console.log(out.n+" seated · "+out.wrong.length+" turned the wrong way on their seat · "+out.lone.length+" with no seat under them");
