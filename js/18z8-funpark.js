@@ -137,12 +137,13 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
     "background:rgba(14,18,22,0.86);border:1px solid #3a4a5a;border-radius:6px;padding:9px 14px;font-family:'JetBrains Mono',monospace;color:#e8ece6;box-shadow:0 6px 24px rgba(0,0,0,0.5)}"+
     "#funp.show{display:block}#funp .hd{display:flex;justify-content:space-between;gap:12px;align-items:baseline}#funp .t{font-family:'Oswald',sans-serif;font-size:17px;letter-spacing:.12em;color:#f4c430}"+
     "#funp .sc{font-size:14px}#funp .row{margin-top:6px;font-size:13px;color:#cfe0d4;min-height:18px}#funp .row b{color:#f4c430;font-weight:500}#funp .big{font-family:'Oswald',sans-serif;font-size:30px;text-align:center;color:#f4c430;letter-spacing:.1em}"+
-    "#funp .keys{margin-top:6px;font-size:10px;color:#9aa1ab}#funp .keys b{color:#f4c430;font-weight:500}";
+    "#funp .keys{margin-top:6px;font-size:10px;color:#9aa1ab}#funp .keys b{color:#f4c430;font-weight:500}"+
+    "#funp.side{left:14px;top:auto;bottom:14px;transform:none;min-width:0;width:min(330px,46vw);padding:7px 11px}#funp.side .t{font-size:14px}#funp.side .big{font-size:22px}#funp.side .hd{flex-wrap:wrap}";
   document.head.appendChild(st);
   const el=document.createElement("div"); el.id="funp"; el.innerHTML='<div class="hd"><span class="t"></span><span class="sc"></span></div><div class="row r1"></div><div class="big"></div><div class="row r2"></div><div class="keys"></div>';
   document.body.appendChild(el); U.panel=el;
   const Q=(s)=>el.querySelector(s);
-  U.show=(title, keysHtml)=>{ Q(".t").textContent=title; Q(".keys").innerHTML=keysHtml; Q(".sc").textContent=""; Q(".r1").innerHTML=""; Q(".r2").innerHTML=""; Q(".big").textContent=""; el.classList.add("show"); };
+  U.show=(title, keysHtml)=>{ el.classList.toggle("side", U.mode==="bat" || U.mode==="golf"); Q(".t").textContent=title; Q(".keys").innerHTML=keysHtml; Q(".sc").textContent=""; Q(".r1").innerHTML=""; Q(".r2").innerHTML=""; Q(".big").textContent=""; el.classList.add("show"); };
   U.set=(sel, html)=>{ const e=Q(sel); if(e.innerHTML!==html) e.innerHTML=html; };
   const fmt=(t)=>{ const m=Math.floor(t/60), s=t-m*60; return (m ? m+":"+(s<10 ? "0" : "") : "")+s.toFixed(2); };
   U.fmt=fmt;

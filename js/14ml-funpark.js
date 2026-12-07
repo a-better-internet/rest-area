@@ -314,7 +314,7 @@ function funParkBuild(K){
       {par:3, poly:[[2,0.5],[6,0.5],[6,11],[2,11]], tee:[4,1.4], cup:[4,10.1], walls:[[2,6,3.55,6],[4.45,6,6,6]], mover:{u:4, v:6.27, w:0.9, d:0.16, amp:1.15, sp:1.25}},
       {par:3, poly:[[1,0.5],[7,0.5],[7,11],[1,11]], tee:[4,1.4], cup:[4,10.1], water:[4,6,1.3]},
       {par:3, poly:[[2,0.5],[6,0.5],[6,11],[2,11]], tee:[4,1.4], cup:[4,10.5], walls:[[2,8.2,3.55,10.2],[6,8.2,4.45,10.2]], posts:[[3.2,4.5,0.22],[4.8,4.5,0.22],[4,3,0.22]]}];
-    const ORDER=[[0,0],[1,0],[2,0],[2,1],[1,1],[0,1],[0,2],[1,2],[2,2]], WC=["#7a5034","#8a3e30"], FELT="#2e7a3e";
+    const ORDER=[[0,0],[1,0],[2,0],[2,1],[1,1],[0,1],[0,2],[1,2],[2,2]], WC=["#7a5034","#8a3e30"], FELT="#2a5a32";
     FP.golf={y:GT, holes:[], use:null};
     HOLES.forEach((H, k)=>{ const [ci, ri]=ORDER[k], x0=CX[ci], z0=RZ[ri], W=(u, v)=>[x0+u, z0-v];
       const poly=H.poly.map(p=>W(p[0], p[1])), segs=[], hole={n:k+1, par:H.par, poly:poly, tee:W(...H.tee), cup:W(...H.cup), segs:segs, posts:[], water:null, mover:null};
