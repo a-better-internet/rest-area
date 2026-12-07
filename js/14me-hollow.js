@@ -66,6 +66,7 @@ const HOLLOW={lamps:[], steam:[]};
       tubeE(V3(PX, pt-4.2, pz), V3(PX+4.2, pt-3.6, pz), 0.045, "#7a7d80"); RB(0.62, 0.16, 0.32, PX+4.5, pt-3.62, pz, "#6a6d70", 0, 0.05);
       push("lk_porch", boxGeo(0.44, 0.012, 0.22, 0), PX+4.5, pt-3.705, pz, 0, "#ffffff");
       const Lm={x:PX+4.5, y:pt-3.9, z:pz, color:0xffd8a0, intensity:0, dist:24, decay:1.3, mothy:true}; LAMPS.push(Lm); HOLLOW.lamps.push(Lm); }
+    HOLLOW.tops=tops; HOLLOW.PX=PX;       // (round 59: 14mk carries the line on round the bend)
     addZone(PX-1, PX+1, END, Z-HW, Y-1, Y+14, "HOLLOW ROAD"); }
 
   /* ---- the signs: posts behind their boards from the side they are read ---- */

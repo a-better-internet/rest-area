@@ -1912,3 +1912,68 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   out of anything solid you are set down in (`unstick`). The quest is
   kept in `localStorage` (`restarea.wyckwood`). Its best scores are
   `_cbTop("wyckwood")`.
+
+## Round 59 notes
+
+- In zombie mode the wheel only zooms (21's `wheelStep` into `zoomStep`):
+  up brings the sights up and closes in, down opens out and at the widest
+  lowers them. The guns are `1`–`8` or `[` / `]` (`cycleGun`), never the
+  wheel. Out of zombie mode `[` and `]` still nudge the hour (17).
+- A gun's model can carry `rot` (a turn on top of its pose, 21's
+  `updateVM`): the chainsaw is held bar forward with it. The saw cuts what
+  a capsule along its bar touches, not a cone; `ZOMBIE.debug.gun` gives
+  the current gun's def for tests.
+- 01's `distToPath` returns `over`, how far past either end of the path a
+  point lies. 04's ramp grading eases off by it, so a ramp's grade no
+  longer runs on past the ramp's end as a raised or sunk band of ground.
+  That band, with paving beside it, was what 15's `verges` laid as the
+  stray worn patches along I-79 by the hotel. `verges` also tests the
+  ground against the paving's own triangle (`triY`), not one height.
+- Police cars are drivable (14e's `parkCruiser(x, z, yaw, y)`, kept in
+  `CRUISERS`): one in the rest area's lot, one at the inspection yard (14w2),
+  one in the hotel lot. They drive like `parkCar`'s cars. `L` in one runs
+  the bar (`CRUISE.key`: off, lights, lights and siren);
+  `updateCruisers` (from 14's `updateLife`) flashes a bar that is on within
+  400 m and sounds the siren only while you drive it.
+- Elk Creek Suites has warps for the lot, the lobby, room 405 and the pool
+  (18l). The lobby block's windows are glazed (14w3's `trimWin`: casing,
+  stool and glass at every opening). The lobby has its fire, game table,
+  clock and gum machines; behind it are the break room with its snack bar,
+  the guest laundry and an ice room on every floor. Their people (14q's
+  crowd, added in 14w3) and routes are with the rest of the hotel's. Keep
+  the corridor (x −21.4..−19.4) clear of anything solid: a gum machine
+  there blocked the north stair's route. The tube over the laundry flickers
+  (`HOTELB.flick`, from `updateHotel`).
+- Hollow Road runs on past the apartments (round 59). `EAST.beer.end` is
+  −1914 now, where the road bends east round a 15 m curve (`EAST.north.bend`)
+  and runs along the mountain's foot (`EAST.north.run`, centre z −1929) to
+  the shore north of the Dive. `EAST.north.path` (04, set after `EAST` is
+  built) is the centre line from the old end on, and 14md paves it in its
+  union with both places' lots. 14mb no longer walls or plants across the
+  old end, and the Dive's north side is open onto the bait shop's ground.
+  `RING_PRETZ` reaches z −2000 and `EAST.pcan` −2016 for it. 14mk lays the
+  lines (`along`: an offset round the bend, with gaps along the run), carries
+  14me's pole line on from `HOLLOW.tops`, and walls and plants the clearing.
+- Hollow Road Bait & Tackle (14mk, `EAST.north.bait`): its lot and building
+  are held level with the road (`bait.level`, 04), and the lawn falls to the
+  water only past them. Its dock is in `LAKESIDE.docks`, the bank's wall
+  is open across it. Its radio is the ball game (station 2).
+- The Cosmic Owl (14mk, `EAST.north.head`), the head shop south of the
+  run: glass showcases, tall cases of water pipes, papers, grinders,
+  lighters, scales and trays at the counter, the CBD, hemp and botanicals
+  shelf, apparel, posters, zines and records, and a black-light room
+  through bead strings (its own zone). The incense smokes while you are
+  within 22 m (`updateNorth`). The jazz trio (station 3) plays. No real
+  brands: every paper, record and zine is the house's own.
+- 14mk's pictures (posters, papers, shirts, zines, sleeves, tapestries,
+  lure cards, the lake chart) are one 8 × 8 canvas atlas (`ATL`), put on
+  planes by `AP(w, h, cell, x, y, z, ry, rx)` into one textured detail mesh.
+  Its glass is one transparent detail mesh, and what glows is one basic
+  mesh. Its `shed()` builds a gabled box (walls round their openings,
+  liner, ceiling, gables, roof, trim, glass) and returns the inside.
+  `NORTHRD` holds its routes, radios, lamps and dock. Warps: HOLLOW ROAD
+  BAIT & TACKLE, BAIT & TACKLE AT THE COUNTER, THE COSMIC OWL and THE
+  COSMIC OWL, INSIDE.
+- A bench's back should not be solid across 0.72 m over its floor.
+  `tools/sitters.js` reads that height behind a sitter as a table. Slats
+  with a gap there pass.

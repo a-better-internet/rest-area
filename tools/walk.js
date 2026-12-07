@@ -181,6 +181,7 @@ const ROUTES={
   Object.assign(ROUTES, await p.evaluate(()=>typeof PRETZ!=="undefined" && PRETZ.routes ? PRETZ.routes : {}));
   Object.assign(ROUTES, await p.evaluate(()=>typeof OFFICE!=="undefined" && OFFICE.routes ? OFFICE.routes : {}));
   Object.assign(ROUTES, await p.evaluate(()=>typeof DIVE!=="undefined" && DIVE.routes ? DIVE.routes : {}));
+  Object.assign(ROUTES, await p.evaluate(()=>typeof NORTHRD!=="undefined" && NORTHRD.routes ? NORTHRD.routes : {}));
   Object.assign(ROUTES, await p.evaluate(()=>typeof MARINA!=="undefined" && MARINA.routes ? MARINA.routes : {}));
   Object.assign(ROUTES, await p.evaluate(()=>typeof BOOKS!=="undefined" && BOOKS.routes ? BOOKS.routes : {}));
   Object.assign(ROUTES, await p.evaluate(()=>typeof APTS!=="undefined" && APTS.routes ? APTS.routes : {}));

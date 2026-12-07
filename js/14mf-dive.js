@@ -365,15 +365,15 @@ const DOCKZ=[-1906.2, -1903.8];                                   // (the Dive's
   /* ---- the walls of the world round the clearing; the bank a step short of the water; trees round the edges, deep ---- */
   { const W=(x0, x1, z0, z1)=>addCol(x0, x1, z0, z1, -40, 300);
     const shoreX=(z)=>{ let x=930; while(x<S0.x1+40 && Terrain.lakeSD(x, z)>1.5) x+=0.25; return x; };
-    W(S0.x0-0.4, S0.x0+0.4, S0.z0, S0.z1); W(S0.x0, shoreX(S0.z0)+0.4, S0.z0-0.4, S0.z0+0.4);
+    W(S0.x0-0.4, S0.x0+0.4, S0.z0+(EAST.north ? 4 : 0), S0.z1); if(!EAST.north) W(S0.x0, shoreX(S0.z0)+0.4, S0.z0-0.4, S0.z0+0.4);      // (round 59: open to the north, where the bait shop's ground runs on, 14mk)
     const BANK="THE BANK DROPS STRAIGHT INTO THE LAKE HERE";
     for(let z=S0.z0; z<S0.z1-0.01; z+=2){ const z2=Math.min(S0.z1, z+2); if(z2>DOCKZ[0]+0.05 && z<DOCKZ[1]-0.05) continue; const a=shoreX(z), b=shoreX(z2); W(Math.min(a, b)-0.4, Math.max(a, b)+0.4, z, z2).msg=BANK; }   // (open where the dock goes out)
     { const a=shoreX(DOCKZ[0]-1), b=shoreX(DOCKZ[1]+1); W(Math.min(a, b)-0.4, Math.max(a, b)+0.4, DOCKZ[0]-1.0, DOCKZ[0]).msg=BANK; W(Math.min(a, b)-0.4, Math.max(a, b)+0.4, DOCKZ[1], DOCKZ[1]+1.0).msg=BANK; }
     addZone(S0.x0, S0.x1, S0.z0, S0.z1, Y-4, Y+20, "THE LAKESIDE DIVE"); }
   if(typeof FOREST!=="undefined"){ const q=_trng(1979);
     const tree=(sp, x, z, s)=>{ if(Terrain.lakeSD(x, z)<3.5) return; FOREST.plant(sp, x, z, {scale:s}); const rr=0.24*s, gy=gyAt(x, z); addCol(x-rr, x+rr, z-rr, z+rr, gy-0.5, gy+6); };
-    for(let z=S0.z0+2; z<S0.z1-2; z+=6.2) for(const dep of [1.8, 6.5, 11.5, 16.5]) if(q()>0.12) tree(dep<2 ? "edge" : q()<0.3 ? "hemlock" : "hard", S0.x0-dep-q()*2, z+(q()-0.5)*2.4, 0.85+q()*0.4);
-    for(let x=S0.x0-18; x<S0.x1+12; x+=6.2) for(const dep of [1.8, 6.5, 11.5, 16.5]) if(q()>0.12) tree(dep<2 ? "edge" : q()<0.3 ? "hemlock" : "hard", x+(q()-0.5)*2.4, S0.z0-dep-q()*2, 0.85+q()*0.4);
+    for(let z=S0.z0+(EAST.north ? 7 : 2); z<S0.z1-2; z+=6.2) for(const dep of [1.8, 6.5, 11.5, 16.5]) if(q()>0.12) tree(dep<2 ? "edge" : q()<0.3 ? "hemlock" : "hard", S0.x0-dep-q()*2, z+(q()-0.5)*2.4, 0.85+q()*0.4);
+    if(!EAST.north) for(let x=S0.x0-18; x<S0.x1+12; x+=6.2) for(const dep of [1.8, 6.5, 11.5, 16.5]) if(q()>0.12) tree(dep<2 ? "edge" : q()<0.3 ? "hemlock" : "hard", x+(q()-0.5)*2.4, S0.z0-dep-q()*2, 0.85+q()*0.4);
     // a few in the open: by the lot, behind the bar, one down by the water
     for(const [x, z] of [[907.5, -1898],[908.5, -1906],[912, -1914],[921, -1913],[931, -1912],[958, -1906],[962, -1872],[972, -1915]]) tree(q()<0.6 ? "lawn" : "edge", x, z, 0.85+q()*0.3);
     for(const [x, z] of [[913.2, -1896.0],[913.2, -1902.6],[926.5, -1894.4]]) FOREST.plant("shrub", x, z, {scale:0.9, solid:false}); }

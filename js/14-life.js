@@ -574,6 +574,7 @@ function updateLife(dt, now, dark, dn){
   if(typeof updateWestPark==="function") updateWestPark(dt, dark);
   if(typeof updateRanch==="function") updateRanch(dt, dark);
   if(typeof updateHotel==="function") updateHotel(dt, dark);
+  if(typeof updateCruisers==="function") updateCruisers(dt, now, dark);
   if(typeof updateRadioStation==="function") updateRadioStation(dt, dark);
   if(typeof updateTuningHouse==="function") updateTuningHouse(dark);
   if(typeof updateBeer==="function") updateBeer(dt, dark);
@@ -581,6 +582,7 @@ function updateLife(dt, now, dark, dn){
   if(typeof updateOfficePark==="function") updateOfficePark(dt, dark);
   if(typeof updateHollowRoad==="function") updateHollowRoad(dt, dark);
   if(typeof updateDive==="function") updateDive(dt, dark);
+  if(typeof updateNorth==="function") updateNorth(dt, dark);
   if(typeof updateMarina==="function") updateMarina(dt, dark);
   if(typeof updateBooks==="function") updateBooks(dt, dark);
   if(typeof updateApts==="function") updateApts(dt, dark);

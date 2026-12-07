@@ -408,6 +408,7 @@ const AUDIO=(function(){
     if(typeof BOOKS!=="undefined") for(const q of BOOKS.radios){ const d=Math.hypot(q.x-cam.x, q.z-cam.z, (q.y-cam.y)*2); if(d<bd){ bd=d; R=q; } }
     if(typeof APTS!=="undefined") for(const q of APTS.radios){ const d=Math.hypot(q.x-cam.x, q.z-cam.z, (q.y-cam.y)*2); if(d<bd){ bd=d; R=q; } }
     if(typeof DIVE!=="undefined") for(const q of DIVE.radios){ const d=Math.hypot(q.x-cam.x, q.z-cam.z, (q.y-cam.y)*2); if(d<bd){ bd=d; R=q; } }
+    if(typeof NORTHRD!=="undefined") for(const q of NORTHRD.radios){ const d=Math.hypot(q.x-cam.x, q.z-cam.z, (q.y-cam.y)*2); if(d<bd){ bd=d; R=q; } }
     return R; }
   function garageSound(dt, cam, rx, rz, zn){
     const t=ctx.currentTime, R=nearRadio(cam);

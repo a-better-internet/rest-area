@@ -382,9 +382,8 @@ const WEIGHYARD={routes:{}};
 
   /* ---- the cruiser on the yard by the flagpole ---- */
   { const cx=-7.0, cz=-2969.5, gy=PV(cz)-0.004;
-    const V=standingVehicle(0, "#80858a", cx, cz, Math.PI, gy); cruiserKit(V);
-    addColOB(cx, cz-(V.S.nose+V.S.tail)/2, Math.PI, V.S.hw+0.03, (V.S.nose-V.S.tail)/2, gy, gy+V.S.ht);
-    WEIGHYARD.cruiser={x:cx, z:cz, y:PV(cz), hw:V.S.hw}; }
+    const V=parkCruiser(cx, cz, Math.PI, gy);                                                   // (round 59: you can drive it)
+    WEIGHYARD.cruiser={x:cx, z:cz, y:PV(cz), hw:V.spec.hw}; }
   { // the flagpole: a tapered pole on a base, a ball on top, the flag rippled as it hangs out on the wind
     const fx=-6.4, fz=-2977.2, g=PV(fz), H=9.5;
     bx("concrete", 1.0, 0.36, 1.0, fx, g+0.12, fz, 0.5, 0, "#a6a298"); addCol(fx-0.5, fx+0.5, fz-0.5, fz+0.5, g-0.5, g+0.3);

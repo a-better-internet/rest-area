@@ -70,7 +70,7 @@ const BEER={routes:{}, served:false, aisle:null};
     W(R.x1-0.4, R.x1+0.4, L.z1, R.z1);
     { let zt=L.z0; for(const G of GAPS){ W(R.x1-0.4, R.x1+0.4, G.z1, zt); zt=G.z0; } W(R.x1-0.4, R.x1+0.4, END, zt); }
     W(R.x1, L.x1, L.z1-0.4, L.z1+0.4); W(L.x1-0.4, L.x1+0.4, L.z0, L.z1); W(R.x1, L.x1, L.z0-0.4, L.z0+0.4);
-    W(R.x0, R.x1, END-0.4, END+0.4).msg="HOLLOW ROAD RUNS ON NORTH THROUGH THE WOODS FROM HERE. THIS IS AS FAR AS THE MAP GOES";
+    if(!EAST.north) W(R.x0, R.x1, END-0.4, END+0.4).msg="HOLLOW ROAD RUNS ON NORTH THROUGH THE WOODS FROM HERE. THIS IS AS FAR AS THE MAP GOES";   // (round 59: it bends east there now, 14mk)
     addZone(R.x0, R.x1, END, R.z1, Y-2, Y+12, "HOLLOW ROAD"); addZone(L.x0, L.x1, L.z0, L.z1, Y-2, Y+12, "EDINBORO BEER"); }
   // the woods close in either side, real trees several rows deep (07 keeps the shell low behind them)
   if(typeof FOREST!=="undefined"){ const q=_trng(1607);
@@ -84,7 +84,7 @@ const BEER={routes:{}, served:false, aisle:null};
     { let zt=L.z0-1; for(const G of GAPS){ row(R.x1, G.z1+1, R.x1, zt, 1, 0); zt=G.z0-1; } row(R.x1, END, R.x1, zt, 1, 0); }
     row(L.x0+10, L.z1, L.x1, L.z1, 0, 1); row(L.x1, L.z0, L.x1, L.z1, 1, 0); row(L.x0+10, L.z0, L.x1, L.z0, 0, -1);
     // and across the road's end, deep: the road runs on into them, so they must be real well past where you can go
-    for(const off of [0, 20, 40]) row(R.x0-30, END-off, R.x1+30, END-off, 0, -1); }
+    if(!EAST.north) for(const off of [0, 20, 40]) row(R.x0-30, END-off, R.x1+30, END-off, 0, -1); }
 
   /* ---- signs at the mouth: the stop sign and the road's name, and the place's own for traffic on US 6N ---- */
   const post=(x, z, top)=>{ const gy=Terrain.groundAt(x, z); B(0.06, top, 0.06, x, gy+top/2, z, "#a3a8aa"); addCol(x-0.06, x+0.06, z-0.06, z+0.06, gy-0.5, gy+top); return gy; };

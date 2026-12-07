@@ -96,6 +96,40 @@ function flashBar(kit, now, on, dark){
   return r?1:(b?-1:0);
 }
 
+/* ---- a cruiser you can drive (round 59) --------------------------------------
+   parkCar's sedan in fleet grey with the cruiser's kit on it (the kit in the
+   shell's own frame, under the near shell, so the coarse one far off is plain).
+   At the wheel, L goes round: the bar, the bar and the siren, off. */
+const CRUISERS=[];
+function parkCruiser(x, z, yaw, y0){
+  const car=parkCar(x, z, yaw, 0, "#80858a", y0), sub=new T.Group();
+  sub.position.y=-CAR_RIDE; car.lod.near.add(sub);
+  car.cruiser={kit:cruiserKit({g:sub, S:car.spec}), mode:0};
+  CRUISERS.push(car); return car;
+}
+// one in the rest area's lot, on the far row from the walk: a free stall nearest the building
+(function(){ const C=CARLOT, n=Math.floor((C.stallZ1-C.stallZ0)/C.stallW); let k0=-1, b=1e9;
+  for(let k=0;k<n;k++){ const zc=C.stallZ0+(k+0.5)*C.stallW; if(LOT_TAKEN.has("W"+k) || Math.abs(zc)>60) continue; if(Math.abs(zc-6)<b){ b=Math.abs(zc-6); k0=k; } }
+  if(k0<0) return; LOT_TAKEN.add("W"+k0); parkCruiser(-43.15, C.stallZ0+(k0+0.5)*C.stallW, -Math.PI/2); })();
+const CRUISE={ key(){ const c=driving; if(!c || !c.cruiser) return false; const K=c.cruiser; K.mode=(K.mode+1)%3;
+    toast(["BAR OFF","LIGHTS","LIGHTS AND SIREN"][K.mode], K.mode ? "#ff6a5a" : "#9fb8d8"); return true; } };
+let _siren=null;
+function updateCruisers(dt, now, dark){
+  let wail=false;
+  for(const c of CRUISERS){ const K=c.cruiser; if(!K.mode && !K.lit) continue;
+    if(c!==driving && K.mode && Math.hypot(c.g.position.x-camera.position.x, c.g.position.z-camera.position.z)>400) continue;
+    flashBar(K.kit, now, K.mode>0, dark); K.lit=K.mode>0; if(K.mode===2 && c===driving) wail=true; }
+  // the siren: a wail swept up and down, through the car's cabin
+  const A=typeof AUDIO!=="undefined" && AUDIO.ctx ? AUDIO.ctx() : null; if(!A) return;
+  if(wail && !_siren){ const o=A.createOscillator(), o2=A.createOscillator(), g=A.createGain(), f=A.createBiquadFilter();
+    o.type="sawtooth"; o2.type="square"; f.type="lowpass"; f.frequency.value=2400; g.gain.value=0;
+    o.connect(f); o2.connect(f); f.connect(g); g.connect(AUDIO.outLP ? AUDIO.outLP() : A.destination); o.start(); o2.start(); _siren={o:o, o2:o2, g:g, t:0}; }
+  if(_siren){ _siren.t+=dt; const ph=(Math.sin(_siren.t*Math.PI/2.4)+1)/2, fq=620+ph*760;
+    _siren.o.frequency.setTargetAtTime(fq, A.currentTime, 0.02); _siren.o2.frequency.setTargetAtTime(fq*1.004, A.currentTime, 0.02);
+    _siren.g.gain.setTargetAtTime(wail ? 0.05 : 0, A.currentTime, 0.08);
+    if(!wail && _siren.t>0 && _siren.g.gain.value<0.002){ try{ _siren.o.stop(); _siren.o2.stop(); }catch(e){} _siren=null; } }
+}
+
 /* ---- the trooper in the lot ---------------------------------------------
    Not always there. The cruiser comes down the exit ramp like anyone,
    drives the lot to the stall by the walk it always takes, pulls in and

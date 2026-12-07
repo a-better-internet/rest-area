@@ -75,6 +75,7 @@ addEventListener("keydown",e=>{
   if(e.code==="KeyC" && !droneMode && !driving) sitToggle();
   if(e.code==="KeyF" && !driving) setDrone(!droneMode);   // no driverless cars
   if(e.code==="KeyL"){ if(typeof BOAT!=="undefined" && BOAT.on) BOAT.toggleLights();             // (at the boat's helm: its lights)
+    else if(typeof CRUISE!=="undefined" && CRUISE.key()){}                                          // (at a cruiser's wheel: its bar and siren, 14e)
     else { torchOn=!torchOn; toast(torchOn?"FLASHLIGHT ON":"FLASHLIGHT OFF","#ffe9a8"); } }
   // the weather, for testing: it comes on its own, now and then, otherwise
   if(e.code==="KeyR" && !held){ const on=WEATHER.kind!=="rainfog"; WEATHER.set(on?"rainfog":"clear", true);
