@@ -148,6 +148,23 @@ T.ShaderChunk.lights_physical_fragment=
   if(_lf.split(_re).length!==4) console.warn("light skip: chunk not as expected");
   else T.ShaderChunk.lights_fragment_begin=_lf.split(_re).join(
     "if( directLight.visible && ( directLight.color.r + directLight.color.g + directLight.color.b ) > 0.0 ){ "+_re+" }"); }
+/* A TUNNEL IS DARK FROM OUTSIDE TOO (round 63). The Lake Ridge Tunnel is open at both ends, so it is not lit the
+   underground way (which turned the whole world's light down the moment you crossed a line in it, and showed the bore
+   bright from outside). Instead each pixel inside the bore takes less of the sky's and the sun's light the deeper in it
+   is: all of it at the portal's face, easing to TUN_V.z of it TUN_V.w metres in. Its own lamps are ordinary lamps that
+   burn day and night, and are not cut. TUN_U: the bore's ends along x and its middle and half width across z;
+   TUN_V: its floor and roof, the light left deep in, how deep that is. (14mm sets both; w 0 is no tunnel.) */
+const TUN_U={x:0, y:0, z:0, w:0}, TUN_V={x:0, y:0, z:0.05, w:14};
+{ const _lf=T.ShaderChunk.lights_fragment_begin, _ir="vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );",
+    _dl="getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );";
+  if(_lf.indexOf(_ir)<0 || _lf.indexOf(_dl)<0) console.warn("tunnel shade: chunk not found");
+  else { T.ShaderChunk.lights_fragment_begin=
+      "float tunOcc = 1.0;\n#ifdef USE_FOG\nif( uTun.w > 0.0 ){ vec3 tw = vFogWorld;\n"+
+      "  if( abs( tw.z - uTun.z ) < uTun.w && tw.y > uTunV.x && tw.y < uTunV.y ){ float dIn = min( tw.x - uTun.x, uTun.y - tw.x );\n"+
+      "    tunOcc = mix( 1.0, uTunV.z, smoothstep( 0.0, uTunV.w, dIn ) ); } }\n#endif\n"+
+      _lf.replace(_dl, _dl+" directLight.color *= tunOcc;");
+    const _le=T.ShaderChunk.lights_fragment_end;
+    T.ShaderChunk.lights_fragment_end="irradiance *= tunOcc;\n#if defined( RE_IndirectSpecular )\nradiance *= tunOcc; iblIrradiance *= tunOcc;\n#endif\n"+_le; } }
 /* GROUND MIST, IN THE FOG ITSELF. Every lit surface already mixes in the
    haze by its distance; it now also mixes in a mist whose density is
    thickest at the ground and thins out over a metre or two above it,
@@ -179,12 +196,12 @@ const HAZE_U={x:0.64, y:0.72, z:0.86, w:1};
    close by easing to a paler grey toward the horizon, so each distance is its own shade.
      GLOOM_U: how much (0 off, 1 full), the ground's height under the camera, the drift clock, the far end in m */
 const GLOOM_U={x:0, y:0, z:0, w:200};
-for(const k in T.ShaderLib){ const u=T.ShaderLib[k].uniforms; if(u && u.fogColor){ u.uMist={value:MIST_U}; u.uMistC={value:MIST_C}; u.uHaze={value:HAZE_U}; u.uGloom={value:GLOOM_U}; } }
-T.UniformsLib.fog.uMist={value:MIST_U}; T.UniformsLib.fog.uMistC={value:MIST_C}; T.UniformsLib.fog.uHaze={value:HAZE_U}; T.UniformsLib.fog.uGloom={value:GLOOM_U};
+for(const k in T.ShaderLib){ const u=T.ShaderLib[k].uniforms; if(u && u.fogColor){ u.uMist={value:MIST_U}; u.uMistC={value:MIST_C}; u.uHaze={value:HAZE_U}; u.uGloom={value:GLOOM_U}; u.uTun={value:TUN_U}; u.uTunV={value:TUN_V}; } }
+T.UniformsLib.fog.uMist={value:MIST_U}; T.UniformsLib.fog.uMistC={value:MIST_C}; T.UniformsLib.fog.uHaze={value:HAZE_U}; T.UniformsLib.fog.uGloom={value:GLOOM_U}; T.UniformsLib.fog.uTun={value:TUN_U}; T.UniformsLib.fog.uTunV={value:TUN_V};
 T.ShaderChunk.fog_pars_vertex += "\n#ifdef USE_FOG\n\tvarying vec3 vFogWorld;\n#endif";
 T.ShaderChunk.fog_vertex += "\n#ifdef USE_FOG\n\t{ mat3 vr=mat3(viewMatrix); vec3 v=mvPosition.xyz;"+
   " vFogWorld=cameraPosition+vec3(dot(vr[0],v),dot(vr[1],v),dot(vr[2],v)); }\n#endif";
-T.ShaderChunk.fog_pars_fragment += "\n#ifdef USE_FOG\n\tvarying vec3 vFogWorld;\n\tuniform vec4 uMist;\n\tuniform vec4 uMistC;\n\tuniform vec4 uHaze;\n\tuniform vec4 uGloom;\n#endif";
+T.ShaderChunk.fog_pars_fragment += "\n#ifdef USE_FOG\n\tvarying vec3 vFogWorld;\n\tuniform vec4 uMist;\n\tuniform vec4 uMistC;\n\tuniform vec4 uHaze;\n\tuniform vec4 uGloom;\n\tuniform vec4 uTun;\n\tuniform vec4 uTunV;\n#endif";
 T.ShaderChunk.fog_fragment = [
   "#ifdef USE_FOG",
   "if(uMistC.w>0.001){",

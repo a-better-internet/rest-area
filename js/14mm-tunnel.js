@@ -10,7 +10,7 @@
    holed at each portal under the headwall.
 
    Under the ridge the bore's VOID is the floor (never a paved rect: the hill over it would be the road). Its middle is
-   BURIED, lit by under lamps; near the portals the daylight comes in. The world's walls go round the outside of the
+   dark by its own depth (03's TUN_U), lit by its lamps day and night; near the portals the daylight comes in. The world's walls go round the outside of the
    whole of it (box), and the ridge and the woods round the clearing are planted with real trees. */
 const TUNNEL={routes:{}, lamps:[]};
 (function(){
@@ -65,10 +65,12 @@ const TUNNEL={routes:{}, lamps:[]};
   addVoid(X0-4, X1+4, Z-HW, Z+HW, Y-1, RT-0.2, Y+PAVE_T);
   addZone(BOX.x0, BOX.x1, BOX.z0, BOX.z1, Y-4, Y+60, "LAKE RIDGE");             // (the general one first: zoneAt names the last that holds you)
   addZone(X0-4, X1+4, Z-HW, Z+HW, Y-1, RT, "THE LAKE RIDGE TUNNEL", true);
-  // its middle is out of the day (rule 2): held at the fixed under light, lit by its own lamps at every hour
-  addBuried(X0+12, X1-12, Z-HW, Z+HW, Y-1, RT, 0.6);
-  for(let x=X0+18; x<X1-12; x+=18){ const o={x:x, y:RT-0.7, z:Z, color:0xf4f0e0, intensity:0.9, dist:15, decay:1.4, under:true, indoor:true}; LAMPS.push(o); TUNNEL.lamps.push(o); }
-  for(const x of [X0+5, X1-5]){ const o={x:x, y:RT-0.7, z:Z, color:0xf4f0e0, intensity:0.6, dist:12, decay:1.4}; LAMPS.push(o); TUNNEL.lamps.push(o); }
+  // (round 63) it is open at both ends, so it is not BURIED: that turned the whole world's light down the moment you
+  // crossed a line in it. The bore's own surfaces take less of the day the deeper in they are (03's TUN_U), all of it at
+  // the portal's face and a twentieth of it fourteen metres in, so it reads dark from outside and stays dark as you go
+  // in; its lamps burn day and night like a room's tubes, and nothing about the light changes with where you stand
+  TUN_U.x=X0; TUN_U.y=X1; TUN_U.z=Z; TUN_U.w=HW+0.7; TUN_V.x=Y-1.2; TUN_V.y=RT+0.3; TUN_V.z=0.05; TUN_V.w=14;
+  for(let x=X0+9; x<X1-6; x+=15){ const o={x:x, y:RT-0.7, z:Z, color:0xf4f0e0, intensity:0.85, dist:14, decay:1.4, indoor:true}; LAMPS.push(o); TUNNEL.lamps.push(o); }
 
   /* ---- the approaches: the signs ---- */
   const tsign=(w, h, draw, x, z, ry, y0)=>{ const t=signTex(Math.round(w*200), Math.round(h*200), draw), fx=Math.sin(ry), fz=Math.cos(ry);
@@ -86,12 +88,12 @@ const TUNNEL={routes:{}, lamps:[]};
   { const T2=["LAKE RIDGE", "PARCELS FOR BUILDING", "EDINBORO TOWNSHIP"];
     tsign(2.4, 1.3, (c, w, h)=>{ c.fillStyle="#2e4a36"; c.fillRect(0, 0, w, h); c.strokeStyle="#c8bc98"; c.lineWidth=h*0.03; c.strokeRect(h*0.05, h*0.05, w-h*0.1, h*0.9);
       say(c, T2[0], w/2, h*0.3, w*0.78, h*0.22, "#d4c8a4", "800", "Georgia"); const s=sizeAll(c, T2.slice(1), w*0.78, h*0.13, "600", "Arial");
-      say(c, T2[1], w/2, h*0.58, w*0.78, s, "#d4c8a4", "600", "Arial"); say(c, T2[2], w/2, h*0.76, w*0.78, s, "#d4c8a4", "600", "Arial"); }, 1690, Z-HW-6, 0, Y+1.6); }
+      say(c, T2[1], w/2, h*0.58, w*0.78, s, "#d4c8a4", "600", "Arial"); say(c, T2[2], w/2, h*0.76, w*0.78, s, "#d4c8a4", "600", "Arial"); }, 1790, Z-HW-6, 0, Y+1.6); }
   // the turnaround: one round of paving over the road's end
   push("asphalt", sdPaveGeo(SD_ellipse(U.xr+12, Z, 14, 14), U.xr-4, U.xr+28, Z-16, Z+16, 0.25, 4), 0, Y+PAVE_T+0.02, 0, 0, "#7a7a78");
   addPaveRect(U.xr, U.xr+24, Z-12, Z+12, Y);
   // survey stakes, their tops flagged, round where the first lots will go
-  for(const [x, z] of [[1676, -1236],[1716, -1236],[1756, -1236],[1676, -1168],[1716, -1168],[1756, -1168]]){
+  for(const [x, z] of [[1776, -1236],[1816, -1236],[1856, -1236],[1776, -1168],[1816, -1168],[1856, -1168]]){
     bx("wood", 0.05, 0.9, 0.05, x, Y+0.4, z, 0.5, 0, "#a88a5a"); bx("wood", 0.07, 0.12, 0.012, x+0.04, Y+0.78, z, 0.5, 0, "#e86a2a"); }
   addZone(U.clear.x0, U.clear.x1, U.clear.z0, U.clear.z1, Y-2, Y+20, "THE CLEARING PAST THE TUNNEL");
 
@@ -109,7 +111,7 @@ const TUNNEL={routes:{}, lamps:[]};
       tree(cd<9 ? "edge" : r<0.3 ? "hemlock" : r<0.5 ? "pine" : "hard", tx, tz, 0.85+q()*0.4); } }
 
   /* ---- the routes the walker takes ---- */
-  TUNNEL.routes["lake ridge: lake street through the tunnel to the turnaround"]=[[1452, Z+2], [1500, Z+2], [P0-2, Z+2], [CX, Z+2], [P1+2, Z+2], [U.xr, Z+2], [U.xr+12, Z+8]];
+  TUNNEL.routes["lake ridge: lake street through the tunnel to the turnaround"]=[[1452, Z+2], [1500, Z+2], [1580, Z+2], [P0-2, Z+2], [CX, Z+2], [P1+2, Z+2], [U.xr, Z+2], [U.xr+12, Z+8]];
   TUNNEL.routes["lake ridge: the walk along the bore"]=[[P0-6, Z-3], [P0-2, Z-HW+0.55], [CX, Z-HW+0.55], [P1+2, Z-HW+0.55], [P1+6, Z-3]];
-  TUNNEL.routes["lake ridge: round the clearing"]=[[1662, -1200], [1662, -1236], [1770, -1236], [1770, -1168], [1662, -1168], [1662, -1200]];
+  TUNNEL.routes["lake ridge: round the clearing"]=[[1762, -1200], [1762, -1236], [1870, -1236], [1870, -1168], [1762, -1168], [1762, -1200]];
 })();

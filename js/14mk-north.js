@@ -1107,6 +1107,8 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
 
   /* ---- Lakeshore Fun Park, on past the restaurant (14ml, round 61), built with this file's kit so its pieces merge with these ---- */
   if(typeof funParkBuild==="function") funParkBuild({LY:LY, B:B, RB:RB, C:C, CN:CN, S:S, ent:ent, tubeE:tubeE, say:say, sign:sign, gy:gy, shed:shed, floor:floor, post:post, ME:ME, CH:CH, GL:GL, GLW:GLW});
+  /* ---- Maple Cove Cabins, on along the shore past it (14mn, round 63), with the same kit and its wall runs ---- */
+  if(typeof cabinsBuild==="function") cabinsBuild({LY:LY, B:B, RB:RB, C:C, CN:CN, S:S, ent:ent, say:say, sign:sign, gy:gy, run:run, ME:ME, CH:CH, GL:GL, GLW:GLW});
 
   /* ---- what is built ---- */
   detailMesh(ME, new T.MeshStandardMaterial({vertexColors:true, roughness:0.78, metalness:0.03}), "hollow-north", true);

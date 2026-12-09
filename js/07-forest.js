@@ -853,43 +853,43 @@ const FOREST=(function(){
     // instead of standing up as a green wall
     // (the west side runs on north to the water round the lake's corner, which leaves land there out to z −1350, and
     //  a strip of it twenty metres deep past the dog park's fence)
-    if(fine && typeof EAST!=="undefined"){ const T0=EAST.town;
+    if(typeof EAST!=="undefined"){ const T0=EAST.town;
       for(const [a0, a1, b0] of [[T0.x0-64, T0.x0+52, T0.z0-84], [T0.x1-2, T0.x1+64, T0.z0-20]]){      // (the west box takes in the
                                                                                                     //  strip past the dog park's fence)
         const ex=Math.max(0, x-a1, a0-x), ez=Math.max(0, z-(T0.z0+74), b0-z);
         const w=1-smoothstep(0, 16, Math.hypot(ex, ez)); if(w>0) m=m+(smoothstep(3, 44, cd)-m)*w; } }
     // and over the woods behind Lake Street's back yards (14v plants them, several rows deep, to the wall at their far side)
-    if(fine && typeof EAST!=="undefined" && EAST.woods){ const WD=EAST.woods, ex=Math.max(0, x-WD.x1, WD.x0-x), ez=Math.max(0, z-(WD.z1+6), (WD.z0-10)-z);
+    if(typeof EAST!=="undefined" && EAST.woods){ const WD=EAST.woods, ex=Math.max(0, x-WD.x1, WD.x0-x), ez=Math.max(0, z-(WD.z1+6), (WD.z0-10)-z);
       const w=1-smoothstep(0, 16, Math.hypot(ex, ez)); if(w>0) m=m+(smoothstep(3, 52, cd)-m)*w; }
     // and round French Creek Pines and along the road to it, which 14z lines with real trees the same way
-    if(fine && typeof WEST!=="undefined"){ const P=WEST.park, ex=Math.max(0, x-(P.x1+40), (P.x0-40)-x), ez=Math.max(0, z-(P.z1+44), (P.z0-60)-z);
+    if(typeof WEST!=="undefined"){ const P=WEST.park, ex=Math.max(0, x-(P.x1+40), (P.x0-40)-x), ez=Math.max(0, z-(P.z1+44), (P.z0-60)-z);
       const w=1-smoothstep(0, 16, Math.hypot(ex, ez)); if(w>0) m=m+(smoothstep(3, 44, cd)-m)*w; }
     // and along the road on west of the park to the ranch house and the end of the road, lined the same way (14z2)
-    if(fine && typeof WEST!=="undefined"){ const C=WEST.corr, R=WEST.ranch, ex=Math.max(0, x-(WEST.park.x0+4), (C.x0-30)-x), ez=Math.max(0, z-(R.z1+44), (C.z0-50)-z);
+    if(typeof WEST!=="undefined"){ const C=WEST.corr, R=WEST.ranch, ex=Math.max(0, x-(WEST.park.x0+4), (C.x0-30)-x), ez=Math.max(0, z-(R.z1+44), (C.z0-50)-z);
       const w=1-smoothstep(0, 16, Math.hypot(ex, ez)); if(w>0) m=m+(smoothstep(3, 44, cd)-m)*w; }
     // and round the weigh station's clearing, which 14w lines with real trees the same way
-    if(fine && typeof WEIGH!=="undefined"){ const P=WEIGH.pad, ex=Math.max(0, x-(P.x1+30), (P.x0-6)-x), ez=Math.max(0, z-(P.z1+120), (P.z0-150)-z);
+    if(typeof WEIGH!=="undefined"){ const P=WEIGH.pad, ex=Math.max(0, x-(P.x1+30), (P.x0-6)-x), ez=Math.max(0, z-(P.z1+120), (P.z0-150)-z);
       const w=1-smoothstep(0, 16, Math.hypot(ex, ez)); if(w>0) m=m+(smoothstep(3, 44, cd)-m)*w; }
     // and round the hotel's (exit 168), which 14w3 lines with real trees the same way
-    if(fine && typeof HOTEL!=="undefined"){ const P=HOTEL.pad, ex=Math.max(0, x-(P.x1+30), (P.x0-6)-x), ez=Math.max(0, z-(P.z1+40), (P.z0-60)-z);
+    if(typeof HOTEL!=="undefined"){ const P=HOTEL.pad, ex=Math.max(0, x-(P.x1+30), (P.x0-6)-x), ez=Math.max(0, z-(P.z1+40), (P.z0-60)-z);
       const w=1-smoothstep(0, 16, Math.hypot(ex, ez)); if(w>0) m=m+(smoothstep(3, 44, cd)-m)*w; }
     // and over Lake Ridge, past Lake Street's old end (round 61): 14mm plants the ridge and the clearing's edges wall to wall
-    if(fine && typeof EAST!=="undefined" && EAST.tun){ const P=EAST.tun.box, ex=Math.max(0, x-(P.x1+8), (P.x0-8)-x), ez=Math.max(0, z-(P.z1+8), (P.z0-8)-z);
+    if(typeof EAST!=="undefined" && EAST.tun){ const P=EAST.tun.box, ex=Math.max(0, x-(P.x1+8), (P.x0-8)-x), ez=Math.max(0, z-(P.z1+8), (P.z0-8)-z);
       const w=1-smoothstep(0, 16, Math.hypot(ex, ez)); if(w>0) m=m+(smoothstep(3, 52, cd)-m)*w; }
     // and round Edinboro's farm country, whose edge the hedgerows above line with real trees the same way (the far
     // 32 m shell too: west of the interchange the plain's edge is on it)
     if(typeof EDIN!=="undefined"){ const P=EDIN.plain, ex=Math.max(0, x-(P.x1+46), (P.x0-46)-x), ez=Math.max(0, z-(P.z1+46), (P.z0-46)-z);
       const w=1-smoothstep(0, 16, Math.hypot(ex, ez)); if(w>0) m=m+(smoothstep(3, 44, cd)-m)*w; }
     // and along Hollow Road and round Edinboro Beer's lot, which 14mb lines with real trees the same way
-    if(fine && typeof EAST!=="undefined" && EAST.beer){ const R=EAST.beer.road, L=EAST.beer.lot, ex=Math.max(0, x-(L.x1+30), (R.x0-30)-x), ez=Math.max(0, z-(R.z1+4), (R.z0-64)-z);
+    if(typeof EAST!=="undefined" && EAST.beer){ const R=EAST.beer.road, L=EAST.beer.lot, ex=Math.max(0, x-(L.x1+30), (R.x0-30)-x), ez=Math.max(0, z-(R.z1+4), (R.z0-64)-z);
       const w=1-smoothstep(0, 16, Math.hypot(ex, ez)); if(w>0) m=m+(smoothstep(3, 44, cd)-m)*w; }
     // and round the pretzel works' clearing, which 14mc lines with real trees the same way
     // (and the trail's woods behind it, the clearing on the shore, and the office park up the road, 14md)
-    if(fine && typeof EAST!=="undefined" && EAST.pretz) for(const P of [EAST.pretz.site, EAST.pretz.woods, EAST.pretz.lake, EAST.office.site, EAST.dive.site, EAST.marina.site, EAST.marina.drive, EAST.books.site, EAST.apts.site, EAST.apts2.site, EAST.lane.ew, EAST.lane.ns].concat(EAST.north ? [EAST.north.run, EAST.north.bait.site, EAST.north.head.site, EAST.north.curry.road, EAST.north.curry.site, EAST.north.fun.road[0], EAST.north.fun.road[1], EAST.north.fun.site] : [])){
+    if(typeof EAST!=="undefined" && EAST.pretz) for(const P of [EAST.pretz.site, EAST.pretz.woods, EAST.pretz.lake, EAST.office.site, EAST.dive.site, EAST.marina.site, EAST.marina.drive, EAST.books.site, EAST.apts.site, EAST.apts2.site, EAST.lane.ew, EAST.lane.ns].concat(EAST.north ? [EAST.north.run, EAST.north.bait.site, EAST.north.head.site, EAST.north.curry.road, EAST.north.curry.site, EAST.north.fun.road[0], EAST.north.fun.road[1], EAST.north.fun.site].concat(EAST.north.cove ? [EAST.north.cove.site, EAST.north.cove.lane.w, EAST.north.cove.lane.s] : []) : [])){
       const ex=Math.max(0, x-(P.x1+30), (P.x0-30)-x), ez=Math.max(0, z-(P.z1+30), (P.z0-30)-z);
       const w=1-smoothstep(0, 16, Math.hypot(ex, ez)); if(w>0) m=m+(smoothstep(3, 44, cd)-m)*w; }
     // and round the radio station and its tower, which 14s2 rings with real trees the same way
-    if(fine && typeof RADIO!=="undefined"){ const ex=Math.max(0, x-185, -70-x), ez=Math.max(0, z-(-1455), (-1625)-z);
+    if(typeof RADIO!=="undefined"){ const ex=Math.max(0, x-185, -70-x), ez=Math.max(0, z-(-1455), (-1625)-z);
       const w=1-smoothstep(0, 16, Math.hypot(ex, ez)); if(w>0) m=m+(smoothstep(3, 44, cd)-m)*w; }
     // in Hollow Ridge Trail's woods, which 14mj fills with real trees from wall to wall, the shell is down out of the way,
     // and it comes up only past their walls, behind several rows more
@@ -1003,12 +1003,35 @@ vec4 canCrown(vec2 p, out float id){
         for(const h of holes) if(cx0>=h.x0 && cx1<=h.x1 && cz0>=h.z0 && cz1<=h.z1) return true;
         return false;
       };
+      // (none in front of the Lake Ridge Tunnel's portals, round 63: there the shell's cell runs from under the cut up onto
+      //  the ridge, and stood across the opening as a sheet of hill where you should see into the bore)
+      const portal=(cx0,cx1,cz0,cz1)=>{ if(typeof EAST==="undefined" || !EAST.tun) return false; const U=EAST.tun, zc=(U.z0+U.z1)/2;
+        if(cz1<zc-U.hw-4 || cz0>zc+U.hw+4) return false;
+        return (cx1>U.p0-16 && cx0<U.p0+6) || (cx1>U.p1-6 && cx0<U.p1+16); };
       for(let j=0;j<nz;j++) for(let i=0;i<nx;i++){
         const cx0=R.x0+i*cell, cz0=R.z0+j*cell;
         if(inHole(cx0,cx0+cell,cz0,cz0+cell)) continue;
+        if(portal(cx0,cx0+cell,cz0,cz0+cell)) continue;
         const a=j*(nx+1)+i, b=a+1, d=a+nx+1, e=d+1;
         if(M[a]<0.02 && M[b]<0.02 && M[d]<0.02 && M[e]<0.02) continue;
         IDX.push(a,d,b, b,d,e);
+      }
+      // a skirt from the shell's outer edge down under the ground, both ways round: where a finer shell is let into a
+      // coarser one their edges never quite agree (the finer one has a vertex between each two of the coarser's, and its
+      // own crowns on top), and a slot of sky showed along the seam across a hillside
+      { const rim=(k)=>{ const x=P[k*3], z=P[k*3+2];
+          P.push(x, Terrain.heightAt(x, z)-5, z); U.push(x/26, z/26+0.3);
+          CS.push(CS[k*3]*0.55, CS[k*3+1]*0.55, CS[k*3+2]*0.55); CA.push(CA[k*3]*0.55, CA[k*3+1]*0.55, CA[k*3+2]*0.55);
+          return P.length/3-1; };
+        // (and round every hole a finer shell is let into, where the finer one may be cleared to nothing at its edge)
+        const out=(i, j)=> i<0||j<0||i>=nx||j>=nz || inHole(R.x0+i*cell, R.x0+(i+1)*cell, R.z0+j*cell, R.z0+(j+1)*cell);
+        const live=(i, j)=>{ if(out(i, j)) return false; const a=j*(nx+1)+i, b=a+1, d=a+nx+1, e=d+1;
+          return !(M[a]<0.02 && M[b]<0.02 && M[d]<0.02 && M[e]<0.02); };
+        const low={}, lowOf=(k)=> low[k]!==undefined ? low[k] : (low[k]=rim(k));
+        const edge=(k0, k1)=>{ const l0=lowOf(k0), l1=lowOf(k1); IDX.push(k0, l0, k1, k1, l0, l1,  k0, k1, l0, k1, l1, l0); };
+        for(let j=0;j<nz;j++) for(let i=0;i<nx;i++){ if(!live(i, j)) continue; const a=j*(nx+1)+i;
+          if(out(i, j-1)) edge(a, a+1); if(out(i, j+1)) edge(a+nx+1, a+nx+2);
+          if(out(i-1, j)) edge(a, a+nx+1); if(out(i+1, j)) edge(a+1, a+nx+2); }
       }
       const g=new T.BufferGeometry();
       g.setAttribute("position", new T.Float32BufferAttribute(P,3));
@@ -1024,11 +1047,12 @@ vec4 canCrown(vec2 p, out float id){
     shell(EAST.can, 8, [], true);                                   // (east along US 6N: the woods the road goes through, close to)
     shell(EAST.pcan, 8, [], true);                                  // (and up Hollow Road round the pretzel works)
     shell(EAST.tcan, 8, [], true);                                  // (and the hillside behind the bookstore, Hollow Ridge Trail's, 14mj)
+    shell(EAST.ccan, 8, [], true);                                  // (and round Maple Cove Cabins on the shore past the fun park, 14mn)
     shell(WEST.can, 8, [], true);                                   // (and west of the fields, round French Creek Pines)
     shell(RING_MIDN, 8, [], true);                                  // (north of Edinboro, up past the weigh station to the road's end)
     // (the far woods on the 16 m ground's own lattice, so the shell follows every crest and notch of it: on 32 m one
     //  triangle bridged a notch between two crests and stood against the sky as a green sliver; past that, 32 m)
-    shell(RING_FAR, 16, [RING_MID, EAST.can, RING_MIDN, WEST.can, EAST.pcan, EAST.tcan], false);
+    shell(RING_FAR, 16, [RING_MID, EAST.can, RING_MIDN, WEST.can, EAST.pcan, EAST.tcan, EAST.ccan], false);
     shell(GROUND_EDGE, 32, [RING_FAR, RING_MIDN], false);
     /* The curtain. From inside the zone, through a hundred metres of trunks,
        the edge of the canopy would be a lid with daylight under it. So the

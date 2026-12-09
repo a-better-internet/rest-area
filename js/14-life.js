@@ -584,6 +584,7 @@ function updateLife(dt, now, dark, dn){
   if(typeof updateDive==="function") updateDive(dt, dark);
   if(typeof updateNorth==="function") updateNorth(dt, dark);
   if(typeof updateFunPark==="function") updateFunPark(dt, dark);
+  if(typeof updateCabins==="function") updateCabins(dt, dark);
   if(typeof updateMarina==="function") updateMarina(dt, dark);
   if(typeof updateBooks==="function") updateBooks(dt, dark);
   if(typeof updateApts==="function") updateApts(dt, dark);

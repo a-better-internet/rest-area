@@ -112,7 +112,7 @@ const EAST=(function(){
     shore:z-96,                                                       // the lake's edge behind the street
     wy:y-2.6,                                                         // the water
     lake:{x0:980, x1:2260, z0:-2090, z1:z-96, r:190},                 // a rounded oblong, wandering off the street
-    can:{x0:640, x1:1792, z0:-1504, z1:-896},                         // the 8 m canopy over it all (on the 32 m lattice)
+    can:{x0:640, x1:1920, z0:-1504, z1:-896},                         // the 8 m canopy over it all (on the 32 m lattice)
     noPole:[[716, 748]],                                              // where the wires along the road keep out (14m, 14n; 14y): the road north's mouth
     // Hollow Road, north off US 6N into the woods between the farms and the fireworks outlet, and Edinboro Beer's drive-thru
     // on it (14mb): the road's clearing, the distributor's lot's, the road's centre line and where it runs off the map
@@ -143,7 +143,8 @@ const EAST=(function(){
     // (round 55) and Laurel Court (14mi's second building), back down the road toward the way in, past Ridge Lane's mouth: it
     // meets the lane along its south side, the road along its east
     apts2:{site:{x0:668, x1:721, z0:-1792, z1:-1754}, mouth:{z0:-1776, z1:-1768}},
-    pcan:{x0:640, x1:1056, z0:-2176, z1:-1504},
+    pcan:{x0:640, x1:1056, z0:-2224, z1:-1504},
+    ccan:{x0:1056, x1:1312, z0:-2224, z1:-2064},                     // (round 63: the 8 m canopy over Maple Cove's woods)
     // Ridge Lane (14mj): in off Hollow Road south of the bookstore, west along its south side (ew), then north behind the
     // bookstore and the apartments (ns) to the trailhead lot; Hollow Ridge Trail from the lot's west edge (head) up through
     // its woods (woods, walled round) to the overlook (look). The trail itself is laid out below, once the ground's grading is
@@ -180,20 +181,33 @@ const EAST=(function(){
       for(let j=0;j<m;j++){ const t=j/m; out.push({x:cr(a[0], b[0], c[0], d[0], t), z:cr(a[1], b[1], c[1], d[1], t)}); } }
     let s=0; out.forEach((p, i)=>{ if(i) s+=Math.hypot(p.x-out[i-1].x, p.z-out[i-1].z); p.s=s; }); out.len=s+Math.hypot(out[0].x-out[out.length-1].x, out[0].z-out[out.length-1].z);
     F.track=out; F.tw=3.6; }
-  N.fun=F; }
+  N.fun=F;
+  /* (round 63) and on east along the shore past the fun park, Maple Cove Cabins (14mn): a row of small cabins facing the
+     water over a lawn, a concrete walk on a shore wall in front of them (wz: the wall's lake face), a dock, larger lodges in
+     a second row, the office and its lot at the west end. lane: the drive in, off the fun park's road, south along its west
+     side (w) and east along behind it (s) to the cabins' own drive (drive) and lot (lot). The cabins and the lot are held
+     level with the road; the lawn falls to the walk (wy, over the water by a metre and a bit) in front of them. */
+  N.cove={site:{x0:1046, x1:1300, z0:-2200, z1:-2068}, level:{x0:1052, x1:1294, z0:-2194, z1:-2116},
+          front:{x0:1100, x1:1292}, wz:-2104.6, wk:-1.3,
+          lane:{c:{x0:909, x1:915, z0:-2072, z1:-2064}, w:{x0:909, x1:915, z0:-2172, z1:-2064}, s:{x0:909, x1:1060, z0:-2172, z1:-2165}},
+          drive:{x0:1052, x1:1290, z0:-2172, z1:-2165}, lot:{x0:1054, x1:1094, z0:-2192, z1:-2172}};
+}
 // the bumper boats' basin, let into the 4 m ground (14ml's coping covers the hole's edges)
 const FUN_HOLES=[Object.assign({bare:true}, EAST.north.fun.pool)];
 // (round 61) Lake Street on east past its old end at x 1470: through a cut, under a ridge in a tunnel (the bore p0..p1,
 // its band z0..z1, the roof's top at top), and out into a clearing graded level with the road, kept for building on
 // later. box: the whole of it, walled round its outside; ridge: the hill brought up over the bore; appW / appE: the
 // cuts down to the road at either portal; clear: the clearing; xr: where the road ends, at a turnaround
-EAST.tun={p0:1532, p1:1640, z0:-1212, z1:-1188, hw:6.2, H:5.6, xr:1720, top:EDIN.y+6.25,
-  box:{x0:1470, x1:1790, z0:-1262, z1:-1142}, ridge:{x0:1544, x1:1628, z0:-1262, z1:-1140},
-  appW:{x0:1440, x1:1528, z0:-1207, z1:-1193}, appE:{x0:1644, x1:1656, z0:-1207, z1:-1193},
-  clear:{x0:1656, x1:1782, z0:-1252, z1:-1148}};
-// the tunnel's ground: a 4 m ring east of RING_EAST's, holed at each portal (the headwalls fill the holes)
-const RING_TUN={x0:1472, x1:1792, z0:-1296, z1:-1136};
-const TUN_HOLES=[{x0:1528, x1:1532, z0:-1212, z1:-1188, bare:true}, {x0:1640, x1:1644, z0:-1212, z1:-1188, bare:true}];
+EAST.tun={p0:1632, p1:1740, z0:-1212, z1:-1188, hw:6.2, H:5.6, xr:1820, top:EDIN.y+6.25,
+  box:{x0:1470, x1:1890, z0:-1262, z1:-1142}, ridge:{x0:1644, x1:1728, z0:-1262, z1:-1140},
+  appW:{x0:1440, x1:1628, z0:-1207, z1:-1193}, appE:{x0:1744, x1:1756, z0:-1207, z1:-1193},
+  clear:{x0:1756, x1:1882, z0:-1252, z1:-1148}};
+// (round 63: the whole of it a hundred metres further east than round 61 put it, so the cut runs a good way through the
+//  woods past the brewery and the coffee house before the portal)
+// the tunnel's ground: a 4 m ring east of RING_EAST's, holed at each portal (the headwalls fill the holes); its border is
+// stitched to the 16 m ground round it, so no sliver of sky opens along the seam on the slopes
+const RING_TUN={x0:1472, x1:1904, z0:-1296, z1:-1136};
+const TUN_HOLES=[{x0:1628, x1:1632, z0:-1212, z1:-1188, bare:true}, {x0:1740, x1:1744, z0:-1212, z1:-1188, bare:true}];
 
 /* ---- west along US 6N -----------------------------------------------------
    Past the west fields the road goes on into the woods and comes to French Creek Pines, a campground and trailer
@@ -423,7 +437,8 @@ const Terrain=(function(){
     { const ed=Math.min(boxDist(EAST.corr,x,z), boxDist(EAST.store,x,z), boxDist(EAST.town,x,z), boxDist(EAST.beer.road,x,z), boxDist(EAST.beer.lot,x,z), boxDist(EAST.pretz.site,x,z),
         boxDist(EAST.pretz.lake,x,z), boxDist(EAST.office.site,x,z), boxDist(EAST.dive.site,x,z), boxDist(EAST.marina.site,x,z), boxDist(EAST.marina.drive,x,z), boxDist(EAST.books.site,x,z), boxDist(EAST.apts.site,x,z), boxDist(EAST.apts2.site,x,z),
         boxDist(EAST.lane.ew,x,z), boxDist(EAST.lane.ns,x,z), boxDist(EAST.north.run,x,z), boxDist(EAST.north.bait.site,x,z), boxDist(EAST.north.head.site,x,z), boxDist(EAST.north.curry.road,x,z), boxDist(EAST.north.curry.site,x,z),
-        boxDist(EAST.north.fun.road[0],x,z), boxDist(EAST.north.fun.road[1],x,z), boxDist(EAST.north.fun.site,x,z));
+        boxDist(EAST.north.fun.road[0],x,z), boxDist(EAST.north.fun.road[1],x,z), boxDist(EAST.north.fun.site,x,z),
+        boxDist(EAST.north.cove.lane.w,x,z), boxDist(EAST.north.cove.lane.s,x,z), boxDist(EAST.north.cove.site,x,z));
       if(ed<420) h=EDIN.y+(h-EDIN.y)*(0.3+0.7*smoothstep(30, 420, ed));
       if(ed<50) h=toward(h, EDIN.y, ed, 0, 46);
       // the lake: its bed shelving off the shore to six metres; the banks brought down to the water, and never under it.
@@ -439,6 +454,13 @@ const Terrain=(function(){
       { const bd=boxDist(EAST.north.bait.level,x,z); if(bd<12) h=toward(h, EDIN.y, bd, 0, 12); }
       { const bd=Math.min(boxDist(EAST.north.curry.level,x,z), boxDist(EAST.north.curry.road,x,z)); if(bd<12) h=toward(h, EDIN.y, bd, 0, 12); }   // (and the Saffron Lantern's, round 60)
       { const F=EAST.north.fun, bd=Math.min(boxDist(F.level,x,z), boxDist(F.lot,x,z), boxDist(F.road[0],x,z), boxDist(F.road[1],x,z)); if(bd<14) h=toward(h, EDIN.y, bd, 0, 14); }   // (and Lakeshore Fun Park's, round 61)
+      // (round 63) Maple Cove's: its lane and the cabins' ground level with the road; the lawn in front of the cabins falls to the
+      // walk on the shore wall, and past the wall's face the bed is held under the water (the wall stands in it, 14mn)
+      { const V=EAST.north.cove, L=V.lane, bd=Math.min(boxDist(V.level,x,z), boxDist(L.w,x,z), boxDist(L.s,x,z), boxDist(L.c,x,z)); if(bd<12) h=toward(h, EDIN.y, bd, 0, 12);
+        if(x>V.front.x0 && x<V.front.x1 && z>V.level.z1-4 && z<=V.wz){ const t=smoothstep(V.level.z1+1, V.wz-4, z); h=EDIN.y+V.wk*t; }
+        // (the bed is dredged out to the open lake, and eased back into the natural shore past each end of the wall)
+        if(z>V.wz && z<V.wz+34 && x>V.front.x0-16 && x<V.front.x1+16){ const wx=smoothstep(V.front.x0-16, V.front.x0, x)*(1-smoothstep(V.front.x1, V.front.x1+16, x));
+          const bed=EAST.wy-0.9-Math.min(1.6, (z-V.wz)*0.25), fz=1-smoothstep(V.wz+24, V.wz+34, z); h=h+(Math.min(h, bed)-h)*wx*fz; } }
       // (round 61) east of Lake Street's old end: a ridge over the tunnel, cut down to the road at each portal, and the
       // clearing past it level with the road. The bore's band between the portals is held a good three metres over its roof
       { const U=EAST.tun; if(x>U.box.x0-60 && x<U.box.x1+60 && z>U.box.z0-60 && z<U.box.z1+60){ const Y=EDIN.y;
@@ -681,6 +703,7 @@ const Terrain=(function(){
     d=Math.min(d, boxSD(EDIN.plain,x,z));
     d=Math.min(d, boxSD(EAST.corr,x,z), boxSD(EAST.store,x,z), boxSD(EAST.town,x,z), lakeSD(x,z)+3, boxSD(EAST.beer.road,x,z), boxSD(EAST.beer.lot,x,z), boxSD(EAST.pretz.site,x,z),
       boxSD(EAST.pretz.lake,x,z), boxSD(EAST.office.site,x,z), boxSD(EAST.dive.site,x,z), boxSD(EAST.marina.site,x,z), boxSD(EAST.marina.drive,x,z), boxSD(EAST.books.site,x,z), boxSD(EAST.apts.site,x,z), boxSD(EAST.apts2.site,x,z), boxSD(EAST.lane.ew,x,z), boxSD(EAST.lane.ns,x,z), boxSD(EAST.north.run,x,z), boxSD(EAST.north.bait.site,x,z), boxSD(EAST.north.head.site,x,z), boxSD(EAST.north.curry.road,x,z), boxSD(EAST.north.curry.site,x,z), boxSD(EAST.north.fun.road[0],x,z), boxSD(EAST.north.fun.road[1],x,z), boxSD(EAST.north.fun.site,x,z),
+      boxSD(EAST.north.cove.lane.w,x,z), boxSD(EAST.north.cove.lane.s,x,z), boxSD(EAST.north.cove.site,x,z),
       boxSD(EAST.tun.appW,x,z)+1, boxSD(EAST.tun.appE,x,z)+1, boxSD(EAST.tun.clear,x,z));
     { const W=EAST.pretz.woods; if(x>W.x0-12 && x<W.x1+12 && z>W.z0-12 && z<W.z1+12) d=Math.min(d, distToPath(EAST.pretz.trail,x,z).d-1.6); }   // (the trail: a clearing a path wide)
     { const L=EAST.lane, W=L.woods; if(L.trail && x>W.x0-12 && x<W.x1+12 && z>W.z0-12 && z<W.z1+12){
@@ -744,7 +767,9 @@ const RING_HWYN={x0:-272, x1:-48, z0:-1752, z1:-336}, RING_HWYS={x0:-272, x1:-48
 // and one at 4 m east along US 6N: the outlet, the street, the park and the lake's near shore (EAST)
 const RING_EAST={x0:640, x1:1472, z0:-1344, z1:-1056};
 // and one at 4 m north of it up Hollow Road, round the pretzel works (EAST.pretz, 14mc)
-const RING_PRETZ={x0:640, x1:1056, z0:-2176, z1:-1344};      // (and the office park up the road, out to the shore)
+const RING_PRETZ={x0:640, x1:1056, z0:-2224, z1:-1344};      // (and the office park up the road, out to the shore)
+// (round 63) and Maple Cove Cabins' ground east of it along the shore, 4 m, its outer sides stitched to the 16 m ground
+const RING_COVE={x0:1056, x1:1312, z0:-2224, z1:-2064};
 // and one at 4 m west of that, over the hillside behind the bookstore and the apartments: Hollow Ridge Trail's woods (14mj)
 const RING_TRAIL={x0:288, x1:640, z0:-2208, z1:-1760};      // (the whole of the mountain's walkable woods, to the summit, round 50)
 // and one at 4 m west along US 6N past the west fields: the road through the woods and French Creek Pines (WEST), holed
@@ -839,10 +864,10 @@ let TERRAIN_MAT=null, TERRAIN_TINT=null;      // (the ground's colour at a point
   // (stitch: the cell of the coarser ground this patch is let into. Its border then takes that ground's heights, straight
   //  between the coarse corners as the coarse triangles draw them, so on a crest or in a hollow no sliver opens between the
   //  two and no apron is wanted)
-  function grid(R,cell,holes,name,skirt,stitch){
+  function grid(R,cell,holes,name,skirt,stitch,free){
     const x0=R.x0, x1=R.x1, z0=R.z0, z1=R.z1;
     const nx=Math.round((x1-x0)/cell), nz=Math.round((z1-z0)/cell);
-    const RR={x0:x0, x1:x1, z0:z0, z1:z1, cell:cell, holes:holes||[], name:name, stitch:stitch||0};
+    const RR={x0:x0, x1:x1, z0:z0, z1:z1, cell:cell, holes:holes||[], name:name, stitch:stitch||0, free:free||null};
     TERRAIN_RINGS.push(RR);
     const N=(nx+1)*(nz+1);
     const H=new Float32Array(N);
@@ -963,7 +988,7 @@ let TERRAIN_MAT=null, TERRAIN_TINT=null;      // (the ground's colour at a point
   }
   TERRAIN_TINT=tint;
   grid(GROUND_EDGE, 32, [RING_FAR, RING_MIDN], "ground-outer", 60);
-  grid(RING_FAR, 16, [RING_MID, RING_EAST, RING_MIDN, RING_WEST, RING_PRETZ, RING_TRAIL, RING_TUN], "ground-far", 40);      // (16 m: the hills' skylines round, not faceted)
+  grid(RING_FAR, 16, [RING_MID, RING_EAST, RING_MIDN, RING_WEST, RING_PRETZ, RING_TRAIL, RING_TUN, RING_COVE], "ground-far", 40);      // (16 m: the hills' skylines round, not faceted)
   grid(RING_MIDN, 8, [RING_WEIGH, RING_HOTEL], "ground-midn", 24);
   grid(RING_WEIGH, 2, WEIGH_HOLES, "ground-weigh", 6);
   grid(RING_HOTEL, 2, HOTEL_HOLES, "ground-hotel", 6);
@@ -974,7 +999,8 @@ let TERRAIN_MAT=null, TERRAIN_TINT=null;      // (the ground's colour at a point
   grid(RING_EAST, 4, [LOON_RING], "ground-east", 6);
   grid(RING_PRETZ, 4, FUN_HOLES, "ground-pretz", 6);
   grid(RING_TRAIL, 4, [], "ground-trail", 6);
-  grid(RING_TUN, 4, TUN_HOLES, "ground-tun", 6);
+  grid(RING_COVE, 4, [], "ground-cove", 6, 16, {x0:true});      // (its west side meets the fun park's 4 m ground, which it is not stitched to)
+  grid(RING_TUN, 4, TUN_HOLES, "ground-tun", 6, 16, {x0:true});      // (its west side meets the 4 m ground of Lake Street's, which it is not stitched to)
   grid(RING_WEST, 4, WEST_HOLES, "ground-west", 6);
   grid(LOON_RING, 0.5, LOON_HOLES, "ground-loon", 0);       // (no apron: it meets the 4 m ground on the street's flat)
   grid(KIRK_RING, 2, KIRK_HOLES, "ground-kirk", 0, 8);              // (no apron: its border is stitched to the 8 m ground, and one would hang through the hall)
@@ -991,7 +1017,7 @@ const _GH=new Map();
 // the height a ring draws at one of its corners: the field's, or, on a stitched patch's border, the coarse edge's
 function _ringH(R, x, z, f){
   const h=f || _gh, s=R.stitch; if(!s) return h(x, z);
-  const e=1e-4, onX=Math.abs(x-R.x0)<e || Math.abs(x-R.x1)<e, onZ=Math.abs(z-R.z0)<e || Math.abs(z-R.z1)<e;
+  const e=1e-4, F=R.free||{}, onX=(!F.x0 && Math.abs(x-R.x0)<e) || (!F.x1 && Math.abs(x-R.x1)<e), onZ=(!F.z0 && Math.abs(z-R.z0)<e) || (!F.z1 && Math.abs(z-R.z1)<e);
   if(onX && !onZ){ const a=R.z0+Math.floor((z-R.z0)/s+1e-6)*s, t=(z-a)/s; return t<1e-6 ? h(x, a) : h(x, a)+(h(x, a+s)-h(x, a))*t; }
   if(onZ && !onX){ const a=R.x0+Math.floor((x-R.x0)/s+1e-6)*s, t=(x-a)/s; return t<1e-6 ? h(a, z) : h(a, z)+(h(a+s, z)-h(a, z))*t; }
   return h(x, z);

@@ -491,9 +491,10 @@ function funParkBuild(K){
     W(Math.min(x0, x1)-0.4, Math.max(x0, x1)+0.4, Math.min(z0, z1)-0.4, Math.max(z0, z1)+0.4); } };
   // round the outside of the lane's curve, then along behind the lot, up the hill's foot, across the north end, down the east side
   { const R=26, cx=F.turn.x, cz=F.turn.z; let px=cx-R, pz=cz; for(let k=1;k<=12;k++){ const a=Math.PI-k/12*Math.PI/2, x=cx+Math.cos(a)*R, z=cz-Math.sin(a)*R; WL(px, pz, x, z); px=x; pz=z; }
-    WL(px, pz, 915, cz-R); WL(915, cz-R, 915, F.site.z0); WL(915, F.site.z0, F.site.x1, F.site.z0); WL(F.site.x1, F.site.z0, F.site.x1, -2070); }
+    // (round 63: out past Maple Cove's lane, which runs down the west side and along behind; the east side is open onto
+    // the cabins, whose own walls carry on from the back corner, 14mn)
+    WL(px, pz, 905, cz-R); WL(905, cz-R, 905, -2176); WL(905, -2176, 1046, -2176); }
   { const shoreX=(z)=>{ let x=990; while(x<1200 && Terrain.lakeSD(x, z)>1.5) x+=0.25; return x; };
-    W(F.site.x1-0.4, shoreX(-2071)+0.4, -2070.4, -2069.6).msg=BANK;
     for(let z=-2070; z<-2050-0.01; z+=2){ const z2=Math.min(-2050, z+2), a=shoreX(z), b=shoreX(z2); W(Math.min(a, b)-0.4, Math.max(a, b)+0.4, z, z2).msg=BANK; } }
   addZone(F.road[0].x0, F.road[0].x1, F.road[0].z0, F.road[0].z1, Y-4, Y+20, "THE ROAD TO LAKESHORE FUN PARK");
   addZone(F.road[1].x0, F.road[1].x1, F.road[1].z0, F.road[1].z1, Y-4, Y+20, "THE ROAD TO LAKESHORE FUN PARK");
@@ -508,7 +509,7 @@ function funParkBuild(K){
         const t=(k+rq()*0.6)/n, x=x0+(x1-x0)*t+nx*(dep+rq()*2.2), z=z0+(z1-z0)*t+nz*(dep+rq()*2.2);
         tree(sp || (rq()<0.3 ? "hemlock" : rq()<0.45 ? "pine" : "hard"), x, z, 0.85+rq()*0.4); } };
     { const R=26, cx=F.turn.x, cz=F.turn.z; for(let k=0;k<=8;k++){ const a=Math.PI-k/8*Math.PI/2; for(const dep of [2.2, 7.5, 13]){ if(rq()<0.2) continue; tree(rq()<0.4 ? "hemlock" : "hard", cx+Math.cos(a)*(R+dep), cz-Math.sin(a)*(R+dep), 0.85+rq()*0.35); } } }
-    row(898, F.turn.z-26, 915, F.turn.z-26, 0, -1); row(915, F.turn.z-26, 915, F.site.z0, -1, 0); row(915, F.site.z0, F.site.x1, F.site.z0, 0, -1); row(F.site.x1, F.site.z0, F.site.x1, -2072, 1, 0);
+    row(898, F.turn.z-26, 905, F.turn.z-26, 0, -1); row(905, F.turn.z-26, 905, -2176, -1, 0); row(905, -2176, 1046, -2176, 0, -1);
     // shade over the picnic lawn and by the cages' benches; a few by the lot
     for(const [x, z] of [[995.0, -2067.4],[1010.5, -2066.8],[1025.0, -2067.6],[1040.5, -2084.0],[1048.6, -2124.0],[1048.6, -2140.0],[992.0, -2156.0],[1016.0, -2156.4],[920.5, -2080.0],[920.5, -2100.0]]) tree(rq()<0.6 ? "lawn" : "edge", x, z, 0.9+rq()*0.25);
     for(const [x, z] of [[963.6, -2079.2],[963.6, -2089.6],[984.5, -2078.4]]) FOREST.plant("shrub", x, z, {scale:0.85, solid:false}); }

@@ -2088,3 +2088,18 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   parents' bench); string lights hang along the walk. Their people are in
   the fun park's crowd; routes in `FP.routes`; warps THE MINI GOLF, THE
   PLAYGROUND and THE DIPPER.
+
+## Round 63 notes
+
+- The fun park's karts (18z8) are rental karts, and the rivals drive like people: each has its own `skill`, line, braking point and mistakes (runs wide, late braking, the odd spin). None of it may make them faster than the old perfect line. The batter is a real stance in a helmet. Mini golf aims with a guide line and a fine-aim mode. Its holes have hills (`golfHill`), sand, bumpers and the windmill.
+- Every canopy shell (07) follows the same `canopyY` rules, fine or coarse. Each shell has a skirt: wherever a live cell borders a cell it leaves out (out of range or in a hole), a strip runs down from its edge to under the ground, so no gap ever shows sky through a hill. Nothing is drawn over the tunnel's portals.
+- `grid(R, cell, holes, name, skirt, stitch, free)` (04): `free` names the borders (`{x0:true}` and so on) that are not stitched to the coarser ring, because they meet a finer ring of the same lattice. `_ringH` honours it.
+- The Lake Ridge Tunnel (`EAST.tun`) is a hundred metres further east (bore x 1632..1740). It is open at both ends and NOT BURIED. Its bore is dark by depth: 03's `TUN_U` / `TUN_V` take a surface's daylight (sun, sky and ambient) down from the portal's face to a twentieth 14 m in, whoever is looking. So it reads dark from outside and nothing changes as you walk in. Its lamps are plain indoor lamps, lit day and night.
+- Maple Cove Cabins is 14mn (`CABINS`), on `EAST.north.cove` (04):
+  - `site`, `level`, `front`, the wall's face `wz`, the lane, the drive and the lot.
+  - Its ground is `RING_COVE` (4 m) and its canopy is `EAST.ccan`. `RING_PRETZ` and `EAST.pcan` now reach z −2224. 04 dredges the bed out in front of the shore wall and eases it back into the natural shore past each end.
+  - `cabinsBuild(K)` is called from 14mk with its kit (and `run`), like 14ml's fun park, so 14mn loads before 14mk.
+  - 14md paves the lane in its union up to x 969. 14mn paves the rest as one `sdPaveGeo` surface that starts on that line. 14ml's walls go round the outside of the lane, and the fun park is open onto the cabins.
+  - `cabin()` builds a cabin gable to the lake, with a vaulted pine ceiling 17 cm under the roof's line. `furnish()` lays out the front room, the bunk room and the bath.
+  - The lodges are shut. The dock is in `LAKESIDE.docks`. The shore wall carries the BANK message, and the natural shore past each end is walled where the ground goes under the water.
+  - Routes are `CABINS.routes`, warps are MAPLE COVE…, and `updateCabins` (14's `updateLife`) lights the walk.
