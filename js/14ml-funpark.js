@@ -525,7 +525,7 @@ function funParkBuild(K){
     crowdAdd(G, {look:L({shirt:"#3a5a7a", shorts:true, cap:"#2a2a2e"}), x:X1+0.75, z:-2085.2, y:Y, yaw:Math.PI/2, mode:"stand", sway:0.4, held:"cup"});
     // the pit's starter, and two watching the karts at the wall
     crowdAdd(G, {look:L({shirt:"#d8a82a", cap:"#1a1a1a", beard:"#4a3020", beardStyle:"short"}), x:AP.x1-2.2, z:-2092.2, y:Y, yaw:Math.PI, mode:"stand", sway:0.5});
-    crowdAdd(G, {look:L({shirt:"#7a3a8a", shorts:true, h:0.78}), x:978.0, z:-2099.4, y:Y, yaw:Math.PI, mode:"stand", sway:0.5});
+    crowdAdd(G, {look:L({shirt:"#7a3a8a", shorts:true, h:0.78}), x:978.5, z:-2098.7, y:Y, yaw:Math.PI, mode:"stand", sway:0.5});
     crowdAdd(G, {look:L({shirt:"#5a6a3a", female:true, long:true}), x:979.2, z:-2099.2, y:Y, yaw:Math.PI+0.2, mode:"stand", sway:0.4, held:"cup", drink:true});
     // the boats' attendant at the gate, a mother at the fence
     crowdAdd(G, {look:L({shirt:"#2a6a8a", cap:"#d8c890", female:true, hairStyle:"pony", long:true}), x:1015.4, z:-2077.4, y:Y, yaw:Math.PI, mode:"stand", sway:0.4});
