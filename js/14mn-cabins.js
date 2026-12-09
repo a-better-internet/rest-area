@@ -57,10 +57,10 @@ function cabinsBuild(K){
     const OPF=kind==="lodge" ? [] : [[cx-2.2, cx-1.0, FL+0.95, FL+2.05, "win"],[cx-0.5, cx+0.5, FL, FL+2.12, "door"],[cx+1.0, cx+2.2, FL+0.95, FL+2.05, "win"]];
     const OPB=kind==="cabin" ? [[cx-2.5, cx-1.5, FL+1.05, FL+2.0, "win"],[cx+1.75, cx+2.35, FL+1.5, FL+2.0, "win"]] : [];
     const OPS=open ? [[ZF-2.4, ZF-1.0, FL+0.95, FL+2.05, "win"]] : [];
-    run("siding", "x", ZF-WT, ZF, X0, X1, FL-0.15, EH, OPF, sid, true, 0, FL);
-    run("siding", "x", ZB, ZB+WT, X0, X1, FL-0.15, EH, OPB, sid, true, 0, FL);
-    run("siding", "z", X1-WT, X1, ZB+WT, ZF-WT, FL-0.15, EH+0.002, OPS, sid, true, 0, FL);
-    run("siding", "z", X0, X0+WT, ZB+WT, ZF-WT, FL-0.15, EH+0.002, OPS, sid, true, 0, FL);
+    run("siding", "x", ZF-WT, ZF, X0-0.012, X1+0.012, FL-0.15, EH, OPF, sid, true, 2, FL);
+    run("siding", "x", ZB, ZB+WT, X0-0.012, X1+0.012, FL-0.15, EH, OPB, sid, true, 2, FL);
+    run("siding", "z", X1-WT, X1, ZB+WT, ZF-WT, FL-0.15, EH+0.002, OPS, sid, true, 2, FL);
+    run("siding", "z", X0, X0+WT, ZB+WT, ZF-WT, FL-0.15, EH+0.002, OPS, sid, true, 2, FL);
     // the gables, front and back, and a louvred vent in each
     gable("siding", X0, X1, EH, cx, RG-0.06, ZF-WT, WT, sid); gable("siding", X0, X1, EH, cx, RG-0.06, ZB, WT, sid);
     for(const [z, s] of [[ZF, 1],[ZB, -1]]){ if(kind!=="office" || s<0){ B(0.5, 0.36, 0.03, cx, EH+RISE*0.5, z+s*0.025, TRIM); for(let k=0;k<4;k++) B(0.42, 0.03, 0.02, cx, EH+RISE*0.5-0.12+k*0.08, z+s*0.045, "#5a4e40"); }
@@ -94,7 +94,7 @@ function cabinsBuild(K){
       for(const x of [DX0+0.1, cx-0.75, cx+0.75, DX1-0.1]){ const g=gy(x, DZ1-0.1); B(0.12, DYk-0.04-g+0.1, 0.12, x, (DYk-0.04+g-0.1)/2, DZ1-0.1, "#5e4e3a"); }
       addFlat(DX0, DX1, DZ0, DZ1, DYk);
       const post=(x, z)=>{ B(0.09, 0.95, 0.09, x, DYk+0.475, z, "#7a6650"); B(0.13, 0.04, 0.13, x, DYk+0.97, z, "#6a5840"); };
-      for(const x of [DX0+0.05, DX1-0.05]){ post(x, DZ1-0.05); post(x, (DZ0+DZ1)/2); B(0.06, 0.05, DZ1-DZ0-0.1, x, DYk+0.9, (DZ0+DZ1)/2-0.025, "#7a6650"); B(0.04, 0.04, DZ1-DZ0-0.1, x, DYk+0.12, (DZ0+DZ1)/2-0.025, "#7a6650");
+      for(const x of [DX0+0.057, DX1-0.057]){ post(x, DZ1-0.05); post(x, (DZ0+DZ1)/2); B(0.06, 0.05, DZ1-DZ0-0.1, x, DYk+0.9, (DZ0+DZ1)/2-0.025, "#7a6650"); B(0.04, 0.04, DZ1-DZ0-0.1, x, DYk+0.12, (DZ0+DZ1)/2-0.025, "#7a6650");
         for(let z=DZ0+0.12; z<DZ1-0.1; z+=0.13) B(0.035, 0.74, 0.035, x, DYk+0.5, z, "#86705a");
         addCol(x-0.06, x+0.06, DZ0, DZ1, DYk, DYk+1.0); }
       for(const [a, b] of [[DX0+0.05, cx-0.75],[cx+0.75, DX1-0.05]]){ post(a===DX0+0.05 ? cx-0.75 : cx+0.75, DZ1-0.05); B(b-a-0.06, 0.05, 0.06, (a+b)/2, DYk+0.9, DZ1-0.05, "#7a6650"); B(b-a-0.06, 0.04, 0.04, (a+b)/2, DYk+0.12, DZ1-0.05, "#7a6650");
@@ -102,15 +102,16 @@ function cabinsBuild(K){
         addCol(a, b, DZ1-0.11, DZ1+0.01, DYk, DYk+1.0); }
       // the steps down to the lawn, a riser every 18 cm
       const g1=gy(cx, DZ1+1.4), nr=Math.max(2, Math.ceil((DYk-g1)/0.18)), rh=(DYk-g1)/nr, rn=1.4/nr;
-      for(let k=1;k<=nr;k++){ const top=DYk-k*rh; B(1.4, top-g1+0.1, rn+0.02, cx, (top+g1-0.1)/2, DZ1+(k-0.5)*rn, "#8a7458"); }
+      for(let k=1;k<nr;k++){ const top=DYk-k*rh; B(1.4, top-g1+0.1, rn+0.02, cx, (top+g1-0.1)/2, DZ1+(k-0.5)*rn, "#8a7458"); }
       for(const x of [cx-0.72, cx+0.72]) B(0.05, 0.3, 1.5, x, (DYk+g1)/2-0.05, DZ1+0.7, "#6a5840");
       addRamp(cx-0.7, cx+0.7, DZ1, DZ1+1.4, "z", DZ1, DZ1+1.4, DYk, g1); }
     // inside: the floor, the pine liner, the vaulted pine ceiling to a ridge beam
     if(open){
-      run("wood", "x", IN.z1-0.02, IN.z1, IN.x0, IN.x1, FL, EH-0.06, OPF, PINE, false, -1, FL);
-      run("wood", "x", IN.z0, IN.z0+0.02, IN.x0, IN.x1, FL, EH-0.06, OPB, PINE, false, 1, FL);
-      run("wood", "z", IN.x1-0.02, IN.x1, IN.z0+0.03, IN.z1-0.03, FL, EH-0.072, OPS, PINE, false, -1, FL);
-      run("wood", "z", IN.x0, IN.x0+0.02, IN.z0+0.03, IN.z1-0.03, FL, EH-0.072, OPS, PINE, false, 1, FL);
+      const OL=ops=>ops.map(o=>[o[0]-0.008, o[1]+0.008, o[2]-0.008, o[3]+0.008, o[4]]);
+      run("wood", "x", IN.z1-0.02, IN.z1, IN.x0, IN.x1, FL, EH-0.06, OL(OPF), PINE, false, -1, FL);
+      run("wood", "x", IN.z0, IN.z0+0.02, IN.x0, IN.x1, FL, EH-0.06, OL(OPB), PINE, false, 1, FL);
+      run("wood", "z", IN.x1-0.02, IN.x1, IN.z0+0.03, IN.z1-0.03, FL, EH-0.072, OL(OPS), PINE, false, -1, FL);
+      run("wood", "z", IN.x0, IN.x0+0.02, IN.z0+0.03, IN.z1-0.03, FL, EH-0.072, OL(OPS), PINE, false, 1, FL);
       gable("wood", IN.x0, IN.x1, EH-0.06, cx, RG-0.15, IN.z1-0.02, 0.02, PINE); gable("wood", IN.x0, IN.x1, EH-0.06, cx, RG-0.15, IN.z0, 0.02, PINE);
       // (the ceiling's top runs 17 cm under the roof's line, so it meets the side liners just under their tops and clears the roof's underside)
       for(const s of [-1, 1]){ const xa=s<0 ? IN.x0+0.005 : cx, xb=s<0 ? cx : IN.x1-0.005, L=Math.abs(xb-xa)/Math.cos(th), xm=(xa+xb)/2, yt=RG-0.172-Math.abs(xm-cx)*tn;
@@ -248,7 +249,7 @@ function cabinsBuild(K){
   bx("concrete", FX1-FX0, WALKY-(WY-0.8), WZ-0.6-(WZ-4.0), (FX0+FX1)/2, (WALKY+WY-0.8)/2, (WZ-0.6+WZ-4.0)/2, 0.5, 0, "#a8a49a");
   for(const [a, b] of [[FX0-0.4, GX0],[GX1, FX1+0.4]]) bx("concrete", b-a, RW+0.38-(WY-1.5), 0.7, (a+b)/2, (RW+0.38+WY-1.5)/2, WZ-0.35, 0.5, 0, "#7e7a70");
   bx("concrete", GX1-GX0, WALKY-0.02-(WY-1.5), 0.62, (GX0+GX1)/2, (WALKY-0.02+WY-1.5)/2, WZ-0.31, 0.5, 0, "#a8a49a");
-  for(const x of [FX0-0.2, FX1+0.2]) bx("concrete", 0.4, RW+0.38-(WY-1.5), 4.2, x, (RW+0.38+WY-1.5)/2, WZ-2.1, 0.5, 0, "#7e7a70");
+  for(const x of [FX0-0.2, FX1+0.2]) bx("concrete", 0.4, RW+0.395-(WY-1.5), 4.2, x, (RW+0.395+WY-1.5)/2, WZ-2.1, 0.5, 0, "#7e7a70");
   addFlat(FX0, FX1, WZ-4.0, WZ-0.6, WALKY); addFlat(GX0, GX1, WZ-0.7, WZ+0.05, WALKY-0.02);
   for(const [a, b] of [[FX0-0.4, GX0],[GX1, FX1+0.4]]){ const n=Math.ceil((b-a)/2); for(let k=0;k<n;k++){ const x0=a+(b-a)*k/n, x1=a+(b-a)*(k+1)/n; W(x0, x1, WZ-0.7, WZ+0.1).msg=BANK; } }
   for(const x of [FX0-0.4, FX1+0.4]) W(x-0.25, x+0.25, WZ-4.2, WZ+0.1).msg=BANK;

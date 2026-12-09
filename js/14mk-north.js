@@ -265,10 +265,10 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
   NORTHRD.FB=FB;
   // one wall run, as the Dive's (14mf): pieces of `bk` round the openings along a (x or z), across c0..c1, colliders with them
   const run=(bk, ax, c0, c1, a, b, y0, y1, ops, col, solid, inn, FL)=>{ let u=a;
-    const piece=(p, q, h0, h1, deep)=>{ if(q-p<0.005 || h1-h0<0.005) return; let d0=c0, d1=c1; if(deep && inn){ if(inn>0) d1+=0.01; else d0-=0.01; }
+    const piece=(p, q, h0, h1, deep)=>{ if(q-p<0.005 || h1-h0<0.005) return; let d0=c0, d1=c1; if(deep && inn){ if(inn===2){ d0-=0.01; d1+=0.01; } else if(inn>0) d1+=0.01; else d0-=0.01; }
       if(ax==="x") wallBox(bk, p, q, d0, d1, h0, h1, col, 0.6, FL); else wallBox(bk, d0, d1, p, q, h0, h1, col, 0.6, FL);
       if(solid) (ax==="x" ? addCol(p, q, c0, c1, h0, h1) : addCol(c0, c1, p, q, h0, h1)); };
-    for(const o of ops.slice().sort((m, n)=>m[0]-n[0])){ piece(u, o[0], y0, y1); piece(o[0], o[1], y0, o[2], true); piece(o[0], o[1], o[3], y1-0.002, true); u=o[1]; }
+    for(const o of ops.slice().sort((m, n)=>m[0]-n[0])){ piece(u, o[0], y0, y1); piece(o[0], o[1], inn===2 ? y0-0.012 : y0, o[2], true); piece(o[0], o[1], o[3], inn===2 ? y1+0.012 : y1-0.002, true); u=o[1]; }
     piece(u, b, y0, y1); };
   // a gabled box: walls of siding round their openings, a liner inside, gables on the x ends, the roof, corner boards, the trim, the glass
   const shed=(X0, X1, Z0, Z1, FL, EH, rise, OP, sid, trim, lin, roofC, zone, ceilC, bo, bi)=>{ const ZM=(Z0+Z1)/2, RG=EH+rise; bo=bo||"siding"; bi=bi||"wood";
