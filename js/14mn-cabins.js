@@ -382,9 +382,9 @@ function cabinsBuild(K){
     CABINS.routes["maple cove: the lane from the fun park's road to the office's deck"]=[[912.0, -2066.0],[912.0, -2168.5],[1060.0, -2168.5],[1080.0, -2168.5],[1089.5, -2160.0],[1089.5, -2145.4],[1074.0, -2145.4],[1074.0, -2146.6],[1074.0, -2147.9]];
     CABINS.routes["maple cove: into the office to the counter"]=[[1074.0, -2147.9],[1074.0, -2149.6],[1074.0, -2150.8],[1074.0, -2153.4]];
     CABINS.routes["maple cove: the walk between the rows to cabin 3's steps and up onto its deck"]=[[1089.5, -2132.1],[cx+4.1, -2132.1],[cx+4.1, -2113.4],[cx, -2113.4],[cx, Cb.DZ1+0.4],[cx, Cb.DZ1-0.4]];
-    CABINS.routes["maple cove: in cabin 3's door, past the sofa, into the bunk room"]=[[cx, Cb.DZ1-0.6],[cx, ZF+0.5],[cx, ZF-0.5],[cx-1.74, ZF-0.6],[cx-1.74, ZP+0.6],[cx-1.74, ZP-0.6],[cx-1.74, ZP-1.1]];
-    CABINS.routes["maple cove: in cabin 3's door to the bath"]=[[cx, ZF+0.5],[cx, ZF-0.5],[cx+0.93, ZF-0.6],[cx+0.93, ZP+1.0],[cx+1.76, ZP+0.6],[cx+1.76, ZP-0.6]];
-    CABINS.routes["maple cove: down the lawn to the shore walk and out the dock to the T"]=[[cx+4.1, -2113.4],[1186.0, -2108.0],[1189.0, -2106.0],[1189.0, WZ+0.4],[1189.0, D.z0+1.0],[1189.0, D.tz0+1.2],[D.tx0+1.0, D.tz0+1.2]];
+    CABINS.routes["maple cove: in cabin 3's door, past the sofa, into the bunk room"]=[[cx, Cb.DZ1-0.6],[cx, ZF+0.5],[cx, ZF-0.5],[cx, ZF-0.75],[cx-1.74, ZF-0.75],[cx-1.74, ZP+0.6],[cx-1.74, ZP-0.6],[cx-1.74, ZP-1.1]];
+    CABINS.routes["maple cove: in cabin 3's door to the bath"]=[[cx, ZF+0.5],[cx, ZF-0.5],[cx, ZF-0.75],[cx+0.93, ZF-0.75],[cx+0.93, ZP+1.0],[cx+1.76, ZP+0.6],[cx+1.76, ZP-0.6]];
+    CABINS.routes["maple cove: down the lawn to the shore walk and out the dock to the T"]=[[cx+4.1, -2113.4],[1187.5, -2110.0],[1189.0, -2106.0],[1189.0, WZ+0.4],[1189.0, D.z0+1.0],[1189.0, D.tz0+1.2],[D.tx0+1.0, D.tz0+1.2]];
     CABINS.routes["maple cove: along the shore walk end to end"]=[[1101.5, WZ-1.5],[1290.5, WZ-1.5],[1290.5, WZ-2.2],[1101.5, WZ-2.2]]; }
   buildFloors();
 }
