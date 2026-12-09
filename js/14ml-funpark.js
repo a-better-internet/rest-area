@@ -24,6 +24,12 @@
    the karts, the boats and the bats. FUNPARK holds what they need.
    ---------------------------------------------------------------------- */
 const FUNPARK={routes:{}, lamps:[], cages:[], flow:new T.Vector4(), water:null, karts:[], seats:[]};
+// (round 63) a hill on a mini-golf green: its height over the felt at (x, z), 0 outside its rect. "bump" rises and falls across it
+// (sin² of the way along), "up" climbs over the first `r` of the way and stays up to its far end (a tier). 18z8 rolls the ball on it.
+function golfHill(HL, x, z){ if(x<HL.x0 || x>HL.x1 || z<HL.z0 || z>HL.z1) return 0;
+  const c=HL.ax==="z" ? z : x, t=clamp((c-HL.a0)/(HL.a1-HL.a0), 0, 1);
+  if(HL.prof==="up") return HL.H*smoothstep(0, HL.r, t);
+  const s=Math.sin(Math.PI*t); return HL.H*s*s; }
 function funParkBuild(K){
   if(typeof EAST==="undefined" || !EAST.north || !EAST.north.fun) return;
   const F=EAST.north.fun, Y=EDIN.y, LY=K.LY, FP=FUNPARK, q=_trng(6161);
@@ -304,20 +310,22 @@ function funParkBuild(K){
   // course's pad, walled round with timber or brick, its tee mat and its cup with a flag; what is on it (blocks, posts, a wall
   // to bank off, the sliding gate, a pond) is in FP.golf for 18z8's putts
   { const GT=Y+0.1, CX=[1017.5, 1026.5, 1035.5], RZ=[-2115, -2128, -2141];
+    // (round 63) each hole has a thing of its own: hills (a hump across it, or a tier up to the back, `[u0, v0, u1, v1, axis, height, "bump" | "up"]`),
+    // sand (slow), bumpers (rubber posts that throw it back harder), a windmill whose sails close its tunnel as they come round
     const HOLES=[
-      {par:2, poly:[[2.6,0.5],[5.4,0.5],[5.4,11],[2.6,11]], tee:[4,1.4], cup:[4,10.1]},
-      {par:2, poly:[[2,0.5],[6,0.5],[6,11],[2,11]], tee:[4,1.4], cup:[4,10.1], blocks:[[3.3,5.2,4.7,6.0]]},
-      {par:3, poly:[[1,0.5],[4,0.5],[4,7.5],[7.3,7.5],[7.3,11],[1,11]], tee:[2.5,1.4], cup:[6.2,9.3]},
-      {par:3, poly:[[1.4,0.5],[6.6,0.5],[6.6,11],[1.4,11]], tee:[4,1.4], cup:[4,10.1], posts:[[2.8,4,0.22],[5.2,4,0.22],[4,6,0.22],[2.6,8.2,0.22],[5.4,8.2,0.22]]},
-      {par:3, poly:[[1,0.5],[7,0.5],[7,11],[1,11]], tee:[6,1.4], cup:[2,10.1], walls:[[1,6.2,5.4,4.6]]},
-      {par:3, poly:[[0.8,0.5],[7.2,0.5],[7.2,11],[0.8,11]], tee:[2.4,1.4], cup:[5.6,1.6], walls:[[4,0.5,4,8]]},
-      {par:3, poly:[[2,0.5],[6,0.5],[6,11],[2,11]], tee:[4,1.4], cup:[4,10.1], walls:[[2,6,3.55,6],[4.45,6,6,6]], mover:{u:4, v:6.27, w:0.9, d:0.16, amp:1.15, sp:1.25}},
-      {par:3, poly:[[1,0.5],[7,0.5],[7,11],[1,11]], tee:[4,1.4], cup:[4,10.1], water:[4,6,1.3]},
-      {par:3, poly:[[2,0.5],[6,0.5],[6,11],[2,11]], tee:[4,1.4], cup:[4,10.5], walls:[[2,8.2,3.55,10.2],[6,8.2,4.45,10.2]], posts:[[3.2,4.5,0.22],[4.8,4.5,0.22],[4,3,0.22]]}];
+      {par:2, poly:[[2.6,0.5],[5.4,0.5],[5.4,11],[2.6,11]], tee:[4,1.4], cup:[4,10.1], hills:[[2.6,4.2,5.4,6.4,"v",0.06,"bump"]]},
+      {par:3, poly:[[2,0.5],[6,0.5],[6,11],[2,11]], tee:[4,1.4], cup:[4,10.1], walls:[[2,5.6,3.38,5.6],[4.62,5.6,6,5.6]], mill:{u:4, v:5.6, w:1.2, d:0.8, gap:0.3}},
+      {par:3, poly:[[1,0.5],[4,0.5],[4,7.5],[7.3,7.5],[7.3,11],[1,11]], tee:[2.5,1.4], cup:[6.2,9.3], hills:[[1,3.0,4,4.6,"v",0.055,"bump"]], sand:[[1.15,9.7,2.5,10.85]]},
+      {par:3, poly:[[1.4,0.5],[6.6,0.5],[6.6,11],[1.4,11]], tee:[4,1.4], cup:[4,10.1], bumps:[[2.8,4,0.22],[5.2,4,0.22],[4,6,0.24],[2.6,8.2,0.22],[5.4,8.2,0.22]]},
+      {par:3, poly:[[1,0.5],[7,0.5],[7,11],[1,11]], tee:[6,1.4], cup:[2,10.1], walls:[[1,6.2,5.4,4.6]], hills:[[1,8.0,7,11,"v",0.05,"up",0.5]]},
+      {par:3, poly:[[0.8,0.5],[7.2,0.5],[7.2,11],[0.8,11]], tee:[2.4,1.4], cup:[5.6,1.6], walls:[[4,0.5,4,8]], hills:[[4,3.4,7.2,5.0,"v",0.055,"bump"]], sand:[[0.95,9.8,2.2,10.85]]},
+      {par:3, poly:[[2,0.5],[6,0.5],[6,11],[2,11]], tee:[4,1.4], cup:[4,10.1], walls:[[2,6,3.55,6],[4.45,6,6,6]], mover:{u:4, v:6.27, w:0.9, d:0.16, amp:1.15, sp:1.25}, hills:[[2,2.8,6,4.4,"v",0.05,"bump"]]},
+      {par:3, poly:[[1,0.5],[7,0.5],[7,11],[1,11]], tee:[4,1.4], cup:[4,10.1], water:[4,6,1.3], bumps:[[1.85,6,0.2],[6.15,6,0.2]], sand:[[3.0,10.55,5.0,10.88]]},
+      {par:3, poly:[[2,0.5],[6,0.5],[6,11],[2,11]], tee:[4,1.4], cup:[4,10.5], walls:[[2,8.2,3.55,10.2],[6,8.2,4.45,10.2]], posts:[[3.2,4.5,0.22],[4.8,4.5,0.22],[4,3,0.22]], hills:[[2,5.6,6,7.4,"v",0.055,"bump"]]}];
     const ORDER=[[0,0],[1,0],[2,0],[2,1],[1,1],[0,1],[0,2],[1,2],[2,2]], WC=["#7a5034","#8a3e30"], FELT="#2a5a32";
     FP.golf={y:GT, holes:[], use:null};
     HOLES.forEach((H, k)=>{ const [ci, ri]=ORDER[k], x0=CX[ci], z0=RZ[ri], W=(u, v)=>[x0+u, z0-v];
-      const poly=H.poly.map(p=>W(p[0], p[1])), segs=[], hole={n:k+1, par:H.par, poly:poly, tee:W(...H.tee), cup:W(...H.cup), segs:segs, posts:[], water:null, mover:null};
+      const poly=H.poly.map(p=>W(p[0], p[1])), segs=[], hole={n:k+1, par:H.par, poly:poly, tee:W(...H.tee), cup:W(...H.cup), segs:segs, posts:[], water:null, mover:null, hills:[], sand:[], mill:null};
       // the green: the outline extruded, its top the felt
       { const sh=new T.Shape(); poly.forEach((p, i)=>i ? sh.lineTo(p[0], -p[1]) : sh.moveTo(p[0], -p[1]));
         const g=new T.ExtrudeGeometry(sh, {depth:GT-Y-0.03, bevelEnabled:false}); g.rotateX(-Math.PI/2); ent(g, 0, Y+0.03, 0, FELT); }
@@ -332,6 +340,30 @@ function funParkBuild(K){
         B(xb-xa, 0.24, zb-za, (xa+xb)/2, GT+0.09, (za+zb)/2, "#b8a070"); B(xb-xa+0.06, 0.05, zb-za+0.06, (xa+xb)/2, GT+0.235, (za+zb)/2, "#8a3e30");
         segs.push([xa, za, xb, za, 0],[xb, za, xb, zb, 0],[xb, zb, xa, zb, 0],[xa, zb, xa, za, 0]); }
       for(const p of H.posts||[]){ const [x, z]=W(p[0], p[1]); C(p[2], 0.34, x, GT+0.14, z, "#6a6a62", 16); C(p[2]+0.03, 0.05, x, GT+0.33, z, "#b8281e", 16); hole.posts.push([x, z, p[2]]); }
+      // (round 63) bumpers: red rubber round a post, a lit cap; they throw a ball back harder than it came
+      for(const p of H.bumps||[]){ const [x, z]=W(p[0], p[1]); C(p[2]*0.55, 0.2, x, GT+0.07, z, "#6a6a62", 14); C(p[2], 0.09, x, GT+0.045, z, "#c8281e", 20); C(p[2]*0.94, 0.03, x, GT+0.104, z, "#e8b830", 18, 0, 0, 0, GLW); hole.posts.push([x, z, p[2], 1]); }
+      // hills: a sheet of felt over the green, raised by the profile, its flat edges 6 mm over the felt (wall to wall across it)
+      hole.hills=[]; for(const hl of H.hills||[]){ const a=W(hl[0], hl[1]), b=W(hl[2], hl[3]), X0=Math.min(a[0], b[0]), X1=Math.max(a[0], b[0]), Z0=Math.min(a[1], b[1]), Z1=Math.max(a[1], b[1]);
+        const HL={x0:X0, x1:X1, z0:Z0, z1:Z1, ax:hl[4]==="v" ? "z" : "x", a0:hl[4]==="v" ? a[1] : a[0], a1:hl[4]==="v" ? b[1] : b[0], H:hl[5], prof:hl[6], r:hl[7]||0.4}; hole.hills.push(HL);
+        const NA=28, pos=[], idx=[]; for(let i=0;i<=NA;i++) for(let j=0;j<=1;j++){ const t=i/NA, c=HL.a0+(HL.a1-HL.a0)*t, x=HL.ax==="z" ? (j ? X1 : X0) : c, z=HL.ax==="z" ? c : (j ? Z1 : Z0);
+          pos.push(x, GT+0.006+golfHill(HL, x, z), z); }
+        for(let i=0;i<NA;i++){ const q=i*2; idx.push(q, q+1, q+2, q+1, q+3, q+2); }
+        const g=new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+        { const nm=g.attributes.normal; let up=0; for(let i=0;i<nm.count;i++) up+=nm.getY(i); if(up<0){ for(let i=0;i<idx.length;i+=3){ const t2=idx[i]; idx[i]=idx[i+1]; idx[i+1]=t2; } g.setIndex(idx); g.computeVertexNormals(); } }
+        g.setAttribute("uv", new T.Float32BufferAttribute(new Float32Array(pos.length/3*2), 2)); ent(g, 0, 0, 0, FELT); }
+      // sand: slows a ball to a stop quickly
+      hole.sand=[]; for(const sd of H.sand||[]){ const a=W(sd[0], sd[1]), b=W(sd[2], sd[3]), X0=Math.min(a[0], b[0]), X1=Math.max(a[0], b[0]), Z0=Math.min(a[1], b[1]), Z1=Math.max(a[1], b[1]);
+        hole.sand.push({x0:X0, x1:X1, z0:Z0, z1:Z1}); B(X1-X0, 0.012, Z1-Z0, (X0+X1)/2, GT+0.004, (Z0+Z1)/2, "#c8b07a"); }
+      // the windmill: a little house across the hole with a tunnel through its middle, its sails turning over the tunnel's mouth (18z8 turns them)
+      if(H.mill){ const M=H.mill, [mx, mz]=W(M.u, M.v), hw=M.w/2, hd=M.d/2, gp=M.gap/2, HT=0.62;
+        for(const s2 of [-1, 1]){ const cx=mx+s2*(gp+hw)/2, w2=hw-gp; B(w2, HT, M.d, cx, GT+HT/2-0.02, mz, "#b8a888");
+          const xa=cx-w2/2, xb=cx+w2/2, za=mz-hd, zb=mz+hd; segs.push([xa, za, xb, za, 0],[xb, za, xb, zb, 0],[xb, zb, xa, zb, 0],[xa, zb, xa, za, 0]); }
+        B(M.gap+0.02, HT-0.2, M.d-0.02, mx, GT+0.2+(HT-0.2)/2-0.01, mz, "#a89878");
+        B(M.w+0.08, 0.05, M.d+0.08, mx, GT+HT-0.005, mz, "#6a4a30");
+        ent(new T.ConeGeometry(Math.hypot(M.w, M.d)*0.5, 0.5, 4), mx, GT+HT+0.27, mz, "#8a3e30", 0, Math.PI/4, 0);
+        for(const s2 of [-1, 1]) B(0.16, 0.2, 0.012, mx+s2*0.36, GT+0.36, mz+hd+0.004, "#4a6a8a");
+        C(0.05, 0.1, mx, GT+0.6, mz+hd+0.05, "#3a3a3e", 12, Math.PI/2, 0, 0);
+        hole.mill={x:mx, z:mz+hd, hy:GT+0.6, gap:M.gap, w:M.w}; }
       if(H.water){ const [x, z]=W(H.water[0], H.water[1]), r=H.water[2];
         ent(new T.CircleGeometry(r, 36), x, GT+0.006, z, "#2a5a72", -Math.PI/2, 0, 0); for(let i=0;i<22;i++){ const a=i/22*Math.PI*2; S(0.09+0.03*q(), x+Math.cos(a)*(r+0.05), GT+0.03, z+Math.sin(a)*(r+0.05), i%3 ? "#8a8478" : "#6a665e"); }
         hole.water=[x, z, r]; }
@@ -521,12 +553,12 @@ function funParkBuild(K){
       crowdAdd(G, {look:L({shirt:"#b8281e", shorts:true, h:0.7}), x:999.0, z:-2144.9, y:PG, yaw:Math.PI, mode:"stand", sway:0.7});
       crowdAdd(G, {look:L({shirt:"#7a3a8a", shorts:true, h:0.74, female:true, long:true, hairStyle:"pony"}), x:1000.6, z:-2144.9, y:PG, yaw:Math.PI+0.3, mode:"stand", sway:0.7});
       crowdAdd(G, {look:L({shirt:"#d8682a", shorts:true, h:0.68}), x:1007.5, z:-2149.0, y:PG, yaw:0, mode:"stand", sway:0.6}); }
-    // the mini golf: a father and his boy at the fourth hole's tee, a couple walking off the first
+    // the mini golf: a father and his boy waiting by the fourth hole's tee, a couple off the first (on the paving: never on a green you putt on)
     { const H4=FP.golf.holes[3], H1=FP.golf.holes[0];
-      crowdAdd(G, {look:L({shirt:"#3a5a7a", cap:"#2a2a2e", beard:"#4a3020", beardStyle:"short"}), x:H4.tee[0]+0.8, z:H4.tee[1]+0.2, y:FP.golf.y, yaw:-Math.PI/2, mode:"stand", sway:0.4});
-      crowdAdd(G, {look:L({shirt:"#d8a82a", shorts:true, h:0.72}), x:H4.tee[0]-0.3, z:H4.tee[1]+0.1, y:FP.golf.y, yaw:Math.PI, mode:"stand", sway:0.6});
-      crowdAdd(G, {look:L({shirt:"#8a5a3a", female:true, long:true}), x:H1.cup[0]+0.6, z:H1.cup[1]-0.5, y:FP.golf.y, yaw:-Math.PI/2+0.4, mode:"stand", sway:0.4});
-      crowdAdd(G, {look:L({shirt:"#4a6a3a"}), x:H1.cup[0]-0.6, z:H1.cup[1]-0.4, y:FP.golf.y, yaw:Math.PI/2-0.3, mode:"stand", sway:0.4}); }
+      crowdAdd(G, {look:L({shirt:"#3a5a7a", cap:"#2a2a2e", beard:"#4a3020", beardStyle:"short"}), x:1042.95, z:H4.tee[1]+0.3, y:Y+0.02, yaw:-Math.PI/2, mode:"stand", sway:0.4});
+      crowdAdd(G, {look:L({shirt:"#d8a82a", shorts:true, h:0.72}), x:1043.55, z:H4.tee[1]-0.5, y:Y+0.02, yaw:-Math.PI/2-0.3, mode:"stand", sway:0.6});
+      crowdAdd(G, {look:L({shirt:"#8a5a3a", female:true, long:true}), x:H1.cup[0]+1.95, z:H1.cup[1]-0.3, y:Y+0.02, yaw:-Math.PI/2+0.4, mode:"stand", sway:0.4});
+      crowdAdd(G, {look:L({shirt:"#4a6a3a"}), x:H1.cup[0]+2.6, z:H1.cup[1]+0.3, y:Y+0.02, yaw:-Math.PI/2-0.3, mode:"stand", sway:0.4}); }
     FP.crowd=G; }
 
   /* ================================================================ the ways round it, for tools/walk.js ================================================================ */

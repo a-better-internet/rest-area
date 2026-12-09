@@ -33,6 +33,14 @@
    MINI GOLF (round 62). Lakeshore Links' nine holes (14ml's `FP.golf`), from
    the board on the walk. Seen from behind the ball down the line: aim with
    the mouse or A / D, hold Space or the button and let go to putt.
+   (Round 63) Shift aims finely, Q aims at the cup, R looks straight down on
+   the hole, and a dotted line shows where the putt will roll at the power on
+   the meter (the same `roll` the ball uses, run ahead, to its third bank).
+   The holes have hills (14ml's `golfHill`: the ball rolls down them), sand,
+   bumpers that throw it back, the gate on the 7th and the windmill on the
+   2nd, whose sails close its tunnel as they come round.
+   GO-KARTS (round 63). The others drive like people: each its own hand,
+   temper and form, its own line, misjudged bends, lifts, passes, and spins.
    ---------------------------------------------------------------------- */
 const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:null, panel:null, t:0, camYaw:0, camPitch:0.22,
            race:null, bout:null, bat:null, best:{lap:0, drive:0, score:0}};
@@ -46,21 +54,66 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
                  {shirt:"#8a3a6a", h:0.74, female:true, long:true},{shirt:"#3a3a5a", h:0.8}];
   const riderLook=(i)=>Object.assign({skin:SKINS[(i*3)%5], hair:HAIRS[(i*2+1)%6], pants:"#2a2e3a", shoes:"#2a2a2a", shorts:true}, LOOKS[i%LOOKS.length]);
 
-  /* ---- a kart: a low tray on four wheels, the seat, the wheel, the engine behind on the right; +z forward ---- */
+  /* ---- a kart (round 63): a rental kart, the wheels inside a wrap-round rubber bumper; the floor pan, side pods and a nose
+     fairing in its colour with its number on the nose, the bucket seat, the column and the wheel, the engine and its fins,
+     air box and silencer behind on the right; the wheels are their own meshes (they roll, and the front pair steer); +z forward ---- */
+  const PERS=[{skill:0.92, aggr:0.75, name:"BRANDON"},{skill:0.7, aggr:0.35, name:"KAYLA"},{skill:0.55, aggr:0.9, name:"TYLER"}];
   const KCOL=["#c8281e","#2a5ab8","#d8a82a","#2a8a4a","#7a2a8a","#d8682a"];
+  const kRRect=(P, hx, z0, z1, r)=>{ const N=5, pts=[]; for(const [cx, cz, a0] of [[hx-r, z1-r, 0],[-hx+r, z1-r, Math.PI/2],[-hx+r, z0+r, Math.PI],[hx-r, z0+r, Math.PI*1.5]])
+      for(let i=0;i<=N;i++){ const a=a0+i/N*Math.PI/2; pts.push([cx+Math.cos(a)*r, cz+Math.sin(a)*r]); }
+    pts.forEach((p, i)=>i ? P.lineTo(p[0], -p[1]) : P.moveTo(p[0], -p[1])); P.closePath(); };
+  const ringGeo=(ox, oz0, oz1, ix, iz0, iz1, r, y0, h)=>{ const sh=new T.Shape(); kRRect(sh, ox, oz0, oz1, r); const hp=new T.Path(); kRRect(hp, ix, iz0, iz1, r*0.7); sh.holes.push(hp);
+    const g=new T.ExtrudeGeometry(sh, {depth:h, bevelEnabled:true, bevelThickness:0.02, bevelSize:0.02, bevelSegments:2, curveSegments:6}); g.rotateX(-Math.PI/2); g.translate(0, y0, 0); return g; };
+  const tyreGeo=(R, w, rimR)=>{ const p=[[rimR, -w/2],[R-0.03, -w/2],[R-0.008, -w/2+0.012],[R, -w/2+0.035],[R, w/2-0.035],[R-0.008, w/2-0.012],[R-0.03, w/2],[rimR, w/2]].map(a=>new T.Vector2(a[0], a[1]));
+    const g=new T.LatheGeometry(p, 22); g.rotateZ(Math.PI/2); return g; };
+  const kWheelGeo=(R, w, rim)=>{ const M=[], rimR=R*0.62;
+    E(M, tyreGeo(R, w, rimR), 0, 0, 0, "#1c1c1e");
+    E(M, new T.CylinderGeometry(rimR, rimR, w*0.86, 18), 0, 0, 0, rim, 0, 0, Math.PI/2);
+    for(const s of [-1, 1]) E(M, new T.CylinderGeometry(rimR*0.42, rimR*0.42, 0.012, 12), s*w*0.44, 0, 0, "#3a3a3e", 0, 0, Math.PI/2);
+    for(let i=0;i<5;i++){ const a=i/5*Math.PI*2; E(M, new T.BoxGeometry(0.012, rimR*0.62, 0.03), w*0.44, Math.cos(a)*rimR*0.55, Math.sin(a)*rimR*0.55, "#8a8e92", a, 0, 0); }
+    return mergeEntries(M); };
+  const WF={R:0.128, w:0.13, x:0.55, z:0.6}, WR={R:0.14, w:0.19, x:0.575, z:-0.58};
+  const WGEO=[kWheelGeo(WF.R, WF.w, "#b8bcc0"), kWheelGeo(WR.R, WR.w, "#b8bcc0")];
+  const numTex=(k, col)=>{ const cv=document.createElement("canvas"); cv.width=128; cv.height=96; const c=cv.getContext("2d");
+    c.fillStyle="#e8dcc0"; c.fillRect(0, 0, 128, 96); c.strokeStyle=col; c.lineWidth=10; c.strokeRect(5, 5, 118, 86);
+    c.fillStyle="#1a1a1e"; c.textAlign="center"; c.textBaseline="middle"; c.font="900 60px Arial"; c.fillText(String(k), 64, 52);
+    const t2=new T.CanvasTexture(cv); t2.anisotropy=4; return t2; };
   const kartGeo=(col)=>{ const M=[];
-    E(M, rboxGeo(1.08, 0.07, 1.7, 0.02, 2), 0, 0.11, -0.02, "#2a2a2e");
-    E(M, rboxGeo(0.86, 0.16, 0.5, 0.05, 2), 0, 0.2, 0.62, col); E(M, rboxGeo(0.5, 0.12, 0.34, 0.04, 2), 0, 0.27, 0.36, col);
-    for(const s of [-1, 1]){ E(M, rboxGeo(0.2, 0.18, 0.9, 0.06, 2), s*0.52, 0.18, -0.02, col); E(M, new T.CylinderGeometry(0.025, 0.025, 1.2, 8), s*0.5, 0.15, 0.9, "#a8acb0", 0, 0, Math.PI/2);
-      E(M, new T.CylinderGeometry(0.14, 0.14, 0.13, 16), s*0.56, 0.14, 0.58, "#1a1a1c", 0, 0, Math.PI/2); E(M, new T.CylinderGeometry(0.155, 0.155, 0.2, 16), s*0.6, 0.155, -0.6, "#1a1a1c", 0, 0, Math.PI/2);
-      E(M, new T.CylinderGeometry(0.07, 0.07, 0.14, 10), s*0.565, 0.14, 0.58, "#a8acb0", 0, 0, Math.PI/2); E(M, new T.CylinderGeometry(0.08, 0.08, 0.21, 10), s*0.605, 0.155, -0.6, "#a8acb0", 0, 0, Math.PI/2); }
-    E(M, new T.CylinderGeometry(0.03, 0.03, 1.3, 8), 0, 0.17, -0.96, "#a8acb0", 0, 0, Math.PI/2);
-    E(M, rboxGeo(0.44, 0.08, 0.42, 0.04, 2), 0, 0.2, -0.28, "#1a1a1e"); E(M, rboxGeo(0.44, 0.48, 0.08, 0.04, 2), 0, 0.44, -0.5, "#1a1a1e", -0.25);
-    E(M, new T.CylinderGeometry(0.018, 0.018, 0.5, 8), 0, 0.38, 0.28, "#3a3a3e", -1.0);
-    E(M, new T.TorusGeometry(0.15, 0.02, 6, 18), 0, 0.53, 0.18, "#1a1a1e", -0.95);
-    E(M, rboxGeo(0.3, 0.3, 0.32, 0.03, 2), 0.32, 0.32, -0.66, "#6a6a6e"); E(M, new T.CylinderGeometry(0.03, 0.03, 0.26, 8), 0.42, 0.36, -0.86, "#8a8a8e", 1.57);
-    E(M, rboxGeo(0.24, 0.16, 0.012, 0.004, 1), 0, 0.3, 0.875, "#d8d0c0");
-    const g=mergeEntries(M); return g; };
+    // the frame under it all: the floor pan, the rails and the axles
+    E(M, rboxGeo(0.84, 0.035, 1.72, 0.015, 2), 0, 0.085, -0.02, "#3a3a3e");
+    for(const s of [-1, 1]) E(M, new T.CylinderGeometry(0.018, 0.018, 1.66, 8), s*0.3, 0.1, -0.02, "#8a8e92", Math.PI/2, 0, 0);
+    E(M, new T.CylinderGeometry(0.022, 0.022, 1.12, 10), 0, WR.R, WR.z, "#9a9ea2", 0, 0, Math.PI/2);
+    E(M, new T.CylinderGeometry(0.016, 0.016, 0.98, 8), 0, WF.R, WF.z, "#8a8e92", 0, 0, Math.PI/2);
+    // the wrap-round bumper, black rubber, the wheels inside it
+    M.push({geo:ringGeo(0.78, -1.0, 1.06, 0.7, -0.92, 0.98, 0.26, 0.08, 0.1), matrix:new T.Matrix4(), color:new T.Color("#1e1e22")});
+    // side pods, the nose fairing and the scuttle up to the column, in the kart's colour
+    for(const s of [-1, 1]){ E(M, rboxGeo(0.21, 0.15, 0.74, 0.05, 2), s*0.56, 0.3, 0.0, col); E(M, rboxGeo(0.07, 0.028, 0.62, 0.012, 1), s*0.625, 0.38, 0.0, "#c8bca0"); }
+    E(M, rboxGeo(0.98, 0.16, 0.3, 0.06, 2), 0, 0.26, 0.86, col);
+    E(M, rboxGeo(0.56, 0.06, 0.5, 0.03, 2), 0, 0.33, 0.57, col, -0.34, 0, 0);
+    E(M, rboxGeo(0.4, 0.07, 0.26, 0.03, 2), 0, 0.27, 0.32, "#2a2a2e");
+    // the bucket seat, its sides and back raked back
+    E(M, rboxGeo(0.42, 0.06, 0.4, 0.03, 2), 0, 0.18, -0.27, "#202024"); E(M, rboxGeo(0.46, 0.52, 0.07, 0.035, 2), 0, 0.42, -0.5, "#202024", -0.28, 0, 0);
+    for(const s of [-1, 1]) E(M, rboxGeo(0.05, 0.26, 0.42, 0.02, 2), s*0.225, 0.3, -0.33, "#202024", -0.1, 0, 0);
+    // pedals, the column and the wheel with its pad
+    for(const s of [-1, 1]) E(M, new T.BoxGeometry(0.07, 0.11, 0.02), s*0.11, 0.17, 0.7, "#8a8e92", -0.4, 0, 0);
+    E(M, new T.CylinderGeometry(0.016, 0.016, 0.46, 8), 0, 0.36, 0.33, "#3a3a3e", -1.0, 0, 0);
+    E(M, new T.TorusGeometry(0.145, 0.019, 8, 22), 0, 0.52, 0.18, "#1a1a1e", -0.95, 0, 0);
+    E(M, new T.CylinderGeometry(0.05, 0.05, 0.03, 12), 0, 0.515, 0.185, col, Math.PI/2-0.95, 0, 0);
+    for(const a of [0, 2.1, -2.1]) E(M, new T.BoxGeometry(0.02, 0.13, 0.012), Math.sin(a)*0.065, 0.52+Math.cos(a)*0.065*Math.cos(0.95), 0.18-Math.cos(a)*0.065*Math.sin(0.95), "#2a2a2e", -0.95, 0, a);
+    // the engine on the right behind the seat: block, finned head, air box, the chain guard, the silencer and its pipe
+    E(M, rboxGeo(0.24, 0.2, 0.26, 0.03, 2), -0.36, 0.25, -0.68, "#55555a");
+    for(let i=0;i<5;i++) E(M, new T.BoxGeometry(0.26, 0.012, 0.2), -0.36, 0.37+i*0.022, -0.68, "#6a6a6e");
+    E(M, new T.CylinderGeometry(0.075, 0.075, 0.14, 14), -0.18, 0.36, -0.78, "#b8281e", 0, 0, Math.PI/2);
+    E(M, rboxGeo(0.06, 0.16, 0.34, 0.02, 1), -0.5, 0.2, -0.6, "#2a2a2e");
+    E(M, new T.CylinderGeometry(0.045, 0.045, 0.24, 12), -0.3, 0.27, -0.86, "#7a7e82", 0, 0, Math.PI/2);
+    E(M, new T.CylinderGeometry(0.02, 0.02, 0.16, 8), -0.44, 0.3, -0.78, "#6a6e72", 0.5, 0, 0);
+    // the fuel tank between the knees, its cap
+    E(M, rboxGeo(0.2, 0.14, 0.22, 0.05, 2), 0, 0.2, 0.46, "#d8d0b8"); E(M, new T.CylinderGeometry(0.03, 0.03, 0.03, 10), 0, 0.285, 0.46, "#b8281e");
+    return mergeEntries(M); };
+  // the number board on the nose: its own small texture
+  const numPlate=(k, col)=>{ const m=new T.Mesh(new T.PlaneGeometry(0.24, 0.12), new T.MeshStandardMaterial({map:numTex(k, col), roughness:0.6}));
+    m.position.set(0, 0.285, 1.018); return m; };
+  const wheelsFor=(g)=>{ const W=[]; for(const [k, D] of [[0, WF],[1, WR]]) for(const s of [-1, 1]){ const w=new T.Mesh(WGEO[k], kmat); w.position.set(s*D.x, D.R, D.z); w.rotation.order="YXZ"; w.castShadow=true; g.add(w); W.push({m:w, front:k===0, R:D.R}); } return W; };
   const helmet=(P, col)=>{ const h=P.h, m=new T.Mesh(new T.SphereGeometry(0.135*h, 16, 12, 0, 6.283, 0, 1.95), new T.MeshStandardMaterial({color:col, roughness:0.3, metalness:0.1}));
     m.position.set(0, 0.13*h, 0.005); const v=new T.Mesh(new T.BoxGeometry(0.2*h, 0.06*h, 0.02), new T.MeshStandardMaterial({color:0x1a2a3a, roughness:0.1, metalness:0.4})); v.position.set(0, 0.11*h, 0.125*h); m.add(v);
     P.B[P.j.head].add(m); return m; };
@@ -71,7 +124,16 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
     else { B[J.root].position.y=0.3; B[J.hpL].rotation.x=B[J.hpR].rotation.x=-1.25; B[J.knL].rotation.x=B[J.knR].rotation.x=0.9;
       B[J.shL].rotation.x=B[J.shR].rotation.x=-0.85; B[J.elL].rotation.x=B[J.elR].rotation.x=-0.7; B[J.shL].rotation.z=0.2-steer*0.15; B[J.shR].rotation.z=-0.2-steer*0.15; B[J.head].rotation.y=steer*0.25; } };
   const rider=(i, col)=>{ const P=buildPerson(riderLook(i)); P.seed=0.17*i; helmet(P, col); return P; };
-  U.me=buildYou(); U.me.seed=0.4; U.me.g.visible=false; U.me.g.userData.noCull=true; U.helm=helmet(U.me, "#e8d8a0"); U.helm.visible=false;
+  U.me=buildYou(); U.me.seed=0.4; U.me.g.visible=false; U.me.g.userData.noCull=true; U.helm=helmet(U.me, "#2a5ab8"); U.helm.visible=false;
+  // (round 63) the batting helmet: a glossy shell, a short brim, the flap over the ear that faces the pitcher (the left), its vents
+  U.bhelm=(()=>{ const P=U.me, h=P.h, M=[], m=new T.MeshStandardMaterial({vertexColors:true, roughness:0.22, metalness:0.12});
+    E(M, new T.SphereGeometry(0.143*h, 22, 14, 0, 6.283, 0, 1.72), 0, 0.125*h, -0.008, "#1e2a48");
+    E(M, new T.CylinderGeometry(0.152*h, 0.152*h, 0.014, 22, 1, false, -1.05, 2.1), 0, 0.083*h, 0.03*h, "#1e2a48", 0.22, 0, 0);
+    E(M, new T.SphereGeometry(0.146*h, 14, 10, 2.65, 0.95, 1.5, 0.75), 0, 0.125*h, -0.008, "#1e2a48");
+    E(M, rboxGeo(0.035, 0.11*h, 0.12*h, 0.015, 2), 0.128*h, 0.05*h, 0.0, "#1e2a48", 0, 0, -0.12);
+    for(const sx of [-0.05, 0.05]) E(M, new T.CylinderGeometry(0.012, 0.012, 0.01, 10), sx*h, 0.262*h, 0.0, "#0e1424");
+    E(M, rboxGeo(0.05*h, 0.022*h, 0.006, 0.003, 1), 0, 0.22*h, 0.11*h, "#c8b070", -0.73, 0, 0);
+    const g=new T.Mesh(mergeEntries(M), m); g.castShadow=true; g.visible=false; P.B[P.j.head].add(g); return g; })();
 
   /* ---- the karts: four on the track (one is yours when you race) and four waiting in the pit ---- */
   const near=(K, hint)=>{ let best=1e9, bi=0, bt=0, lo=hint===undefined ? 0 : hint-10, hi=hint===undefined ? n : hint+10;
@@ -80,14 +142,17 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
     const a=FP.track[bi], b=FP.track[(bi+1)%n], ex=b.x-a.x, ez=b.z-a.z, Lg=Math.hypot(ex, ez)||1e-6, rx=-ez/Lg, rz=ex/Lg, px=a.x+ex*bt, pz=a.z+ez*bt;
     const sb=(bi+1<n) ? b.s : L; return {i:bi, s:a.s+(sb-a.s)*bt, lat:(K.x-px)*rx+(K.z-pz)*rz, rx:rx, rz:rz}; };
   const S0=FP.track[FP.si].s, relS=(s2)=>((s2-S0)%L+L)%L;
-  const mkKart=(k, col, ai)=>{ const g=new T.Group(), m=new T.Mesh(kartGeo(col), kmat); m.castShadow=true; g.add(m); g.rotation.order="YXZ"; g.userData.noCull=true; scene.add(g);
-    const K={g:g, x:0, z:0, h:0, v:0, steer:0, ai:ai, idx:0, s:0, lap:0, hi:0, prog:0, k:k, P:null, vmax:ai ? 10.0+k*0.45 : 11.6, lane:(k%2 ? -0.9 : 0.9), col:col, wob:k*1.7, bump:0};
+  const mkKart=(k, col, ai)=>{ const g=new T.Group(), m=new T.Mesh(kartGeo(col), kmat); m.castShadow=true; g.add(m); g.add(numPlate([7, 22, 41, 3][k], col)); g.rotation.order="YXZ"; g.userData.noCull=true; scene.add(g);
+    const pr=PERS[k%PERS.length];
+    const K={g:g, x:0, z:0, h:0, v:0, steer:0, ai:ai, idx:0, s:0, lap:0, hi:0, prog:0, k:k, P:null, vmax:ai ? 9.7+pr.skill*1.6 : 11.6, col:col, wob:k*1.7+0.4, bump:0,
+             skill:pr.skill, aggr:pr.aggr, line:0, hands:0, lat:0, form:1, spin:null, recover:0, pass:0, judge:1};
+    K.wheels=wheelsFor(g);
     if(ai){ K.P=rider(k, ["#d8d0c0","#2a2a2e","#b8281e","#2a5ab8"][k%4]); K.P.g.position.set(0, 0, -0.3); g.add(K.P.g); }
     return K; };
   for(let k=0;k<3;k++){ const K=mkKart(k, KCOL[k], true), p=FP.at(FP.track[FP.si].s+20+k*55); K.x=p.x; K.z=p.z; K.h=p.h; Object.assign(K, near(K)); K.idx=K.i; K.rs=relS(K.s); U.karts.push(K); }
   U.myKart=mkKart(3, KCOL[3], false); U.myKart.g.visible=false; U.myKart.P=U.me;
   // the waiting ones, nose out in the pit
-  { const M=[]; for(let k=0;k<4;k++){ const g=kartGeo(KCOL[(k+3)%6]); g.applyMatrix4(new T.Matrix4().compose(V3(946.5+k*2.0, FP.TY, -2094.2+(k%2)*0.2), new T.Quaternion().setFromEuler(new T.Euler(0, Math.PI, 0)), V3(1,1,1))); M.push({geo:g, matrix:new T.Matrix4(), color:new T.Color("#ffffff")}); addCol(946.5+k*2.0-0.6, 946.5+k*2.0+0.6, -2095.1, -2093.3, FP.TY-0.5, FP.TY+0.5); }
+  { const M=[]; for(let k=0;k<4;k++){ const g=mergeEntries([{geo:kartGeo(KCOL[(k+3)%6]), matrix:new T.Matrix4(), color:new T.Color("#ffffff")}].concat([[0, WF],[1, WR]].flatMap(([i, D])=>[-1, 1].map(sd=>({geo:WGEO[i], matrix:new T.Matrix4().makeTranslation(sd*D.x, D.R, D.z), color:new T.Color("#ffffff")}))))); g.applyMatrix4(new T.Matrix4().compose(V3(946.5+k*2.0, FP.TY, -2094.2+(k%2)*0.2), new T.Quaternion().setFromEuler(new T.Euler(0, Math.PI, 0)), V3(1,1,1))); M.push({geo:g, matrix:new T.Matrix4(), color:new T.Color("#ffffff")}); addCol(946.5+k*2.0-0.6, 946.5+k*2.0+0.6, -2095.1, -2093.3, FP.TY-0.5, FP.TY+0.5); }
     const pm=new T.Mesh(mergeEntries(M), kmat); pm.castShadow=true; pm.name="funpark-pit-karts"; pm.matrixAutoUpdate=false; scene.add(pm); }
 
   /* ---- a bumper boat: a fat ring of tube round a tub, the seat, the motor's housing behind, the gun on the bow; +z forward ---- */
@@ -118,7 +183,7 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
   /* ---- batting: the bat, the balls ---- */
   { const M=[]; E(M, new T.CylinderGeometry(0.034, 0.013, 0.62, 14), 0, 0.53, 0, "#a8acb4"); E(M, new T.CylinderGeometry(0.034, 0.034, 0.14, 14), 0, 0.9, 0, "#a8acb4");
     E(M, new T.SphereGeometry(0.034, 12, 8, 0, 6.283, 0, 1.57), 0, 0.97, 0, "#a8acb4"); E(M, new T.CylinderGeometry(0.0145, 0.0145, 0.24, 10), 0, 0.12, 0, "#1a1a1e");
-    E(M, new T.CylinderGeometry(0.025, 0.025, 0.02, 12), 0, -0.005, 0, "#1a1a1e"); E(M, new T.SphereGeometry(0.045, 10, 8), 0, 0.08, 0.01, "#b8281e"); E(M, new T.SphereGeometry(0.045, 10, 8), 0, 0.17, 0.01, "#b8281e");
+    E(M, new T.CylinderGeometry(0.025, 0.025, 0.02, 12), 0, -0.005, 0, "#1a1a1e"); for(let i=0;i<7;i++) E(M, new T.CylinderGeometry(0.0158, 0.0158, 0.022, 10), 0, 0.03+i*0.03, 0, "#2a2a30", 0.18, 0, 0); E(M, new T.CylinderGeometry(0.0352, 0.0352, 0.05, 14), 0, 0.72, 0, "#1e2a48");
     U.batM=new T.Mesh(mergeEntries(M), kmat); U.batM.visible=false; U.batM.userData.noCull=true; scene.add(U.batM); }
   // where you mean to meet it: a ring and a dot in the plane over the plate, moved with the mouse; the strike zone's frame; the machine's light
   { const gm=new T.MeshBasicMaterial({color:0xf4c430, transparent:true, opacity:0.8, depthWrite:false, toneMapped:false});
@@ -163,7 +228,7 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
     if(mode==="kart"){ U.ride=U.cam=true; const K=U.myKart; K.g.visible=true; K.g.add(U.me.g); U.me.g.position.set(0, 0, -0.3); U.me.g.rotation.set(0, 0, 0); U.me.g.visible=true; U.helm.visible=true;
       // everyone to the grid: you in the third box
       const order=[0, 1, 3, 2]; const all=U.karts.concat([K]);
-      all.forEach((k2, i)=>{ const g=FP.grid[order[i]]; k2.x=g.x; k2.z=g.z; k2.h=g.h; k2.v=0; k2.steer=0; Object.assign(k2, near(k2)); k2.idx=k2.i; k2.rs=relS(k2.s); k2.lap=-1; k2.hi=-1; k2.prog=k2.rs-L; k2.fin=0; k2.lapT=0; k2.best=0; k2.lapDone=false; });
+      all.forEach((k2, i)=>{ const g=FP.grid[order[i]]; k2.x=g.x; k2.z=g.z; k2.h=g.h; k2.v=0; k2.steer=0; Object.assign(k2, near(k2)); k2.idx=k2.i; k2.rs=relS(k2.s); k2.lap=-1; k2.hi=-1; k2.prog=k2.rs-L; k2.fin=0; k2.lapT=0; k2.best=0; k2.lapDone=false; k2.spin=null; k2.recover=0; k2.line=0; k2.hands=0; k2.goT=0; k2.inBend=false; k2.lift=0; k2.pass=0; });
       U.race={state:"count", t:3.4, time:0, lapStart:0, place:0, fin:[]};
       U.show("GO-KARTS", "<b>W</b> / <b>S</b> or the arrows: gas and brake · <b>A</b> / <b>D</b> steer · <b>MOUSE</b> look round · <b>E</b> climb out"); }
     else if(mode==="boat"){ U.ride=U.cam=true; const B=U.myBoat; B.g.visible=true; B.g.add(U.me.g); U.me.g.position.set(0, 0.12, -0.1); U.me.g.rotation.set(0, 0, 0); U.me.g.visible=true; U.helm.visible=false;
@@ -173,7 +238,7 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
     else if(mode==="golf"){ U.ride=U.cam=true; U.golfStart(); }
     else { U.ride=U.cam=true; U.bat={c:cage, n:0, hits:0, hr:0, best:0, pts:0, run:0, wait:2.6, sw:-1, last:"", lastC:"#cfe0d4", ball:null, ax:cage.plate.x, ay:Y+0.82, marks:[], pop:0, popT:"", popC:"#f4c430"};
       player.pos.set(cage.plate.x-0.68, 0, cage.plate.z+0.05); player.feetY=Y+0.03; player.yaw=-Math.PI/2; U.batM.visible=true; U.aim.visible=U.zone.visible=U.light.visible=true;
-      scene.add(U.me.g); U.me.g.visible=true; U.helm.visible=true; U.me.B[U.me.j.spine].add(U.batM); U.batM.position.set(0, 0, 0);
+      scene.add(U.me.g); U.me.g.visible=true; U.helm.visible=false; U.bhelm.visible=true; U.me.B[U.me.j.spine].add(U.batM); U.batM.position.set(0, 0, 0);
       U.zone.position.set(cage.plate.x, Y+0.5, cage.plate.z); U.light.position.set(cage.mach.x+0.28, Y+1.32, cage.mach.z+0.1);
       U.show("BATTING · CAGE "+(cage.i+1)+" · "+cage.mph+" MPH", "<b>MOUSE</b> or <b>W A S D</b> move the ring to the pitch · <b>SPACE</b> or <b>CLICK</b> swing · watch the light: red, amber, <b>GREEN</b> · twenty pitches · <b>E</b> step out");
       chartDraw(U.bat); }
@@ -186,7 +251,7 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
     else if(mode==="boat"){ U.myBoat.g.visible=false; scene.add(U.me.g); U.me.g.visible=false; player.pos.set(PO.gate.x, 0, PO.dock.z1+0.5); player.feetY=PO.DK+0.012; player.yaw=Math.PI; }
     else if(mode==="golf") U.golfStop();
     else { U.batM.visible=false; U.aim.visible=U.zone.visible=U.light.visible=U.shadow.visible=false; for(const b of U.balls){ b.m.visible=false; b.st="idle"; } const c=U.bat.c; player.pos.set(c.door.x, 0, c.door.z+0.6); player.feetY=Y+0.04; player.yaw=0;
-      U.me.g.visible=false; U.helm.visible=false; chartEl.style.display="none"; }
+      U.me.g.visible=false; U.helm.visible=false; U.bhelm.visible=false; chartEl.style.display="none"; }
     U.on=false; U.ride=false; U.cam=false; U.mode=null; U.race=U.bout=U.bat=U.golf=null; el.classList.remove("show");
     if(msg) toast(msg, "#cfe0d4");
   };
@@ -194,10 +259,13 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
     if(!U.on) return false; const c=e.code;
     if(c==="KeyE" || c==="Escape"){ if(!e.repeat) U.stop(U.mode==="kart" ? "YOU CLIMB OUT IN THE PIT" : U.mode==="boat" ? "YOU STEP UP ONTO THE DOCK" : U.mode==="golf" ? "YOU HAND THE PUTTER BACK" : "YOU HANG THE BAT BACK UP"); return true; }
     if(c==="Space"){ if(!e.repeat){ if(U.mode==="bat") U.swing(); else if(U.mode==="golf") U.golfPress(); } if(U.mode==="boat") U.firing=true; return true; }
+    if(U.mode==="golf" && U.golf && !e.repeat){ const G=U.golf;
+      if(c==="KeyQ"){ if(!G.moving && !G.sunk) G.a=Math.atan2(G.H.cup[0]-G.bx, G.H.cup[1]-G.bz); return true; }
+      if(c==="KeyR"){ G.top=!G.top; U._camInit=false; return true; } }
     if(["KeyC","KeyF","KeyK","KeyJ","KeyO","KeyI","KeyL","Enter","NumpadEnter"].includes(c)) return true;
     return false; };
   U.keyup=function(e){ if(e.code==="Space"){ U.firing=false; if(U.mode==="golf") U.golfRelease(); } };
-  U.mouse=function(dx, dy){ if(U.mode==="golf" && U.golf){ const G=U.golf; if(!G.moving && !G.sunk) G.a-=dx*0.0016; return; }
+  U.mouse=function(dx, dy){ if(U.mode==="golf" && U.golf){ const G=U.golf; if(!G.moving && !G.sunk) G.a-=dx*0.0011*(keys.ShiftLeft || keys.ShiftRight ? 0.22 : 1); return; }
     if(U.mode==="bat" && U.bat){ const b=U.bat, c=b.c; b.ax=clamp(b.ax+dx*0.0011, c.plate.x-0.36, c.plate.x+0.36); b.ay=clamp(b.ay-dy*0.0011, Y+0.38, Y+1.3); return; }
     U.camYaw-=dx*0.0042; U.camPitch=clamp(U.camPitch-dy*0.003, 0.02, 0.9); };
   U.prompt=()=>"E  ·  "+(U.mode==="kart" ? "CLIMB OUT" : U.mode==="boat" ? "STEP OFF" : U.mode==="golf" ? "WALK OFF THE COURSE" : "STEP OUT");
@@ -205,41 +273,88 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
   addEventListener("mouseup", ()=>{ U.firing=false; if(U.on && U.mode==="golf") U.golfRelease(); });
 
   /* ================================================================ the karts ================================================================ */
+  // the walls and the laps, after any move: pushed back off the tyres past (tw − 0.6) and slowed by how square it hit them
+  const wallsLaps=(K, dt)=>{
+    const N=near(K, K.idx); K.idx=N.i; K.lat=N.lat; const lim=FP.tw-0.6;
+    if(Math.abs(N.lat)>lim){ const o=(Math.abs(N.lat)-lim)*Math.sign(N.lat); K.x-=N.rx*o; K.z-=N.rz*o;
+      if(K.spin){ const vn=K.svx*N.rx+K.svz*N.rz; if(vn*Math.sign(N.lat)>0){ K.svx-=N.rx*vn*1.4; K.svz-=N.rz*vn*1.4; } K.svx*=0.8; K.svz*=0.8; }
+      else {
+        // (it slides along the tyres: the speed into them is lost, and it is turned along the wall)
+        const into=Math.abs(Math.sin(K.h)*N.rx+Math.cos(K.h)*N.rz); K.v*=Math.max(0.35, Math.sqrt(1-into*into)-0.08*into)*(1-dt*0.5);
+        const th=FP.at(N.s).h; let dh=Math.atan2(Math.sin(th-K.h), Math.cos(th-K.h)); if(Math.abs(dh)>Math.PI/2) dh=Math.atan2(Math.sin(th+Math.PI-K.h), Math.cos(th+Math.PI-K.h)); K.h+=dh*0.85;
+        if(K.bump<=0 && Math.abs(K.v)>2.5 && into>0.12){ K.bump=0.4; K.hitWall=(K.hitWall||0)+1; if(typeof AUDIO!=="undefined") AUDIO.blip("thump", K.x, K.z); } } }
+    K.bump-=dt;
+    // the laps: across the line forward is one, back across it takes it off
+    const rs=relS(N.s), ds=rs-K.rs; if(ds<-L/2){ K.lap++; if(K.lap>K.hi){ K.hi=K.lap; K.lapDone=true; } } else if(ds>L/2) K.lap--;
+    K.s=N.s; K.rs=rs; K.prog=K.lap*L+rs; };
   const kartStep=(K, dt, thr, brk, st)=>{
     const steerT=st*0.42/(1+Math.abs(K.v)*0.06); K.steer+=(steerT-K.steer)*Math.min(1, dt*8);
     // the brake stops it; only your own, held at a standstill, backs it up
     K.revT=brk && K.v<0.3 && !K.ai && !K.hold ? (K.revT||0)+dt : 0;
     let a=thr*4.2-K.v*0.05-Math.sign(K.v)*0.25;
-    if(brk && K.v>0.3) a-=9.5; else if(K.revT>0.35) a=-3.0; else if(!thr && Math.abs(K.v)<0.3){ a=0; K.v*=0.85; }
-    K.v=clamp(K.v+a*dt, K.revT>0.35 ? -2.5 : Math.min(K.v, 0), K.vmax);
+    if(brk && K.v>0.3) a-=9.5*Math.min(1, brk); else if(K.revT>0.35) a=-3.0; else if(!thr && Math.abs(K.v)<0.3){ a=0; K.v*=0.85; }
+    K.v=clamp(K.v+a*dt, K.revT>0.35 ? -2.5 : Math.min(K.v, 0), K.vmax*(K.form||1));
     let w=K.v*Math.tan(K.steer)/1.05; const wl=8.5/Math.max(1, Math.abs(K.v)); w=clamp(w, -wl, wl); K.h+=w*dt;
     K.x+=Math.sin(K.h)*K.v*dt; K.z+=Math.cos(K.h)*K.v*dt; K.w=w;
-    // the walls: the centre line's offset
-    const N=near(K, K.idx); K.idx=N.i; const lim=FP.tw-0.6;
-    if(Math.abs(N.lat)>lim){ const o=(Math.abs(N.lat)-lim)*Math.sign(N.lat); K.x-=N.rx*o; K.z-=N.rz*o;
-      // (it slides along the tyres: the speed into them is lost, and it is turned along the wall)
-      const into=Math.abs(Math.sin(K.h)*N.rx+Math.cos(K.h)*N.rz); K.v*=Math.max(0.35, Math.sqrt(1-into*into)-0.08*into)*(1-dt*0.5);
-      const th=FP.at(N.s).h; let dh=Math.atan2(Math.sin(th-K.h), Math.cos(th-K.h)); if(Math.abs(dh)>Math.PI/2) dh=Math.atan2(Math.sin(th+Math.PI-K.h), Math.cos(th+Math.PI-K.h)); K.h+=dh*0.85;
-      if(K.bump<=0 && Math.abs(K.v)>2.5 && into>0.12){ K.bump=0.4; if(typeof AUDIO!=="undefined") AUDIO.blip("thump", K.x, K.z); } }
-    K.bump-=dt;
-    // the laps: across the line forward is one, back across it takes it off
-    const rs=relS(N.s), ds=rs-K.rs; if(ds<-L/2){ K.lap++; if(K.lap>K.hi){ K.hi=K.lap; K.lapDone=true; } } else if(ds>L/2) K.lap--;
-    K.s=N.s; K.rs=rs; K.prog=K.lap*L+rs;
-  };
+    wallsLaps(K, dt); };
   const kartsTouch=(all)=>{ for(let i=0;i<all.length;i++) for(let j=i+1;j<all.length;j++){ const a=all[i], b=all[j]; if(!a.live || !b.live) continue; const dx=b.x-a.x, dz=b.z-a.z, d=Math.hypot(dx, dz);
     if(d<1.5 && d>1e-4){ const o=(1.5-d)/2, ux=dx/d, uz=dz/d; a.x-=ux*o; a.z-=uz*o; b.x+=ux*o; b.z+=uz*o;
       // (only the closing speed along the line between them is traded, once, as the boats do)
       const ca=Math.sin(a.h)*ux+Math.cos(a.h)*uz, cb=Math.sin(b.h)*ux+Math.cos(b.h)*uz, rv=b.v*cb-a.v*ca;
       if(rv<0){ const J=-rv*0.8/2; a.v-=J*ca; b.v+=J*cb; }
+      // a good knock on the side of a kart in a bend can turn it round
+      if(rv<-3.2){ for(const [k2, sg] of [[a, 1],[b, -1]]) if(k2.ai && !k2.spin && Math.random()<0.35) spinOut(k2, sg*(Math.random()<0.5 ? 1 : -1)); }
       if((a.bump<=0 || b.bump<=0) && rv<-1.5){ a.bump=b.bump=0.4; if(typeof AUDIO!=="undefined") AUDIO.blip("clunk", a.x, a.z); } } } };
-  const aiDrive=(K, dt, go)=>{ const ahead=FP.at(K.s+4.5+K.v*0.35), c=FP.at(K.s), far=FP.at(K.s+11);
-    let dh=Math.atan2(Math.sin(far.h-c.h), Math.cos(far.h-c.h)); const lane=K.lane*(1-Math.min(1, Math.abs(dh)*1.5)), tx=ahead.x+Math.cos(ahead.h)*lane, tz=ahead.z-Math.sin(ahead.h)*lane;
+  /* The others drive like people (round 63). Each has a hand (`skill`: how close to the line and the limit, how quick the
+     hands are, how often it goes wrong), a temper (`aggr`: how late it brakes, how keen it is to pass) and its form on the
+     day (`form`, drawn again every lap). Its line is its own: in from the outside to the apex and out again, as well as it
+     can judge the bend, with a slow wander of its own on top. It judges each bend's speed afresh (`judge`), now and then
+     badly, and then runs wide into the tyres; it lifts for no reason, gets the start wrong, gets held up and dives for the
+     inside of the kart in front, or sits behind it; and once in a while, pushed too hard in a bend or knocked, it spins,
+     sits there a moment and turns round to rejoin. */
+  const kr=(a, b)=>a+Math.random()*(b-a);
+  const spinOut=(K, dir)=>{ if(K.spin) return; K.spin={t:0, dur:kr(0.9, 1.6), r:dir*kr(4.5, 6.5)}; K.svx=Math.sin(K.h)*K.v; K.svz=Math.cos(K.h)*K.v; K.v=0; K.steer=0;
+    if(typeof AUDIO!=="undefined") AUDIO.blip("hiss", K.x, K.z); };
+  const curve=(s, a, b)=>{ const p=FP.at(s+a), q=FP.at(s+b); return Math.atan2(Math.sin(q.h-p.h), Math.cos(q.h-p.h)); };
+  const wav=(K, f)=>Math.sin(U.t*f+K.wob)*0.6+Math.sin(U.t*f*2.37+K.wob*1.9)*0.4;
+  const aiDrive=(K, dt, go)=>{
+    // spun: the kart slides on as it turns and stops; then it sits, and turns back the right way to rejoin
+    if(K.spin){ const S=K.spin; S.t+=dt; K.h+=S.r*dt; S.r*=Math.exp(-dt*2.4); const f=Math.exp(-dt*2.2); K.svx*=f; K.svz*=f;
+      K.x+=K.svx*dt; K.z+=K.svz*dt; K.w=S.r; wallsLaps(K, dt); if(S.t>S.dur+kr(0.2, 0.9)*(1.2-K.skill)){ K.spin=null; K.v=0; K.recover=2.5; } return; }
+    if(!go){ K.goT=0; K.startT=kr(0.12, 0.35)+(1-K.skill)*kr(0, 0.9); kartStep(K, dt, 0, 1, 0); return; }
+    K.goT=(K.goT||0)+dt; if(K.lapSeen!==K.lap){ K.lapSeen=K.lap; K.form=1+kr(-0.035, 0.02)*(1.3-K.skill); }
+    const c=FP.at(K.s), now=curve(K.s, -2, 5), soon=curve(K.s, 4, 16);
+    // a new bend: how fast it can go through it, guessed; once in a while badly
+    const sign=Math.sign(soon)||1, big=Math.abs(soon)>0.25;
+    if(big && !K.inBend){ K.inBend=true; K.judge=1+kr(-0.08, 0.1)*(1.25-K.skill)+K.aggr*0.04; if(Math.random()<0.13*(1.15-K.skill)) K.judge=kr(1.2, 1.38); }
+    if(!big && Math.abs(now)<0.12) K.inBend=false;
+    // the line: outside before the bend, the apex in it, its own wander and any pass on top
+    const into=Math.min(1, Math.abs(now)*1.6), before=Math.min(1, Math.abs(soon)*1.4)*(1-into), lim=FP.tw-1.05;
+    let lane=Math.sign(now||soon)*into*(0.9+K.skill*0.9)-sign*before*(0.7+K.skill*0.7);
+    lane+=wav(K, 0.23)*(0.35+(1-K.skill)*0.9)+(K.pass||0);
+    K.line+=(clamp(lane, -lim, lim)-K.line)*Math.min(1, dt*(0.9+K.skill*1.2));
+    // the kart in front, if any: sit behind it, or pick a side and go
+    K.pass=(K.pass||0)*Math.exp(-dt*0.5); let vcap=1e9;
+    for(const o of U.karts.concat(U.mode==="kart" ? [U.myKart] : [])){ if(o===K || !o.live) continue; let gap=relS(o.s)-K.rs; if(gap<-L/2) gap+=L; if(gap>L/2) gap-=L;
+      if(gap>0.5 && gap<7.5){ const side=(o.lat||0)-(K.lat||0); if(Math.abs(side)>1.5) continue;
+        if(K.v>(o.spin ? 0 : o.v)+0.4 && K.aggr>0.5 && gap<5) K.pass=clamp(((o.lat||0)>0 ? 1 : -1)*1.6, -2, 2);
+        else if(gap<3.2) vcap=Math.min(vcap, (o.spin ? 0 : o.v)-0.3+gap*0.25); } }
+    // where it points: a point down its line, steered for with its own hands (slow to react, a little unsteady)
+    const ahead=FP.at(K.s+3.2+K.v*0.32), tx=ahead.x+Math.cos(ahead.h)*K.line, tz=ahead.z-Math.sin(ahead.h)*K.line;
     const want=Math.atan2(tx-K.x, tz-K.z), e=Math.atan2(Math.sin(want-K.h), Math.cos(want-K.h));
-    const vt=K.vmax*clamp(1-Math.abs(dh)*0.62, 0.5, 1)*(0.97+0.03*Math.sin(U.t*0.3+K.wob));
-    const thr=go && K.v<vt ? 1 : 0, brk=go ? (K.v>vt+0.8 ? 1 : 0) : 1;
-    kartStep(K, dt, thr, brk, clamp(e*2.4, -1, 1)); };
-  const placeKart=(K, t)=>{ K.g.position.set(K.x, FP.TY+0.005, K.z); K.g.rotation.set(0, K.h, -clamp(K.w*Math.abs(K.v)*0.004, -0.05, 0.05));
-    if(K.P && K.g.visible) seatPose(K.P, t, "kart", K.steer*2.2); };
+    const cmd=clamp(e*(1.7+K.skill*0.9)+wav(K, 3.1)*0.07*(1.2-K.skill), -1, 1); K.hands+=(cmd-K.hands)*Math.min(1, dt*(3.5+K.skill*6));
+    // how fast: the bend as it judged it, its form, now and then a lift
+    let vt=K.vmax*clamp(1-Math.max(Math.abs(soon)*0.44, Math.abs(now)*0.52)/(K.judge||1), 0.5, 1);
+    vt=Math.min(vt, vcap); if(K.recover>0){ K.recover-=dt; vt=Math.min(vt, 3+(2.5-K.recover)*2.5); }
+    if(K.lift>0){ K.lift-=dt; vt*=0.72; } else if(Math.random()<dt*0.02*(1.2-K.skill)) K.lift=kr(0.3, 0.9);
+    const thr=K.goT<K.startT ? 0 : clamp((vt-K.v)*0.9+0.15, 0, 1), brk=K.v>vt+0.5+K.aggr*0.6 ? clamp((K.v-vt)*0.5, 0.3, 1) : 0;
+    // held at the tyres' limit (turning as hard as the grip allows), a poor hand loses the back and round it goes
+    if(Math.abs(K.w)*K.v>7.6 && K.v>6 && Math.random()<dt*0.14*(1.25-K.skill)*(K.judge>1.15 ? 2.5 : 1)) { spinOut(K, Math.sign(K.w)||1); return; }
+    kartStep(K, dt, thr, brk, K.hands); };
+  const placeKart=(K, t, dt)=>{ K.g.position.set(K.x, FP.TY+0.005, K.z); K.g.rotation.set(0, K.h, -clamp(K.w*Math.abs(K.spin ? 3 : K.v)*0.0045, -0.06, 0.06));
+    if(K.wheels){ K.roll=(K.roll||0)+(K.spin ? Math.hypot(K.svx, K.svz)*0.3 : K.v)*Math.min(0.05, dt)/0.135;
+      for(const W of K.wheels){ W.m.rotation.x=K.roll*0.135/W.R; W.m.rotation.y=W.front ? K.steer*1.6 : 0; } }
+    if(K.P && K.g.visible) seatPose(K.P, t, "kart", K.spin ? 0.9*Math.sign(K.spin.r) : K.steer*2.2); };
 
   /* ================================================================ the boats ================================================================ */
   const boatStep=(B, dt, thr, st)=>{ const f=thr*1.9; B.vx+=Math.sin(B.h)*f*dt; B.vz+=Math.cos(B.h)*f*dt; const dr=Math.exp(-0.9*dt); B.vx*=dr; B.vz*=dr;
@@ -296,8 +411,8 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
     g.fillStyle="rgba(216,208,192,0.55)"; g.font="600 15px 'JetBrains Mono',monospace"; g.textAlign="center"; g.fillText(FENCE+" FT", hx, hy-FENCE*CS-6);
     for(const m of b.marks){ const p=P(m.ft, m.a); g.fillStyle=m.c; g.beginPath(); g.arc(p[0], p[1], m.last ? 7 : 5, 0, 7); g.fill(); if(m.last){ g.strokeStyle="#ffffff"; g.lineWidth=2; g.stroke(); } } };
   // the swing in the spine's frame (the body faces +z, its right is −x; the pitch comes from +x): the grip and the way the bat points, by phase
-  const SWK=[{u:-1, g:[-0.2, 0.43, 0.14], d:[-0.35, 0.9, -0.2], tw:-0.32},{u:0, g:[-0.22, 0.46, 0.1], d:[-0.45, 0.85, -0.25], tw:-0.42},
-             {u:0.45, g:[0.04, 0.2, 0.38], d:[0.02, -0.08, 1], tw:0.25},{u:0.75, g:[0.24, 0.34, 0.2], d:[0.3, 0.35, -0.6], tw:0.62},{u:1, g:[0.26, 0.44, 0.06], d:[-0.25, 0.4, -0.88], tw:0.7},{u:1.6, g:[-0.2, 0.43, 0.14], d:[-0.35, 0.9, -0.2], tw:-0.32}];
+  const SWK=[{u:-1, g:[-0.2, 0.42, 0.12], d:[-0.5, 0.72, -0.45], tw:-0.32},{u:0, g:[-0.23, 0.45, 0.08], d:[-0.55, 0.62, -0.55], tw:-0.42},
+             {u:0.45, g:[0.04, 0.2, 0.38], d:[0.02, -0.08, 1], tw:0.25},{u:0.75, g:[0.24, 0.34, 0.2], d:[0.3, 0.35, -0.6], tw:0.62},{u:1, g:[0.26, 0.44, 0.06], d:[-0.25, 0.4, -0.88], tw:0.7},{u:1.6, g:[-0.2, 0.42, 0.12], d:[-0.5, 0.72, -0.45], tw:-0.32}];
   const _bg=new T.Vector3(), _bd=new T.Vector3(), _ba=new T.Vector3(), _bb=new T.Vector3(), _hl=new T.Vector3(), _hr=new T.Vector3(), _pL=new T.Vector3(-0.6, -1, -0.3).normalize(), _pR=new T.Vector3(0.6, -1, -0.3).normalize();
   const swingAt=(u)=>{ let i=0; while(i<SWK.length-2 && u>SWK[i+1].u) i++; const A=SWK[i], Bk=SWK[i+1], f=smoothstep(0, 1, clamp((u-A.u)/(Bk.u-A.u), 0, 1));
     _bg.set(A.g[0]+(Bk.g[0]-A.g[0])*f, A.g[1]+(Bk.g[1]-A.g[1])*f, A.g[2]+(Bk.g[2]-A.g[2])*f);
@@ -306,8 +421,10 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
     P.g.position.set(c.plate.x-0.7, Y+0.03, c.plate.z+0.04); P.g.rotation.set(0, Math.PI/2, 0);
     poseP(P, "stand", 0, t);
     const tw=swingAt(u), low=clamp((Y+0.82-b.ay)*0.55, -0.12, 0.25);             // (a low pitch: the knees give and the hands come down)
-    Bn[J.root].position.y-=low*0.35; Bn[J.root].rotation.y=tw*0.45; Bn[J.spine].rotation.set(0.12+low*0.4, tw*0.55, 0);
-    Bn[J.hpL].rotation.set(-0.25-low, 0, -0.22); Bn[J.hpR].rotation.set(-0.1-low, 0, 0.22+(u>0.3 ? 0.2 : 0)); Bn[J.knL].rotation.x=0.35+low*1.6; Bn[J.knR].rotation.x=0.3+low*1.6+(u>0.3 ? 0.35 : 0);
+    // (round 63: an athletic stance, the feet wider than the shoulders, knees well bent, the weight back, the chest over the plate)
+    const sq=u<0 ? 1 : 1-0.45*smoothstep(0.3, 0.9, u);
+    Bn[J.root].position.y-=low*0.35+0.075*sq; Bn[J.root].rotation.y=tw*0.45; Bn[J.spine].rotation.set(0.22+low*0.4, tw*0.55, 0);
+    Bn[J.hpL].rotation.set(-0.5*sq-low, 0, -0.3); Bn[J.hpR].rotation.set(-0.38*sq-low, 0, 0.3+(u>0.3 ? 0.12 : 0)); Bn[J.knL].rotation.x=0.72*sq+low*1.6; Bn[J.knR].rotation.x=0.6*sq+low*1.6+(u>0.3 ? 0.3 : 0);
     if(u>=0 && u<0.4){ const k=Math.sin(u/0.4*Math.PI); Bn[J.hpR].rotation.x-=0.12*k; }                 // (the front foot strides)
     Bn[J.head].rotation.set(0.05, clamp(1.35-tw, 0.5, 1.6), 0);                                          // (eyes on the machine)
     // (through the zone the barrel comes down or up to the ring's height: the ring's height in the spine's frame)
@@ -392,49 +509,90 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
     const pm=new T.MeshStandardMaterial({color:0x9a9ea2, roughness:0.35, metalness:0.7}), gm2=new T.MeshStandardMaterial({color:0x1a1a1a, roughness:0.8});
     U.putter=new T.Group(); U.putShaft=new T.Mesh(new T.CylinderGeometry(0.0055, 0.0055, 1, 8), pm); U.putGrip=new T.Mesh(new T.CylinderGeometry(0.012, 0.01, 0.24, 10), gm2);
     U.putHead=new T.Mesh(new T.BoxGeometry(0.11, 0.028, 0.03), pm); U.putter.add(U.putShaft, U.putGrip, U.putHead); U.putter.visible=false; U.putter.userData.noCull=true; scene.add(U.putter);
-    { const lg=new T.BufferGeometry(); lg.setAttribute("position", new T.BufferAttribute(new Float32Array(6), 3));
-      U.gline=new T.Line(lg, new T.LineDashedMaterial({color:0xf0e0a0, dashSize:0.08, gapSize:0.06, transparent:true, opacity:0.8, toneMapped:false})); U.gline.visible=false; U.gline.userData.noCull=true; U.gline.frustumCulled=false; scene.add(U.gline); }
     addUse(GF.use[0], GF.use[1], Y, "PLAY LAKESHORE LINKS · NINE HOLES", ()=>U.start("golf"), 1.8, free);
 
     const holeAt=(G, k)=>{ const H=GF.holes[k]; G.k=k; G.H=H; G.strokes=0; G.bx=H.tee[0]; G.bz=H.tee[1]; G.vx=G.vz=0; G.moving=false; G.sunk=0; G.from=[G.bx, G.bz];
       G.a=Math.atan2(H.cup[0]-G.bx, H.cup[1]-G.bz); G.pw=0; G.charging=false; G.swing=0; G.msg="";
       U._camInit=false; };
-    U.golfStart=()=>{ const G={card:[], t:0}; U.golf=G; holeAt(G, 0); U.gball.visible=U.putter.visible=U.gline.visible=true; scene.add(U.me.g); U.me.g.visible=true; U.helm.visible=false;
-      U.show("LAKESHORE LINKS", "<b>MOUSE</b> or <b>A</b> / <b>D</b> aim · hold <b>SPACE</b> or the <b>BUTTON</b> and let go to putt · <b>E</b> walk off the course"); golfPanel(); };
-    U.golfStop=()=>{ U.gball.visible=U.putter.visible=U.gline.visible=false; U.me.g.visible=false; const H=U.golf.H; player.pos.set(H.tee[0], 0, H.tee[1]+0.6); player.feetY=GY; U.golf=null; };
+    U.golfStart=()=>{ const G={card:[], t:0}; U.golf=G; holeAt(G, 0); U.gball.visible=U.putter.visible=true; scene.add(U.me.g); U.me.g.visible=true; U.helm.visible=false;
+      U.show("LAKESHORE LINKS", "<b>MOUSE</b> or <b>A</b> / <b>D</b> aim (hold <b>SHIFT</b> to aim finely) · <b>Q</b> aim at the cup · <b>R</b> look down on the hole · hold <b>SPACE</b> or the <b>BUTTON</b> and let go to putt · the dotted line is where it will roll · <b>E</b> walk off the course"); golfPanel(); };
+    U.golfStop=()=>{ U.gball.visible=U.putter.visible=U.pline.visible=U.pend.visible=false; U.me.g.visible=false; const H=U.golf.H; player.pos.set(H.tee[0], 0, H.tee[1]+0.6); player.feetY=GY; U.golf=null; };
     const golfPanel=()=>{ const G=U.golf; if(!G) return; let tot=0, par=0; G.card.forEach((s, i)=>{ tot+=s; par+=GF.holes[i].par; });
       U.set(".sc", "HOLE "+(G.k+1)+" · PAR "+G.H.par);
       U.set(".r1", "STROKES <b>"+G.strokes+"</b> · ROUND <b>"+tot+"</b>"+(G.card.length ? " ("+(tot-par>0 ? "+" : "")+(tot-par===0 ? "E" : tot-par)+")" : "")+(U.best.golf ? " · BEST <b>"+U.best.golf+"</b>" : ""));
       U.set(".r2", G.card.map((s, i)=>'<span style="color:'+(s<GF.holes[i].par ? "#8ad88a" : s>GF.holes[i].par ? "#e89a7a" : "#cfe0d4")+'">'+s+"</span>").join(" · ")); };
     U.golfPress=()=>{ const G=U.golf; if(!G || G.moving || G.sunk || G.done) return; G.charging=true; G.pw=0; G.pd=1; };
     U.golfRelease=()=>{ const G=U.golf; if(!G || !G.charging) return; G.charging=false; if(G.pw<0.03){ G.pw=0; return; }
-      const v=0.35+G.pw*G.pw*5.2+G.pw*0.9; G.vx=Math.sin(G.a)*v; G.vz=Math.cos(G.a)*v; G.moving=true; G.from=[G.bx, G.bz]; G.strokes++; G.swing=1; G.shotPw=G.pw;
+      const v=0.35+G.pw*G.pw*5.2+G.pw*0.9; G.vx=Math.sin(G.a)*v; G.vz=Math.cos(G.a)*v; G.moving=true; G.from=[G.bx, G.bz]; G.strokes++; G.swing=1; G.shotPw=G.pw; G.lastPw=G.pw;
       if(typeof AUDIO!=="undefined") AUDIO.blip("tick", G.bx, G.bz); golfPanel(); };
     const moverAt=(M, t)=>({x:M.x+Math.sin(t*M.sp+M.ph)*M.amp, vx:Math.cos(t*M.sp+M.ph)*M.amp*M.sp});
-    const bounce=(G, nx, nz, pen, vx0, damp)=>{ G.bx+=nx*pen; G.bz+=nz*pen; const rvx=G.vx-(vx0||0), vn=rvx*nx+G.vz*nz;
-      if(vn<0){ G.vx-=(1+damp)*vn*nx; G.vz-=(1+damp)*vn*nz; if(-vn>0.4 && typeof AUDIO!=="undefined") AUDIO.blip("tick", G.bx, G.bz); } };
+    // (round 63) the windmill's sails: four, turning at 1.1 rad/s; the tunnel is shut while one hangs within 0.32 rad of straight down
+    const MILL_W=1.1, millAng=(t)=>t*MILL_W, millShut=(t)=>{ const a=millAng(t); for(let i=0;i<4;i++){ let d=((a+i*Math.PI/2)%(2*Math.PI)+2*Math.PI)%(2*Math.PI); d=Math.min(d, 2*Math.PI-d); if(d<0.32) return true; } return false; };
+    const hAt=(H, x, z)=>{ let h=0; for(const hl of H.hills) h+=golfHill(hl, x, z); return h; };
+    const inSand=(H, x, z)=>{ for(const r of H.sand) if(x>r.x0 && x<r.x1 && z>r.z0 && z<r.z1) return true; return false; };
+    const bounce=(S, nx, nz, pen, vx0, damp, kick)=>{ S.bx+=nx*pen; S.bz+=nz*pen; const rvx=S.vx-(vx0||0), vn=rvx*nx+S.vz*nz;
+      if(vn<0){ S.vx-=(1+damp)*vn*nx; S.vz-=(1+damp)*vn*nz; if(kick){ S.vx+=nx*kick; S.vz+=nz*kick; } S.hits=(S.hits||0)+1; if(-vn>0.4) S.tick=(S.tick||0)+1; } };
     const inPoly=(poly, x, z)=>{ let c=false; for(let i=0, j=poly.length-1;i<poly.length;j=i++){ const a=poly[i], b=poly[j]; if((a[1]>z)!==(b[1]>z) && x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0]) c=!c; } return c; };
-    const golfStep=U.golfStep=(dt)=>{ const G=U.golf, H=G.H, k=(a, b2)=>(keys[a] || keys[b2]) ? 1 : 0; G.t+=dt;
-      if(!G.moving && !G.sunk) G.a+=(k("KeyA", "ArrowLeft")-k("KeyD", "ArrowRight"))*dt*0.9;
-      if(G.charging){ G.pw+=G.pd*dt*0.75; if(G.pw>=1){ G.pw=1; G.pd=-1; } if(G.pw<=0){ G.pw=0; G.pd=1; } }
+    const GRV=9.81*5/7;
+    // the ball over one tick: the same for the putt and for the line that shows where it will go. S = {bx, bz, vx, vz, t};
+    // returns "roll", "stop", "sunk" or "water"
+    const roll=(S, H, dt)=>{
+      const sp0=Math.hypot(S.vx, S.vz), n=Math.max(1, Math.ceil(sp0*dt/0.012)), h=dt/n, shut=H.mill && millShut(S.t);
+      for(let s=0;s<n;s++){ const px=S.bx, pz=S.bz;
+        if(H.hills.length){ const e=0.02, gx=(hAt(H, S.bx+e, S.bz)-hAt(H, S.bx-e, S.bz))/(2*e), gz=(hAt(H, S.bx, S.bz+e)-hAt(H, S.bx, S.bz-e))/(2*e); S.vx-=GRV*gx*h; S.vz-=GRV*gz*h; }
+        S.bx+=S.vx*h; S.bz+=S.vz*h;
+        for(const sg of H.segs){ const ax=sg[0], az=sg[1], ex=sg[2]-ax, ez=sg[3]-az, L2=ex*ex+ez*ez, tt=clamp(((S.bx-ax)*ex+(S.bz-az)*ez)/L2, 0, 1), cx=ax+ex*tt, cz=az+ez*tt;
+          const dx=S.bx-cx, dz=S.bz-cz, d=Math.hypot(dx, dz), R=RB+sg[4]; if(d<R && d>1e-6) bounce(S, dx/d, dz/d, R-d, 0, 0.72); }
+        for(const p of H.posts){ const dx=S.bx-p[0], dz=S.bz-p[1], d=Math.hypot(dx, dz), R=RB+p[2]+0.005; if(d<R && d>1e-6) bounce(S, dx/d, dz/d, R-d, 0, p[3] ? 0.92 : 0.7, p[3] ? 0.55 : 0); }
+        if(H.mover){ const M=H.mover, m=moverAt(M, S.t), hx=M.w/2, hz=M.d/2, cx=clamp(S.bx, m.x-hx, m.x+hx), cz=clamp(S.bz, M.z-hz, M.z+hz);
+          let dx=S.bx-cx, dz=S.bz-cz, d=Math.hypot(dx, dz); if(d<RB){ if(d<1e-6){ dx=0; dz=S.bz<M.z ? -1 : 1; d=1; } else { dx/=d; dz/=d; } bounce(S, dx, dz, RB-Math.min(d, RB), m.vx, 0.6); } }
+        if(shut){ const Mi=H.mill, g=Mi.gap/2+0.02; if(Math.abs(S.bx-Mi.x)<g && S.bz<Mi.z+RB && S.bz>Mi.z-0.25 && pz>=Mi.z-0.02){ S.bz=Mi.z+RB; if(S.vz<0){ S.vz=-S.vz*0.6; S.hits=(S.hits||0)+1; S.tick=(S.tick||0)+1; } } }
+        if(!inPoly(H.poly, S.bx, S.bz)){ S.bx=px; S.bz=pz; S.vx=-S.vx*0.6; S.vz=-S.vz*0.6; }
+        // the cup: slow enough over it and it drops, quicker and it lips past bent a little
+        { const dx=H.cup[0]-S.bx, dz=H.cup[1]-S.bz, d=Math.hypot(dx, dz), v=Math.hypot(S.vx, S.vz);
+          if(d<0.05){ if(v<1.35){ S.bx=H.cup[0]; S.bz=H.cup[1]; S.vx=S.vz=0; return "sunk"; } S.vx+=dx/d*v*0.9*h*6; S.vz+=dz/d*v*0.9*h*6; } }
+        if(H.water){ const w=H.water; if(Math.hypot(S.bx-w[0], S.bz-w[1])<w[2]-0.02) return "water"; } }
+      S.t+=dt;
+      // the felt's drag (a metre a second every second, a little more when quick); sand a great deal more. On a slope it only
+      // stops where the slope is gentle enough to hold it
+      const v=Math.hypot(S.vx, S.vz), nv=Math.max(0, v-(0.78+v*0.12+(H.sand.length && inSand(H, S.bx, S.bz) ? 3.4 : 0))*dt);
+      if(nv<0.03){ let steep=0; if(H.hills.length){ const e=0.02; steep=Math.hypot(hAt(H, S.bx+e, S.bz)-hAt(H, S.bx-e, S.bz), hAt(H, S.bx, S.bz+e)-hAt(H, S.bx, S.bz-e))/(2*e); }
+        if(steep*GRV<0.45){ S.vx=S.vz=0; return "stop"; } if(v>1e-6){ S.vx*=nv/v; S.vz*=nv/v; } return "roll"; }
+      S.vx*=nv/v; S.vz*=nv/v; return "roll"; };
+    const golfStep=U.golfStep=(dt)=>{ const G=U.golf, H=G.H, k=(a, b2)=>(keys[a] || keys[b2]) ? 1 : 0;
+      if(!G.moving){ G.t+=dt; if(!G.sunk){ const fine=keys.ShiftLeft || keys.ShiftRight ? 0.22 : 1; G.a+=(k("KeyA", "ArrowLeft")-k("KeyD", "ArrowRight"))*dt*0.42*fine; } }
+      if(G.charging){ G.pw+=G.pd*dt*0.6; if(G.pw>=1){ G.pw=1; G.pd=-1; } if(G.pw<=0){ G.pw=0; G.pd=1; } }
       if(G.swing>0) G.swing=Math.max(0, G.swing-dt*2.2);
       if(!G.moving) return;
-      const sp0=Math.hypot(G.vx, G.vz), n=Math.max(1, Math.ceil(sp0*dt/0.012)), h=dt/n;
-      for(let s=0;s<n;s++){ const px=G.bx, pz=G.bz;
-        G.bx+=G.vx*h; G.bz+=G.vz*h;
-        for(const sg of H.segs){ const ax=sg[0], az=sg[1], ex=sg[2]-ax, ez=sg[3]-az, L2=ex*ex+ez*ez, tt=clamp(((G.bx-ax)*ex+(G.bz-az)*ez)/L2, 0, 1), cx=ax+ex*tt, cz=az+ez*tt;
-          let dx=G.bx-cx, dz=G.bz-cz; const d=Math.hypot(dx, dz), R=RB+sg[4]; if(d<R && d>1e-6){ bounce(G, dx/d, dz/d, R-d, 0, 0.72); } }
-        for(const p of H.posts){ const dx=G.bx-p[0], dz=G.bz-p[1], d=Math.hypot(dx, dz), R=RB+p[2]+0.005; if(d<R && d>1e-6) bounce(G, dx/d, dz/d, R-d, 0, 0.7); }
-        if(H.mover){ const M=H.mover, m=moverAt(M, G.t), hx=M.w/2, hz=M.d/2, cx=clamp(G.bx, m.x-hx, m.x+hx), cz=clamp(G.bz, M.z-hz, M.z+hz);
-          let dx=G.bx-cx, dz=G.bz-cz, d=Math.hypot(dx, dz); if(d<RB){ if(d<1e-6){ dx=G.bz<M.z ? 0 : 0; dz=G.bz<M.z ? -1 : 1; d=1; } else { dx/=d; dz/=d; } bounce(G, dx, dz, RB-Math.min(d, RB), m.vx, 0.6); } }
-        if(!inPoly(H.poly, G.bx, G.bz)){ G.bx=px; G.bz=pz; G.vx=-G.vx*0.6; G.vz=-G.vz*0.6; }
-        // the cup: slow enough over it and it drops, quicker and it lips past bent a little
-        { const dx=H.cup[0]-G.bx, dz=H.cup[1]-G.bz, d=Math.hypot(dx, dz), v=Math.hypot(G.vx, G.vz);
-          if(d<0.05){ if(v<1.35){ G.moving=false; G.sunk=1; G.bx=H.cup[0]; G.bz=H.cup[1]; G.vx=G.vz=0; sink(G); return; } G.vx+=dx/d*v*0.9*h*6; G.vz+=dz/d*v*0.9*h*6; } }
-        if(H.water){ const w=H.water; if(Math.hypot(G.bx-w[0], G.bz-w[1])<w[2]-0.02){ G.strokes++; G.bx=G.from[0]; G.bz=G.from[1]; G.vx=G.vz=0; G.moving=false;
-          toast("IN THE POND · ONE STROKE, AND IT GOES BACK", "#8ad8f2"); if(typeof AUDIO!=="undefined") AUDIO.blip("drip", G.bx, G.bz); golfPanel(); afterPutt(G); return; } } }
-      // the felt's drag: a rolling ball slows by about a metre a second every second, a little more when it is quick
-      const v=Math.hypot(G.vx, G.vz), nv=Math.max(0, v-(0.78+v*0.12)*dt); if(nv<0.02){ G.vx=G.vz=0; G.moving=false; afterPutt(G); } else { G.vx*=nv/v; G.vz*=nv/v; } };
+      G.tick=0; const r=roll(G, H, dt); if(G.tick && typeof AUDIO!=="undefined") AUDIO.blip("tick", G.bx, G.bz);
+      if(r==="sunk"){ G.moving=false; G.sunk=1; sink(G); }
+      else if(r==="water"){ G.strokes++; G.bx=G.from[0]; G.bz=G.from[1]; G.vx=G.vz=0; G.moving=false;
+        toast("IN THE POND · ONE STROKE, AND IT GOES BACK", "#8ad8f2"); if(typeof AUDIO!=="undefined") AUDIO.blip("drip", G.bx, G.bz); golfPanel(); afterPutt(G); }
+      else if(r==="stop"){ G.moving=false; afterPutt(G); } };
+    // where this putt will go, at the power on the meter (or the last one used, before you draw back): the same roll, run ahead,
+    // drawn as a dotted line to where it stops or to its second bank, with a ring where it comes to rest
+    const PV_N=260, _pv={bx:0, bz:0, vx:0, vz:0, t:0, hits:0};
+    const preview=(G, pw)=>{ const H=G.H, v0=0.35+pw*pw*5.2+pw*0.9, P=U.pline.geometry.attributes.position; Object.assign(_pv, {bx:G.bx, bz:G.bz, vx:Math.sin(G.a)*v0, vz:Math.cos(G.a)*v0, t:G.t, hits:0});
+      let n=0, r="roll"; const put=()=>{ if(n<PV_N){ P.setXYZ(n, _pv.bx, GY+0.008+hAt(H, _pv.bx, _pv.bz), _pv.bz); n++; } };
+      put(); for(let i=0;i<60*9 && r==="roll" && _pv.hits<3;i++){ r=roll(_pv, H, 1/60); if(i%3===2) put(); }
+      put(); P.needsUpdate=true; U.pline.geometry.setDrawRange(0, n); U.pline.computeLineDistances(); U.pline.geometry.computeBoundingSphere();
+      U.pend.visible=r==="stop" || r==="sunk"; U.pend.position.set(_pv.bx, GY+0.01+hAt(H, _pv.bx, _pv.bz), _pv.bz); U.pendM.color.set(r==="sunk" ? 0x8ad88a : 0xf0e0a0); return r; };
+    { const g=new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array(PV_N*3), 3));
+      U.pline=new T.Line(g, new T.LineDashedMaterial({color:0xf0e0a0, dashSize:0.05, gapSize:0.05, transparent:true, opacity:0.75, toneMapped:false, depthWrite:false})); U.pline.visible=false; U.pline.frustumCulled=false; U.pline.userData.noCull=true; scene.add(U.pline);
+      U.pendM=new T.MeshBasicMaterial({color:0xf0e0a0, transparent:true, opacity:0.8, depthWrite:false, toneMapped:false}); U.pend=new T.Mesh(new T.RingGeometry(0.035, 0.05, 20), U.pendM); U.pend.rotation.x=-Math.PI/2; U.pend.visible=false; U.pend.userData.noCull=true; scene.add(U.pend); }
+    // the sliding gate on the 7th and the windmill's sails on the 2nd: drawn here, always (in play they keep the putt's own clock)
+    const DECO=[]; GF.holes.forEach((H, k)=>{
+      if(H.mover){ const M=H.mover, m=new T.Mesh(new T.BoxGeometry(M.w, 0.12, M.d), new T.MeshStandardMaterial({color:0xb8281e, roughness:0.5})); m.castShadow=true; m.userData.noCull=true; scene.add(m);
+        const st=new T.Mesh(new T.BoxGeometry(M.w*0.3, 0.122, M.d+0.004), new T.MeshStandardMaterial({color:0xd8c8a0, roughness:0.5})); m.add(st); DECO.push({k:k, f:(t)=>m.position.set(moverAt(M, t).x, GY+0.055, M.z)}); }
+      if(H.mill){ const Mi=H.mill, g=new T.Group(), sm=new T.MeshStandardMaterial({color:0xd8c8a8, roughness:0.8, side:T.DoubleSide}), fm=new T.MeshStandardMaterial({color:0x5a4030, roughness:0.7});
+        for(let i=0;i<4;i++){ const arm=new T.Group(); arm.rotation.z=i*Math.PI/2; g.add(arm);
+          const spar=new T.Mesh(new T.BoxGeometry(0.03, 0.56, 0.025), fm); spar.position.y=-0.3; arm.add(spar);
+          const sail=new T.Mesh(new T.BoxGeometry(0.16, 0.42, 0.008), sm); sail.position.set(0.09, -0.35, 0.006); arm.add(sail);
+          for(let j=0;j<4;j++){ const r2=new T.Mesh(new T.BoxGeometry(0.17, 0.012, 0.012), fm); r2.position.set(0.09, -0.16-j*0.12, 0.016); arm.add(r2); } }
+        const hub=new T.Mesh(new T.CylinderGeometry(0.055, 0.055, 0.05, 14), fm); hub.rotation.x=Math.PI/2; g.add(hub);
+        g.position.set(Mi.x, Mi.hy, Mi.z+0.12); g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); g.userData.noCull=true; scene.add(g); DECO.push({k:k, f:(t)=>{ g.rotation.z=millAng(t); }}); } });
+    U.golfSim=(H, S, dt)=>roll(S, H, dt);                                                  // (for tests: one tick of the ball)
+    U.golfDecor=()=>{ const G=U.golf; for(const D of DECO) D.f(G && G.k===D.k ? G.t : U.t); };
     const afterPutt=(G)=>{ if(G.sunk) return; if(G.strokes>=6){ G.sunk=2; G.msg="PICKED UP"; toast("SIX · PICKED UP", "#e89a7a"); finishHole(G); return; }
       G.a=Math.atan2(G.H.cup[0]-G.bx, G.H.cup[1]-G.bz); };
     const NAMESC={"-3":"ALBATROSS", "-2":"EAGLE", "-1":"BIRDIE", "0":"PAR", "1":"BOGEY", "2":"DOUBLE BOGEY"};
@@ -451,28 +609,31 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
     const _gdir=new T.Vector3(), _ghead=new T.Vector3(), _gg=new T.Vector3(), _gl=new T.Vector3(), _gr=new T.Vector3(), _gp=new T.Vector3(-0.4, -1, 0.5).normalize(), _gq=new T.Vector3(0.4, -1, 0.5).normalize();
     const golfPose=(t)=>{ const G=U.golf, P=U.me, Bn=P.B, J=P.j, dx=Math.sin(G.a), dz=Math.cos(G.a), yaw=G.a-Math.PI/2, fx=Math.sin(yaw), fz=Math.cos(yaw);
       const bx=G.moving||G.sunk ? G.from[0] : G.bx, bz=G.moving||G.sunk ? G.from[1] : G.bz;
-      P.g.position.set(bx-fx*0.5-dx*0.06, GY, bz-fz*0.5-dz*0.06); P.g.rotation.set(0, yaw, 0); poseP(P, "stand", 0, t);
+      { const px=bx-fx*0.5-dx*0.06, pz=bz-fz*0.5-dz*0.06; P.g.position.set(px, GY+hAt(G.H, px, pz), pz); } P.g.rotation.set(0, yaw, 0); poseP(P, "stand", 0, t);
       Bn[J.spine].rotation.x=0.42; Bn[J.head].rotation.set(0.45, 0, 0); Bn[J.knL].rotation.x=0.18; Bn[J.knR].rotation.x=0.18; Bn[J.hpL].rotation.x=-0.18; Bn[J.hpR].rotation.x=-0.18; Bn[J.hpL].rotation.z=-0.12; Bn[J.hpR].rotation.z=0.12;
       const back=G.charging ? G.pw*0.32 : G.swing>0 ? -(1-G.swing)*G.shotPw*0.3*(G.swing>0.5 ? 1 : 2*G.swing) : 0;
-      _ghead.set(bx-dx*(0.05+back), GY+0.016, bz-dz*(0.05+back));
-      _gg.set(bx-fx*0.27-dx*back*0.35, GY+0.8, bz-fz*0.27-dz*back*0.35);
+      const hb=hAt(G.H, bx, bz); _ghead.set(bx-dx*(0.05+back), GY+0.016+hb, bz-dz*(0.05+back));
+      _gg.set(bx-fx*0.27-dx*back*0.35, GY+0.8+hb, bz-fz*0.27-dz*back*0.35);
       const L=_gdir.copy(_gg).sub(_ghead).length(); _gdir.normalize();
       U.putter.position.set(0, 0, 0); U.putShaft.position.copy(_ghead).addScaledVector(_gdir, L/2); U.putShaft.scale.set(1, L, 1); U.putShaft.quaternion.setFromUnitVectors(V3(0, 1, 0), _gdir);
       U.putGrip.position.copy(_gg).addScaledVector(_gdir, -0.1); U.putGrip.quaternion.copy(U.putShaft.quaternion);
-      U.putHead.position.copy(_ghead).addScaledVector(V3(fx, 0, fz), 0.0); U.putHead.position.y=GY+0.016; U.putHead.rotation.set(0, yaw, 0);
+      U.putHead.position.copy(_ghead).addScaledVector(V3(fx, 0, fz), 0.0); U.putHead.position.y=GY+0.016+hb; U.putHead.rotation.set(0, yaw, 0);
       P.g.updateMatrixWorld(true); const sp=Bn[J.spine];
       _gl.copy(_gg).addScaledVector(_gdir, -0.05); _gr.copy(_gg).addScaledVector(_gdir, -0.15); sp.worldToLocal(_gl); sp.worldToLocal(_gr);
       _armTo(P, J.shL, J.elL, _gr, _gp); _armTo(P, J.shR, J.elR, _gl, _gq); };
-    U.golfFrame=(t)=>{ const G=U.golf; if(!G) return; const yb=GY+RB; U.gball.position.set(G.bx, G.sunk===1 ? yb-0.05 : yb, G.bz);
+    U.golfFrame=(t)=>{ const G=U.golf; if(!G) return; const yb=GY+RB+hAt(G.H, G.bx, G.bz); U.gball.position.set(G.bx, G.sunk===1 ? yb-0.05 : yb, G.bz);
       if(G.moving){ const v=Math.hypot(G.vx, G.vz); U.gball.rotation.x+=v*0.016/RB*Math.cos(Math.atan2(G.vx, G.vz)); U.gball.rotation.z-=v*0.016/RB*Math.sin(Math.atan2(G.vx, G.vz)); }
       golfPose(t);
-      const show=!G.moving && !G.sunk && !G.done; U.gline.visible=show;
-      if(show){ const len=0.5+(G.charging ? G.pw : 0.15)*3.2, a=U.gline.geometry.attributes.position; a.setXYZ(0, G.bx, GY+0.006, G.bz); a.setXYZ(1, G.bx+Math.sin(G.a)*len, GY+0.006, G.bz+Math.cos(G.a)*len); a.needsUpdate=true; U.gline.computeLineDistances(); U.gline.geometry.computeBoundingSphere(); }
+      const show=!G.moving && !G.sunk && !G.done; U.pline.visible=show; if(!show) U.pend.visible=false;
+      if(show){ preview(G, G.charging ? Math.max(0.03, G.pw) : (G.lastPw||0.4)); U.pline.material.opacity=G.charging ? 0.9 : 0.45; U.pendM.opacity=G.charging ? 0.85 : 0.4; }
       if(!G.sunk && !G.done) U.set(".big", G.charging ? '<span style="display:inline-block;width:200px;height:12px;border:1px solid #cfe0d4;border-radius:6px;overflow:hidden;vertical-align:middle"><span style="display:block;height:100%;width:'+Math.round(G.pw*100)+'%;background:linear-gradient(90deg,#8ad88a,#f4c430,#e8603a)"></span></span>' : ""); };
-    U.golfCam=(delta)=>{ const G=U.golf; let ox=G.bx, oz=G.bz; const a=G.a, dist=G.moving ? 3.4 : 2.5, h=G.moving ? 2.0 : 1.35;
-      _fcp.set(ox-Math.sin(a)*dist, GY+h, oz-Math.cos(a)*dist);
+    // the view: behind the ball, high enough to read the hole (round 63), or with R straight down over the whole hole
+    U.golfCam=(delta)=>{ const G=U.golf; let ox=G.bx, oz=G.bz; const a=G.a;
+      if(G.top){ const P=G.H.poly; let x0=1e9, x1=-1e9, z0=1e9, z1=-1e9; for(const p of P){ x0=Math.min(x0, p[0]); x1=Math.max(x1, p[0]); z0=Math.min(z0, p[1]); z1=Math.max(z1, p[1]); }
+        const cx=(x0+x1)/2, cz=(z0+z1)/2, ht=Math.max(x1-x0, (z1-z0)*0.6)*1.05+2.5; _fcp.set(cx, GY+ht, cz+ht*0.18); _cl.set(cx, GY, cz-0.2); }
+      else { const dist=G.moving ? 3.4 : 2.7, h=G.moving ? 2.2 : 1.85; _fcp.set(ox-Math.sin(a)*dist, GY+h, oz-Math.cos(a)*dist); _cl.set(ox+Math.sin(a)*2.6, GY, oz+Math.cos(a)*2.6); }
       if(!U._camInit){ camera.position.copy(_fcp); U._camInit=true; } else camera.position.lerp(_fcp, 1-Math.exp(-(G.moving ? 3 : 7)*delta));
-      _cl.set(ox+Math.sin(a)*2.2, GY+0.05, oz+Math.cos(a)*2.2); camera.up.set(0, 1, 0); camera.lookAt(_cl); };
+      camera.up.set(0, 1, 0); camera.lookAt(_cl); };
   }
 
   /* ================================================================ the step: on the physics tick while you ride ================================================================ */
@@ -522,7 +683,7 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
           U.set(".sc", "LAP "+clamp(me.lap+1, 1, 5)+" / 5 · "+["","1ST","2ND","3RD","4TH"][Math.min(4, ahead)]);
           U.set(".r1", "TIME <b>"+fmt(R2.state==="count" ? 0 : (me.fin||R2.time))+"</b> · THIS LAP <b>"+fmt(Math.max(0, (me.fin||R2.time)-(me.lapT||0)))+"</b>");
           U.set(".r2", "BEST <b>"+(me.best ? fmt(me.best) : "—")+"</b>"+(U.best.lap ? " · YOUR RECORD <b>"+fmt(U.best.lap)+"</b>" : "")+" · "+Math.round(Math.abs(me.v)*2.237)+" MPH"); }
-        for(const K of all) placeKart(K, t); } }
+        for(const K of all) placeKart(K, t, dt); } }
     // the boats
     { const all=U.boats.concat(U.mode==="boat" ? [U.myBoat] : []);
       for(const B of U.boats){ B.live=!away && nearB; B.g.visible=B.live; }
@@ -534,6 +695,7 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
     // the bat
     if(U.mode==="bat" && U.bat){ batStep(dt); placeBat(t); }
     if(U.mode==="golf" && U.golf) U.golfFrame(t);
+    if(U.golfDecor && (U.mode==="golf" || Math.hypot(c.x-1030, c.z+2128)<110)) U.golfDecor();
   };
 })();
 function updateFun(dt){ if(typeof FUN!=="undefined" && FUN.update) FUN.update(dt); }
