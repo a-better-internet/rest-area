@@ -210,6 +210,14 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
     bxw(b-a+0.08, 0.03, 0.12, m, o.sill+0.012, -out*(WT/2-0.02), "#b8ae98");
     if(o.glow) glowCells.push(o); };
   for(const o of winOps) trimWin(o); const winDone=winOps.length;
+  // (round 65) the wall unit under every room's window: its sleeve in the brick and the louvred grille over it, the way
+  // every extended-stay's long walls read from the lot
+  for(const o of winOps){ if(o.ax!=="z" || o.b-o.a<1.6) continue;
+    const k=Math.floor(((o.a+o.b)/2-Z0)/BAY), f=LV.findIndex(v=>Math.abs(o.sill-(v+0.75))<0.01);
+    if(f<0 || !roomAt(o.out<0 ? "w" : "e", k, f)) continue;
+    const xf=o.wc+o.out*WT/2, zm=(o.a+o.b)/2, yc=LV[f]+0.46;
+    ent(boxGeo(0.05, 0.34, 0.96), xf+o.out*0.02, yc, zm, "#a8a294");
+    for(let i=0;i<6;i++) ent(boxGeo(0.02, 0.022, 0.9), xf+o.out*0.052, yc-0.125+i*0.05, zm, "#6e6a60"); }
 
   /* ---- the roof: a hip over the eaves, the fascia and the soffit round it, a ridge cap; cream gables along both sides ---- */
   { const OH=0.45, EX0=X0-OH, EX1=X1+OH, EZ0=Z0-OH, EZ1=Z1+OH, hw=(EX1-EX0)/2, RS=hw*5/12, YE=TOP+0.05, YR=YE+RS, XC=(X0+X1)/2;
@@ -221,6 +229,15 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
       bx("paintm", x1-x0, 0.26+d, z1-z0, (x0+x1)/2, YE+0.01, (z0+z1)/2, 0.5, 0, TRIMC);
     for(const [x0, x1, z0, z1] of [[EX0+0.03, X0+0.02, EZ0+0.03, EZ1-0.03],[X1-0.02, EX1-0.03, EZ0+0.03, EZ1-0.03],[X0+0.02, X1-0.02, EZ0+0.03, Z0+0.02],[X0+0.02, X1-0.02, Z1-0.02, EZ1-0.03]])
       bx("paintm", x1-x0, 0.05, z1-z0, (x0+x1)/2, TOP-0.04, (z0+z1)/2, 0.5, 0, "#c8bea6");
+    // (round 65) the gutter along both long eaves, its ends capped, and a downspout off it at four bays a side: down from the
+    // gutter, back under the soffit to the wall, and down the brick to a kick at the foot, clear of the piers and the sills
+    { const GC="#bcb39c";
+      for(const [ex, s] of [[EX0, -1],[EX1, 1]]){ ent(boxGeo(0.12, 0.13, EZ1-EZ0+0.04), ex+s*0.088, YE+0.0, (EZ0+EZ1)/2, GC);
+        for(const k of [1, 6, 17, 22]){ const z=Z0+k*BAY+0.55, xw=(s<0 ? X0 : X1)+s*0.16, xg=ex+s*0.088;
+          ent(boxGeo(0.075, 0.26, 0.075), xg, YE-0.19, z, GC);
+          ent(boxGeo(Math.abs(xg-xw)+0.075, 0.075, 0.075), (xg+xw)/2, YE-0.33, z, GC);
+          ent(boxGeo(0.07, YE-0.33-(WK+0.22), 0.1), xw, (YE-0.33+WK+0.22)/2, z, GC);
+          ent(boxGeo(0.3, 0.07, 0.1), xw+s*0.11, WK+0.19, z, GC); } } }
     // the gables: a cream face standing on the fascia with a round vent, its own roof back into the main one
     for(const k of [3, 8, 15, 20]) for(const sd of [-1, 1]){ const zc=bz1(k), xe=sd<0 ? EX0-0.05 : EX1+0.05, gy=YE+0.14, ah=1.9, gw=1.9, yr=gy+ah+0.14, xin=xe-sd*((yr-YE)*hw/RS+0.1);
       const tri=sd<0 ? [V3(xe, gy, zc-gw), V3(xe, gy, zc+gw), V3(xe, gy+ah, zc)] : [V3(xe, gy, zc+gw), V3(xe, gy, zc-gw), V3(xe, gy+ah, zc)];

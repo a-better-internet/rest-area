@@ -411,11 +411,22 @@ const FUN={on:false, mode:null, ride:false, cam:false, karts:[], boats:[], me:nu
     g.fillStyle="rgba(216,208,192,0.55)"; g.font="600 15px 'JetBrains Mono',monospace"; g.textAlign="center"; g.fillText(FENCE+" FT", hx, hy-FENCE*CS-6);
     for(const m of b.marks){ const p=P(m.ft, m.a); g.fillStyle=m.c; g.beginPath(); g.arc(p[0], p[1], m.last ? 7 : 5, 0, 7); g.fill(); if(m.last){ g.strokeStyle="#ffffff"; g.lineWidth=2; g.stroke(); } } };
   // the swing in the spine's frame (the body faces +z, its right is −x; the pitch comes from +x): the grip and the way the bat points, by phase
-  const SWK=[{u:-1, g:[-0.2, 0.42, 0.12], d:[-0.5, 0.72, -0.45], tw:-0.32},{u:0, g:[-0.23, 0.45, 0.08], d:[-0.55, 0.62, -0.55], tw:-0.42},
-             {u:0.45, g:[0.04, 0.2, 0.38], d:[0.02, -0.08, 1], tw:0.25},{u:0.75, g:[0.24, 0.34, 0.2], d:[0.3, 0.35, -0.6], tw:0.62},{u:1, g:[0.26, 0.44, 0.06], d:[-0.25, 0.4, -0.88], tw:0.7},{u:1.6, g:[-0.2, 0.42, 0.12], d:[-0.5, 0.72, -0.45], tw:-0.32}];
-  const _bg=new T.Vector3(), _bd=new T.Vector3(), _ba=new T.Vector3(), _bb=new T.Vector3(), _hl=new T.Vector3(), _hr=new T.Vector3(), _pL=new T.Vector3(-0.6, -1, -0.3).normalize(), _pR=new T.Vector3(0.6, -1, -0.3).normalize();
+  // (round 65: the hands set off the chest in front of the back shoulder, a little under it, the knob down at the catcher, the bat
+  //  near upright over the shoulder; and each key its own elbows (pr the front, left arm's; pl the back, right arm's): in the
+  //  stance the front elbow down and in front of the chest, the back one up and out; through the zone both down; in the finish
+  //  the back arm across the chest, its elbow down and forward, the front one out. A pole that pointed back put the left
+  //  elbow inside the chest, and the arm read as cut off at the shoulder)
+  const SWK=[{u:-1, g:[-0.12, 0.40, 0.25], d:[-0.30, 0.86, -0.42], tw:-0.32, pr:[0.25, -1, 0.65], pl:[-0.9, -0.35, -0.2]},
+             {u:0, g:[-0.15, 0.42, 0.21], d:[-0.36, 0.80, -0.48], tw:-0.42, pr:[0.2, -1, 0.6], pl:[-0.9, -0.3, -0.25]},
+             {u:0.45, g:[0.04, 0.2, 0.42], d:[0.02, -0.08, 1], tw:0.25, pr:[0.35, -1, 0.1], pl:[-0.25, -1, 0.15]},
+             {u:0.75, g:[0.22, 0.34, 0.30], d:[0.3, 0.35, -0.6], tw:0.62, pr:[0.7, -0.6, -0.1], pl:[-0.2, -1, 0.5]},
+             {u:1, g:[0.20, 0.44, 0.22], d:[-0.25, 0.4, -0.88], tw:0.7, pr:[0.9, -0.3, -0.25], pl:[-0.15, -1, 0.6]},
+             {u:1.6, g:[-0.12, 0.40, 0.25], d:[-0.30, 0.86, -0.42], tw:-0.32, pr:[0.25, -1, 0.65], pl:[-0.9, -0.35, -0.2]}];
+  const _bg=new T.Vector3(), _bd=new T.Vector3(), _ba=new T.Vector3(), _bb=new T.Vector3(), _hl=new T.Vector3(), _hr=new T.Vector3(), _pL=new T.Vector3(), _pR=new T.Vector3();
   const swingAt=(u)=>{ let i=0; while(i<SWK.length-2 && u>SWK[i+1].u) i++; const A=SWK[i], Bk=SWK[i+1], f=smoothstep(0, 1, clamp((u-A.u)/(Bk.u-A.u), 0, 1));
     _bg.set(A.g[0]+(Bk.g[0]-A.g[0])*f, A.g[1]+(Bk.g[1]-A.g[1])*f, A.g[2]+(Bk.g[2]-A.g[2])*f);
+    _pL.set(A.pl[0]+(Bk.pl[0]-A.pl[0])*f, A.pl[1]+(Bk.pl[1]-A.pl[1])*f, A.pl[2]+(Bk.pl[2]-A.pl[2])*f).normalize();
+    _pR.set(A.pr[0]+(Bk.pr[0]-A.pr[0])*f, A.pr[1]+(Bk.pr[1]-A.pr[1])*f, A.pr[2]+(Bk.pr[2]-A.pr[2])*f).normalize();
     _ba.set(A.d[0], A.d[1], A.d[2]).normalize(); _bb.set(Bk.d[0], Bk.d[1], Bk.d[2]).normalize(); _bd.copy(_ba).lerp(_bb, f).normalize(); return A.tw+(Bk.tw-A.tw)*f; };
   const poseBatter=(b, t)=>{ const P=U.me, Bn=P.B, J=P.j, c=b.c, u=b.sw>=0 ? Math.min(1.6, b.sw) : -1;
     P.g.position.set(c.plate.x-0.7, Y+0.03, c.plate.z+0.04); P.g.rotation.set(0, Math.PI/2, 0);

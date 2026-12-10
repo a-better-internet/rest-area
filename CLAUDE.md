@@ -2143,3 +2143,34 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   forward over its seat. The fuel stop's front bench had its back on the
   side it faced (14k), and the Dive's Adirondack seats tipped forward. Both
   are fixed.
+
+## Round 65 notes
+
+- The batter's swing (18z8's `SWK`) carries each key's elbow poles as
+  well as the grip and the bat's line: `pr` the front (left) arm's, `pl`
+  the back (right) arm's, interpolated with the rest by `swingAt`. In the
+  stance the hands are set off the chest in front of the back shoulder
+  (spine frame about −0.12, 0.40, 0.25), the front elbow down and forward,
+  the back one up and out. A pole that points back (−z) drives an elbow
+  into the chest, and the arm reads as cut off at the shoulder.
+- The lawn (04's terrain shader) works out three things per pixel, all
+  off at SURFACE DETAIL 0: patches at about 5, 14 and 40 m (`lawnN`, a
+  cheap value noise), warmer and lighter where dry and cooler and deeper
+  where lush; the angle you see it at (looking down, a deep saturated
+  green; at a grazing angle, the blades' paler, greyer, slightly blue
+  sides); and, within 22 m, a bump from the lawn texture's own light and
+  dark. The base greens are a touch cooler and deeper (`lawnC` `#4c6b36`).
+  Keep any new ground green in that range: deep and a little grey, never
+  lime.
+- Maple Cove's cabins (14mn) are lined in knotty pine (`KNOTTY`, bucket
+  `cabinpine`): a near-grey board texture with the honey tone in the
+  vertex colour (`PINE`). Inside, every opening has a casing 16 mm back
+  from its edge (the bake grows the liner's cut edges), each window has a
+  stool and an apron, the walls have baseboards stopped inside the door's
+  casing, and the curtains hang in three folds in the cabin's own cloth
+  (`CURT`), clear of the stool. Outside, each has a lantern by the door and
+  a stovepipe through the east slope.
+- The hotel (14w3) has a wall unit's louvre under every room window
+  (only where `roomAt` says it is a room), a gutter along both long eaves,
+  and four downspouts a side, clear of the top storey's piers, the gables
+  and the sills.

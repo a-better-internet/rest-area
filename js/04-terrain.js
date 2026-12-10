@@ -794,8 +794,10 @@ let TERRAIN_MAT=null, TERRAIN_TINT=null;      // (the ground's colour at a point
 (function buildTerrain(){
   const campC=new T.Color(0x5a4a38), yardC=new T.Color(0x6e7440), rutC=new T.Color(0x5e5240);
   // (greens a mown Pennsylvania lawn has in August: olive, not lime; dry patches straw, low spots darker)
-  const lawnC=new T.Color(0x506f38), mowC=new T.Color(0x5a713c), vergeC=new T.Color(0x67723f),
-        dryC=new T.Color(0x7c7848), lushC=new T.Color(0x3f5a2e), farmGC=new T.Color(0x67683f),
+  // (round 65: a touch cooler and deeper. A lawn in sun reads as a green between olive and sap, about #4c6b36; the
+  //  yellow is in its dry patches and the blue in its shade and its lush hollows, never all over it)
+  const lawnC=new T.Color(0x4c6b36), mowC=new T.Color(0x55703a), vergeC=new T.Color(0x62703e),
+        dryC=new T.Color(0x7a7646), lushC=new T.Color(0x395a32), farmGC=new T.Color(0x65683f),
         litterC=new T.Color(0x5f4d35), mossC=new T.Color(0x4d5a30), deepC=new T.Color(0x3d3729),
         gravelC=new T.Color(0x8e8a7e), rockC=new T.Color(0x6f6a5c), bedC=new T.Color(0x5a5446), shoreC=new T.Color(0x857a60);
   const _c2=new T.Color();
@@ -952,7 +954,9 @@ let TERRAIN_MAT=null, TERRAIN_TINT=null;      // (the ground's colour at a point
           for(let i=0;i<d.length;i+=16){ r+=d[i]; g+=d[i+1]; b+=d[i+2]; } const n=d.length/16*255; return new T.Color(r/n, g/n, b/n); }catch(e){ return new T.Color(0.5, 0.5, 0.5); } })()};
         sh.vertexShader=sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 grass;\nvarying vec2 vGrass;\nvarying vec3 vWPos;")
           .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGrass=grass; vWPos=(modelMatrix*vec4(transformed,1.0)).xyz;");
-        sh.fragmentShader=sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D lawnMap;\nuniform float uFx;\nuniform vec3 uGMean;\nvarying vec2 vGrass;\nvarying vec3 vWPos;")
+        sh.fragmentShader=sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D lawnMap;\nuniform float uFx;\nuniform vec3 uGMean;\nvarying vec2 vGrass;\nvarying vec3 vWPos;\n"+
+            "float lawnH(vec2 p){ return fract(sin(dot(mod(p, 289.0), vec2(127.1, 311.7)))*43758.5453); }\n"+
+            "float lawnN(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(lawnH(i), lawnH(i+vec2(1,0)), f.x), mix(lawnH(i+vec2(0,1)), lawnH(i+vec2(1,1)), f.x), f.y); }")
           .replace("#include <map_fragment>", `
             vec4 texelColor = mapTexelToLinear( texture2D( map, vUv ) );
             texelColor.rgb = mix( texelColor.rgb, uGMean, 0.85*smoothstep( 30.0, 220.0, distance( vWPos, cameraPosition ) ) );
@@ -962,6 +966,23 @@ let TERRAIN_MAT=null, TERRAIN_TINT=null;      // (the ground's colour at a point
               vec3 lw = l1;
               if(uFx > 0.5){ vec3 l2 = mapTexelToLinear(texture2D(lawnMap, vWPos.xz*0.137 + vec2(0.37, 0.71))).rgb;
                 lw = mix(l1, l1*l2*1.32, 0.35 + 0.45*fd); }
+              // (round 65: the lawn is never one green. Patches at about 5, 14 and 40 m, worked out per pixel, so even the
+              //  16 m and 32 m ground has them: warmer and lighter where it runs dry, cooler and deeper where it is lush,
+              //  a value noise on two octaves each, cheap; at SURFACE DETAIL 0 the mean, which is the colour as it was)
+              if(uFx > 0.5){ vec2 q = vWPos.xz;
+                float n1 = lawnN(q*0.071 + vec2(3.7, 1.9)), n2 = lawnN(q*0.193 + vec2(8.1, 4.4)), n3 = lawnN(q*0.025 + vec2(1.3, 6.2));
+                float dry = smoothstep(0.50, 0.80, n3*0.55 + n1*0.45), lush = smoothstep(0.55, 0.20, n1*0.6 + n2*0.4);
+                lw *= mix(vec3(1.0), vec3(1.16, 1.08, 0.86), dry*0.7);
+                lw *= mix(vec3(1.0), vec3(0.84, 0.94, 0.92), lush*0.75);
+                lw *= 0.93 + 0.14*n2; }
+              // (round 65: a lawn is not one colour from every side. Looking down into it you see the deep green of the blades
+              //  and the shade among them; along it, at a grazing angle, the blades' waxy sides, paler, greyer and a little
+              //  blue with the sky. And it was lime: held down a little in brightness and in how green it is)
+              { vec3 vv = normalize(vWPos - cameraPosition); float gz = 1.0 - smoothstep(0.08, 0.75, abs(vv.y));
+                float lu = dot(lw, vec3(0.299, 0.587, 0.114));
+                vec3 deep = mix(vec3(lu), lw, 1.08)*vec3(0.84, 0.88, 0.80);
+                vec3 sheen = mix(vec3(lu), lw, 0.62)*vec3(1.04, 1.06, 1.10);
+                lw = mix(deep, sheen, gz)*0.9; }
               texelColor.rgb = mix(texelColor.rgb, lw*1.06, vGrass.x);
               float band = smoothstep(0.38, 0.62, abs(fract(vWPos.x/2.6) - 0.5)*2.0) - 0.5;
               vec3 vd = normalize(vWPos - cameraPosition);
@@ -979,7 +1000,13 @@ let TERRAIN_MAT=null, TERRAIN_TINT=null;      // (the ground's colour at a point
               gr+=0.060*cos(dot(p, D2)*0.311+2.2)*D2*(1.0-smoothstep(4.0, 10.0, fw));
               gr+=0.055*cos(dot(p, D3)*0.73+0.4)*D3*(1.0-smoothstep(1.5, 4.0, fw));
               gr*=0.35+0.65*smoothstep(25.0, 90.0, distance(vWPos, cameraPosition));
-              normal=normalize(normal-mat3(viewMatrix)*vec3(gr.x, 0.0, gr.y)*2.2); }`);
+              normal=normalize(normal-mat3(viewMatrix)*vec3(gr.x, 0.0, gr.y)*2.2);
+              // (round 65: close to, the lawn's own blades lift and shade it: a bump from the grain's light and dark, gone by 22 m)
+              float bd = distance(vWPos, cameraPosition);
+              if(vGrass.x > 0.05 && bd < 22.0){ float hb = dot(texture2D(lawnMap, vWPos.xz*0.625).rgb, vec3(0.33));
+                vec2 dh = vec2(dFdx(hb), dFdy(hb))*0.035*vGrass.x*(1.0 - smoothstep(10.0, 22.0, bd));
+                vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx);
+                float det = dot(sx, r1); normal = normalize(abs(det)*normal - sign(det)*(dh.x*r1 + dh.y*r2)); } }`);
       };
       TERRAIN_MAT.extensions={derivatives:true};
       TERRAIN_MAT.customProgramCacheKey=()=>"terrain-lawn";

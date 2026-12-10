@@ -23,11 +23,29 @@ function cabinsBuild(K){
   if(typeof EAST==="undefined" || !EAST.north || !EAST.north.cove) return;
   const V=EAST.north.cove, Y=EDIN.y, LY=K.LY, q=_trng(6363);
   const {B, RB, C, CN, S, ent, say, sign, gy, run, ME, CH, GL, GLW}=K;
-  const WT=0.16, PINE="#b88a52", PINEd="#a07440", TRIM="#d2c6aa", ROOF="#8e3a2c", DARK="#2e2622", BANK="THE SHORE WALL DROPS INTO THE LAKE HERE";
+  const WT=0.16, PINE="#c49c6c", PINEd="#b08a5c", TRIM="#d2c6aa", ROOF="#8e3a2c", DARK="#2e2622", BANK="THE SHORE WALL DROPS INTO THE LAKE HERE";
   const WY=LAKESIDE.WY, DY=LAKESIDE.DY, RW=Y-1.3, WALKY=RW+0.15;
   const W=(x0, x1, z0, z1)=>addCol(x0, x1, z0, z1, -40, 300);
   const WL=(ax, az, bx2, bz)=>{ const L=Math.hypot(bx2-ax, bz-az), n=Math.max(1, Math.ceil(L/1.5)); for(let k=0;k<n;k++){ const t0=k/n, t1=(k+1)/n, x0=ax+(bx2-ax)*t0, z0=az+(bz-az)*t0, x1=ax+(bx2-ax)*t1, z1=az+(bz-az)*t1;
     W(Math.min(x0, x1)-0.4, Math.max(x0, x1)+0.4, Math.min(z0, z1)-0.4, Math.max(z0, z1)+0.4); } };
+  /* (round 65) the liner: knotty pine, tongue and groove. Boards 10.4 cm a course (sixteen to the 1.67 m the walls' uvs
+     repeat over), each its own light or dark, a V groove and its shadow at each joint, the grain drawn along it, a few small
+     knots, the butt joints staggered. It is nearly grey: the colour (PINE, a honey tone) is the vertex colour's, so the
+     walls read as varnished pine and not the orange of the picnic tables' stain */
+  const KNOTTY=(function(){ const N=512, c=cvs(N, N), x=c.getContext("2d"), r=_trng(6564), bh=N/16;
+    x.fillStyle="rgb(214,206,192)"; x.fillRect(0, 0, N, N);
+    for(let k=0;k<16;k++){ const y=k*bh, joints=[r()*N*0.6, N*0.4+r()*N*0.6];
+      for(let j=0;j<=joints.length;j++){ const a=j ? joints[j-1] : 0, b=j<joints.length ? joints[j] : N, t=0.88+r()*0.2;
+        x.fillStyle="rgba("+(200*t|0)+","+(186*t|0)+","+(164*t|0)+",0.9)"; x.fillRect(a, y, b-a, bh); }
+      for(let g=0;g<11;g++){ const gy=y+2+r()*(bh-4), dk=r()<0.6; x.strokeStyle=dk ? "rgba(110,80,50,"+(0.10+r()*0.14).toFixed(2)+")" : "rgba(250,240,220,0.10)";
+        x.lineWidth=0.6+r()*1.0; x.beginPath(); x.moveTo(0, gy); x.bezierCurveTo(N*0.33, gy+(r()-0.5)*5, N*0.66, gy+(r()-0.5)*5, N, gy); x.stroke(); }
+      for(let n=0;n<(r()<0.55 ? 1 : 2);n++){ const kx=r()*N, ky=y+bh*(0.3+r()*0.4), kr=3+r()*4;
+        const gk=x.createRadialGradient(kx, ky, 0, kx, ky, kr*1.8); gk.addColorStop(0, "rgba(70,40,18,0.75)"); gk.addColorStop(0.45, "rgba(110,70,36,0.45)"); gk.addColorStop(1, "rgba(120,80,40,0)");
+        x.fillStyle=gk; x.beginPath(); x.ellipse(kx, ky, kr*1.8, kr*1.1, 0, 0, 7); x.fill(); }
+      for(const jx of joints){ x.fillStyle="rgba(60,40,20,0.45)"; x.fillRect(jx, y, 1.5, bh); }
+      x.fillStyle="rgba(50,32,16,0.55)"; x.fillRect(0, y+bh-2, N, 2); x.fillStyle="rgba(255,245,225,0.22)"; x.fillRect(0, y, N, 1.2); }
+    const t=_tex(c); t.anisotropy=4; return t; })();
+  bucketOf("cabinpine", ()=>new T.MeshStandardMaterial({map:KNOTTY, roughness:0.62}));
   // the floors: pine boards and the baths' tile, each one mesh for every cabin
   const FLOORS={pine:[], tile:[]};
   const floorTex=(kind)=>{ const t=signTex(256, 256, (c, w, h)=>{
@@ -48,6 +66,7 @@ function cabinsBuild(K){
 
   /* ================================================================ a cabin ================================================================ */
   // (cx: its middle across; ZF: the front wall's face, toward the lake; Wd across, D deep; kind: "cabin", "lodge", "office")
+  const CURT=["#7a3c32", "#4e6448", "#8a7450", "#3e5468", "#6a4a5a"];
   const cabin=(n, cx, ZF, Wd, D, sid, kind)=>{
     const X0=cx-Wd/2, X1=cx+Wd/2, ZB=ZF-D, ZM=(ZF+ZB)/2, FL=Y+0.55, EH=FL+(kind==="lodge" ? 2.7 : 2.5), RISE=Wd*0.29, RG=EH+RISE, th=Math.atan(RISE/(Wd/2)), tn=Math.tan(th);
     const open=kind!=="lodge", IN={x0:X0+WT, x1:X1-WT, z0:ZB+WT, z1:ZF-WT}, name=kind==="office" ? "MAPLE COVE CABINS · THE OFFICE" : kind==="lodge" ? "MAPLE COVE CABINS · LODGE "+n : "MAPLE COVE CABINS · CABIN "+n;
@@ -84,8 +103,10 @@ function cabinsBuild(K){
                            : push("glass", planeGeo(o[1]-o[0]-0.02, o[3]-o[2]-0.02, 0), F-sg*0.08, (o[2]+o[3])/2, (o[0]+o[1])/2, k==="e" ? Math.PI/2 : -Math.PI/2, "#ffffff");
         xw ? B(o[1]-o[0]+0.12, 0.05, 0.12, (o[0]+o[1])/2, o[2]-0.034, F+sg*0.04, TRIM) : B(0.12, 0.05, o[1]-o[0]+0.12, F+sg*0.04, o[2]-0.034, (o[0]+o[1])/2, TRIM);
         // the curtains: brown panels either side, on a rod, inside the room in front of the stool
-        if(open){ const inF=F-sg*(WT+0.09), lw=0.3, h0=o[2]-0.12, h1=o[3]+0.1;
-          for(const e of [o[0]-0.1+lw/2, o[1]+0.1-lw/2]) xw ? B(lw, h1-h0, 0.04, e, (h0+h1)/2, inF, "#6a4a32") : B(0.04, h1-h0, lw, inF, (h0+h1)/2, e, "#6a4a32");
+        if(open){ const inF=F-sg*(WT+0.165), lw=0.3, h0=o[2]-0.12, h1=o[3]+0.1, cc=CURT[n%CURT.length];
+          // (round 65: each panel gathered in three folds, every other one forward, in the cabin's own cloth)
+          for(const e of [o[0]-0.1+lw/2, o[1]+0.1-lw/2]) for(let f2=0;f2<3;f2++){ const ee=e+(f2-1)*0.098, dz=(f2%2 ? -0.014 : 0.006)*sg, c2=f2%2 ? cc : _shade(cc, 0.86, 0.86, 0.86);
+            xw ? B(0.108, h1-h0-f2*0.002, 0.03, ee, (h0+h1)/2, inF+dz, c2) : B(0.03, h1-h0-f2*0.002, 0.108, inF+dz, (h0+h1)/2, ee, c2); }
           xw ? C(0.012, o[1]-o[0]+0.34, (o[0]+o[1])/2, h1+0.04, inF, "#3a3a36", 6, 0, 0, Math.PI/2) : C(0.012, o[1]-o[0]+0.34, inF, h1+0.04, (o[0]+o[1])/2, "#3a3a36", 6, Math.PI/2, 0, 0); } } }
     // the deck across the front: boards, a band, posts down to the ground, rails either side and across the front past the steps
     const DZ0=ZF+0.04, DZ1=ZF+2.6, DYk=FL-0.03, DX0=X0-0.1, DX1=X1+0.1;
@@ -105,19 +126,45 @@ function cabinsBuild(K){
       for(let k=1;k<nr;k++){ const top=DYk-k*rh; B(1.4, top-g1+0.1, rn+0.02, cx, (top+g1-0.1)/2, DZ1+(k-0.5)*rn, "#8a7458"); }
       for(const x of [cx-0.72, cx+0.72]) B(0.05, 0.3, 1.5, x, (DYk+g1)/2-0.05, DZ1+0.7, "#6a5840");
       addRamp(cx-0.7, cx+0.7, DZ1, DZ1+1.4, "z", DZ1, DZ1+1.4, DYk, g1); }
+    // (round 65) a lantern on the wall by the door, and the stove's pipe up through the roof's east slope with its collar and cap
+    { const lx=cx+0.76, ly=FL+1.86; B(0.13, 0.22, 0.03, lx, ly, ZF+0.017, DARK); B(0.03, 0.03, 0.1, lx, ly+0.06, ZF+0.07, DARK);
+      B(0.11, 0.025, 0.11, lx, ly-0.09, ZF+0.12, DARK); B(0.13, 0.03, 0.13, lx, ly+0.075, ZF+0.12, DARK); CN(0.02, 0.08, 0.06, lx, ly+0.115, ZF+0.12, DARK);
+      for(const [ox, oz] of [[-0.048, -0.048],[0.048, -0.048],[-0.048, 0.048],[0.048, 0.048]]) B(0.012, 0.15, 0.012, lx+ox, ly-0.005, ZF+0.12+oz, DARK);
+      S(0.035, lx, ly-0.01, ZF+0.12, "#f4e2b8", GLW);
+      const px=cx+Wd*0.24, pz=ZM-D*0.18, ry=RG-(px-cx)*tn;
+      C(0.085, 1.0, px, ry+0.44, pz, "#3e3e3a", 14); C(0.15, 0.04, px, ry+0.012, pz, "#4a4a44", 16, 0, 0, -th);
+      CN(0.03, 0.17, 0.09, px, ry+1.0, pz, "#34342f", 14); for(const a of [0, 1.57, 3.14, 4.71]) B(0.012, 0.07, 0.012, px+Math.cos(a)*0.1, ry+0.93, pz+Math.sin(a)*0.1, "#34342f"); }
     // inside: the floor, the pine liner, the vaulted pine ceiling to a ridge beam
     if(open){
       const OL=ops=>ops.map(o=>[o[0]-0.008, o[1]+0.008, o[2]-0.008, o[3]+0.008, o[4]]);
-      run("wood", "x", IN.z1-0.02, IN.z1, IN.x0, IN.x1, FL, EH-0.06, OL(OPF), PINE, false, -1, FL);
-      run("wood", "x", IN.z0, IN.z0+0.02, IN.x0, IN.x1, FL, EH-0.06, OL(OPB), PINE, false, 1, FL);
-      run("wood", "z", IN.x1-0.02, IN.x1, IN.z0+0.03, IN.z1-0.03, FL, EH-0.072, OL(OPS), PINE, false, -1, FL);
-      run("wood", "z", IN.x0, IN.x0+0.02, IN.z0+0.03, IN.z1-0.03, FL, EH-0.072, OL(OPS), PINE, false, 1, FL);
-      gable("wood", IN.x0, IN.x1, EH-0.06, cx, RG-0.15, IN.z1-0.02, 0.02, PINE); gable("wood", IN.x0, IN.x1, EH-0.06, cx, RG-0.15, IN.z0, 0.02, PINE);
+      run("cabinpine", "x", IN.z1-0.02, IN.z1, IN.x0, IN.x1, FL, EH-0.06, OL(OPF), PINE, false, -1, FL);
+      run("cabinpine", "x", IN.z0, IN.z0+0.02, IN.x0, IN.x1, FL, EH-0.06, OL(OPB), PINE, false, 1, FL);
+      run("cabinpine", "z", IN.x1-0.02, IN.x1, IN.z0+0.03, IN.z1-0.03, FL, EH-0.072, OL(OPS), PINE, false, -1, FL);
+      run("cabinpine", "z", IN.x0, IN.x0+0.02, IN.z0+0.03, IN.z1-0.03, FL, EH-0.072, OL(OPS), PINE, false, 1, FL);
+      gable("cabinpine", IN.x0, IN.x1, EH-0.06, cx, RG-0.15, IN.z1-0.02, 0.02, PINE); gable("cabinpine", IN.x0, IN.x1, EH-0.06, cx, RG-0.15, IN.z0, 0.02, PINE);
       // (the ceiling's top runs 17 cm under the roof's line, so it meets the side liners just under their tops and clears the roof's underside)
       for(const s of [-1, 1]){ const xa=s<0 ? IN.x0+0.005 : cx, xb=s<0 ? cx : IN.x1-0.005, L=Math.abs(xb-xa)/Math.cos(th), xm=(xa+xb)/2, yt=RG-0.172-Math.abs(xm-cx)*tn;
-        push("wood", boxGeo(L, 0.025, IN.z1-IN.z0-0.02), xm, yt-0.0125/Math.cos(th), ZM, 0, PINEd, 0, -s*th); }
+        push("cabinpine", boxGeo(L, 0.025, IN.z1-IN.z0-0.02), xm, yt-0.0125/Math.cos(th), ZM, 0, PINEd, 0, -s*th); }
       B(0.14, 0.2, IN.z1-IN.z0-0.01, cx, RG-0.172-0.09, ZM, "#8a6234");
       for(const z of [ZM-D*0.25, ZM+D*0.25]){ const y=RG-0.172-(Wd/2-WT-0.3)*tn; B(Wd-2*WT-0.06, 0.12, 0.1, cx, y-0.12, z, "#8a6234"); }
+      /* (round 65) the finish inside: a casing round every opening on the liner's face, 16 mm back from the opening's edge (the bake
+         grows the liner's cut edges a few mm), its head 3 mm proud of its legs, the legs sunk into it), a stool and an apron under each window, and a baseboard round the room, stopped at the door's
+         casing; an x wall's 2 mm taller than a z wall's, the z walls' ends sunk in the x walls' boards */
+      { const CAS="#a88054", BASE="#8a6440";
+        const faces={s:[IN.z1-0.02, -1, OPF], n:[IN.z0+0.02, 1, OPB], e:[IN.x1-0.02, -1, OPS], w:[IN.x0+0.02, 1, OPS]};
+        for(const k in faces){ const [fc, sg, ops]=faces[k], xw=(k==="s" || k==="n"), at=fc+sg*0.014;
+          const bxw=(a, b, y0, y1, d, off)=>{ const m=(a+b)/2, w=b-a; xw ? B(w, y1-y0, d, m, (y0+y1)/2, at+sg*(off||0), CAS) : B(d, y1-y0, w, at+sg*(off||0), (y0+y1)/2, m, CAS); };
+          for(const o of ops){ const win=o[4]==="win", lo=win ? o[2]-0.07 : FL+0.004;
+            bxw(o[0]-0.086, o[0]-0.016, lo, o[3]+0.06, 0.028); bxw(o[1]+0.016, o[1]+0.086, lo, o[3]+0.06, 0.028);
+            bxw(o[0]-0.1, o[1]+0.1, o[3]+0.016, o[3]+0.112, 0.034, 0.003);
+            if(win){ const sm=(o[0]+o[1])/2, sw2=o[1]-o[0]+0.2;
+              xw ? B(sw2, 0.03, 0.1, sm, o[2]-0.011, fc+sg*0.05, CAS) : B(0.1, 0.03, sw2, fc+sg*0.05, o[2]-0.011, sm, CAS);
+              bxw(o[0]-0.06, o[1]+0.06, o[2]-0.12, o[2]-0.028, 0.02); } }
+          // the baseboard
+          const lo0=xw ? IN.x0+0.02 : IN.z0+0.035, hi0=xw ? IN.x1-0.02 : IN.z1-0.035, hb=xw ? 0.112 : 0.11, segs=[];
+          let u=lo0; for(const o of ops.filter(o=>o[4]==="door").sort((m, n2)=>m[0]-n2[0])){ segs.push([u, o[0]-0.08]); u=o[1]+0.08; } segs.push([u, hi0]);
+          for(const [a, b] of segs) if(b-a>0.05){ const m=(a+b)/2, bat=fc+sg*0.011;
+            xw ? B(b-a, hb, 0.022, m, FL+hb/2+0.003, bat, BASE) : B(0.022, hb, b-a, bat, FL+hb/2+0.003, m, BASE); } } }
       addZone(X0, X1, ZB, ZF, FL-0.5, RG, name, true);
       addFlat(IN.x0, IN.x1, IN.z0, IN.z1, FL);
       addFlat(cx-0.5, cx+0.5, ZF-WT-0.02, ZF+0.06, FL);
@@ -143,8 +190,8 @@ function cabinsBuild(K){
   /* ---- the furniture of a cabin's rooms ---- */
   const furnish=(Cb, n)=>{ const {cx, IN, FL, ZF}=Cb, ZP=ZF-4.4, BED="#5a6a7a";
     // the partitions: across behind the front room, with the bunk room's and the bath's doors, and between those two rooms
-    run("wood", "x", ZP-0.05, ZP+0.05, IN.x0+0.005, IN.x1-0.005, FL, Cb.EH-0.08, [[cx-2.2, cx-1.28, FL, FL+2.06, "door"],[cx+1.3, cx+2.22, FL, FL+2.06, "door"]], PINE, true, 0, FL);
-    run("wood", "z", cx+0.9, cx+1.0, IN.z0+0.005, ZP, FL, Cb.EH-0.08, [], PINE, true, 0, FL);
+    run("cabinpine", "x", ZP-0.05, ZP+0.05, IN.x0+0.005, IN.x1-0.005, FL, Cb.EH-0.08, [[cx-2.2, cx-1.28, FL, FL+2.06, "door"],[cx+1.3, cx+2.22, FL, FL+2.06, "door"]], PINE, true, 0, FL);
+    run("cabinpine", "z", cx+0.9, cx+1.0, IN.z0+0.005, ZP, FL, Cb.EH-0.08, [], PINE, true, 0, FL);
     for(const [x0, x1] of [[cx-2.2, cx-1.28],[cx+1.3, cx+2.22]]) for(const s of [-1, 1]){
       for(const x of [x0-0.035, x1+0.035]) B(0.06, 2.1, 0.02, x, FL+1.05, ZP+s*0.075, PINEd); B(x1-x0+0.13, 0.07, 0.02, (x0+x1)/2, FL+2.095, ZP+s*0.075, PINEd); }
     makeDoor(XF(cx-2.18, ZP, 0), 0, FL+0.01, 0, "CABIN "+n+" · THE BUNK ROOM", true, 0, "closet", 0xa8743c);
