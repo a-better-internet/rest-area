@@ -2103,3 +2103,43 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   - `cabin()` builds a cabin gable to the lake, with a vaulted pine ceiling 17 cm under the roof's line. `furnish()` lays out the front room, the bunk room and the bath.
   - The lodges are shut. The dock is in `LAKESIDE.docks`. The shore wall carries the BANK message, and the natural shore past each end is walled where the ground goes under the water.
   - Routes are `CABINS.routes`, warps are MAPLE COVE…, and `updateCabins` (14's `updateLife`) lights the walk.
+
+## Round 64 notes
+
+- The far shore's cottage boxes (14n) are gone. One of them stood half in
+  the hill east of Maple Cove.
+- A collider with `.thru` stops you on foot but not a car (06's `hitsAny`
+  skips it when `car` is set, and 11's `carHits` sets it). The walls along
+  the median woods and the crossover closures carry it (07), so a car can
+  cut through the median.
+- On foot your speed eases toward where the keys point (17's `player.vx` /
+  `vz`). The draw is interpolated between physics steps: 17 keeps last
+  step's position (`player.ox/oy/oz`), and 19 sets `PREND` between that and
+  the current one. The first-person eye and 17b's body both use `PREND`.
+  17b's heading is a critically damped spring, so a sidestep turns the
+  body smoothly instead of snapping it.
+- The Ainsworth Free Library is 14mo (`LIBRARY`): a brick Victorian house
+  with a turret, in the clearing past the tunnel, north of Lake Street
+  (x 1786..1814, z −1240..−1218), with its own iron fence and gate. Inside:
+  - The hall has the grand stair (24 risers) and the circulation desk.
+  - The reading room is double height, with a gallery on two sides at
+    `LIBRARY.F2`, two long tables of green lamps, and a fire.
+  - The fireside room and the stacks are to the east, with the quiet room
+    upstairs over them.
+
+  Its `ent` uses YXZ like every other place's, so a part tilted on a turned
+  chair leans the way it should. `updateLibrary` (from 14's `updateLife`)
+  lights the grounds' lamps after dark. Routes are `LIBRARY.routes`. Warps
+  are THE AINSWORTH FREE LIBRARY, its reading room, its gallery and its
+  quiet room. The tunnel's "parcels" sign and stakes moved off its ground.
+- Elk Creek Substation is 14s4 (`HOTEL_SUB`), in a clearing in the woods
+  east of the hotel. The clearing is graded and in `siteDist` through 04's
+  `HOTEL.sub`, `HOTEL.lane` (from the pad) and `HOTEL.cut` (the line's
+  clearing east). Its gate is a latched pair, so its route is `gate:true`.
+  The transformer is in `HUM_POS`. 07's hotel clearing wall and canopy go
+  out round it.
+- `ent` with both `rx` and `ry` must use Euler order "YXZ". The default XYZ
+  order tilts in world axes, so a raked chair back turned half round leans
+  forward over its seat. The fuel stop's front bench had its back on the
+  side it faced (14k), and the Dive's Adirondack seats tipped forward. Both
+  are fixed.
