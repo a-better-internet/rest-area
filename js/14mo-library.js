@@ -128,10 +128,10 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
 
   // the floors: the upper east slab, the landing, the galleries; the ceiling over everything at C2, a slab between for the east rooms
   wallBox("plaster", XH1+0.09, IN.x1+0.01, IN.z0-0.01, IN.z1+0.01, C1, F2, PLAS, 0.6, F2);
-  wallBox("wood", XH0+0.09, XH1-0.09, IN.z0-0.01, -1235.7, F2-0.3, F2, OAK, 0.6, F2);
+  wallBox("wood", XH0+0.09, XH1-0.09, IN.z0-0.01, -1235.7, F2-0.3, F2, OAK, 0.6, F2); COL.pop();
   wallBox("wood", IN.x0-0.01, 1788.1, -1237.91, IN.z1+0.01, F2-0.25, F2, OAK, 0.6, F2);
   wallBox("wood", IN.x0-0.01, XH0-0.09, IN.z0-0.01, -1237.9, F2-0.262, F2, OAK, 0.6, F2);
-  for(const c of COL.slice(-4)){ c.y0=c.y1-0.3; }
+  for(const c of COL.slice(-3)){ c.y0=c.y1-0.3; }
   wallBox("plaster", IN.x0-0.01, IN.x1+0.01, IN.z0-0.01, IN.z1+0.01, C2, C2+0.2, PLAS, 0.6, C2); COL.pop();
   addFlat(IN.x0, IN.x1, IN.z0, IN.z1, FL);
   addFlat(XH1+0.1, IN.x1, IN.z0, IN.z1, F2); addFlat(XH0+0.1, XH1-0.1, IN.z0, -1235.7, F2);
@@ -310,7 +310,7 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
     addZone(XH0+0.1, XH1-0.1, IN.z0, Z1, F2-0.3, C2, NAME+" · THE LANDING", true);
     LIBRARY.stair={x:1800, z0:Z0, z1:Z1}; }
   // the circulation desk, east of the door: a curved oak counter, its brass rail, the date stamp and the card file, a green lamp
-  { const dx=1802.6, dz=-1223.6; B(0.5, 1.05, 3.0, dx-0.55, FL+0.525, dz, OAK); B(1.4, 1.05, 0.5, dx+0.1, FL+0.525, dz+1.25, OAK); B(1.4, 1.05, 0.5, dx+0.1, FL+0.525, dz-1.25, OAK);
+  { const dx=1802.6, dz=-1226.3; B(0.5, 1.05, 3.0, dx-0.55, FL+0.525, dz, OAK); B(1.4, 1.05, 0.5, dx+0.1, FL+0.525, dz+1.25, OAK); B(1.4, 1.05, 0.5, dx+0.1, FL+0.525, dz-1.25, OAK);
     B(0.62, 0.05, 3.1, dx-0.55, FL+1.075, dz, WAL); B(1.5, 0.05, 0.62, dx+0.1, FL+1.075, dz+1.25, WAL); B(1.5, 0.05, 0.62, dx+0.1, FL+1.075, dz-1.25, WAL);
     for(let k=0;k<6;k++) B(0.02, 0.6, 0.36, dx-0.81, FL+0.5, dz-1.25+k*0.5, OAKd);
     C(0.015, 3.0, dx-0.84, FL+0.25, dz, BRASS, 6, Math.PI/2, 0, 0);
@@ -320,14 +320,14 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
     // the librarian's chair behind it
     const f=L(dx+0.1, dz, -Math.PI/2); LB(f, -Math.PI/2, 0.46, 0.05, 0.46, 0, FL+0.46, 0, OAK); LB(f, -Math.PI/2, 0.46, 0.5, 0.04, 0, FL+0.75, 0.22, OAK); }
   // the card catalogue west of the door: two oak cabinets of little drawers, brass pulls
-  for(const z of [-1223.0, -1225.6]){ const x=XH0+0.42; B(0.6, 1.3, 1.6, x, FL+0.65, z, OAK); B(0.66, 0.05, 1.66, x, FL+1.325, z, WAL);
+  for(const z of [-1225.0, -1227.0]){ const x=XH0+0.42; B(0.6, 1.3, 1.6, x, FL+0.65, z, OAK); B(0.66, 0.05, 1.66, x, FL+1.325, z, WAL);
     for(let i=0;i<6;i++) for(let j=0;j<4;j++){ const yy=FL+0.2+j*0.28, zz=z-0.6+i*0.24; B(0.02, 0.24, 0.21, x+0.31, yy, zz, OAKd); B(0.02, 0.04, 0.07, x+0.325, yy+0.06, zz, BRASS); }
     addCol(x-0.3, x+0.33, z-0.8, z+0.8, FL-0.5, FL+1.35); }
   // the hall's things: a long runner, the bust on its plinth, the umbrella stand, a portrait of the founder over the desk
   push("den_rug", new T.PlaneGeometry(1.4, 8.6), 1800, FL+0.016, -1223.0, 0, "#ffffff", -Math.PI/2, 0);
   { const bx2=1797.0, bz=-1220.0; B(0.5, 1.1, 0.5, bx2, FL+0.55, bz, "#5a5a54"); S(0.18, bx2, FL+1.42, bz, "#7a7468"); B(0.34, 0.16, 0.2, bx2, FL+1.2, bz, "#7a7468"); addCol(bx2-0.27, bx2+0.27, bz-0.27, bz+0.27, FL-0.5, FL+1.6); }
   CN(0.14, 0.12, 0.6, 1803.3, FL+0.3, -1218.9, "#3a3a34", 10);
-  { const px=XH1-0.12, pz=-1223.6; B(0.04, 1.2, 0.95, px, FL+2.6, pz, "#8a6a2a");
+  { const px=XH1-0.12, pz=-1226.3; B(0.04, 1.2, 0.95, px, FL+2.6, pz, "#8a6a2a");
     signPanel(0.84, 1.08, signTex(336, 432, (c, W, H)=>{ const g=c.createRadialGradient(W/2, H*0.4, 10, W/2, H*0.5, W); g.addColorStop(0, "#4a3a2a"); g.addColorStop(1, "#1a1410"); c.fillStyle=g; c.fillRect(0, 0, W, H);
       c.fillStyle="#1a1a1e"; c.beginPath(); c.moveTo(W*0.2, H); c.quadraticCurveTo(W*0.5, H*0.52, W*0.8, H); c.fill(); c.fillStyle="#b8906a"; c.beginPath(); c.ellipse(W/2, H*0.4, W*0.14, H*0.13, 0, 0, 6.283); c.fill();
       c.fillStyle="#8a8a84"; c.beginPath(); c.ellipse(W/2, H*0.5, W*0.12, H*0.07, 0, 0, Math.PI); c.fill(); c.fillStyle="#d8d0c0"; c.fillRect(W*0.44, H*0.62, W*0.12, H*0.08); }), px-0.03, FL+2.6, pz, -Math.PI/2);
@@ -491,7 +491,7 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
     const Lk=(o)=>Object.assign({h:1.0, skin:SKINS[(rr()*5)|0], hair:HAIRS[(rr()*6)|0], shirt:"#5a5a5a", pants:"#2a2e3a", shoes:"#2a2a2a"}, o);
     const sitAt=(label, i, o)=>{ const s=LIBRARY.seats.filter(e=>e.label===label)[i]; if(!s) return; crowdAdd(G, Object.assign({x:s.x, z:s.z, y:s.y, yaw:s.yaw+Math.PI, mode:"sit", sitY:0.515, sway:0.2}, o)); };
     // the librarian at the desk
-    crowdAdd(G, {look:Lk({female:true, long:true, hairStyle:"bun", hair:HAIRS[3], shirt:"#4a3a5a", pants:"#2a2a32"}), x:1802.75, z:-1223.6, y:FL, yaw:Math.PI/2, mode:"stand", inside:true});
+    crowdAdd(G, {look:Lk({female:true, long:true, hairStyle:"bun", hair:HAIRS[3], shirt:"#4a3a5a", pants:"#2a2a32"}), x:1802.75, z:-1226.3, y:FL, yaw:Math.PI/2, mode:"stand", inside:true});
     // readers at the long tables, a student at a carrel, the man by the fire with the paper, a woman upstairs in the bay
     sitAt("A CHAIR AT THE READING TABLE", 1, {look:Lk({shirt:"#6a3a2a"}), held:"book"});
     sitAt("A CHAIR AT THE READING TABLE", 6, {look:Lk({female:true, long:true, hairStyle:"pony", shirt:"#3a5a6a"}), held:"book"});
