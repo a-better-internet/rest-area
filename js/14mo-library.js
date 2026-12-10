@@ -39,8 +39,12 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
     const piece=(p, qq, h0, h1, deep)=>{ if(qq-p<0.005 || h1-h0<0.005) return; let d0=c0, d1=c1; if(deep && inn){ if(inn===2){ d0-=0.01; d1+=0.01; } else if(inn>0) d1+=0.01; else d0-=0.01; }
       if(ax==="x") wallBox(bk, p, qq, d0, d1, h0, h1, col, 0.6, fy); else wallBox(bk, d0, d1, p, qq, h0, h1, col, 0.6, fy);
       if(!solid) COL.pop(); };
-    for(const o of ops.slice().sort((m, n)=>m[0]-n[0])){ if(o[1]<=a || o[0]>=b) continue; const o0=Math.max(o[0], a), o1=Math.min(o[1], b);
-      piece(u, o0, y0, y1); piece(o0, o1, inn===2 ? y0-0.012 : y0, Math.min(o[2], y1), true); piece(o0, o1, Math.max(o[3], y0), inn===2 ? y1+0.012 : y1-0.002, true); u=o1; }
+    // openings that cross this band, the ones stacked over each other (same span) taken together, bottom to top
+    const grp=[]; for(const o of ops.slice().sort((m, n)=>m[0]-n[0]||m[2]-n[2])){ if(o[1]<=a || o[0]>=b || o[2]>=y1 || o[3]<=y0) continue;
+      const g=grp.length ? grp[grp.length-1] : null; if(g && Math.abs(g.a-o[0])<0.01 && Math.abs(g.b-o[1])<0.01) g.os.push(o); else grp.push({a:o[0], b:o[1], os:[o]}); }
+    for(const g of grp){ const o0=Math.max(g.a, a), o1=Math.min(g.b, b); piece(u, o0, y0, y1); let h=inn===2 ? y0-0.012 : y0;
+      for(const o of g.os){ piece(o0, o1, h, Math.min(o[2], y1), true); h=Math.max(o[3], y0); }
+      piece(o0, o1, h, inn===2 ? y1+0.012 : y1-0.002, true); u=o1; }
     piece(u, b, y0, y1); };
 
   /* ================================================================ the openings ================================================================ */
@@ -93,7 +97,7 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
   B(2.4, 0.4, 0.08, 1800, FL+3.15, ZF+0.04, STONE);
   // the doors: a pair of oak leaves, both swinging in (the second hung turned half round, so it opens the other way)
   makeDoor(XF(1799.08, ZF-WT/2, 0), 0, FL+0.01, 0, NAME, true, 0, "vision", 0x5a3a22);
-  makeDoor(XF(1800.92, ZF-WT/2, Math.PI), 0, FL+0.01, 0, NAME, false, 0, "vision", 0x5a3a22);
+  makeDoor(XF(1800.92, ZF-WT/2-0.012, Math.PI), 0, FL+0.01, 0, NAME, false, 0, "vision", 0x5a3a22);
   addFlat(1799.08, 1800.92, ZF-WT-0.02, ZF+0.02, FL);
 
   // the partitions: the hall's two walls up both storeys, the wall between the fireside room and the stacks
@@ -105,7 +109,7 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
   for(const o of P1) addFlat(XH0-0.12, XH0+0.12, o[0], o[1], FL); for(const o of P2) addFlat(XH1-0.12, XH1+0.12, o[0], o[1], FL);
   addFlat(1808.0, 1809.8, ZST-0.12, ZST+0.12, FL); addFlat(XH1-0.12, XH1+0.12, P2u[0][0], P2u[0][1], F2);
   // oak casings round the inner openings, on both faces
-  const casing=(ax, c, a, b, y0, y1)=>{ for(const s of [-1, 1]){ const f=c+s*0.11;
+  const casing=(ax, c, a, b, y0, y1)=>{ for(const s of [-1, 1]){ const f=c+s*0.13;
     if(ax==="z"){ B(0.03, y1-y0+0.12, 0.12, f, (y0+y1+0.12)/2, a-0.066, OAK); B(0.03, y1-y0+0.12, 0.12, f, (y0+y1+0.12)/2, b+0.066, OAK); B(0.03, 0.14, b-a+0.36, f, y1+0.07, (a+b)/2, OAK); }
     else { B(0.12, y1-y0+0.12, 0.03, a-0.066, (y0+y1+0.12)/2, f, OAK); B(0.12, y1-y0+0.12, 0.03, b+0.066, (y0+y1+0.12)/2, f, OAK); B(b-a+0.36, 0.14, 0.03, (a+b)/2, y1+0.07, f, OAK); } } };
   for(const o of P1) casing("z", XH0, o[0], o[1], o[2], o[3]); for(const o of P2) casing("z", XH1, o[0], o[1], o[2], o[3]); casing("z", XH1, P2u[0][0], P2u[0][1], F2, F2+2.3); casing("x", ZST, 1808.0, 1809.8, FL, FL+2.5);
@@ -126,7 +130,7 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
   wallBox("plaster", XH1+0.09, IN.x1+0.01, IN.z0-0.01, IN.z1+0.01, C1, F2, PLAS, 0.6, F2);
   wallBox("wood", XH0+0.09, XH1-0.09, IN.z0-0.01, -1235.7, F2-0.3, F2, OAK, 0.6, F2);
   wallBox("wood", IN.x0-0.01, 1788.1, -1237.91, IN.z1+0.01, F2-0.25, F2, OAK, 0.6, F2);
-  wallBox("wood", IN.x0-0.01, XH0-0.09, IN.z0-0.01, -1237.9, F2-0.25, F2, OAK, 0.6, F2);
+  wallBox("wood", IN.x0-0.01, XH0-0.09, IN.z0-0.01, -1237.9, F2-0.262, F2, OAK, 0.6, F2);
   for(const c of COL.slice(-4)){ c.y0=c.y1-0.3; }
   wallBox("plaster", IN.x0-0.01, IN.x1+0.01, IN.z0-0.01, IN.z1+0.01, C2, C2+0.2, PLAS, 0.6, C2); COL.pop();
   addFlat(IN.x0, IN.x1, IN.z0, IN.z1, FL);
@@ -170,7 +174,7 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
         ME.push({geo:boxGeo(0.05, Lb, 0.26), matrix:new T.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new T.Quaternion().setFromUnitVectors(V3(0,1,0), d.normalize()), V3(1,1,1)), color:new T.Color(TRIM)}); } } }
   // the cross gable over the door: a brick triangle on the front wall, its own little roof running back into the main one
   { const GX0=1795.4, GX1=1804.6, GR=EH+4.4, gm=(GX0+GX1)/2, sh=new T.Shape(); sh.moveTo(GX0, EH-0.05); sh.lineTo(GX1, EH-0.05); sh.lineTo(gm, GR); sh.lineTo(GX0, EH-0.05);
-    push("brick", new T.ExtrudeGeometry(sh, {depth:WT, bevelEnabled:false}), 0, 0, ZF-WT, 0, BRK);
+    push("brick", new T.ExtrudeGeometry(sh, {depth:WT+0.015, bevelEnabled:false}), 0, 0, ZF-WT, 0, BRK);
     const th=Math.atan((GR-EH)/((GX1-GX0)/2)), hl=(GX1-GX0)/2+0.4, Lc=hl/Math.cos(th), Lz=7.2;
     for(const s of [1, -1]){ const ex=gm+s*hl, ey=GR-hl*Math.tan(th); push("shingle", boxGeo(Lc, 0.12, Lz+(s<0 ? 0.014 : 0)), (gm+ex)/2-s*Math.sin(th)*0.06, (GR+ey)/2-Math.cos(th)*0.06, ZF+0.4-Lz/2, 0, SLATE, 0, -s*th);
       const a=V3(ex, ey-0.02, ZF+0.43), b=V3(gm, GR+0.02, ZF+0.43), d=b.clone().sub(a), Lb=d.length();
@@ -188,7 +192,7 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
     for(let k=0;k<8;k++){ const a=(225+45*k)*Math.PI/180, nx=Math.cos(a), nz=Math.sin(a), ry=Math.atan2(nx, nz);
       push("brick", boxGeo(FW, TT-Y+0.4, 0.26), TX+nx*(AP-0.13), (TT+Y-0.4)/2, TZ+nz*(AP-0.13), ry, BRK);
       addColOB(TX+nx*(AP-0.13), TZ+nz*(AP-0.13), ry, FW/2, 0.13, Y-0.5, TT);
-      push("concrete", boxGeo(FW+0.1, FL-0.15-Y+0.4, 0.1), TX+nx*(AP+0.03), (FL-0.15+Y-0.4)/2, TZ+nz*(AP+0.03), ry, STONE);
+      { const bt=FL-0.15+(k%2)*0.006; push("concrete", boxGeo(FW+0.1, bt-Y+0.4, 0.1), TX+nx*(AP+0.03), (bt+Y-0.4)/2, TZ+nz*(AP+0.03), ry, STONE); }
       if(k===0) continue;
       for(const [y0, y1] of [[FL+0.9, FL+3.1],[F2+0.6, F2+2.6]]){ const px=TX+nx*(AP+0.01), pz=TZ+nz*(AP+0.01);
         push("tint", planeGeo(0.7, y1-y0, 0), px+nx*0.012, (y0+y1)/2, pz+nz*0.012, ry, "#ffffff");
