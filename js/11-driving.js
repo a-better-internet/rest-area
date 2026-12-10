@@ -299,8 +299,8 @@ function carHits(px,pz,yaw,lo,hi,skip,pts){
   for(let k=0;k<pts.length;k++){
     const p=pts[k];
     const x=px+p[0]*cy+p[1]*sy, z=pz-p[0]*sy+p[1]*cy;
-    if(hitsAny(colsNear(x,z), x,z,0.12,lo,hi,skip) ||
-       hitsAny(COL_BIG,       x,z,0.12,lo,hi,skip) ||
+    if(hitsAny(colsNear(x,z), x,z,0.12,lo,hi,skip,true) ||
+       hitsAny(COL_BIG,       x,z,0.12,lo,hi,skip,true) ||
        hitsAny(COL_DYN,       x,z,0.12,lo,hi,skip) ||
        hitsAny(COL_TRAF,      x,z,0.12,lo,hi,skip)) return true;
   }

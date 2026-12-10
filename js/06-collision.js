@@ -338,9 +338,9 @@ function surfaceY(x,z,curY){
   }
   return best;
 }
-function hitsAny(list,x,z,r,lo,hi,skip){
+function hitsAny(list,x,z,r,lo,hi,skip,car){
   for(let i=0;i<list.length;i++){
-    const c=list[i]; if(c===skip) continue;
+    const c=list[i]; if(c===skip || (car && c.thru)) continue;
     if(x>c.x0-r && x<c.x1+r && z>c.z0-r && z<c.z1+r && hi>c.y0 && lo<c.y1 && (!c.ob || obNear(c.ob,x,z,r))) return true;
   }
   return false;

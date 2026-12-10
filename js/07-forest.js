@@ -1139,7 +1139,8 @@ vec4 canCrown(vec2 p, out float id){
     const gE=Math.max(HWY.nb+19, Math.max(...RE.filter(p=>p[1]>zS-0.5 && p[1]<Z.z0+0.6).map(p=>p[0]))+1.5);
     for(const zz of [Z.z0, Z.z1]){
       let x=Z.x0;
-      for(const g of gaps){ addCol(x, g[0], zz-0.5, zz+0.5, -40, 300); x=(zz===Z.z0 && g[1]===HWY.nb+19) ? gE : g[1]; }
+      for(const g of gaps){ const c=addCol(x, g[0], zz-0.5, zz+0.5, -40, 300); if(x>=HWY.sb+19-0.01 && g[0]<=HWY.nb-19+0.01) c.thru=true;   // (across the median: a car drives on through, 11)
+        x=(zz===Z.z0 && g[1]===HWY.nb+19) ? gE : g[1]; }
       addCol(x, Z.x1, zz-0.5, zz+0.5, -40, 300);
     }
     addCol(WX-0.4, gE+0.4, zS-0.4, zS+0.4, -40, 300); addCol(gE-0.4, gE+0.4, zS, Z.z0, -40, 300);
@@ -1151,15 +1152,17 @@ vec4 canCrown(vec2 p, out float id){
     // begin, and the fields have their own fence (a run is open over `gaps` and low over `lows`).
     const cut=CROSSOVERS.map(c=>[c.z-c.hw-1, c.z+c.hw+1]).filter(g=>g[1]<Z.z0 || g[0]>Z.z1);
     const EP=EDIN.plain, deck=[[EDIN.z-6.5, EDIN.z+6.5, EDIN.y-1.5]];
-    const wall=(ex, a, b, gaps, lows)=>{
+    // (the two down the median hold you on foot, but a car goes through them: you can drive into the median's woods and
+    //  across them to the other carriageway, 11's carHits skips anything marked `thru`)
+    const wall=(ex, a, b, gaps, lows, thru)=>{
       const ev=[]; for(const g of gaps) if(g[1]>a && g[0]<b) ev.push([g[0], g[1], null]);
       for(const g of lows) if(g[1]>a && g[0]<b) ev.push(g);
       ev.sort((p,q)=>p[0]-q[0]);
-      let z=a;
-      for(const g of ev){ if(g[0]>z) addCol(ex-0.4, ex+0.4, z, g[0], -40, 300);
-        if(g[2]!==null) addCol(ex-0.4, ex+0.4, g[0], g[1], -40, g[2]);
+      let z=a; const W=(z0, z1, top)=>{ const c=addCol(ex-0.4, ex+0.4, z0, z1, -40, top); if(thru) c.thru=true; };
+      for(const g of ev){ if(g[0]>z) W(z, g[0], 300);
+        if(g[2]!==null) W(g[0], g[1], g[2]);
         z=Math.max(z, g[1]); }
-      if(z<b) addCol(ex-0.4, ex+0.4, z, b, -40, 300); };
+      if(z<b) W(z, b, 300); };
     // (the northbound side's east wall opens where the weigh station's ramps go through it, and the station's own clearing
     //  is walled round behind; both carriageways' walls run to the far ends, HWY.endN and endS, where a wall goes across)
     // (the gap runs from a metre and a half south of the off-ramp's paving, wherever it lies east of the wall's line, to as
@@ -1171,8 +1174,8 @@ vec4 canCrown(vec2 p, out float id){
     const hGap=[Math.max(...HO.filter(p=>p[0]>WX-1.4).map(p=>p[1]))+1.5, Math.min(...HN.filter(p=>p[0]>WX-1.4).map(p=>p[1]))-1.5];
     for(const ex of [HWY.nb+19.5, HWY.nb-19.5, HWY.sb+19.5, HWY.sb-19.5]){
       const med=ex===HWY.nb-19.5 || ex===HWY.sb+19.5;
-      wall(ex, HWY.endN, ex===WX ? zS : Z.z0, med ? cut : ex===HWY.nb+19.5 ? [[EP.z0, EP.z1], [wGap[1], wGap[0]], [hGap[1], hGap[0]]] : [[EP.z0, EP.z1]], med ? deck : []);
-      wall(ex, Z.z1, HWY.endS, med ? cut : [], []);
+      wall(ex, HWY.endN, ex===WX ? zS : Z.z0, med ? cut : ex===HWY.nb+19.5 ? [[EP.z0, EP.z1], [wGap[1], wGap[0]], [hGap[1], hGap[0]]] : [[EP.z0, EP.z1]], med ? deck : [], med);
+      wall(ex, Z.z1, HWY.endS, med ? cut : [], [], med);
     }
     // round the weigh station: from the gap in the roadside wall out past the pad and back
     { const P=WS.pad, ex=P.x1+16, zA=wGap[0], zB=wGap[1];
@@ -1187,7 +1190,7 @@ vec4 canCrown(vec2 p, out float id){
     for(const [zz, msg] of [[HWY.endN, "I-79 RUNS ON NORTH TO ERIE FROM HERE. THIS IS AS FAR AS THE MAP GOES"],
                             [HWY.endS, "I-79 RUNS ON SOUTH TO PITTSBURGH FROM HERE. THIS IS AS FAR AS THE MAP GOES"]])
       addCol(HWY.sb-19.9, HWY.nb+19.9, zz-0.4, zz+0.4, -40, 300).msg=msg;
-    for(const g of cut) for(const zz of g) addCol(HWY.sb+19.1, HWY.nb-19.1, zz-0.4, zz+0.4, -40, 300);
+    for(const g of cut) for(const zz of g) addCol(HWY.sb+19.1, HWY.nb-19.1, zz-0.4, zz+0.4, -40, 300).thru=true;
     // round the fields: north and south from the woods' edge to the cut, and the two far ends
     for(const zz of [EP.z0, EP.z1]){
       addCol(EP.x0, HWY.sb-19.1, zz-0.4, zz+0.4, -40, 300);

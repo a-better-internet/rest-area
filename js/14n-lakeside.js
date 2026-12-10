@@ -28,7 +28,7 @@
    pontoon boats tied up at them. You can walk out on the docks.
 
    THE LAKE. From the shore it opens out north and east most of a mile to
-   the far woods, a few cottages over there along the edge, a sailboat out
+   the far woods and the places built along that shore since, a sailboat out
    in the middle, a fisherman sitting still. Geese on the lawn and on the
    water. Nobody swims: there's a sign.
    ---------------------------------------------------------------------- */
@@ -789,13 +789,6 @@ diffuseColor.rgb=mix(diffuseColor.rgb, vec3(0.62, 0.70, 0.72), wk.z*0.45);`)
 normal=normalize(normal+(viewMatrix*vec4(-wk.x, 0.0, -wk.y, 0.0)).xyz);`); };
     const mesh=new T.Mesh(g, m); mesh.rotation.x=-Math.PI/2; mesh.position.set((L.x0+L.x1)/2, WY, (L.z0+L.z1)/2-10); mesh.receiveShadow=true; mesh.name="lake";
     scene.add(mesh); LAKESIDE.water=mesh; }
-  // across the water: cottages along the far shore, white and red and grey, their windows lit at night
-  for(let k=0;k<26;k++){ const x=1260+k*34+(r()-0.5)*14, zz=A.lake.z0-14-r()*20;
-    if(Terrain.lakeSD(x, zz)<6) continue;
-    const g=gy(x, zz), w=6+r()*4, d=5+r()*3, h=3+r()*2.5, col=["#eeeee8","#c8a070","#a03a2a","#8a9096","#e8d070"][(r()*5)|0];
-    B(w, h, d, x, g+h/2, zz, col); ent(new FaceGeo().slab([V3(-w/2-0.3, h, d/2+0.3), V3(w/2+0.3, h, d/2+0.3), V3(w/2+0.3, h+1.8, 0), V3(-w/2-0.3, h+1.8, 0)], 0.2, 0.5).geo().translate(x, g, zz), 0,0,0, "#3e4246");
-    ent(new FaceGeo().slab([V3(w/2+0.3, h, -d/2-0.3), V3(-w/2-0.3, h, -d/2-0.3), V3(-w/2-0.3, h+1.8, 0), V3(w/2+0.3, h+1.8, 0)], 0.2, 0.5).geo().translate(x, g, zz), 0,0,0, "#3e4246");
-    for(let i=0;i<2;i++) push(r()<0.6 ? "lk_win" : "lk_wind", planeGeo(1.2, 1.1, 0), x-w/4+i*w/2, g+h*0.5, zz+d/2+0.02, 0, "#ffffff"); }
   // a sailboat out in the middle, a fisherman in a jon boat nearer, sitting very still
   { const sb=new T.Group(), SM=[]; const se=(geo,lx,ly,lz,c,rx,ry,rz)=>SM.push({geo:geo, matrix:new T.Matrix4().compose(V3(lx,ly,lz), new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0,"YXZ")), V3(1,1,1)), color:new T.Color(c)});
     se(new T.SphereGeometry(1, 16, 8, 0, Math.PI*2, Math.PI/2, Math.PI/2).scale(1.1, 0.7, 3.6), 0, 0.35, 0, "#f4f2ec"); se(new T.CylinderGeometry(1.1, 1.1, 0.06, 16).scale(1, 1, 3.4), 0, 0.36, 0, "#d8d4c8");

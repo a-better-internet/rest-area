@@ -391,12 +391,14 @@ function nearEdge(x,z){
          ((z<Z.z0 || z>Z.z1) && Math.min(Math.abs(Math.abs(x-HWY.nb)-19.5),Math.abs(Math.abs(x-HWY.sb)-19.5))<1.4);
 }
 function fixedUpdate(dt){
+  player.ox=player.pos.x; player.oz=player.pos.z; player.oy=player.feetY;            // (where this step starts: 19 draws you between this and where it ends)
   if(typeof OFFICE!=="undefined" && OFFICE.step) OFFICE.step(dt);                  // (the office park's elevators, on this step: they carry you, 14md)
   if(typeof ZOMBIE!=="undefined" && ZOMBIE.dead){ player.moving=0; return; }        // (down, in zombie mode, 21)
   // the boat (14p) goes on whether you have it or not, adrift; with you at the helm it is all you do
   if(typeof BOAT!=="undefined" && BOAT.g){ updateBoat(dt); if(BOAT.on){ player.sit+=(0-player.sit)*Math.min(1,dt*6); player.bob+=(0-player.bob)*Math.min(1,dt*6); return; } }
   if(typeof FUN!=="undefined" && FUN.on){ FUN.step(dt); return; }                 // (in a kart, a bumper boat or a batting cage, 18z8)
   if(driving){                       // you are in the car; the car is driving
+    player.vx=0; player.vz=0;
     updateCars(dt);
     const b=driving.veh.body;
     player.pos.set(b.position.x, 0, b.position.z);
@@ -411,6 +413,7 @@ function fixedUpdate(dt){
   }
   const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
   const r=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+  if(player.ladder || seated){ player.vx=0; player.vz=0; }
   if(player.ladder){ climbStep(dt, f); return; }                // on a ladder (06's addLadder): W up, S down, off at either end
   if(seated){                       // sitting: look where you like, go nowhere
     if(sitGuard && !f && !r) sitGuard=false;      // keys released — you may leave
@@ -442,17 +445,22 @@ function fixedUpdate(dt){
   // shifted key, "/" was a sprint button.
   let sp=(keys.KeyQ ? SPRINT
           : (keys.ShiftLeft||keys.ShiftRight) ? RUN : WALK);
-  if(f||r){
-    const len=Math.hypot(f,r)||1;
-    const sinY=Math.sin(player.yaw), cosY=Math.cos(player.yaw);
+  // the way the keys want you to go, and how fast; you come up to it and down from it over a moment (about a tenth of a
+  // second), so a change of keys turns you through a curve instead of snapping you onto a new line
+  let tvx=0, tvz=0;
+  if(f||r){ const len=Math.hypot(f,r)||1, sinY=Math.sin(player.yaw), cosY=Math.cos(player.yaw);
     // forward is -Z at yaw 0, matching the camera's lookAt below
-    const dx=(-sinY*f + cosY*r)/len*sp*dt;
-    const dz=(-cosY*f - sinY*r)/len*sp*dt;
+    tvx=(-sinY*f + cosY*r)/len*sp; tvz=(-cosY*f - sinY*r)/len*sp; }
+  const ka=1-Math.exp(-dt*((f||r) ? 13 : 16));
+  player.vx=(player.vx||0)+(tvx-(player.vx||0))*ka; player.vz=(player.vz||0)+(tvz-(player.vz||0))*ka;
+  if(!(f||r) && Math.hypot(player.vx, player.vz)<0.05){ player.vx=0; player.vz=0; }
+  if(player.vx || player.vz){
+    const dx=player.vx*dt, dz=player.vz*dt;
     const nx=player.pos.x+dx, nz=player.pos.z+dz;
     const bx1=blocked(nx, player.pos.z, player.feetY);
-    if(!bx1) player.pos.x=nx;                                        // slide on X…
+    if(!bx1) player.pos.x=nx; else player.vx*=0.5;                  // slide on X…
     const bz1=blocked(player.pos.x, nz, player.feetY);
-    if(!bz1) player.pos.z=nz;                                        // …then on Z
+    if(!bz1) player.pos.z=nz; else player.vz*=0.5;                  // …then on Z
     // (only when it is the world's edge that stops you: bumping a table or a wall in town says nothing)
     const ew=(bx1||bz1) && performance.now()-_edgeToast>6000 ? (bx1 && edgeWall(nx, player.pos.z, player.feetY)) || (bz1 && edgeWall(player.pos.x, nz, player.feetY)) : null;
     if(ew){
@@ -460,9 +468,10 @@ function fixedUpdate(dt){
       // out back, the edge is somebody's line, and they have said so
       toast(ew.msg || (nearEdge(nx,nz) && nx>SITE.zone.x1-(SITE.walkInsetE||0)-6 ? "POSTED. THIS IS AS FAR AS YOU GO" : "THE WOODS ARE TOO THICK TO GO ON. YOU CAN'T WALK ANY FURTHER THIS WAY"),"#cfe0d4");
     }
-    player.step += sp*dt;
-    player.bob   = Math.sin(player.step*3.1)*0.025;
-    player.moving = 1;
+    const vv=Math.hypot(player.vx, player.vz);
+    player.step += vv*dt;
+    player.bob   = Math.sin(player.step*3.1)*0.025*Math.min(1, vv/WALK);
+    player.moving = (f||r) ? 1 : 0;
   }else{
     player.bob += (0-player.bob)*Math.min(1,dt*6);
     player.moving = 0;
@@ -508,6 +517,7 @@ const dronePos=new T.Vector3(), droneVel=new T.Vector3(), _dtmp=new T.Vector3();
 // position before this frame's steps and the interpolated one drawn from it.
 const dronePrev=new T.Vector3(), droneShown=new T.Vector3(), droneLook=new T.Vector3();
 let stepAlpha=0;
+const PREND={x:0, y:0, z:0};                     // (where 19 draws you this frame: between physics steps, 19)
 const DRONE_CEIL=240;                     // high enough to see the whole site
 const drone=(function(){
   const g=new T.Group();

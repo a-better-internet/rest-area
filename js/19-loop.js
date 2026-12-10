@@ -148,18 +148,23 @@ function frame(){
     droneLook.set(0,0,0);
     _carLook.set(0,0,0);
     if(typeof _boatLook!=="undefined") _boatLook.set(0,0,0);
-    const eyeY=player.feetY+EYE+player.bob-player.sit*sitDrop;
+    // where you are drawn: between where the last physics step began and where it ended, by how far into the next one this
+    // frame falls, so a 60 Hz step under a frame that is not quite 60 Hz never shows as a stutter (a seat, a ladder, a warp:
+    // where you are)
+    const ia=(player.ox===undefined || seated || player.ladder || Math.hypot(player.pos.x-player.ox, player.pos.z-player.oz)>1) ? 1 : stepAlpha;
+    PREND.x=lerp(player.ox, player.pos.x, ia); PREND.z=lerp(player.oz, player.pos.z, ia); PREND.y=ia>=1 ? player.feetY : lerp(player.oy, player.feetY, ia);
+    const eyeY=PREND.y+EYE+player.bob-player.sit*sitDrop;
     // (behind you, over your shoulder, 17b's YOU: K. Eased there, as to your eyes, from a chase view)
     if(typeof YOU!=="undefined" && YOU.camOn()){
       YOU.place(camera, eyeY, delta);
       if(_handT>0){ _handT=Math.max(0, _handT-delta); const k=smoothstep(0, 1, 1-_handT/0.5); camera.position.lerpVectors(_handFrom, camera.position, k); }
     }else{
-    camera.position.set(player.pos.x, eyeY, player.pos.z);
+    camera.position.set(PREND.x, eyeY, PREND.z);
     if(_handT>0){ _handT=Math.max(0, _handT-delta); const k=smoothstep(0, 1, 1-_handT/0.5); camera.position.lerpVectors(_handFrom, camera.position, k); }
     const cp=Math.cos(player.pitch);
-    camera.lookAt(player.pos.x - Math.sin(player.yaw)*cp,
+    camera.lookAt(PREND.x - Math.sin(player.yaw)*cp,
                   eyeY + Math.sin(player.pitch),
-                  player.pos.z - Math.cos(player.yaw)*cp);
+                  PREND.z - Math.cos(player.yaw)*cp);
     }
     // a disc in the air (18i): the view goes after it, and comes back
     if(typeof DGOLF!=="undefined" && DGOLF.cam.k>0) DGOLF.applyCam(delta);
@@ -467,7 +472,7 @@ requestAnimationFrame(frame);
 // a handle for tooling: move the player, step the simulation, set the hour
 window.REST={ player:player, doors:DOORS, dayNight:DayNight, keys:keys, renderer:renderer, scene:scene,
               camera:camera, forest:FOREST, terrain:Terrain, traffic:TRAFFIC, cars:CARS,
-              go:(x,z,yaw,y,pitch)=>{ player.pos.set(x,0,z); if(yaw!==undefined) player.yaw=yaw;
+              go:(x,z,yaw,y,pitch)=>{ player.pos.set(x,0,z); player.vx=0; player.vz=0; if(yaw!==undefined) player.yaw=yaw;
                                  if(pitch!==undefined) player.pitch=pitch;
                                  player.feetY=surfaceY(x,z, y===undefined?0:y); },
               sim:n=>{ for(let i=0;i<n;i++){ fixedUpdate(1/60); updateDoors(1/60); } },

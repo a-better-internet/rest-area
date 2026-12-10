@@ -76,7 +76,7 @@ const YOU=(function(){
     let dist=zg ? lerp(2.8, 1.85, zA) : 3.6, sh=zg ? lerp(0.82, 0.66, zA) : 0.3, rise=zg ? lerp(0.3, 0.18, zA) : 0.55;
     if(seated){ dist=2.7; sh=0.25; rise=0.5; }
     if(player.ladder){ dist=3.0; sh=0.25; rise=0.3; }
-    _piv.set(player.pos.x, eyeY, player.pos.z);
+    _piv.set(PREND.x, eyeY, PREND.z);
     // down, in zombie mode: up over where you fell, going slowly round
     if(zg && ZOMBIE.dead){ Y.orbit+=delta*0.18; const k=Math.min(1, Y.deadK*1.4);
       _bd.set(Math.sin(Y.yaw), 0, Math.cos(Y.yaw));                                  // (you fell back: the head is behind where you stood)
@@ -162,9 +162,12 @@ const YOU=(function(){
     if(P.g.visible!==show) P.g.visible=show;
     Y.shown=show;
     // how fast you actually go: from where you are now and were (a warp or a seat is not a stride)
+    // (17's own velocity on foot, eased there already and steady from step to step; the frame-to-frame change of where you
+    //  are only for what moves you otherwise: the elevators)
     const dx=player.pos.x-Y.lx, dz=player.pos.z-Y.lz; Y.lx=player.pos.x; Y.lz=player.pos.z;
     const jump=Math.hypot(dx, dz)>2.5 || seated || player.ladder, idt=1/Math.max(dt, 1e-3);
-    Y.vx+=((jump ? 0 : dx*idt)-Y.vx)*Math.min(1, dt*10); Y.vz+=((jump ? 0 : dz*idt)-Y.vz)*Math.min(1, dt*10);
+    const wvx=jump ? 0 : (player.vx||0), wvz=jump ? 0 : (player.vz||0);
+    Y.vx+=(wvx-Y.vx)*Math.min(1, dt*14); Y.vz+=(wvz-Y.vz)*Math.min(1, dt*14);
     const sp0=Y.spd; Y.spd=Math.hypot(Y.vx, Y.vz);
     Y.acc+=(clamp((Y.spd-sp0)*idt, -12, 12)-Y.acc)*Math.min(1, dt*6);              // (speeding up, slowing down)
     Y.hurt=Math.max(0, Y.hurt-dt);
@@ -183,9 +186,14 @@ const YOU=(function(){
     else if(Y.gun){ want=aimYaw; rate=16; }                                          // (with the gun up the body keeps square to it)
     else if(Y.spd>0.45) want=Math.atan2(Y.vx, Y.vz);
     else if(Math.abs(wrapA(aimYaw-Y.yaw))>1.9){ want=aimYaw; rate=5; }               // (looked right round: the feet come round)
-    const d=wrapA(want-Y.yaw), step=rate>=99 ? d : clamp(d*(1-Math.exp(-dt*rate*0.9)), -dt*rate, dt*rate);
-    Y.yaw+=step; Y.yr+=((rate>=99 ? 0 : step*idt)-Y.yr)*Math.min(1, dt*8);
-    const g=P.g; g.rotation.set(0, Y.yaw, 0); g.position.set(player.pos.x, player.feetY, player.pos.z);
+    // a spring on the heading (critically damped, its turning speed carried from frame to frame), so a turn starts
+    // softly, sweeps and settles, and a change of mind half way reverses it smoothly instead of kinking
+    const d=wrapA(want-Y.yaw);
+    if(rate>=99){ Y.yaw+=d; Y.yv=0; }
+    else if(rate<=0) Y.yv=0;
+    else{ const w=rate*0.95, a=w*w*d-2*w*(Y.yv||0); Y.yv=(Y.yv||0)+a*Math.min(dt, 0.05); Y.yv=clamp(Y.yv, -9, 9); Y.yaw=wrapA(Y.yaw+Y.yv*dt); }
+    Y.yr+=((rate>=99 ? 0 : (Y.yv||0))-Y.yr)*Math.min(1, dt*8);
+    const g=P.g; g.rotation.set(0, Y.yaw, 0); g.position.set(PREND.x, PREND.y, PREND.z);
     // what it is doing; a change is crossfaded from the pose it had last frame (21's hands on the gun included)
     const mode=seated ? (seated.lie ? "lie" : "sit") : player.ladder ? "ladder" : dead ? "dead" : dr ? "drone" : Y.gun ? "gun" : "foot";
     if(mode!==Y.mode){ if(Y.mode && !fresh){ snap(QX, PX); Y.xf=XF; } Y.mode=mode; }
