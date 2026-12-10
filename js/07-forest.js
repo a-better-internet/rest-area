@@ -871,7 +871,7 @@ const FOREST=(function(){
     if(typeof WEIGH!=="undefined"){ const P=WEIGH.pad, ex=Math.max(0, x-(P.x1+30), (P.x0-6)-x), ez=Math.max(0, z-(P.z1+120), (P.z0-150)-z);
       const w=1-smoothstep(0, 16, Math.hypot(ex, ez)); if(w>0) m=m+(smoothstep(3, 44, cd)-m)*w; }
     // and round the hotel's (exit 168), which 14w3 lines with real trees the same way
-    if(typeof HOTEL!=="undefined"){ const P=HOTEL.pad, ex=Math.max(0, x-(P.x1+30), (P.x0-6)-x), ez=Math.max(0, z-(P.z1+40), (P.z0-60)-z);
+    if(typeof HOTEL!=="undefined"){ const P=HOTEL.pad, ex=Math.max(0, x-(HOTEL.sub.x1+26), (P.x0-6)-x), ez=Math.max(0, z-(P.z1+40), (P.z0-60)-z);
       const w=1-smoothstep(0, 16, Math.hypot(ex, ez)); if(w>0) m=m+(smoothstep(3, 44, cd)-m)*w; }
     // and over Lake Ridge, past Lake Street's old end (round 61): 14mm plants the ridge and the clearing's edges wall to wall
     if(typeof EAST!=="undefined" && EAST.tun){ const P=EAST.tun.box, ex=Math.max(0, x-(P.x1+8), (P.x0-8)-x), ez=Math.max(0, z-(P.z1+8), (P.z0-8)-z);
@@ -1182,7 +1182,7 @@ vec4 canCrown(vec2 p, out float id){
       addCol(HWY.nb+19.1, ex, zA-0.4, zA+0.4, -40, 300); addCol(HWY.nb+19.1, ex, zB-0.4, zB+0.4, -40, 300);
       addCol(ex-0.4, ex+0.4, zB, zA, -40, 300); }
     // round the hotel's clearing the same way
-    { const P=HOTEL.pad, ex=P.x1+18, zA=hGap[0], zB=hGap[1];
+    { const P=HOTEL.pad, ex=HOTEL.sub.x1+14, zA=hGap[0], zB=hGap[1];      // (round 64: out round the substation behind it)
       addCol(HWY.nb+19.1, ex, zA-0.4, zA+0.4, -40, 300); addCol(HWY.nb+19.1, ex, zB-0.4, zB+0.4, -40, 300);
       addCol(ex-0.4, ex+0.4, zB, zA, -40, 300); }
     // and across the corridor at each end: the interstate runs on, out of the map. (Out on the road it is the road that

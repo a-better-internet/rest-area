@@ -268,7 +268,10 @@ const HOTEL=(function(){
   const H={y:y, pad:{x0:-82, x1:32, z0:-3796, z1:-3608},
            bar:{x0:-30.0, x1:-10.8, z0:-3752.0, z1:-3651.2},
            lobby:{x0:-40.0, x1:-30.0, z0:-3714.2, z1:-3689.0},
-           pool:{x0:-8.0, x1:14.0, z0:-3726.0, z1:-3677.0}};
+           pool:{x0:-8.0, x1:14.0, z0:-3726.0, z1:-3677.0},
+           // (round 64) the utility's substation in a clearing in the woods behind the hotel, and the gravel lane out to it
+           sub:{x0:42.0, x1:62.0, z0:-3758.0, z1:-3732.0}, lane:{x0:30.0, x1:43.0, z0:-3746.6, z1:-3742.6},
+           cut:{x0:60.0, x1:128.0, z0:-3749.0, z1:-3741.0}};          // (the line's cut, east from the yard through the woods)
   // the ramps' profiles: at the road's grade while alongside it, level once on the pad, and between them a curve with no
   // kink at either end (where it leaves the road its slope is the road's own along it)
   const mk=(pts, fromHwy)=>{
@@ -513,7 +516,7 @@ const Terrain=(function(){
     if(x>WEIGH.pad.x0-60 && x<WEIGH.pad.x1+60 && z>WEIGH.pad.z0-60 && z<WEIGH.pad.z1+60) h=toward(h, ry, boxDist(WEIGH.pad,x,z), 3.0, 22);
     // the hotel's pad, level, cut and filled into the hills; never over the interstate's own corridor, whose grade stands
     { const P=HOTEL.pad; if(x>P.x0-70 && x<P.x1+70 && z>P.z0-70 && z<P.z1+70){
-        const hp=toward(h, HOTEL.y, boxDist(P,x,z), 0, 56); h=lerp(h, hp, smoothstep(HWY.nb+13, HWY.nb+24, x)); } }
+        const hp=toward(h, HOTEL.y, Math.min(boxDist(P,x,z), boxDist(HOTEL.sub,x,z), boxDist(HOTEL.lane,x,z)), 0, 56); h=lerp(h, hp, smoothstep(HWY.nb+13, HWY.nb+24, x)); } }
     for(const [P,B,X,s] of [[EDIN.off,EOFF_B,NB_X1,1],[EDIN.on,EON_B,SB_X0,-1],[EDIN.onN,EONN_B,NB_X1,1],[EDIN.offS,EOFFS_B,SB_X0,-1],
                             [WEIGH.off,WOFF_B,NB_X1,1],[WEIGH.on,WON_B,NB_X1,1],[HOTEL.off,HOFF_B,NB_X1,1],[HOTEL.on,HON_B,NB_X1,1]])
       if(x>B.x0 && x<B.x1 && z>B.z0 && z<B.z1){ const q=distToPath(P,x,z);
@@ -711,7 +714,7 @@ const Terrain=(function(){
     d=Math.min(d, boxSD(WEST.corr,x,z), boxSD(WEST.park,x,z), boxSD(WEST.ranch,x,z));
     for(const [P,B] of [[EDIN.off,EOFF_B],[EDIN.on,EON_B],[EDIN.onN,EONN_B],[EDIN.offS,EOFFS_B],[WEIGH.off,WOFF_B],[WEIGH.on,WON_B],[HOTEL.off,HOFF_B],[HOTEL.on,HON_B]])
       if(x>B.x0 && x<B.x1 && z>B.z0 && z<B.z1) d=Math.min(d, distToPath(P,x,z).d-9);
-    d=Math.min(d, boxSD(WEIGH.pad,x,z)-6, boxSD(HOTEL.pad,x,z)-6);
+    d=Math.min(d, boxSD(WEIGH.pad,x,z)-6, boxSD(HOTEL.pad,x,z)-6, boxSD(HOTEL.sub,x,z)-3.5, boxSD(HOTEL.lane,x,z)-1.2, boxSD(HOTEL.cut,x,z));
     d=Math.min(d, boxSD(GARAGE.yard,x,z)+2);
     // the radio station's pad, the ring round its tower, the feed line's cut between them
     d=Math.min(d, boxSD(RADIO.pad,x,z)-22, Math.hypot(x-RADIO.tower.x, z-RADIO.tower.z)-22, boxSD(RADIO.hut,x,z)-6);          // (a mown bank behind the station, a meadow round the tower)

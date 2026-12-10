@@ -88,12 +88,12 @@ const TUNNEL={routes:{}, lamps:[]};
   { const T2=["LAKE RIDGE", "PARCELS FOR BUILDING", "EDINBORO TOWNSHIP"];
     tsign(2.4, 1.3, (c, w, h)=>{ c.fillStyle="#2e4a36"; c.fillRect(0, 0, w, h); c.strokeStyle="#c8bc98"; c.lineWidth=h*0.03; c.strokeRect(h*0.05, h*0.05, w-h*0.1, h*0.9);
       say(c, T2[0], w/2, h*0.3, w*0.78, h*0.22, "#d4c8a4", "800", "Georgia"); const s=sizeAll(c, T2.slice(1), w*0.78, h*0.13, "600", "Arial");
-      say(c, T2[1], w/2, h*0.58, w*0.78, s, "#d4c8a4", "600", "Arial"); say(c, T2[2], w/2, h*0.76, w*0.78, s, "#d4c8a4", "600", "Arial"); }, 1790, Z-HW-6, 0, Y+1.6); }
+      say(c, T2[1], w/2, h*0.58, w*0.78, s, "#d4c8a4", "600", "Arial"); say(c, T2[2], w/2, h*0.76, w*0.78, s, "#d4c8a4", "600", "Arial"); }, 1852, Z-HW-6, 0, Y+1.6); }
   // the turnaround: one round of paving over the road's end
   push("asphalt", sdPaveGeo(SD_ellipse(U.xr+12, Z, 14, 14), U.xr-4, U.xr+28, Z-16, Z+16, 0.25, 4), 0, Y+PAVE_T+0.02, 0, 0, "#7a7a78");
   addPaveRect(U.xr, U.xr+24, Z-12, Z+12, Y);
   // survey stakes, their tops flagged, round where the first lots will go
-  for(const [x, z] of [[1776, -1236],[1816, -1236],[1856, -1236],[1776, -1168],[1816, -1168],[1856, -1168]]){
+  for(const [x, z] of [[1856, -1236],[1776, -1168],[1816, -1168],[1856, -1168]]){      // (the north side west of 1840 is the library's, 14mo)
     bx("wood", 0.05, 0.9, 0.05, x, Y+0.4, z, 0.5, 0, "#a88a5a"); bx("wood", 0.07, 0.12, 0.012, x+0.04, Y+0.78, z, 0.5, 0, "#e86a2a"); }
   addZone(U.clear.x0, U.clear.x1, U.clear.z0, U.clear.z1, Y-2, Y+20, "THE CLEARING PAST THE TUNNEL");
 
@@ -113,5 +113,5 @@ const TUNNEL={routes:{}, lamps:[]};
   /* ---- the routes the walker takes ---- */
   TUNNEL.routes["lake ridge: lake street through the tunnel to the turnaround"]=[[1452, Z+2], [1500, Z+2], [1580, Z+2], [P0-2, Z+2], [CX, Z+2], [P1+2, Z+2], [U.xr, Z+2], [U.xr+12, Z+8]];
   TUNNEL.routes["lake ridge: the walk along the bore"]=[[P0-6, Z-3], [P0-2, Z-HW+0.55], [CX, Z-HW+0.55], [P1+2, Z-HW+0.55], [P1+6, Z-3]];
-  TUNNEL.routes["lake ridge: round the clearing"]=[[1762, -1200], [1762, -1236], [1870, -1236], [1870, -1168], [1762, -1168], [1762, -1200]];
+  TUNNEL.routes["lake ridge: round the clearing"]=[[1762, -1200], [1840, -1200], [1840, -1236], [1870, -1236], [1870, -1168], [1762, -1168], [1762, -1200]];
 })();

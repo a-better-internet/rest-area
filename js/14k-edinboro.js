@@ -530,9 +530,9 @@ const parked=(kind, paint, x, z, yaw, y)=>parkCar(x, z, yaw, kind, paint, y+PAVE
   { const fz=S.z1;
     { const bx2=-36.6, bz=fz+0.55;
       for(let k=0;k<3;k++) B(1.80, 0.03, 0.10, bx2, FLS+0.45, bz-0.13+k*0.13, "#8a6a48");
-      for(let k=0;k<2;k++) B(1.80, 0.10, 0.03, bx2, FLS+0.62+k*0.14, bz+0.25, "#8a6a48");
-      for(const dx of [-0.80,0.80]){ B(0.05, 0.44, 0.40, bx2+dx, FLS+0.22, bz, "#2a2a2c"); B(0.05, 0.40, 0.05, bx2+dx, FLS+0.64, bz+0.25, "#2a2a2c"); }
-      addSeat(bx2, bz, FLS, Math.PI, "THE BENCH"); addCol(bx2-0.92, bx2+0.92, bz-0.22, bz+0.30, FLS-0.5, FLS+0.6); }
+      for(let k=0;k<2;k++) B(1.80, 0.10, 0.03, bx2, FLS+0.62+k*0.14, bz-0.25, "#8a6a48");
+      for(const dx of [-0.80,0.80]){ B(0.05, 0.44, 0.40, bx2+dx, FLS+0.22, bz, "#2a2a2c"); B(0.05, 0.40, 0.05, bx2+dx, FLS+0.64, bz-0.25, "#2a2a2c"); }
+      addSeat(bx2, bz, FLS, Math.PI, "THE BENCH"); addCol(bx2-0.92, bx2+0.92, bz-0.30, bz+0.22, FLS-0.5, FLS+0.6); }
     for(const [x,col,name] of [[-35.1,"#1f4fd8","ERIE TIMES-NEWS"],[-34.55,"#f2c418","MEADVILLE TRIBUNE"]]){
       B(0.10, 0.48, 0.10, x, FLS+0.24, fz+0.35, "#3a3a3c"); B(0.44, 0.55, 0.40, x, FLS+0.755, fz+0.35, col);
       B(0.30, 0.16, 0.012, x, FLS+0.84, fz+0.556, "#a8b8c0");

@@ -452,7 +452,7 @@ const DOCKZ=[-1906.2, -1903.8];                                   // (the Dive's
     const L={x:fx, y:g+0.7, z:fz, color:0xff8a3a, intensity:0, dist:9, decay:1.4, fire:true}; LAMPS.push(L); DIVE.fire=L;
     const adk=(a, col)=>{ const x=fx+Math.cos(a)*2.1, z=fz+Math.sin(a)*2.1, s=Math.atan2(Math.cos(a), Math.sin(a)), gg=gy(x, z);     // (s: the seat's yaw, facing the fire)
       const c=Math.cos(s), sn=Math.sin(s), P=(lx, lz)=>[x+lx*c+lz*sn, z-lx*sn+lz*c];
-      for(let k=0;k<5;k++){ const [px, pz]=P(-0.24+k*0.12, 0.02); ent(boxGeo(0.1, 0.025, 0.56), px, gg+0.36-0.0, pz, col, -0.12, s, 0); }               // the seat's slats, tipped back
+      for(let k=0;k<5;k++){ const [px, pz]=P(-0.24+k*0.12, 0.02); ent(boxGeo(0.1, 0.025, 0.56), px, gg+0.36-0.0, pz, col, 0.12, s, 0); }               // the seat's slats, tipped back
       for(let k=0;k<5;k++){ const [px, pz]=P(-0.24+k*0.12, 0.36); ent(boxGeo(0.1, 0.8+(k===2 ? 0.1 : k%4===0 ? -0.08 : 0), 0.025), px, gg+0.72, pz, col, 0.32, s, 0); }   // the back, raked
       for(const sd of [-1, 1]){ const [px, pz]=P(sd*0.38, 0.05); ent(boxGeo(0.14, 0.025, 0.74), px, gg+0.58, pz, col, 0, s, 0);
         const [lx, lz]=P(sd*0.38, -0.22); ent(boxGeo(0.06, 0.56, 0.06), lx, gg+0.28, lz, col, 0, s, 0); const [kx, kz]=P(sd*0.33, 0.32); ent(boxGeo(0.06, 0.42, 0.06), kx, gg+0.21, kz, col, 0, s, 0); }

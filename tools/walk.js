@@ -185,6 +185,8 @@ const ROUTES={
   Object.assign(ROUTES, await p.evaluate(()=>typeof FUNPARK!=="undefined" && FUNPARK.routes ? FUNPARK.routes : {}));
   Object.assign(ROUTES, await p.evaluate(()=>typeof TUNNEL!=="undefined" && TUNNEL.routes ? TUNNEL.routes : {}));
   Object.assign(ROUTES, await p.evaluate(()=>typeof CABINS!=="undefined" && CABINS.routes ? CABINS.routes : {}));
+  Object.assign(ROUTES, await p.evaluate(()=>typeof LIBRARY!=="undefined" && LIBRARY.routes ? LIBRARY.routes : {}));
+  Object.assign(ROUTES, await p.evaluate(()=>typeof HOTEL_SUB!=="undefined" && HOTEL_SUB.routes ? HOTEL_SUB.routes : {}));
   Object.assign(ROUTES, await p.evaluate(()=>typeof MARINA!=="undefined" && MARINA.routes ? MARINA.routes : {}));
   Object.assign(ROUTES, await p.evaluate(()=>typeof BOOKS!=="undefined" && BOOKS.routes ? BOOKS.routes : {}));
   Object.assign(ROUTES, await p.evaluate(()=>typeof APTS!=="undefined" && APTS.routes ? APTS.routes : {}));
