@@ -598,7 +598,7 @@ const RANCH={routes:{}, flow:new T.Vector4(), pool:null, lamps:[]};
       along(ax, fc, dir, u0, u1, -0.002, 0.024, BF+0.12+e, BF+0.135+e*2, "#f4f0e6"); } };
   const WD=[[-1159.6, -1158.75],[-1156.4, -1155.55],[-1153.85, -1153.0]];
   wains("x", QZ0, 1, -1434.94, QX1, []); wains("x", QZ1, -1, -1434.94, -1422.75, []); wains("z", -1434.94, 1, QZ0, QZ1, WD);
-  wains("z", QX1, -1, QZ0, -1157.06, []); wains("x", -1157.06, -1, -1423.94, QX1, [[-1421.85, -1421.0]]);
+  wains("z", QX1, -1, QZ0, -1157.06, []); wains("x", -1157.06, -1, -1423.936, QX1, [[-1421.85, -1421.0]]);   // (4 mm short of the wall's end)
   based("x", QZ0, 1, QX0, -1435.06, []); based("x", QZ1, -1, QX0, -1435.06, []); based("z", QX0, 1, QZ0, QZ1, []); based("z", -1435.06, -1, QZ0, QZ1, WD);
   for(const zc of [-1158.5, -1155]) for(const sd of [-1, 1]) based("x", zc+sd*0.06, sd, QX0, -1435.06, []);
   // fifteen risers at a 23 cm run, so the foot of the stair leaves a landing of 0.95 m before the back wall; the last two steps open to the rec room
@@ -611,7 +611,7 @@ const RANCH={routes:{}, flow:new T.Vector4(), pool:null, lamps:[]};
     addVoid(SWX0, SWX1, SWZ0, SWZ1, BF-1, FY+0.6, BF);
     addBuried(SWX0-0.25, SWX1+0.25, SWZ0, SWZ1+0.1, BF+1.0, FY+1.6, 0.8, 0x9a8a72, [FY+1.55, BF+1.75]);   // (by degrees the whole way down)
     // the stringer along the rec room's side, over the steps' teeth
-    { const ang=Math.atan(RS/RUN), L=Math.hypot(NR*RUN, NR*RS)+0.1, zm=(SWZ0+STZ1)/2; ent(boxGeo(0.035, (RS+0.1)*Math.cos(ang), L), SWX0-0.017, nose(zm)-RS/2, zm, "#6a4428", ang, 0, 0); }
+    { const ang=Math.atan(RS/RUN), L=Math.hypot(NR*RUN, NR*RS)+0.1, zm=(SWZ0+STZ1)/2; ent(boxGeo(0.035, (RS+0.1)*Math.cos(ang), L), SWX0-0.013, nose(zm)-RS/2, zm, "#6a4428", ang, 0, 0); }   // (4 mm proud of the floor's edge at the well)
     // the guard on that side: balusters on the stringer, the rail, a newel at the foot two steps up; a rail on the pocket wall
     const gz1=STZ1-2*RUN, rh=0.9;
     for(let z=SWZ0+0.3; z<gz1-0.05; z+=0.12){ const y0=nose(z)+0.03, y1=Math.min(nose(z)+rh, BCL); if(y1-y0>0.05) B(0.028, y1-y0, 0.028, SWX0-0.017, (y0+y1)/2, z, "#f2eee4"); }

@@ -126,8 +126,9 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
     else { B(0.12, y1-y0+0.12, 0.03, a-0.066, (y0+y1+0.12)/2, f, OAK); B(0.12, y1-y0+0.12, 0.03, b+0.066, (y0+y1+0.12)/2, f, OAK); B(b-a+0.36, 0.14, 0.03, (a+b)/2, y1+0.07, f, OAK); } } };
   for(const o of P1) casing("z", XH0, o[0], o[1], o[2], o[3]); for(const o of P2) casing("z", XH1, o[0], o[1], o[2], o[3]); casing("z", XH1, P2u[0][0], P2u[0][1], F2, F2+2.3); casing("x", ZST, 1808.0, 1809.8, FL, FL+2.5);
   // (round 66) an oak threshold across each doorway in a partition, its top 4 mm over the floors' faces either side: the
-  //  doorway's floor was the partition's own sliver of plaster, its top in the plane of the oak slabs upstairs
-  const thresh=(ax, c, a, b, y)=>ax==="z" ? B(0.25, 0.032, b-a+0.02, c, y-0.004, (a+b)/2, OAKd) : B(b-a+0.02, 0.032, 0.25, (a+b)/2, y-0.004, c, OAKd);
+  //  doorway's floor was the partition's own sliver of plaster, its top in the plane of the oak slabs upstairs. It stands a
+  //  centimetre and a half proud of the wainscots either side, whose grown faces it met
+  const thresh=(ax, c, a, b, y)=>ax==="z" ? B(0.27, 0.032, b-a+0.02, c, y-0.004, (a+b)/2, OAKd) : B(b-a+0.02, 0.032, 0.27, (a+b)/2, y-0.004, c, OAKd);
   for(const o of P1) thresh("z", XH0, o[0], o[1], FL); for(const o of P2) thresh("z", XH1, o[0], o[1], FL);
   thresh("z", XH0, IN.z0+0.005, P1u[0][1], F2); thresh("z", XH1, P2u[0][0], P2u[0][1], F2); thresh("x", ZST, 1808.0, 1809.8, FL);
 
@@ -190,7 +191,7 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
   // the floors: the upper east slab, the landing, the galleries; the ceiling over everything at C2, a slab between for the east rooms
   wallBox("plaster", XH1+0.09, IN.x1+0.01, IN.z0-0.01, IN.z1+0.01, C1, F2, PLAS, 0.6, F2);
   wallBox("wood", XH0+0.09, XH1-0.09, IN.z0-0.01, -1235.7, F2-0.3, F2, OAK, 0.6, F2); COL.pop();
-  wallBox("wood", IN.x0-0.01, 1788.1, -1237.91, IN.z1+0.01, F2-0.25, F2, OAK, 0.6, F2);
+  wallBox("wood", IN.x0-0.01, 1788.1, -1237.9, IN.z1+0.01, F2-0.25, F2, OAK, 0.6, F2);   // (butted to the north gallery's slab: lapped, their tops were one plane)
   wallBox("wood", IN.x0-0.01, XH0-0.09, IN.z0-0.01, -1237.9, F2-0.262, F2, OAK, 0.6, F2);
   for(const c of COL.slice(-3)){ c.y0=c.y1-0.3; }
   wallBox("plaster", IN.x0-0.01, IN.x1+0.01, IN.z0-0.01, IN.z1+0.01, C2, C2+0.2, PLAS, 0.6, C2); COL.pop();
@@ -214,7 +215,8 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
   const carpet=floorMat((c, W, H)=>{ c.fillStyle="#2a4a36"; c.fillRect(0, 0, W, H); for(let k=0;k<900;k++){ c.fillStyle="rgba("+(k%2 ? "0,0,0" : "120,140,90")+",0.08)"; c.fillRect((k*53)%W, (k*97)%H, 2, 2); }
       c.strokeStyle="rgba(180,150,80,0.25)"; c.lineWidth=2; for(let i=0;i<4;i++) for(let j=0;j<4;j++){ c.beginPath(); c.arc(i*64+32, j*64+32, 10, 0, 6.283); c.stroke(); } }, 1.0);
   const FLOORS=[[parq, IN.x0, XH0-0.1, IN.z0, IN.z1, FL],[marble, XH0+0.1, XH1-0.1, IN.z0, IN.z1, FL],[parq, XH1+0.1, IN.x1, IN.z0, IN.z1, FL],
-    [carpet, XH1+0.1, IN.x1, IN.z0, IN.z1, F2],[parq, XH0+0.1, XH1-0.1, IN.z0, -1235.7, F2],[parq, IN.x0, 1788.1, -1237.9, IN.z1, F2],[parq, IN.x0, XH0-0.1, IN.z0, -1237.9, F2]];
+    [carpet, XH1+0.1, IN.x1, IN.z0, IN.z1, F2],[parq, XH0+0.1, XH1-0.1, IN.z0, -1235.7, F2],[parq, IN.x0, 1788.1, -1237.92, IN.z1, F2],[parq, IN.x0, XH0-0.1, IN.z0, -1237.9, F2]];
+  // (round 66: the west gallery's parquet runs on to the north gallery's, edge to edge, over the join in the slabs under them)
   for(const [m, x0, x1, z0, z1, y] of FLOORS){ const t=m.t.clone(); t.needsUpdate=true; t.repeat.set((x1-x0)/m.rep, (z1-z0)/m.rep);
     const ms=new T.Mesh(new T.PlaneGeometry(x1-x0-0.02, z1-z0-0.02), new T.MeshStandardMaterial({map:t, roughness:0.55, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1}));
     ms.rotation.x=-Math.PI/2; ms.position.set((x0+x1)/2, y+0.008, (z0+z1)/2); ms.receiveShadow=true; ms.matrixAutoUpdate=false; ms.updateMatrix(); scene.add(ms); }

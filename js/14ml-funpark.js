@@ -161,8 +161,13 @@ function funParkBuild(K){
       chair(tx, tz-0.78, Math.PI); chair(tx, tz+0.78, 0); }
     { const gx=IN.x0+0.4, gz=-2087.3; C(0.06, 0.7, gx, FL+0.35, gz, "#b8281e", 12); S(0.2, gx, FL+0.92, gz, "#c8d8e0", GL); C(0.12, 0.1, gx, FL+0.73, gz, "#b8281e", 14);
       for(let k=0;k<14;k++) S(0.03, gx+(q()-0.5)*0.2, FL+0.84+q()*0.12, gz+(q()-0.5)*0.2, ["#c8281e","#2a6ab8","#d8a82a","#2a8a4a"][k%4]); addCol(gx-0.18, gx+0.18, gz-0.18, gz+0.18, FL-0.5, FL+1.1); }
-    { const sx2=(IN.x0+IN.x1)/2+1.8, sz2=IN.z1-0.3; B(2.4, 1.9, 0.4, sx2, FL+0.95, sz2, "#6a4a2a"); for(let r=0;r<4;r++) B(2.3, 0.03, 0.38, sx2, FL+0.18+r*0.45, sz2-0.01, "#8a6a4a");
-      for(let r=0;r<4;r++) for(let k=0;k<7;k++){ const x=sx2-1.0+k*0.33, y=FL+0.24+r*0.45; if(q()<0.5) S(0.09, x, y+0.08, sz2-0.05, ["#e85a8a","#5ac8e8","#e8d85a","#8ae85a","#c85ae8"][(r*7+k)%5]); else RB(0.18, 0.2, 0.14, x, y+0.1, sz2-0.05, ["#b8281e","#2a4a8a","#d8a82a"][(k+r)%3]); }
+    // (round 66) the prize shelf is an open case: a back, sides, a top and a plinth, its shelves set a centimetre in, the prizes
+    //  standing on them. It was a solid block with the shelves' edges in its face and every prize inside it
+    { const sx2=(IN.x0+IN.x1)/2+1.8, sz2=IN.z1-0.3;
+      B(2.33, 1.9, 0.03, sx2, FL+0.95, sz2+0.175, "#6a4a2a"); for(const s of [-1, 1]) B(0.04, 1.9, 0.4, sx2+s*1.18, FL+0.95, sz2, "#6a4a2a");
+      B(2.44, 0.04, 0.41, sx2, FL+1.92, sz2-0.015, "#5a3a20"); B(2.33, 0.1, 0.38, sx2, FL+0.05, sz2-0.005, "#5a3a20");
+      for(let r=0;r<4;r++) B(2.33, 0.03, 0.36, sx2, FL+0.18+r*0.45, sz2-0.01, "#8a6a4a");
+      for(let r=0;r<4;r++) for(let k=0;k<7;k++){ const x=sx2-1.0+k*0.33, y=FL+0.195+r*0.45; if(q()<0.5) S(0.09, x, y+0.095, sz2-0.05, ["#e85a8a","#5ac8e8","#e8d85a","#8ae85a","#c85ae8"][(r*7+k)%5]); else RB(0.18, 0.2, 0.14, x, y+0.105, sz2-0.05, ["#b8281e","#2a4a8a","#d8a82a"][(k+r)%3]); }
       addCol(sx2-1.2, sx2+1.2, sz2-0.2, sz2+0.2, FL-0.5, FL+1.9); }
     // the hatch outside: an awning on two posts, a ledge
     { const ax=X1+1.4; B(2.9, 0.08, 6.4, X1+1.4, EH-0.62, -2086.0, "#b8281e"); for(let k=0;k<6;k++) B(0.012, 0.3, 6.4, X1+0.2+k*0.5, EH-0.79, -2086.0, k%2 ? "#d8c890" : "#b8281e");
@@ -263,7 +268,7 @@ function funParkBuild(K){
       const pg=new T.ExtrudeGeometry(pp, {depth:0.012, bevelEnabled:false}); pg.rotateX(Math.PI/2); ent(pg, cx, Y+0.042, PZ-0.215, "#d8d2c4");
       for(const sx of [-1, 1]){ const bx2=cx+sx*0.66; for(const [w, d, ox, oz] of [[0.05, 1.8, -0.4, 0],[0.05, 1.8, 0.4, 0],[0.85, 0.05, 0, -0.9],[0.85, 0.05, 0, 0.9]]) B(w, 0.008, d, bx2+ox, Y+0.033, PZ+oz, "#d8d2c4"); }
       { const mx=cx+0.12; for(const a of [0.3, 2.4, 4.4]) tubeE(V3(mx+Math.sin(a)*0.45, Y+0.03, MZ+Math.cos(a)*0.45), V3(mx, Y+0.75, MZ), 0.022, "#3a3a3e", CH);
-        RB(0.36, 0.3, 0.46, mx, Y+0.85, MZ, "#2a5a8a"); for(const s of [-1, 1]){ C(0.19, 0.08, mx+s*0.13, Y+1.0, MZ+0.18, "#1c1c1e", 18, 0, 0, Math.PI/2); C(0.06, 0.1, mx+s*0.13, Y+1.0, MZ+0.18, "#a8acb0", 10, 0, 0, Math.PI/2); }
+        RB(0.36, 0.3, 0.46, mx, Y+0.85, MZ, "#2a5a8a"); for(const s of [-1, 1]){ C(0.19, 0.08, mx+s*0.13, Y+1.0, MZ+0.18, "#1c1c1e", 18, 0, 0, Math.PI/2); C(0.06, 0.12, mx+s*0.13, Y+1.0, MZ+0.18, "#a8acb0", 10, 0, 0, Math.PI/2); }   // (the hubs a centimetre proud of the body's sides)
         tubeE(V3(mx, Y+1.05, MZ+0.05), V3(mx-0.1, Y+1.55, MZ-0.5), 0.05, "#8a8a8e", CH);
         C(0.22, 0.42, mx-0.12, Y+1.72, MZ-0.62, "#d8a82a", 14); for(let k=0;k<7;k++) S(0.037, mx-0.12+(q()-0.5)*0.26, Y+1.95+q()*0.04, MZ-0.62+(q()-0.5)*0.26, "#d8d2c4");
         addCol(mx-0.55, mx+0.55, MZ-0.9, MZ+0.55, Y-0.5, Y+2.0);
