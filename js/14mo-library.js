@@ -284,8 +284,8 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
     B(PX1-PX0, PF-Y+0.25, 0.05, (PX0+PX1)/2, (PF-0.05+Y-0.3)/2, PZ1-0.03, "#3a4a3a"); B(0.05, PF-Y+0.25, PZ1-PZ0, PX0+0.03, (PF-0.05+Y-0.3)/2, (PZ0+PZ1)/2, "#3a4a3a");
     B(0.05, PF-Y+0.25, PZ1-PZ0, PX1-0.03, (PF-0.05+Y-0.3)/2, (PZ0+PZ1)/2, "#3a4a3a");
     addFlat(PX0, PX1, ZF, PZ1, PF);
-    // the steps down to the walk: four risers
-    { const n=4, rs=(PF-Y)/n; for(let k=0;k<n;k++) push("concrete", boxGeo(SX1-SX0+0.3, PF-k*rs-Y+0.3-0.012, 0.32+0.004), (SX0+SX1)/2, (PF-k*rs-0.012+Y-0.3)/2, PZ1+0.16+k*0.32, 0, STONE);
+    // the steps down to the walk: four risers (every other one 4 mm wider a side: they lap 4 mm, and their ends were one plane)
+    { const n=4, rs=(PF-Y)/n; for(let k=0;k<n;k++) push("concrete", boxGeo(SX1-SX0+0.3+(k%2)*0.008, PF-k*rs-Y+0.3-0.012, 0.32+0.004), (SX0+SX1)/2, (PF-k*rs-0.012+Y-0.3)/2, PZ1+0.16+k*0.32, 0, STONE);
       addRamp(SX0-0.15, SX1+0.15, PZ1, PZ1+n*0.32, "z", PZ1, PZ1+n*0.32, PF, Y);
       for(const x of [SX0-0.2, SX1+0.2]){ B(0.06, 0.06, n*0.36, x, (PF+Y)/2+0.85, PZ1+n*0.16, IRON, 0); } }
     // the posts, turned; the rail between them; the frieze of spindles under the beam; brackets

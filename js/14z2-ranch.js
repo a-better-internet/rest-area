@@ -613,8 +613,9 @@ const RANCH={routes:{}, flow:new T.Vector4(), pool:null, lamps:[]};
     // the stringer along the rec room's side, over the steps' teeth
     { const ang=Math.atan(RS/RUN), L=Math.hypot(NR*RUN, NR*RS)+0.1, zm=(SWZ0+STZ1)/2; ent(boxGeo(0.035, (RS+0.1)*Math.cos(ang), L), SWX0-0.013, nose(zm)-RS/2, zm, "#6a4428", ang, 0, 0); }   // (4 mm proud of the floor's edge at the well)
     // the guard on that side: balusters on the stringer, the rail, a newel at the foot two steps up; a rail on the pocket wall
+    // (the balusters centred on the stringer, 4 mm inside its faces: at the newel's line their feet were half a millimetre off its face)
     const gz1=STZ1-2*RUN, rh=0.9;
-    for(let z=SWZ0+0.3; z<gz1-0.05; z+=0.12){ const y0=nose(z)+0.03, y1=Math.min(nose(z)+rh, BCL); if(y1-y0>0.05) B(0.028, y1-y0, 0.028, SWX0-0.017, (y0+y1)/2, z, "#f2eee4"); }
+    for(let z=SWZ0+0.3; z<gz1-0.05; z+=0.12){ const y0=nose(z)+0.03, y1=Math.min(nose(z)+rh, BCL); if(y1-y0>0.05) B(0.026, y1-y0, 0.028, SWX0-0.0135, (y0+y1)/2, z, "#f2eee4"); }
     { const ze=SWZ0+(FY+rh-BCL)*RUN/RS, ang=Math.atan(RS/RUN), L=Math.hypot(gz1-ze, (gz1-ze)*RS/RUN), zm=(ze+gz1)/2;
       ent(rboxGeo(0.07, 0.05, L, 0.015, 2), SWX0-0.017, nose(zm)+rh+0.025, zm, "#5a3a22", ang, 0, 0); }
     // the newel, down to the floor, and its cap (round 66: the cap was lost to a comment partway along the newel's line)

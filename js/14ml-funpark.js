@@ -169,8 +169,8 @@ function funParkBuild(K){
       for(let r=0;r<4;r++) B(2.33, 0.03, 0.36, sx2, FL+0.18+r*0.45, sz2-0.01, "#8a6a4a");
       for(let r=0;r<4;r++) for(let k=0;k<7;k++){ const x=sx2-1.0+k*0.33, y=FL+0.195+r*0.45; if(q()<0.5) S(0.09, x, y+0.095, sz2-0.05, ["#e85a8a","#5ac8e8","#e8d85a","#8ae85a","#c85ae8"][(r*7+k)%5]); else RB(0.18, 0.2, 0.14, x, y+0.105, sz2-0.05, ["#b8281e","#2a4a8a","#d8a82a"][(k+r)%3]); }
       addCol(sx2-1.2, sx2+1.2, sz2-0.2, sz2+0.2, FL-0.5, FL+1.9); }
-    // the hatch outside: an awning on two posts, a ledge
-    { const ax=X1+1.4; B(2.9, 0.08, 6.4, X1+1.4, EH-0.62, -2086.0, "#b8281e"); for(let k=0;k<6;k++) B(0.012, 0.3, 6.4, X1+0.2+k*0.5, EH-0.79, -2086.0, k%2 ? "#d8c890" : "#b8281e");
+    // the hatch outside: an awning on two posts, a ledge (the stripes under it a centimetre short of its ends, not in their plane)
+    { const ax=X1+1.4; B(2.9, 0.08, 6.4, X1+1.4, EH-0.62, -2086.0, "#b8281e"); for(let k=0;k<6;k++) B(0.012, 0.3, 6.38, X1+0.2+k*0.5, EH-0.79, -2086.0, k%2 ? "#d8c890" : "#b8281e");
       for(const z of [-2089.0, -2083.0]){ C(0.05, EH-0.62-Y, ax+1.25, (EH-0.62+Y)/2, z, "#6a6a6e", 10); addCol(ax+1.2, ax+1.3, z-0.05, z+0.05, Y-0.5, EH-0.6); }
       B(0.36, 0.05, 5.6, X1+0.18, FL+1.0, -2086.0, "#d8c890"); addRoof(X1, X1+2.85, -2089.2, -2082.8, EH-0.58); }
   }
@@ -298,11 +298,12 @@ function funParkBuild(K){
     for(let i=0;i<=NW;i++){ const x=CG.x0+i*cw; for(let k=0;k<=6;k++){ const z=CG.z0+k*L/6; C(0.045, TOP-Y+0.05, x, (TOP+Y)/2, z, "#6a6a6e", 10); }
       B(0.06, 0.06, L+0.1, x, TOP+0.02, zc, "#6a6a6e"); }
     for(let k=0;k<=6;k++){ const z=CG.z0+k*L/6; B(CG.x1-CG.x0+0.1, 0.05, 0.05, (CG.x0+CG.x1)/2, TOP+0.02-0.055, z, "#6a6a6e"); }
-    // lights on the frame, two a cage, and the bench along the front for whoever is waiting
+    // lights on the frame, two a cage, and the bench along the front for whoever is waiting (its legs a centimetre back of the
+    // seat's front, not in its plane)
     for(const c of FP.cages){ const Lm={x:c.cx, y:TOP-0.3, z:c.plate.z-4, color:0xfff0d0, intensity:0, dist:16, decay:1.3}; LAMPS.push(Lm); FP.lamps.push(Lm);
       B(0.5, 0.12, 0.3, c.cx, TOP-0.1, c.plate.z-4, "#3a3a3e"); B(0.44, 0.015, 0.24, c.cx, TOP-0.165, c.plate.z-4, "#fff0c0", 0, GLW); }
     { const bz=CG.z1+3.8; for(const bx3 of [999.0, 1006.0, 1013.0]){ B(2.4, 0.05, 0.36, bx3, Y+0.46, bz, "#3a6a8a"); B(2.4, 0.4, 0.05, bx3, Y+0.7, bz+0.2, "#3a6a8a");
-        for(const dx of [-1.0, 1.0]) B(0.06, 0.46, 0.4, bx3+dx, Y+0.23, bz+0.02, "#5a5a5e");
+        for(const dx of [-1.0, 1.0]) B(0.06, 0.46, 0.39, bx3+dx, Y+0.23, bz+0.025, "#5a5a5e");
         addCol(bx3-1.2, bx3+1.2, bz-0.18, bz+0.23, Y-0.5, Y+0.48); for(const dx of [-0.6, 0.6]){ addSeat(bx3+dx, bz, Y, 0, "A BENCH BY THE CAGES"); FP.seats.push([bx3+dx, bz, 0, Y]); } } }
     FP.cagesBox={x0:CG.x0, x1:CG.x1, z0:CG.z0, z1:CG.z1}; }
 
