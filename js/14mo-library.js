@@ -433,7 +433,10 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
         ax==="x" ? books(ww, bh, d-0.09, bm, y0+y+0.011+bh/2, bc, ryF, (q()*4)|0) : books(ww, bh, d-0.09, bc, y0+y+0.011+bh/2, bm, ryF, (q()*4)|0); } }
     if(solid!==false) ax==="x" ? addCol(a0, a1, Math.min(c, c+n*d), Math.max(c, c+n*d), y0-0.05, y0+h) : addCol(Math.min(c, c+n*d), Math.max(c, c+n*d), a0, a1, y0-0.05, y0+h); };
   // between a wall's openings: runs [a, b] along it clear of ops by m
-  const between=(a, b, ops, m)=>{ const out=[]; let u=a; for(const o of ops.slice().sort((x, y)=>x[0]-y[0])){ if(o[0]-m>u+0.3) out.push([u, o[0]-m]); u=Math.max(u, o[1]+m); } if(b-u>0.3) out.push([u, b]); return out; };
+  //  (round 66: an opening past either end is left out. A wall's whole list was taken, so the reading room's north shelves ran
+  //   on past b through the partition, across the gallery's doorway, along the hall and landing and into the stacks and the
+  //   quiet room, inside their own shelves)
+  const between=(a, b, ops, m)=>{ const out=[]; let u=a; for(const o of ops.slice().sort((x, y)=>x[0]-y[0])){ if(o[0]-m>=b || o[1]+m<=a) continue; if(o[0]-m>u+0.3) out.push([u, o[0]-m]); u=Math.max(u, o[1]+m); } if(b-u>0.3) out.push([u, b]); return out; };
 
   /* ================================================================ the reading room ================================================================ */
   addZone(IN.x0, XH0-0.1, IN.z0, IN.z1, FL-0.5, C2, NAME+" · THE READING ROOM", true);
@@ -442,6 +445,10 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
   for(const [a, b] of between(IN.x0+0.4, XH0-0.12, OP.n1, 0.12)) shelves("x", a, b, IN.z0+0.02, 1, FL, 2.6, 0.36);
   for(const [a, b] of between(IN.z0+2.0, IN.z1-0.02, OP.w2, 0.12)) shelves("z", a, b, IN.x0+0.02, 1, F2, 2.3, 0.34);
   for(const [a, b] of between(IN.x0+0.4, XH0-0.12, OP.n2, 0.12)) shelves("x", a, b, IN.z0+0.02, 1, F2, 2.3, 0.34);
+  // the hall's own: either side of the tall window in the alcove behind the stair, and either side of the landing's window
+  // seat, clear of the doorways at the landing's ends
+  for(const [a, b] of between(XH0+0.12, XH1-0.12, OP.n1, 0.12)) shelves("x", a, b, IN.z0+0.02, 1, FL, 2.6, 0.36);
+  for(const [a, b] of [[XH0+0.6, 1799.0],[1801.0, XH1-0.6]]) shelves("x", a, b, IN.z0+0.02, 1, F2, 2.3, 0.34);
   // the gallery: iron columns down to the floor, a cast rail along its edge, brackets under it
   { const GE=1788.1, GN=-1237.9;
     for(let z=IN.z1-0.5; z>GN; z-=3.0){ C(0.07, F2-0.25-FL, GE-0.1, (FL+F2-0.25)/2, z, IRON, 10); B(0.2, 0.08, 0.2, GE-0.1, FL+0.04, z, IRON); addCol(GE-0.18, GE-0.02, z-0.08, z+0.08, FL-0.5, F2-0.25); }

@@ -2219,3 +2219,7 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
 - `tools/lint.js` also fails on a short builder call (`B(...);`, `RB(...);`, `LB(...);`) at the end of a line comment.
   It found two more lost to a comment partway along a line: a shelf in every library carrel and the stone house's newel
   cap.
+- A run of things between a wall's openings (14mo's `between(a, b, ops, m)`) leaves out every opening past either end of
+  `[a, b]`. It used to take the whole wall's list, so the reading room's north shelves ran on through the partition,
+  across the gallery's doorway and into the hall, the stacks and the quiet room, inside their own shelves. The hall now
+  has shelves of its own either side of its back window, and the landing either side of its window seat.
