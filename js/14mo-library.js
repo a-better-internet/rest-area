@@ -100,15 +100,17 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
       for(const [pa, sn] of [[o[0], 1], [o[1], -1]]){
         xw ? B(0.015, jy1-jy0, jl, pa+sn*0.0055, (jy0+jy1)/2, F-sg*jm, OAK) : B(jl, jy1-jy0, 0.015, F-sg*jm, (jy0+jy1)/2, pa+sn*0.0055, OAK);
         xw ? B(0.096, cy1-cy0, 0.065, pa-sn*0.052, (cy0+cy1)/2, F-sg*(WT+0.0375), OAK) : B(0.065, cy1-cy0, 0.096, F-sg*(WT+0.0375), (cy0+cy1)/2, pa-sn*0.052, OAK); }
-      xw ? B(ow-0.026, 0.015, jl, am, o[3]-0.0055, F-sg*jm, OAK) : B(jl, 0.015, ow-0.026, F-sg*jm, o[3]-0.0055, am, OAK); } }
+      xw ? B(ow-0.022, 0.015, jl, am, o[3]-0.0055, F-sg*jm, OAK) : B(jl, 0.015, ow-0.022, F-sg*jm, o[3]-0.0055, am, OAK); } }
   // the front door's transom: a bar across the opening and a fan of glass over it
   B(1.84, 0.1, 0.12, 1800, FL+2.19, ZF-0.15, OAKd); push("glass", planeGeo(1.8, 0.68, 0), 1800, FL+2.59, ZF-0.14, 0, "#ffffff");
   for(const x of [1799.7, 1800.3]) B(0.04, 0.7, 0.04, x, FL+2.59, ZF-0.12, OAKd);
   B(2.4, 0.4, 0.08, 1800, FL+3.15, ZF+0.04, STONE);
   // the doors: a pair of oak leaves, both swinging in (the second hung turned half round, so it opens the other way)
   makeDoor(XF(1799.08, ZF-WT/2, 0), 0, FL+0.01, 0, NAME, true, 0, "vision", 0x5a3a22);
-  makeDoor(XF(1800.92, ZF-WT/2-0.012, Math.PI), 0, FL+0.006, 0, NAME, false, 0, "vision", 0x5a3a22);   // (4 mm lower: the leaves lap)
+  makeDoor(XF(1800.92, ZF-WT/2-0.012, Math.PI), 0, FL+0.014, 0, NAME, false, 0, "vision", 0x5a3a22);   // (4 mm higher: the leaves lap)
   addFlat(1799.08, 1800.92, ZF-WT-0.02, ZF+0.02, FL);
+  // (round 66) a stone sill across the doorway, its top 4 mm under the hall's marble and over the porch: it was the wall's brick
+  B(1.86, 0.024, 0.36, 1800, FL-0.008, ZF-0.14, STONE);
 
   // the partitions: the hall's two walls up both storeys, the wall between the fireside room and the stacks
   const P1=[[-1223.2, -1221.2, FL, FL+3.0],[-1233.2, -1231.2, FL, FL+3.0]], P1u=[[-1239.8, -1237.9, F2, C2+1]];
