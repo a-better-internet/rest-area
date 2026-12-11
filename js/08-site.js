@@ -208,7 +208,9 @@ function rampPave(P0, RW, X, s, at, taper, color, stop){
   const nose=gore.length ? (at==="start" ? gore[gore.length-1] : gore[0]) : null;
   const tip=gore.length ? (at==="start" ? gore[0] : gore[gore.length-1]) : null;
   const past=(p)=>at==="start" ? p.s>=nose.s : p.s<=nose.s;
-  lineRun(RW-0.25, i=>(M ? true : live(Q[i])) && gap[i]>=GL-0.05 && (!nose || past(Q[i])), RW-0.32, RW-0.18, YELLOW_LINE);
+  // (round 66: on to the nose's own point, where the channelizing line starts: it stopped a point short, and the left edge
+  //  of every ramp had a gap of a metre or two in it at the grass's end)
+  lineRun(RW-0.25, i=>(M ? true : live(Q[i])) && (gap[i]>=GL-0.05 || Q[i]===nose) && (!nose || past(Q[i])), RW-0.32, RW-0.18, YELLOW_LINE);
   if(nose){
     const chan=Q.filter((p,i)=>i>=g0 && i<=g1 && gap[i]>=0 && live(p));
     if(chan.length>1) layRibbon("paint", chan, RW-0.32, RW-0.18, PAVE_T+0.008, 1, WHITE_LINE);

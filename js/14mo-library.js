@@ -82,30 +82,32 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
     const at=(w, h, d, a, y, off, col)=>xw ? B(w, h, d, a, y, F+sg*off, col) : B(d, h, w, F+sg*off, y, a, col), am=(o[0]+o[1])/2, ow=o[1]-o[0];
     at(ow+0.3, 0.3, 0.05, am, o[3]+0.16, 0.025, STONE); at(0.18, 0.36, 0.08, am, o[3]+0.16, 0.04, TRIM);
     if(o[4]!=="win") continue;
-    at(ow+0.2, 0.08, 0.16, am, o[2]-0.04, 0.06, STONE);
+    // (round 66: the sill and the stool let into the wall stand 6 mm over the opening's bottom, not in its plane)
+    at(ow+0.2, 0.08, 0.16, am, o[2]-0.034, 0.06, STONE);
     const gy0=F-sg*0.12; xw ? push("glass", planeGeo(ow-0.02, o[3]-o[2]-0.02, 0), am, (o[2]+o[3])/2, gy0, k==="s" ? 0 : Math.PI, "#ffffff")
                            : push("glass", planeGeo(ow-0.02, o[3]-o[2]-0.02, 0), gy0, (o[2]+o[3])/2, am, k==="e" ? Math.PI/2 : -Math.PI/2, "#ffffff");
     const by=o[2]+(o[3]-o[2])*0.62, bo=0.12-0.02;
     xw ? B(ow-0.01, 0.06, 0.04, am, by, F-sg*bo, OAKd) : B(0.04, 0.06, ow-0.01, F-sg*bo, by, am, OAKd);
     xw ? B(0.04, o[3]-o[2]-0.01, 0.04, am, (o[2]+o[3])/2, F-sg*(bo+0.045), OAKd) : B(0.04, o[3]-o[2]-0.01, 0.04, F-sg*(bo+0.045), (o[2]+o[3])/2, am, OAKd);
     // inside: an oak stool and the casing's head
-    xw ? B(ow+0.16, 0.04, 0.2, am, o[2]-0.02, F-sg*(WT+0.06), OAK) : B(0.2, 0.04, ow+0.16, F-sg*(WT+0.06), o[2]-0.02, am, OAK);
+    xw ? B(ow+0.16, 0.04, 0.2, am, o[2]-0.014, F-sg*(WT+0.06), OAK) : B(0.2, 0.04, ow+0.16, F-sg*(WT+0.06), o[2]-0.014, am, OAK);
     // (round 66) and the rest of the inside finished: oak jamb linings across the reveal from the sash to past the lining, a
     //  casing up each side from in the stool to in the head (its inner edge 4 mm back from the opening), the head a centimetre
-    //  prouder than they are, the wainscot's cap rail dying into them. The reveal was bare brick, and only the head was cased
+    //  prouder than they are, the wainscot's cap rail dying into them. The reveal was bare brick, and only the head was cased.
+    //  The linings are let 2 mm into the brick, so their backs are not in the plane of the sill's brick where they run down to it
     xw ? B(ow+0.2, 0.14, 0.075, am, o[3]+0.07, F-sg*(WT+0.0425), OAK) : B(0.075, 0.14, ow+0.2, F-sg*(WT+0.0425), o[3]+0.07, am, OAK);
     { const jd0=0.165, jd1=WT+0.03, jm=(jd0+jd1)/2, jl=jd1-jd0, jy0=o[2]-0.01, jy1=o[3]-0.002, cy0=o[2]-0.01, cy1=o[3]+0.02;
       for(const [pa, sn] of [[o[0], 1], [o[1], -1]]){
-        xw ? B(0.015, jy1-jy0, jl, pa+sn*0.0075, (jy0+jy1)/2, F-sg*jm, OAK) : B(jl, jy1-jy0, 0.015, F-sg*jm, (jy0+jy1)/2, pa+sn*0.0075, OAK);
+        xw ? B(0.015, jy1-jy0, jl, pa+sn*0.0055, (jy0+jy1)/2, F-sg*jm, OAK) : B(jl, jy1-jy0, 0.015, F-sg*jm, (jy0+jy1)/2, pa+sn*0.0055, OAK);
         xw ? B(0.096, cy1-cy0, 0.065, pa-sn*0.052, (cy0+cy1)/2, F-sg*(WT+0.0375), OAK) : B(0.065, cy1-cy0, 0.096, F-sg*(WT+0.0375), (cy0+cy1)/2, pa-sn*0.052, OAK); }
-      xw ? B(ow-0.026, 0.015, jl, am, o[3]-0.0075, F-sg*jm, OAK) : B(jl, 0.015, ow-0.026, F-sg*jm, o[3]-0.0075, am, OAK); } }
+      xw ? B(ow-0.026, 0.015, jl, am, o[3]-0.0055, F-sg*jm, OAK) : B(jl, 0.015, ow-0.026, F-sg*jm, o[3]-0.0055, am, OAK); } }
   // the front door's transom: a bar across the opening and a fan of glass over it
   B(1.84, 0.1, 0.12, 1800, FL+2.19, ZF-0.15, OAKd); push("glass", planeGeo(1.8, 0.68, 0), 1800, FL+2.59, ZF-0.14, 0, "#ffffff");
   for(const x of [1799.7, 1800.3]) B(0.04, 0.7, 0.04, x, FL+2.59, ZF-0.12, OAKd);
   B(2.4, 0.4, 0.08, 1800, FL+3.15, ZF+0.04, STONE);
   // the doors: a pair of oak leaves, both swinging in (the second hung turned half round, so it opens the other way)
   makeDoor(XF(1799.08, ZF-WT/2, 0), 0, FL+0.01, 0, NAME, true, 0, "vision", 0x5a3a22);
-  makeDoor(XF(1800.92, ZF-WT/2-0.012, Math.PI), 0, FL+0.01, 0, NAME, false, 0, "vision", 0x5a3a22);
+  makeDoor(XF(1800.92, ZF-WT/2-0.012, Math.PI), 0, FL+0.006, 0, NAME, false, 0, "vision", 0x5a3a22);   // (4 mm lower: the leaves lap)
   addFlat(1799.08, 1800.92, ZF-WT-0.02, ZF+0.02, FL);
 
   // the partitions: the hall's two walls up both storeys, the wall between the fireside room and the stacks
@@ -121,6 +123,11 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
     if(ax==="z"){ B(0.03, y1-y0+0.12, 0.12, f, (y0+y1+0.12)/2, a-0.066, OAK); B(0.03, y1-y0+0.12, 0.12, f, (y0+y1+0.12)/2, b+0.066, OAK); B(0.03, 0.14, b-a+0.36, f, y1+0.07, (a+b)/2, OAK); }
     else { B(0.12, y1-y0+0.12, 0.03, a-0.066, (y0+y1+0.12)/2, f, OAK); B(0.12, y1-y0+0.12, 0.03, b+0.066, (y0+y1+0.12)/2, f, OAK); B(b-a+0.36, 0.14, 0.03, (a+b)/2, y1+0.07, f, OAK); } } };
   for(const o of P1) casing("z", XH0, o[0], o[1], o[2], o[3]); for(const o of P2) casing("z", XH1, o[0], o[1], o[2], o[3]); casing("z", XH1, P2u[0][0], P2u[0][1], F2, F2+2.3); casing("x", ZST, 1808.0, 1809.8, FL, FL+2.5);
+  // (round 66) an oak threshold across each doorway in a partition, its top 4 mm over the floors' faces either side: the
+  //  doorway's floor was the partition's own sliver of plaster, its top in the plane of the oak slabs upstairs
+  const thresh=(ax, c, a, b, y)=>ax==="z" ? B(0.25, 0.032, b-a+0.02, c, y-0.004, (a+b)/2, OAKd) : B(b-a+0.02, 0.032, 0.25, (a+b)/2, y-0.004, c, OAKd);
+  for(const o of P1) thresh("z", XH0, o[0], o[1], FL); for(const o of P2) thresh("z", XH1, o[0], o[1], FL);
+  thresh("z", XH0, IN.z0+0.005, P1u[0][1], F2); thresh("z", XH1, P2u[0][0], P2u[0][1], F2); thresh("x", ZST, 1808.0, 1809.8, FL);
 
   // the liners: oak wainscot to 1.1 m, plaster above, each room its own colour
   // (a side given as null is not lined at all: another room's liner or a partition's own is there. It was turned into [] here
@@ -148,10 +155,12 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
       quad([W(ps[i], ys[j], face), W(ps[i+1], ys[j], face), W(ps[i+1], ys[j+1], face), W(ps[i], ys[j+1], face)], N("n"), col); }
     // the returns: the opening's sides, head and sill, where each falls inside this band
     const dd=(d)=>(d-back)*S;
-    for(const o of os){ const p0=Math.max(a, o[0]), p1=Math.min(b, o[1]), h0=Math.max(ya, o[2]), h1=Math.min(yb, o[3]);
+    // (round 66: a return that starts at the band's foot over a wainscot starts 6 mm up, clear of the wainscot's grown end;
+    //  a doorway, its foot at the band's, has no sill return: its floor is the threshold)
+    for(const o of os){ const p0=Math.max(a, o[0]), p1=Math.min(b, o[1]), h0=o[2]<ya ? ya+0.006 : o[2], h1=Math.min(yb, o[3]);
       for(const [pp, sgn] of [[o[0], 1], [o[1], -1]]) if(pp>a && pp<b && h1>h0)
         quad([W(pp, h0, back, dd(back)), W(pp, h0, face, dd(face)), W(pp, h1, face, dd(face)), W(pp, h1, back, dd(back))], N("p", sgn), col);
-      for(const [hh, sgn] of [[o[3], -1], [o[2], 1]]) if(hh>ya && hh<yb && p1>p0)
+      for(const [hh, sgn] of [[o[3], -1], [o[2], 1]]) if(hh>ya && hh<yb && p1>p0 && !(sgn>0 && o[2]-0.003<=ya+0.001))
         quad([W(p0, hh, back), W(p1, hh, back), W(p1, hh, face), W(p0, hh, face)], N("y", sgn), col); } };
   const line=(x0, x1, z0, z1, y0, y1, ops, col, wains)=>{ const sides=[["x", z1-0.02, z1, x0, x1, sd(ops.s), -1],["x", z0, z0+0.02, x0, x1, sd(ops.n), 1],["z", x1-0.02, x1, z0+0.02, z1-0.02, sd(ops.e), -1],["z", x0, x0+0.02, z0+0.02, z1-0.02, sd(ops.w), 1]];
     for(const [ax, c0, c1, a, b, op, inn] of sides){ if(op===null) continue;
@@ -411,7 +420,7 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
     const ryF=ax==="x" ? (n>0 ? 0 : Math.PI) : (n>0 ? Math.PI/2 : -Math.PI/2), am=(a0+a1)/2, nb=Math.max(1, Math.round(L2/0.9));
     put(L2-0.02, h-0.02, 0.02, am, y0+(h-0.02)/2, c+n*0.011, OAKd);
     for(let i=0;i<=nb;i++){ const e=a0+0.014+(L2-0.028)*i/nb; put(0.028, h-0.03, d, e, y0+(h-0.03)/2, c+n*d/2, OAK); }
-    put(L2+0.06, 0.06, d+0.05, am, y0+h-0.01, c+n*(d/2+0.025), WAL); put(L2-0.05, 0.1, 0.02, am, y0+0.05, c+n*(d-0.01), OAKd);
+    put(L2+0.06, 0.06, d+0.05, am, y0+h-0.01, c+n*(d/2+0.025), WAL); put(L2-0.05, 0.1, 0.02, am, y0+0.05, c+n*(d-0.03), OAKd);   // (the kickboard 2 cm back of the uprights' faces, not in their plane)
     for(let y=0.12; y<h-0.3; y+=0.33){ put(L2-0.06, 0.022, d-0.03, am, y0+y, c+n*(0.02+(d-0.03)/2), OAK);
       const bh=Math.min(0.27, h-y-0.08); if(bh<0.12) continue;
       for(let i=0;i<nb;i++){ const s0=a0+0.03+(L2-0.06)*i/nb, s1=a0+0.03+(L2-0.06)*(i+1)/nb-0.03, ww=s1-s0-0.01, bc=c+n*(0.03+(d-0.09)/2), bm=(s0+s1)/2;
@@ -430,7 +439,8 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
   // the gallery: iron columns down to the floor, a cast rail along its edge, brackets under it
   { const GE=1788.1, GN=-1237.9;
     for(let z=IN.z1-0.5; z>GN; z-=3.0){ C(0.07, F2-0.25-FL, GE-0.1, (FL+F2-0.25)/2, z, IRON, 10); B(0.2, 0.08, 0.2, GE-0.1, FL+0.04, z, IRON); addCol(GE-0.18, GE-0.02, z-0.08, z+0.08, FL-0.5, F2-0.25); }
-    for(let x=1790.6; x<XH0-0.5; x+=2.6){ C(0.07, F2-0.25-FL, x, (FL+F2-0.25)/2, GN+0.1, IRON, 10); B(0.2, 0.08, 0.2, x, FL+0.04, GN+0.1, IRON); addCol(x-0.08, x+0.08, GN+0.02, GN+0.18, FL-0.5, F2-0.25); }
+    for(let x=1790.6; x<XH0-0.5; x+=2.6){ C(0.07, F2-0.26-FL, x, (FL+F2-0.26)/2, GN+0.1, IRON, 10); B(0.2, 0.08, 0.2, x, FL+0.04, GN+0.1, IRON); addCol(x-0.08, x+0.08, GN+0.02, GN+0.18, FL-0.5, F2-0.25); }
+    // (the north row a centimetre short of the beam's top: past the slab's edge their tops and the beam's showed as one plane)
     B(0.12, 0.3, IN.z1-GN-0.01, GE-0.04, F2-0.4, (IN.z1+GN)/2, WAL); B(XH0-0.1-GE, 0.3, 0.12, (GE+XH0-0.1)/2, F2-0.4, GN+0.04, WAL);
     const rail=(ax, a, b, c)=>{ const am=(a+b)/2; ax==="z" ? B(0.07, 0.07, b-a, c, F2+0.98, am, WAL) : B(b-a, 0.07, 0.07, am, F2+0.98, c, WAL);
       for(let t=a+0.06; t<b-0.03; t+=0.12) ax==="z" ? C(0.012, 0.9, c, F2+0.47, t, IRON, 5) : C(0.012, 0.9, t, F2+0.47, c, IRON, 5);
@@ -443,7 +453,9 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
     B(0.06, 0.8, 1.0, fx+0.52, FL+0.52, fz, "#1a1410"); push("den_fire", planeGeo(0.9, 0.5, 0), fx+0.555, FL+0.4, fz, Math.PI/2, "#ffffff");
     for(let k=0;k<3;k++) C(0.05, 0.6, fx+0.62, FL+0.17+(k%2)*0.06, fz-0.22+k*0.22, "#3a2414", 8, Math.PI/2, 0, 0);
     B(0.1, 1.3, 1.8, fx+0.05, FL+2.2, fz, WAL); B(0.03, 1.0, 1.4, fx+0.115, FL+2.2, fz, "#5a6870"); B(0.14, 0.14, 2.0, fx+0.07, FL+2.92, fz, WAL);
-    for(const s of [-1, 1]) B(0.14, 1.36, 0.16, fx+0.38, FL+0.68, fz+s*1.02, "#6a6054");
+    // (round 66: the pilasters stand on the surround's face either side of the firebox, up into the mantel. They were inside
+    //  the stone, only their ends showing, in the plane of its ends)
+    for(const s of [-1, 1]) B(0.085, 1.41, 0.16, fx+0.5375, FL+0.705, fz+s*0.76, "#6a6054");
     addCol(fx, fx+0.62, fz-1.25, fz+1.25, FL-0.5, FL+1.5);
     const Lf={x:fx+0.9, y:FL+0.6, z:fz, color:0xff9a4a, intensity:0.55, dist:6, decay:1.6, indoor:true, fire:true, vol:[IN.x0, XH0, IN.z0, IN.z1, FL-0.5, C2]}; LAMPS.push(Lf); LIBRARY.lamps.push(Lf);
     push("den_rug", new T.PlaneGeometry(2.4, 3.2), fx+1.9, FL+0.016, fz, 0, "#ffffff", -Math.PI/2, 0);
@@ -524,7 +536,10 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
   // carrels along the east wall between the windows: a desk with its sides and a shelf, a green lamp, a chair facing the wall
   { const cxw=IN.x1-0.02;
     for(const [a, b] of between(IN.z0+0.3, IN.z1-0.3, OP.e2, 0.15)){ const n=Math.floor((b-a)/1.0); for(let i=0;i<n;i++){ const z=a+(b-a)*(i+0.5)/n, x=cxw-0.32;
-      B(0.6, 0.04, 0.94, x, F2+0.74, z, OAK); for(const s of [-1, 1]) B(0.6, 0.5, 0.02, x, F2+0.99, z+s*0.46, OAKd); B(0.2, 0.02, 0.9, cxw-0.12, F2+1.12, z, OAK);
+      // (round 66: the top stops inside the sides' faces every way, and the shelf over it is back: a comment partway along
+      //  this line had swallowed it)
+      B(0.58, 0.04, 0.92, x, F2+0.74, z, OAK); for(const s of [-1, 1]) B(0.6, 0.5, 0.02, x, F2+0.99, z+s*0.46, OAKd);
+      B(0.2, 0.02, 0.91, cxw-0.125, F2+1.12, z, OAK);
       for(const s of [-1, 1]) B(0.04, 0.72, 0.04, x-0.27, F2+0.36, z+s*0.43, OAKd); addCol(cxw-0.62, cxw, z-0.48, z+0.48, F2-0.3, F2+0.76);
       ent(new T.CylinderGeometry(0.05, 0.1, 0.08, 12, 1, true), cxw-0.2, F2+1.0, z, GREEN); push("rn_glow", new T.SphereGeometry(0.03, 8, 6), cxw-0.2, F2+0.97, z, 0, "#ffffff"); C(0.01, 0.2, cxw-0.2, F2+0.86, z, BRASS, 5);
       const ccx=cxw-0.95, f=L(ccx, z, Math.PI/2); LB(f, Math.PI/2, 0.46, 0.05, 0.44, 0, F2+0.46, 0, OAK); LB(f, Math.PI/2, 0.44, 0.5, 0.05, 0, F2+0.78, 0.2, OAK);
@@ -725,7 +740,8 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
   { const bx=HW+0.25, bz=-1229.45, ry=-Math.PI/2, f=L(bx, bz, ry);
     LB(f, ry, 1.3, 0.05, 0.42, 0, FL+0.44, 0, OAK); { const g0=f(0, -0.01); RB(1.2, 0.06, 0.38, g0[0], FL+0.49, g0[1], "#5a2a22", ry, 0.02); }
     for(const [y, h] of [[FL+0.62, 0.12],[FL+0.85, 0.14]]) LB(f, ry, 1.3, h, 0.035, 0, y, 0.19, OAK);
-    for(const sx of [-0.62, 0.62]){ LB(f, ry, 0.05, 0.92, 0.05, sx, FL+0.46, 0.19, OAKd); LB(f, ry, 0.05, 0.44, 0.05, sx, FL+0.22, -0.17, OAKd); LB(f, ry, 0.06, 0.05, 0.42, sx, FL+0.66, 0, OAK); }
+    for(const sx of [-0.62, 0.62]){ LB(f, ry, 0.05, 0.95, 0.05, sx, FL+0.475, 0.19, OAKd); LB(f, ry, 0.05, 0.44, 0.05, sx, FL+0.22, -0.17, OAKd); LB(f, ry, 0.06, 0.05, 0.42, sx, FL+0.66, 0, OAK);
+      LB(f, ry, 0.04, 0.2, 0.04, sx, FL+0.54, -0.17, OAKd); }   // (round 66: the back posts 3 cm over the top rail, not level with it; a post under each arm's front)
     addColOB(bx, bz, ry, 0.66, 0.22, FL-0.5, FL+0.46); for(const o of [-0.32, 0.32]) LIBRARY.seats.push(addSeat(bx+0.03, bz+o, FL, ry, "THE BENCH IN THE HALL")); }
   { const cx=HE-0.32, cz=-1234.6; C(0.025, 1.8, cx, FL+0.92, cz, WAL, 8); for(let k=0;k<3;k++){ const a2=k*2.094; ent(boxGeo(0.04, 0.03, 0.34), cx+Math.sin(a2)*0.15, FL+0.03, cz+Math.cos(a2)*0.15, WAL, 0, a2, 0); }
     for(let k=0;k<4;k++){ const a2=k*Math.PI/2+0.4; ent(boxGeo(0.02, 0.02, 0.16), cx+Math.sin(a2)*0.06, FL+1.74, cz+Math.cos(a2)*0.06, BRASS, -0.6, a2, 0); }

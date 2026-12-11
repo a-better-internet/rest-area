@@ -2183,7 +2183,10 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   its runs on the same points.
 - A ramp's points that keep to the road's grade carry `yf(x, z)` (08's `rampPave`), and 01's `ribbonY` gives each edge of
   a ribbon that height: the road's own surface under it. A ramp that crosses a 5% grade on the slant stood 9 cm off the
-  road at its far side when each point was one height across.
+  road at its far side when each point was one height across. How far a point keeps to the grade is 04's `gradeW` (1 on
+  it, 0 three centimetres off), and 04 grades the ground under a ramp by the same weight, so the ground tilts with the
+  paving. Graded level across, it stood a centimetre over the low edge, and 15's `verges` laid a worn strip over the
+  asphalt there. Every ramp's paving clears the ground under it by 2.5 cm or more.
 - A ramp holds the road's grade until its near edge is past the gore's nose, 3.6 m out from the road's paving (04's
   `HOTEL` `mk`), so its gore is laid at the road's grade and never stands over it as a ledge. Exit 168's off-ramp parts
   from the road sooner and more steadily to leave room to climb to the pad.
@@ -2191,15 +2194,28 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   gore's), stepped at the gore paving's edge (3 cm in over the shoulder), and there are none where the gore is under
   2.2 m wide. A ramp's lines stop a centimetre short of the paving of a lot or station laid over its end (`lotEnd`, the
   mouth at `zEdge − side·3.835`), and the station's own lines carry on from there (08w). A line never runs on under other
-  paving: far off it flickers through it.
+  paving: far off it flickers through it. A ramp's yellow left edge line runs on to the nose's own point, where the white
+  channelizing line starts, so the two meet with no gap at the grass's end. The weigh station is one way, so its left edge line is yellow like its ramps',
+  and the dots along the apron follow the lane's taper in to the on-ramp's right edge line.
 - No box goes in a flat bucket (`paint` and the rest): the rest area's blue curb is a box in `concrete`.
 - The library's plaster lining (14mo's `plaster`) is planes on a grid cut at every opening's sides, sill and head, with a
   return round each opening across the lining's 2 cm, the opening taken 3 mm smaller all round. Planes are not grown at
   the bake, so the pieces share their corners and none stands proud. The old boxes, the ones over and under an opening a
   centimetre proud, showed that step as a dark broken line from every doorway and window up to the ceiling. A `line()`
   side given as `null` is not lined at all. The windows have oak jamb linings, side casings and a head a centimetre
-  prouder than they are; the wainscot's cap rail dies into the casings.
+  prouder than they are; the wainscot's cap rail dies into the casings. The cross gable's roof over the front door is two
+  slabs a slope (`FaceGeo` slabs, their uvs from one corner): the eave's overhang only out front, and behind the front wall
+  the slope stops at the gable's own line, under the main roof. A roof that runs back into another must not come down
+  through a ceiling under it.
 - The pretzel works' fittings (14mc's round 66 block) draw their lettering from one atlas (`PZA` on a 1024 × 512 canvas,
   `pzRect` / `pzPlane` / `pzSay`) in the detail mesh `pretzel-works-boards`; the stack lights' green lenses are the
   `pz_go` bucket. The cartons are an atlas of whole cartons (`cartonFace`, `cartonTex`) at the carton's own aspect,
   mapped a whole carton to each face of a stacked load (`cartonBox`, `load()`), so the print is never stretched.
+- The library's window jamb linings are let 2 mm into the brick reveal, and each doorway through a partition has an oak
+  threshold whose top is 4 mm over the floors' faces either side (14mo's `thresh`). Before that, the doorway's floor was
+  the partition's own 1.2 cm sliver from `run`, its top in the plane of the oak slabs upstairs. `plaster()` gives a
+  doorway no sill return, and starts a side return over a wainscot 6 mm up, clear of the wainscot's grown end. A thin
+  bucket box grows in all three directions at the bake, not only across its thin way.
+- `tools/lint.js` also fails on a short builder call (`B(...);`, `RB(...);`, `LB(...);`) at the end of a line comment.
+  It found two more lost to a comment partway along a line: a shelf in every library carrel and the stone house's newel
+  cap.

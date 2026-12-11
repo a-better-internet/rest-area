@@ -47,7 +47,8 @@ const TUNNEL={routes:{}, lamps:[]};
     // a tiled band along each wall, sunk into it so its face stands 3 cm proud
     bx("ytile", L-0.6, 2.6, 0.08, CX, Y+0.2+1.3+0.04, Z+sz*(HW+0.01), 0.5, 0, TILE);
     // the raised walk and its kerb (sunk into the wall, and over the road's edge)
-    bx("concrete", L+8, 0.3, 1.07, CX, Y+0.05, Z+sz*(HW-0.525+0.02), 0.5, 0, "#8e8a80");
+    // (round 66: 6 mm past each headwall's face, not in its plane)
+    bx("concrete", L+8.012, 0.3, 1.07, CX, Y+0.05, Z+sz*(HW-0.525+0.02), 0.5, 0, "#8e8a80");
     addFlat(X0-4, X1+4, sz<0 ? Z-HW : Z+HW-1.05, sz<0 ? Z-HW+1.05 : Z+HW, Y+0.2);
     addCol(X0, X1, sz<0 ? Z-HW-0.6 : Z+HW, sz<0 ? Z-HW : Z+HW+0.6, Y-1, TOP);
     // the lights: a fitting every six metres high on each wall, its lens glowing

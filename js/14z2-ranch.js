@@ -617,7 +617,9 @@ const RANCH={routes:{}, flow:new T.Vector4(), pool:null, lamps:[]};
     for(let z=SWZ0+0.3; z<gz1-0.05; z+=0.12){ const y0=nose(z)+0.03, y1=Math.min(nose(z)+rh, BCL); if(y1-y0>0.05) B(0.028, y1-y0, 0.028, SWX0-0.017, (y0+y1)/2, z, "#f2eee4"); }
     { const ze=SWZ0+(FY+rh-BCL)*RUN/RS, ang=Math.atan(RS/RUN), L=Math.hypot(gz1-ze, (gz1-ze)*RS/RUN), zm=(ze+gz1)/2;
       ent(rboxGeo(0.07, 0.05, L, 0.015, 2), SWX0-0.017, nose(zm)+rh+0.025, zm, "#5a3a22", ang, 0, 0); }
-    { const top=nose(gz1)+rh+0.08; RB(0.1, top-BF, 0.1, SWX0-0.017, (top+BF)/2, gz1, "#5a3a22", 0, 0.015); }                  // (the newel, down to the floor) RB(0.13, 0.05, 0.13, SWX0-0.017, nose(gz1)+rh+0.1, gz1, "#4a2e1a", 0, 0.02);
+    // the newel, down to the floor, and its cap (round 66: the cap was lost to a comment partway along the newel's line)
+    { const top=nose(gz1)+rh+0.08; RB(0.1, top-BF, 0.1, SWX0-0.017, (top+BF)/2, gz1, "#5a3a22", 0, 0.015); }
+    RB(0.13, 0.05, 0.13, SWX0-0.017, nose(gz1)+rh+0.1, gz1, "#4a2e1a", 0, 0.02);
     addCol(SWX0-0.06, SWX0, SWZ0-0.4, gz1+0.06, BF-0.5, FY+0.95);
     { const za=SWZ0+(FY+0.86-BCL+0.15)*RUN/RS, zb=STZ1+0.2; tubeE(V3(-1422.81, nose(za)+0.86, za), V3(-1422.81, BF+0.86, zb), 0.022, "#5a3a22");
       for(let z=za+0.3; z<zb; z+=1.1){ const y=nose(Math.min(z, STZ1))+0.86-0.06; C(0.008, 0.06, -1422.77, y, z, "#c8a050", 6, 0, 0, Math.PI/2); } }

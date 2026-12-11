@@ -32,8 +32,9 @@ const RULES={"no-undef":"error", "no-dupe-keys":"error", "no-unreachable":"error
   "no-duplicate-case":"error", "no-func-assign":"error", "no-const-assign":"error", "use-isnan":"error", "no-unsafe-negation":"error",
   "no-compare-neg-zero":"error", "no-sparse-arrays":"error", "valid-typeof":"error"};
 if(process.env.UNUSED) RULES["no-unused-vars"]=["warn", {vars:"local", args:"none", caughtErrors:"none"}];
-// a line comment that holds code: a call with a colour, a mesh, a collider, or one statement after another
-const CODE=[/new T\./, /\b[A-Za-z_]\w*\([^)]*"#[0-9a-fA-F]{3,6}"/, /\baddCol\(/, /\)\s*;\s*[A-Za-z_$][\w$.]*\s*\(/, /\b(const|let)\s+\w+\s*=.*;/, /\bfor\s*\(.*\)\s*\{/];
+// a line comment that holds code: a call with a colour, a mesh, a collider, one statement after another, or a builder's call
+const CODE=[/new T\./, /\b[A-Za-z_]\w*\([^)]*"#[0-9a-fA-F]{3,6}"/, /\baddCol\(/, /\)\s*;\s*[A-Za-z_$][\w$.]*\s*\(/, /\b(const|let)\s+\w+\s*=.*;/, /\bfor\s*\(.*\)\s*\{/,
+  /\b[A-Z][A-Za-z]{0,2}\([^()]*(\([^()]*\)[^()]*)*\)\s*;\s*$/];   // (a short builder call to the end of the line: B(...); C(...); LB(...);)
 const want=process.argv.slice(2).map(f=>path.normalize(f));
 const L=new Linter({configType:"flat"});
 let errs=0, warns=0;

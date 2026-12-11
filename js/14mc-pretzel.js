@@ -198,7 +198,7 @@ const PRETZ={routes:{}, lamps:[], bulbs:null, belt:null, lines:null};
     // the mixer: a steel bowl on its stand, the head over it and the paddle down into it, the flour coming down from the silos
     { const x=785.2; for(const [dx, dz] of [[-0.7,-0.7],[0.7,-0.7],[-0.7,0.7],[0.7,0.7]]) B(0.1, 0.9, 0.1, x+dx, FLS+0.45, L+dz, DKSTEEL);
       C(1.0, 1.2, x, FLS+1.5, L, STEEL, 24); C(1.04, 0.06, x, FLS+2.1, L, "#9aa0a4", 24);
-      C(0.12, 2.0, x+0.95, FLS+1.9, L, DKSTEEL, 10); RB(1.6, 0.5, 0.6, x+0.3, FLS+3.0, L, "#e8e4d8", 0, 0.05); C(0.06, 1.0, x, FLS+2.4, L, STEEL, 8);
+      C(0.12, 1.98, x+0.95, FLS+1.91, L, DKSTEEL, 10); RB(1.6, 0.5, 0.6, x+0.3, FLS+3.0, L, "#e8e4d8", 0, 0.05); C(0.06, 1.0, x, FLS+2.4, L, STEEL, 8);
       C(0.15, CEIL-(FLS+3.25), x-0.3, (CEIL+FLS+3.25)/2, L-0.2, "#c8ccd0", 10);
       addCol(x-1.1, x+1.15, L-1.1, L+1.1, FLS-0.5, FLS+3.3); }
     // the twister: a long stainless cabinet, its hopper, its panel lit
@@ -311,7 +311,10 @@ const PRETZ={routes:{}, lamps:[], bulbs:null, belt:null, lines:null};
     // flour on a pallet by the mixer: three layers of sacks, each layer turned
     { const x=782.4, z=L-1.9; B(1.2, 0.14, 1.0, x, FLS+0.07, z, "#8a6a42");
       for(let l=0;l<3;l++) for(let k=0;k<5;k++){ const turn=l%2, a=k<3 ? [-0.3+k*0.3, -0.24] : [-0.15+(k-3)*0.3, 0.24];
-        RB(turn ? 0.28 : 0.58, 0.15, turn ? 0.58 : 0.3, x+(turn ? a[1]*1.6 : a[0]*1.3)*(turn ? 0.75 : 1), FLS+0.22+l*0.152, z+(turn ? a[0]*1.25 : a[1]*1.6)*0.85, ["#cdbf9e","#c8b896","#d0c2a2"][(k+l)%3], 0, 0.06); }
+        // (round 66: the sacks overlap their neighbours, so each sits a few millimetres off the next in height and along the row,
+        //  or their sides and rounded edges lay in one plane)
+        const jy=k*0.005, jo=(k%2 ? 0.008 : -0.008);
+        RB(turn ? 0.28 : 0.58, 0.15, turn ? 0.58 : 0.3, x+(turn ? a[1]*1.6 : a[0]*1.3)*(turn ? 0.75 : 1)+(turn ? jo : 0), FLS+0.22+l*0.152+jy, z+(turn ? a[0]*1.25 : a[1]*1.6)*0.85+(turn ? 0 : jo), ["#cdbf9e","#c8b896","#d0c2a2"][(k+l)%3], 0, 0.06); }
       addCol(x-0.62, x+0.62, z-0.52, z+0.52, FLS-0.5, FLS+0.75); }
     // the eyewash by the lye bath, its green sign on its own post behind it
     { const x=797.5, z=L+1.95; C(0.03, 0.95, x, FLS+0.475, z, "#c8a81a", 8); C(0.16, 0.02, x, FLS+0.01, z, "#c8a81a", 12);

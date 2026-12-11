@@ -110,14 +110,15 @@ const DOGBALL={held:false, key:()=>false, keyup:()=>{}, frame:()=>{}};
   const paw=(c, x, y, s, col)=>{ c.fillStyle=col; c.beginPath(); c.ellipse(x, y+s*0.3, s*0.55, s*0.45, 0, 0, Math.PI*2); c.fill();
     for(const [dx,dy] of [[-0.62,-0.28],[-0.22,-0.62],[0.22,-0.62],[0.62,-0.28]]){ c.beginPath(); c.ellipse(x+dx*s, y+dy*s, s*0.2, s*0.25, dx*0.4, 0, Math.PI*2); c.fill(); } };
   { const sx=1078.2, sz=vz+0.3, g=gy(sx, sz);
-    for(const dx of [-0.85, 0.85]){ B(0.11, 1.75, 0.11, sx+dx, g+0.8, sz, "#6a4a2e"); addCol(sx+dx-0.07, sx+dx+0.07, sz-0.07, sz+0.07, g-0.5, g+1.7); }
+    // (round 66: the posts stand behind the board, a centimetre clear of it, so neither covers the sign's ends)
+    for(const dx of [-0.85, 0.85]){ B(0.11, 1.75, 0.11, sx+dx, g+0.8, sz-0.09, "#6a4a2e"); addCol(sx+dx-0.07, sx+dx+0.07, sz-0.16, sz-0.02, g-0.5, g+1.7); }
     B(1.82, 0.66, 0.05, sx, g+1.32, sz, "#6a4a2e");
     sign(1.7, 0.56, (c,W,H)=>{ c.fillStyle="#2e5a3a"; c.fillRect(0,0,W,H); c.strokeStyle="#efe6cc"; c.lineWidth=6; c.strokeRect(9,9,W-18,H-18);
         say(c, "LAKE STREET", W/2, H*0.32, W*0.56, H*0.16, "#efe6cc", "800", "Georgia, serif");
         say(c, "BARK PARK", W/2, H*0.62, W*0.56, H*0.3, "#f4c430", "900", "Georgia, serif");
         paw(c, W*0.13, H*0.5, H*0.17, "#efe6cc"); paw(c, W*0.87, H*0.5, H*0.17, "#efe6cc"); }, sx, g+1.32, sz+0.037, 0, 680); }
   { const sx=gx1+1.25, sz=vz+0.25, g=gy(sx, sz);
-    for(const dx of [-0.42, 0.42]){ B(0.08, 1.5, 0.08, sx+dx, g+0.7, sz, "#4a4c50"); addCol(sx+dx-0.05, sx+dx+0.05, sz-0.05, sz+0.05, g-0.5, g+1.45); }
+    for(const dx of [-0.42, 0.42]){ B(0.08, 1.5, 0.08, sx+dx, g+0.7, sz-0.065, "#4a4c50"); addCol(sx+dx-0.05, sx+dx+0.05, sz-0.12, sz-0.01, g-0.5, g+1.45); }
     B(0.92, 1.0, 0.03, sx, g+1.0, sz, "#e8e4d8");
     sign(0.86, 0.94, (c,W,H)=>{ c.fillStyle="#f4f2ec"; c.fillRect(0,0,W,H); c.fillStyle="#2e5a3a"; c.fillRect(0,0,W,H*0.17);
         say(c, "PARK RULES", W/2, H*0.085, W*0.76, H*0.1, "#f4f2ec", "800", "Arial");
@@ -199,7 +200,8 @@ const DOGBALL={held:false, key:()=>false, keyup:()=>{}, frame:()=>{}};
     for(const sd of [-1,1]){ q(0.05, 0.42, 0.05, sd*0.68, 0.21, 0.08, "#2a2a2c"); q(0.05, 0.86, 0.05, sd*0.68, 0.43, -0.22, "#2a2a2c"); q(0.05, 0.04, 0.38, sd*0.68, 0.40, -0.06, "#2a2a2c"); }
     const hx=Math.abs(Math.cos(ry))*0.82+Math.abs(Math.sin(ry))*0.28, hz=Math.abs(Math.sin(ry))*0.82+Math.abs(Math.cos(ry))*0.28;
     addCol(x-hx, x+hx, z-hz, z+hz, g-0.5, g+0.5); P.benches.push([x, z, ry, g]); };
-  bench(1096.6, z1-0.75, Math.PI); bench(1076.2, z1-0.75, Math.PI);
+  // (round 66: the shady one a metre off the fence: at 0.75 m its wire, at table height behind the woman on it, read as a table)
+  bench(1096.6, z1-1.0, Math.PI); bench(1076.2, z1-0.75, Math.PI);
   // a few toys lying about: tennis balls gone grey, a frisbee, a rope
   for(const [x, z] of [[1071.2,-1276.4],[1087.6,-1290.2],[1094.1,-1283.3],[1066.8,-1287.9]]) ent(new T.SphereGeometry(0.033, 10, 8), x, gy(x,z)+0.03, z, "#c8d070");
   { const x=1078.9, z=-1284.6, g=gy(x, z); C(0.12, 0.022, x, g+0.016, z, "#e8642a", 18, 0.06, 0, 0.04); }

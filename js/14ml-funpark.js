@@ -56,7 +56,8 @@ function funParkBuild(K){
     for(let i=-6;i<6;i++) for(let j=0;j<2;j++){ const o=(i+0.5)*0.6, a=j*0.6-0.3;
       push("paint", planeGeo(0.6, 0.6, 0), p.x+cs*o+Math.sin(h)*a, TY+0.008, p.z-sn*o+Math.cos(h)*a, h, (i+j)%2 ? "#1a1a1a" : "#d8d4c8", -Math.PI/2, 0); }
     for(const g of FP.grid){ const c2=Math.cos(g.h), s2=Math.sin(g.h);
-      for(const [u, v, w, l] of [[0, 1.0, 1.3, 0.1],[-0.65, 0.2, 0.1, 1.7],[0.65, 0.2, 0.1, 1.7]]){ const x=g.x+c2*u+s2*v, z=g.z-s2*u+c2*v;
+      // (round 66: the sides stop at the front line's edge, not under it: one paint over another at a corner flickers)
+      for(const [u, v, w, l] of [[0, 1.0, 1.3, 0.1],[-0.65, 0.15, 0.1, 1.6],[0.65, 0.15, 0.1, 1.6]]){ const x=g.x+c2*u+s2*v, z=g.z-s2*u+c2*v;
         push("paint", planeGeo(w, l, 0), x, TY+0.008, z, g.h, "#d8d4c8", -Math.PI/2, 0); } } }
   // the tyre walls: two tyres a stack, each stack 0.62 m on, a belt along the track side in red and pale; none where the
   // pit apron opens onto the straight (a chain across it there instead), none where the wall would cross the track
@@ -69,7 +70,8 @@ function funParkBuild(K){
       for(let i=0;i<n;i++){ const a=P[i], b=P[(i+1)%n]; if(!a.ok || !b.ok) continue; const L=Math.hypot(b.x-a.x, b.z-a.z); if(L<0.05 || L>3) continue;
         const h=Math.atan2(b.x-a.x, b.z-a.z), mx=(a.x+b.x)/2, mz=(a.z+b.z)/2, c2=Math.cos(h), s2=Math.sin(h);
         // the belt on the track's side of the tyres, its face toward the track
-        const bo=-sd*0.32; B(0.035, 0.42, L+0.02, mx+c2*bo, TY+0.33, mz-s2*bo, belts[(belt>>1)%2][0], h); belt++;
+        // (round 66: every other piece 6 mm thicker and taller, so where two lap at a joint no face of one lies in the other's)
+        const bo=-sd*0.32, bk=(belt%2)*0.006; B(0.035+bk, 0.42+bk, L+0.02, mx+c2*bo, TY+0.33, mz-s2*bo, belts[(belt>>1)%2][0], h); belt++;
         for(let d=acc; d<L; d+=0.62){ const t=d/L, x=a.x+(b.x-a.x)*t, z=a.z+(b.z-a.z)*t; for(let k=0;k<2;k++) C(0.29, 0.21, x, TY+0.115+k*0.215, z, k ? "#1c1c1e" : "#222224", 12); }
         acc=((acc-L)%0.62+0.62)%0.62;
         addColOB(mx, mz, h, 0.36, L/2+0.02, TY-0.5, TY+0.62); }
@@ -158,7 +160,7 @@ function funParkBuild(K){
       addCol(tx-0.3, tx+0.3, tz-0.3, tz+0.3, FL-0.5, FL+0.76);
       chair(tx, tz-0.78, Math.PI); chair(tx, tz+0.78, 0); }
     { const gx=IN.x0+0.4, gz=-2087.3; C(0.06, 0.7, gx, FL+0.35, gz, "#b8281e", 12); S(0.2, gx, FL+0.92, gz, "#c8d8e0", GL); C(0.12, 0.1, gx, FL+0.73, gz, "#b8281e", 14);
-      for(let k=0;k<14;k++) S(0.03, gx+(q()-0.5)*0.22, FL+0.82+q()*0.16, gz+(q()-0.5)*0.22, ["#c8281e","#2a6ab8","#d8a82a","#2a8a4a"][k%4]); addCol(gx-0.18, gx+0.18, gz-0.18, gz+0.18, FL-0.5, FL+1.1); }
+      for(let k=0;k<14;k++) S(0.03, gx+(q()-0.5)*0.2, FL+0.84+q()*0.12, gz+(q()-0.5)*0.2, ["#c8281e","#2a6ab8","#d8a82a","#2a8a4a"][k%4]); addCol(gx-0.18, gx+0.18, gz-0.18, gz+0.18, FL-0.5, FL+1.1); }
     { const sx2=(IN.x0+IN.x1)/2+1.8, sz2=IN.z1-0.3; B(2.4, 1.9, 0.4, sx2, FL+0.95, sz2, "#6a4a2a"); for(let r=0;r<4;r++) B(2.3, 0.03, 0.38, sx2, FL+0.18+r*0.45, sz2-0.01, "#8a6a4a");
       for(let r=0;r<4;r++) for(let k=0;k<7;k++){ const x=sx2-1.0+k*0.33, y=FL+0.24+r*0.45; if(q()<0.5) S(0.09, x, y+0.08, sz2-0.05, ["#e85a8a","#5ac8e8","#e8d85a","#8ae85a","#c85ae8"][(r*7+k)%5]); else RB(0.18, 0.2, 0.14, x, y+0.1, sz2-0.05, ["#b8281e","#2a4a8a","#d8a82a"][(k+r)%3]); }
       addCol(sx2-1.2, sx2+1.2, sz2-0.2, sz2+0.2, FL-0.5, FL+1.9); }
@@ -181,8 +183,10 @@ function funParkBuild(K){
     for(const [x0, x1, z0, z1] of cells) bx("concrete", x1-x0, DK-0.02-(Y-0.5), z1-z0, (x0+x1)/2, (DK-0.02+Y-0.5)/2, (z0+z1)/2, 0.5, 0, "#aca89c");
     for(const [x0, x1, z0, z1] of cells) addFlat(x0, x1, z0, z1, DK-0.02);
     // the coping round the hole, the basin's walls and floor, a dark band at the waterline
-    for(const [x0, x1, z0, z1] of [[PL.x0-0.3, PL.x0+0.02, PL.z0-0.3, PL.z1+0.3],[PL.x1-0.02, PL.x1+0.3, PL.z0-0.3, PL.z1+0.3],[PL.x0+0.02, PL.x1-0.02, PL.z0-0.3, PL.z0+0.02],[PL.x0+0.02, PL.x1-0.02, PL.z1-0.02, PL.z1+0.3]])
-      bx("concrete", x1-x0, 0.12+(z0===PL.z0-0.3 || z1===PL.z1+0.3 ? 0.004 : 0), z1-z0, (x0+x1)/2, DK-0.03, (z0+z1)/2, 0.5, 0, "#c0b8a4");
+    // (round 66: the two along z run 8 mm past the others' outer faces and stand 8 mm over their tops: the test that was
+    //  to make them taller caught all four, and the bake's growth put the corners back in one plane)
+    for(const [x0, x1, z0, z1] of [[PL.x0-0.3, PL.x0+0.02, PL.z0-0.308, PL.z1+0.308],[PL.x1-0.02, PL.x1+0.3, PL.z0-0.308, PL.z1+0.308],[PL.x0+0.02, PL.x1-0.02, PL.z0-0.3, PL.z0+0.02],[PL.x0+0.02, PL.x1-0.02, PL.z1-0.02, PL.z1+0.3]])
+      bx("concrete", x1-x0, 0.12+(x1-x0<0.4 ? 0.016 : 0), z1-z0, (x0+x1)/2, DK-0.03, (z0+z1)/2, 0.5, 0, "#c0b8a4");
     for(const [x0, x1, z0, z1] of [[PL.x0, PL.x0+0.25, PL.z0, PL.z1],[PL.x1-0.25, PL.x1, PL.z0, PL.z1],[PL.x0+0.25, PL.x1-0.25, PL.z0, PL.z0+0.25],[PL.x0+0.25, PL.x1-0.25, PL.z1-0.25, PL.z1]])
       bx("concrete", x1-x0, DK-0.095-(PF-0.2), z1-z0, (x0+x1)/2, (DK-0.095+PF-0.2)/2, (z0+z1)/2, 0.5, 0, "#4a8a9a");
     bx("concrete", PL.x1-PL.x0-0.5, 0.2, PL.z1-PL.z0-0.5, (PL.x0+PL.x1)/2, PF-0.1, (PL.z0+PL.z1)/2, 0.5, 0, "#3a7a8a");
@@ -268,7 +272,7 @@ function funParkBuild(K){
         for(const [a, b] of [[[sx0, Y, sz],[sx0, Y+2.1, sz]],[[sx1, Y, sz],[sx1, Y+1.2, sz]],[[sx0, Y+2.1, sz],[mx-0.15, Y+2.1, sz]],[[mx-0.15, Y+2.1, sz],[mx-0.15, Y+1.2, sz]],[[mx-0.15, Y+1.2, sz],[sx1, Y+1.2, sz]],[[sx0, Y+0.03, sz],[sx1, Y+0.03, sz]]])
           tubeE(V3(a[0], a[1], a[2]), V3(b[0], b[1], b[2]), 0.022, "#3a3a3e", CH);
         net(mx-0.15-sx0, 2.06, (sx0+mx-0.15)/2, Y+1.06, sz, 0); net(sx1-mx+0.15, 1.16, (mx-0.15+sx1)/2, Y+0.61, sz, 0);
-        B(mx-0.15-sx0, 0.1, 0.1, (sx0+mx-0.15)/2, Y+2.16, sz, "#b8281e");
+        B(mx-0.15-sx0+0.02, 0.1, 0.1, (sx0+mx-0.15)/2, Y+2.16, sz, "#b8281e");   // (a centimetre past the rail's cut ends, not flush with them)
         addCol(sx0-0.05, sx1+0.05, sz-0.06, sz+0.06, Y-0.5, Y+2.1); }
       // the board over the door, in front of the net's top rail from the walk
       sign(1.9, 0.6, (c, W, H)=>{ c.fillStyle=["#2a8a4a","#2a5ab8","#d8a82a","#b8281e"][i]; c.fillRect(0, 0, W, H); c.strokeStyle="#e0d8c4"; c.lineWidth=H*0.06; c.strokeRect(W*0.04, H*0.08, W*0.92, H*0.84);
