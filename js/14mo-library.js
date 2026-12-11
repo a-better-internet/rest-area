@@ -90,13 +90,15 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
     xw ? B(ow-0.01, 0.06, 0.04, am, by, F-sg*bo, OAKd) : B(0.04, 0.06, ow-0.01, F-sg*bo, by, am, OAKd);
     xw ? B(0.04, o[3]-o[2]-0.01, 0.04, am, (o[2]+o[3])/2, F-sg*(bo+0.045), OAKd) : B(0.04, o[3]-o[2]-0.01, 0.04, F-sg*(bo+0.045), (o[2]+o[3])/2, am, OAKd);
     // inside: an oak stool and the casing's head
-    xw ? B(ow+0.16, 0.04, 0.2, am, o[2]-0.014, F-sg*(WT+0.06), OAK) : B(0.2, 0.04, ow+0.16, F-sg*(WT+0.06), o[2]-0.014, am, OAK);
+    // (round 66: the stool runs back to just behind the glass, and the linings below start there too: the reveal between the
+    //  glass and the lining was bare brick, a red strip down each side and along the foot of every window seen from inside)
+    xw ? B(ow+0.16, 0.04, 0.332, am, o[2]-0.014, F-sg*0.294, OAK) : B(0.332, 0.04, ow+0.16, F-sg*0.294, o[2]-0.014, am, OAK);
     // (round 66) and the rest of the inside finished: oak jamb linings across the reveal from the sash to past the lining, a
     //  casing up each side from in the stool to in the head (its inner edge 4 mm back from the opening), the head a centimetre
     //  prouder than they are, the wainscot's cap rail dying into them. The reveal was bare brick, and only the head was cased.
     //  The linings are let 2 mm into the brick, so their backs are not in the plane of the sill's brick where they run down to it
     xw ? B(ow+0.2, 0.14, 0.075, am, o[3]+0.07, F-sg*(WT+0.0425), OAK) : B(0.075, 0.14, ow+0.2, F-sg*(WT+0.0425), o[3]+0.07, am, OAK);
-    { const jd0=0.165, jd1=WT+0.03, jm=(jd0+jd1)/2, jl=jd1-jd0, jy0=o[2]-0.01, jy1=o[3]-0.002, cy0=o[2]-0.01, cy1=o[3]+0.02;
+    { const jd0=0.128, jd1=WT+0.03, jm=(jd0+jd1)/2, jl=jd1-jd0, jy0=o[2]-0.01, jy1=o[3]-0.002, cy0=o[2]-0.01, cy1=o[3]+0.02;
       for(const [pa, sn] of [[o[0], 1], [o[1], -1]]){
         xw ? B(0.015, jy1-jy0, jl, pa+sn*0.0055, (jy0+jy1)/2, F-sg*jm, OAK) : B(jl, jy1-jy0, 0.015, F-sg*jm, (jy0+jy1)/2, pa+sn*0.0055, OAK);
         xw ? B(0.096, cy1-cy0, 0.065, pa-sn*0.052, (cy0+cy1)/2, F-sg*(WT+0.0375), OAK) : B(0.065, cy1-cy0, 0.096, F-sg*(WT+0.0375), (cy0+cy1)/2, pa-sn*0.052, OAK); }
