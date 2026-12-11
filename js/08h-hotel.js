@@ -16,7 +16,7 @@
    ---------------------------------------------------------------------- */
 (function hotelRoad(){
   const H=HOTEL, RW=2.45;
-  const lotEnd=(zEdge, side)=>{ const f=()=>false; f.mouth={z:zEdge-side*4.0, e:3.7, meet:[], linesOnly:true}; return f; };
+  const lotEnd=(zEdge, side)=>{ const f=()=>false; f.mouth={z:zEdge-side*3.835, e:3.7, meet:[], linesOnly:true}; return f; };   // (lines a centimetre short of the lot's edge)
   H.offM=rampPave(H.off, RW, NB_X1, 1, "start", 0, "#9a9a98", lotEnd(-3630, 1));
   H.onM=rampPave(H.on, RW, NB_X1, 1, "end", 110, "#9a9a98", lotEnd(-3784, -1));
 

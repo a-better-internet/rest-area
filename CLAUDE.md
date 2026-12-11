@@ -2174,3 +2174,32 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   (only where `roomAt` says it is a room), a gutter along both long eaves,
   and four downspouts a side, clear of the top storey's piers, the gables
   and the sills.
+
+## Round 66 notes
+
+- The interstate is laid straight between points 8 m apart from `HWY.zN`. Anything painted along it takes its height from
+  08's `roadSurfY(z)` and has a point at each of those (`roadPts(x, za, zb)`), never `roadY` at its own two ends: on a sag a
+  dash or a run of line cut under the road's straight pieces by a millimetre or two and showed in bits. `roadRun` lays
+  its runs on the same points.
+- A ramp's points that keep to the road's grade carry `yf(x, z)` (08's `rampPave`), and 01's `ribbonY` gives each edge of
+  a ribbon that height: the road's own surface under it. A ramp that crosses a 5% grade on the slant stood 9 cm off the
+  road at its far side when each point was one height across.
+- A ramp holds the road's grade until its near edge is past the gore's nose, 3.6 m out from the road's paving (04's
+  `HOTEL` `mk`), so its gore is laid at the road's grade and never stands over it as a ledge. Exit 168's off-ramp parts
+  from the road sooner and more steadily to leave room to climb to the pad.
+- Gore chevrons lie on the topmost paving under each point (the shoulder, the ramp's own paving a centimetre up, the
+  gore's), stepped at the gore paving's edge (3 cm in over the shoulder), and there are none where the gore is under
+  2.2 m wide. A ramp's lines stop a centimetre short of the paving of a lot or station laid over its end (`lotEnd`, the
+  mouth at `zEdge − side·3.835`), and the station's own lines carry on from there (08w). A line never runs on under other
+  paving: far off it flickers through it.
+- No box goes in a flat bucket (`paint` and the rest): the rest area's blue curb is a box in `concrete`.
+- The library's plaster lining (14mo's `plaster`) is planes on a grid cut at every opening's sides, sill and head, with a
+  return round each opening across the lining's 2 cm, the opening taken 3 mm smaller all round. Planes are not grown at
+  the bake, so the pieces share their corners and none stands proud. The old boxes, the ones over and under an opening a
+  centimetre proud, showed that step as a dark broken line from every doorway and window up to the ceiling. A `line()`
+  side given as `null` is not lined at all. The windows have oak jamb linings, side casings and a head a centimetre
+  prouder than they are; the wainscot's cap rail dies into the casings.
+- The pretzel works' fittings (14mc's round 66 block) draw their lettering from one atlas (`PZA` on a 1024 × 512 canvas,
+  `pzRect` / `pzPlane` / `pzSay`) in the detail mesh `pretzel-works-boards`; the stack lights' green lenses are the
+  `pz_go` bucket. The cartons are an atlas of whole cartons (`cartonFace`, `cartonTex`) at the carton's own aspect,
+  mapped a whole carton to each face of a stacked load (`cartonBox`, `load()`), so the print is never stretched.

@@ -22,6 +22,9 @@ function roadY(z){
   return w*(9.5*Math.sin(z*0.0024+0.4)+5.2*Math.sin(z*0.0061+1.9)-4.1);
 }
 function roadSlope(z){ return (roadY(z+1)-roadY(z-1))/2; }
+// (round 66) how far a ramp's point keeps to the road's grade, 1 on it to 0 three centimetres off it: there its paving
+// (08's rampPave, yf) and the ground under it (below) follow the road's own surface across their width, not one height
+function gradeW(p){ return 1-smoothstep(0.002, 0.03, Math.abs(p.y-roadY(p.z))); }
 // pavement edges: northbound has its wide shoulder on the east (its right),
 // southbound on the west (its right); both have a narrow one on the median
 const NB_X0=HWY.nb-HWY.lane-HWY.shL, NB_X1=HWY.nb+HWY.lane+HWY.shR;
@@ -247,8 +250,11 @@ const WEIGH=(function(){
            garage:{x0:-33.25, x1:-10.0, z0:-3002, z1:-2974},
            oos:{x0:-34, x1:-10, z0:-2958, z1:-2922},                      // the out-of-service lot south of it: gravel, rigs held there
            pad:{x0:-76.5, x1:-2, z0:-3012, z1:-2894}};                    // everything paved, for the ground and the woods
-  W.off=mk([[-106.4,-2560],[-106.0,-2620],[-104.6,-2680],[-101.8,-2735],[-97.2,-2780],[-90.6,-2816],[-83.4,-2843],[-77.2,-2865],[-73.2,-2884],[-71.25,-2902]]);
-  W.on=mk([[-71.25,-3006],[-71.8,-3036],[-74.6,-3072],[-80.2,-3104],[-87.4,-3132],[-94.6,-3160],[-100.2,-3192],[-103.8,-3228],[-105.8,-3268],[-106.4,-3310],[-106.4,-3352]]);
+  // (round 66: each straight along the lanes' middle where the station's paving takes it over, so its lines meet the
+  //  station's own there. The off-ramp came in at a slant and its lines ran half a metre off the station's)
+  W.off=mk([[-106.4,-2560],[-106.0,-2620],[-104.6,-2680],[-101.8,-2735],[-97.2,-2780],[-90.6,-2816],[-83.4,-2843],[-77.2,-2865],[-73.2,-2884],
+            [-71.5,-2893],[-71.25,-2899],[-71.25,-2904]]);
+  W.on=mk([[-71.25,-3004],[-71.25,-3014],[-71.9,-3038],[-74.6,-3072],[-80.2,-3104],[-87.4,-3132],[-94.6,-3160],[-100.2,-3192],[-103.8,-3228],[-105.8,-3268],[-106.4,-3310],[-106.4,-3352]]);
   return W;
 })();
 /* ---- exit 168: the hotel ---------------------------------------------
@@ -274,18 +280,22 @@ const HOTEL=(function(){
            cut:{x0:60.0, x1:128.0, z0:-3749.0, z1:-3741.0}};          // (the line's cut, east from the yard through the woods)
   // the ramps' profiles: at the road's grade while alongside it, level once on the pad, and between them a curve with no
   // kink at either end (where it leaves the road its slope is the road's own along it)
+  // (round 66: at the road's grade until its near edge is past the gore's nose, 3.6 m out from the road's paving. It used to
+  //  climb as soon as its middle was off the shoulder, and the off-ramp's gore stood a metre and more over the road as a ledge)
   const mk=(pts, fromHwy)=>{
     const P=smoothPath(pts.map(p=>({x:p[0], z:p[1]})), 2.0), Q=fromHwy ? P : P.slice().reverse();
     let s=0; Q.forEach((p,i)=>{ if(i) s+=Math.hypot(p.x-Q[i-1].x, p.z-Q[i-1].z); p.d=s; });
-    let iA=0; while(iA+1<Q.length && Q[iA+1].x<HWY.nb+6.6) iA++;
+    let iA=0; while(iA+1<Q.length && Q[iA+1].x<HWY.nb+6.6+6.3) iA++;
     let iB=Q.findIndex(p=>p.x>H.pad.x0+1 && p.z>H.pad.z0+1 && p.z<H.pad.z1-1); if(iB<0) iB=Q.length-1;
     const A=Q[iA], yA=roadY(A.z), mA=iA>0 ? (roadY(A.z)-roadY(Q[iA-1].z))/Math.max(0.1, A.d-Q[iA-1].d) : 0, L=Math.max(1, Q[iB].d-A.d);
     Q.forEach((p,i)=>{ if(i<=iA){ p.y=roadY(p.z); return; } if(i>=iB){ p.y=y; return; }
       const t=(p.d-A.d)/L, t2=t*t, t3=t2*t;
       p.y=(2*t3-3*t2+1)*yA+(t3-2*t2+t)*L*mA+(-2*t3+3*t2)*y; });
     return P; };
-  H.off=mk([[-106.4,-3462],[-106.2,-3500],[-105.2,-3530],[-103.0,-3556],[-99.0,-3578],[-93.4,-3594],[-86.6,-3604],[-79.6,-3611],
-            [-73.6,-3616],[-69.0,-3622],[-66.6,-3628],[-66.0,-3636]], true);
+  // (round 66: it parts from the road sooner and more steadily, so its gore is laid out at the road's grade and it still has
+  //  seventy metres to climb to the pad)
+  H.off=mk([[-106.4,-3462],[-106.0,-3476],[-104.9,-3492],[-103.3,-3508],[-101.4,-3524],[-99.3,-3540],[-96.9,-3556],[-94.0,-3572],
+            [-90.3,-3587],[-86.6,-3598],[-82.4,-3605.4],[-78.0,-3610.8],[-73.6,-3616],[-69.0,-3622],[-66.6,-3628],[-66.0,-3636]], true);
   H.on=mk([[-66.0,-3778],[-66.0,-3788],[-66.8,-3798],[-69.0,-3807],[-72.8,-3815],[-78.0,-3823],[-84.2,-3832],[-90.4,-3843],
            [-96.0,-3855],[-100.6,-3867],[-103.8,-3880],[-105.7,-3893],[-106.4,-3906],[-106.4,-3920]], false);
   return H;
@@ -520,6 +530,9 @@ const Terrain=(function(){
     for(const [P,B,X,s] of [[EDIN.off,EOFF_B,NB_X1,1],[EDIN.on,EON_B,SB_X0,-1],[EDIN.onN,EONN_B,NB_X1,1],[EDIN.offS,EOFFS_B,SB_X0,-1],
                             [WEIGH.off,WOFF_B,NB_X1,1],[WEIGH.on,WON_B,NB_X1,1],[HOTEL.off,HOFF_B,NB_X1,1],[HOTEL.on,HON_B,NB_X1,1]])
       if(x>B.x0 && x<B.x1 && z>B.z0 && z<B.z1){ const q=distToPath(P,x,z);
+        // (round 66: where it keeps to the road's grade the ground follows the road's own rise across it, as its paving
+        //  does; held level across, it stood a centimetre over the paving's low edge where a ramp crosses a 5% grade)
+        q.y+=gradeW(q)*(roadY(z)-roadY(q.z));
         // (past a ramp's end it lets go over a few metres: the weigh station's on-ramp ends where its lane runs on down the
         //  grade beside the interstate, and held at its last point's level the ground buried that lane for a hundred metres)
         if(q.over>0){ h=lerp(toward(h, q.y, q.d, 4.4, 10), h, smoothstep(0, 4, q.over)); continue; }

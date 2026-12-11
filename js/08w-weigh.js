@@ -25,15 +25,17 @@
   const W=WEIGH, RW=2.45, LY=PAVE_T+0.015, PY=LY+0.006;
   // the ground under it is walked on at the paving's height
   addPaveRaster(-182, -3460, 2, -2500);
-  const offM=rampPave(W.off, RW, NB_X1, 1, "start", 110, "#9a9a98"); W.offM=offM;
-  // (its lane carries on as an auxiliary lane to exit 168's off-ramp a hundred metres on, 08h: no taper, no weave)
-  rampPave(W.on, RW, NB_X1, 1, "end", {to:HOTEL.off[0].z, xo:HOTEL.off[0].x+RW}, "#9a9a98");
-
   /* ---- the lanes and the apron: one ribbon along the lanes' middle, every two metres, its west edge the bypass lane's
      and its east edge the scale lane's, or the apron's past the scale; narrowing to the ramps' width at either end ---- */
   const lx=W.lx, half=W.lw, zA=W.z1-3, zB=W.z0+3, AP=W.apron;
   const P=[]; for(let z=Math.ceil(zA/2)*2; z<=zB; z+=2) P.push({x:lx, z:z, y:roadY(z)});
   P.forEach((q,i)=>{ q.s=i ? P[i-1].s+(q.z-P[i-1].z) : 0; });
+  // (round 66: the ramps' lines stop a centimetre short of the station's paving, which is laid over the ramps' ends, and the
+  //  station's own edge lines carry on from there. They ran on five metres under it, and flickered through it far off)
+  const lotEnd=(zEdge, side)=>{ const f=()=>false; f.mouth={z:zEdge-side*3.835, e:3.7, meet:[], linesOnly:true}; return f; };
+  const offM=rampPave(W.off, RW, NB_X1, 1, "start", 110, "#9a9a98", lotEnd(P[P.length-1].z, 1)); W.offM=offM;
+  // (its lane carries on as an auxiliary lane to exit 168's off-ramp a hundred metres on, 08h: no taper, no weave)
+  rampPave(W.on, RW, NB_X1, 1, "end", {to:HOTEL.off[0].z, xo:HOTEL.off[0].x+RW}, "#9a9a98", lotEnd(P[0].z, -1));
   // (how much of the full width at z: the tapers to the ramps' own width over the end 18 m)
   const widen=z=>smoothstep(W.z1-3, W.z1+12, z)*(1-smoothstep(W.z0-15, W.z0+3, z));
   const west=z=>-(RW+(half-RW)*widen(z)), east=z=>(z>=AP.z0 && z<=AP.z1) ? AP.x1-lx : RW+(half-RW)*widen(z);
@@ -49,14 +51,19 @@
     for(let k=0;k<=n;k++) pts.push([lerp(x0, x1, k/n), lerp(z0, z1, k/n)]); line(pts, w, col); };
   // the edges, following the tapers in; the scale lane's right edge stops where the apron opens off it
   { const eW=[], eE1=[], eE2=[];
-    for(let z=Math.ceil((W.z1+2)/2)*2; z<=W.z0-2; z+=2){ eW.push([lx+west(z)+0.25, z]);
+    for(const q of P){ const z=q.z; eW.push([lx+west(z)+0.25, z]);
       if(z>AP.z1+0.5) eE1.push([lx+east(z)-0.25, z]); else if(z<AP.z0-0.5) eE2.push([lx+east(z)-0.25, z]); }
-    line(eW, 0.15); line(eE1, 0.15); if(eE2.length>1) line(eE2, 0.15); }
+    // (the station is one way, north, like its ramps: its left edge is yellow, carrying on the ramps' own left lines)
+    line(eW, 0.15, YELLOW_LINE); line(eE1, 0.15); if(eE2.length>1) line(eE2, 0.15); }
   // between the two lanes, solid, from where they are both full width to where they close again
   run(lx, W.z1+14, lx, W.z0-16, 0.15);
   // across the scale lane: the stop bar past the scale (stop on red), and the apron's mouth dotted
   run(W.scale.x-W.lw/2+0.2, W.scale.z0-3.0, W.scale.x+W.lw/2-0.2, W.scale.z0-3.0, 0.45);
-  for(let z=AP.z1-1; z>AP.z0+1; z-=3.6) run(lx+half-0.25, z, lx+half-0.25, z-1.2, 0.20);
+  // (round 66: the dots follow the lane's taper in at the north end and run on to the solid edge line there, 2.4 m short of
+  //  it, so the on-ramp's right edge carries on dotted along the apron. They stood at the full lane's width and stopped
+  //  a metre short of the apron's end, two metres out from where the ramp's line began)
+  { const ex=z=>lx+RW+(half-RW)*widen(z)-0.25, zN=(P.filter(q=>q.z<AP.z0-0.5).pop()||{z:AP.z0}).z;
+    for(let z=zN+2.4; z<AP.z1-1; z+=3.6){ const z1=Math.min(z+1.2, AP.z1-1); if(z1-z>0.4) run(ex(z), z, ex(z1), z1, 0.20); } }
   // the apron: four truck stalls, nose to the north, their lines from its back to near its mouth
   for(let k=0;k<=4;k++){ const x=AP.x0+6.5+k*4.6; run(x, AP.z1-4, x, AP.z0+3, 0.12); }
 

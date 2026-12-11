@@ -37,7 +37,7 @@ const PRETZ={routes:{}, lamps:[], bulbs:null, belt:null, lines:null};
 (function pretzelWorks(){
   if(typeof EAST==="undefined" || !EAST.pretz) return;
   const E=EDIN, Y=E.y, P=EAST.pretz.site, M=EAST.pretz.mouth, Bq=EAST.beer, RX=Bq.rx, RW=3.4, PEND=-1338, LY=Y+PAVE_T+0.015;
-  const ME=[], ST=[], r=_trng(4410);
+  const ME=[], CASES=[], r=_trng(4410);
   const ent=(geo,x,y,z,c,rx,ry,rz,list)=>(list||ME).push({geo:geo, matrix:new T.Matrix4().compose(V3(x,y,z),
     new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0,"YXZ")), V3(1,1,1)), color:new T.Color(c)});
   const B=(w,h,d,x,y,z,c,ry)=>ent(boxGeo(w,h,d),x,y,z,c,0,ry||0,0);
@@ -249,7 +249,7 @@ const PRETZ={routes:{}, lamps:[], bulbs:null, belt:null, lines:null};
       for(const s of [-1, 1]) for(const xx of [rx0+0.2, rx1-0.2]) B(0.05, 0.7, 0.05, xx, FLS+0.35, L+s*0.36, DKSTEEL);
       addCol(x-1.52, rx1+0.05, L-0.88, L+0.88, FLS-0.5, FLS+2.4); }
     // the cases on the rollers and stacked on a pallet at the end
-    caseBox(832.0, FLS+0.75+0.02, L, 0.5, 0.32, 0.4); caseBox(832.65, FLS+0.75+0.02, L, 0.5, 0.32, 0.4);
+    for(const x of [832.0, 832.65]) CASES.push([x, FLS+0.75+0.02, L, 0.5, 0.32, 0.4, LINES.indexOf(L)]);      // (built with the cartons, below)
   }
   // overhead: the trusses across, the strip lights in rows, the flour line along the north wall to each mixer
   for(let x=BX0+3; x<DX; x+=6) B(0.2, 0.7, BZ1-BZ0-2*WT+0.02, x, CEIL-0.35, (BZ0+BZ1)/2, "#5a6a7a");
@@ -264,26 +264,148 @@ const PRETZ={routes:{}, lamps:[], bulbs:null, belt:null, lines:null};
     addCol(x-0.31, x+0.31, z-0.71, z+0.71, FLS-0.5, FLS+0.9);
     B(0.04, 0.5, 0.8, BX0+WT+0.02, FLS+1.6, -1571.0, "#e8e4d8"); }
 
+  /* ---- (round 66) the floor's fittings: each line's sign hung over its twister, the stack light on its bagger, a speed rack of
+     trays by its twister, flour on a pallet by its mixer, an eyewash by its lye bath, a hood over the oven's mouth, a cable tray
+     the length of it; the sprinkler mains and their heads overhead; the safety board, the production board and the banner on the
+     walls; extinguishers; floor drains. Lettering is one atlas (PZA), each piece drawn at its own shape in its own rect ---- */
+  const PZA=[], PZS=1024, PZC=cvs(PZS, 512), PZX=PZC.getContext("2d"); PZX.fillStyle="#3a3a3a"; PZX.fillRect(0, 0, PZS, 512);
+  const pzRect=(x, y, w, h, draw)=>{ PZX.save(); PZX.beginPath(); PZX.rect(x, y, w, h); PZX.clip(); PZX.translate(x, y); draw(PZX, w, h); PZX.restore();
+    const e=1.5/PZS, ev=1.5/512; return [x/PZS+e, 1-(y+h)/512+ev, (x+w)/PZS-e, 1-y/512-ev]; };
+  const pzPlane=(uv, w, h, x, y, z, ry)=>{ const g=new T.PlaneGeometry(w, h), U=g.attributes.uv; for(let k=0;k<U.count;k++) U.setXY(k, uv[0]+U.getX(k)*(uv[2]-uv[0]), uv[1]+U.getY(k)*(uv[3]-uv[1]));
+    PZA.push({geo:g, matrix:new T.Matrix4().compose(V3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(0, ry, 0)), V3(1,1,1)), color:new T.Color("#ffffff")}); };
+  const pzSay=(c, s, cx, cy, w, h, col, wt)=>{ c.fillStyle=col; fitText(c, s, w, h, cx, cy, wt||"700", "Arial, Helvetica, sans-serif"); };
+  const UVL=[1, 2, 3].map((n, i)=>pzRect(4+i*256, 8, 248, 103, (c, W, H)=>{ c.fillStyle="#1f4a8a"; c.fillRect(0, 0, W, H); c.strokeStyle="#d8d0c0"; c.lineWidth=4; c.strokeRect(7, 7, W-14, H-14);
+    pzSay(c, "LINE "+n, W/2, H/2, W*0.7, H*0.5, "#d8d0c0"); }));
+  const UVEYE=pzRect(3*256+40, 4, 172, 120, (c, W, H)=>{ c.fillStyle="#1e6a3a"; c.fillRect(0, 0, W, H); c.fillStyle="#d8d0c0";
+    c.beginPath(); c.ellipse(W/2, H*0.34, W*0.16, H*0.12, 0, 0, 6.283); c.fill(); c.fillStyle="#1e6a3a"; c.beginPath(); c.arc(W/2, H*0.34, H*0.07, 0, 6.283); c.fill();
+    pzSay(c, "EMERGENCY", W/2, H*0.64, W*0.76, H*0.15, "#d8d0c0"); pzSay(c, "EYEWASH", W/2, H*0.82, W*0.76, H*0.15, "#d8d0c0"); });
+  const UVFIRE=pzRect(40, 132, 172, 120, (c, W, H)=>{ c.fillStyle="#b02a1e"; c.fillRect(0, 0, W, H); c.fillStyle="#d8d0c0";
+    c.fillRect(W*0.44, H*0.12, W*0.12, H*0.36); c.fillRect(W*0.4, H*0.1, W*0.2, H*0.05);
+    pzSay(c, "FIRE", W/2, H*0.64, W*0.76, H*0.15, "#d8d0c0"); pzSay(c, "EXTINGUISHER", W/2, H*0.82, W*0.76, H*0.13, "#d8d0c0"); });
+  const UVBAN=pzRect(262, 134, 756, 116, (c, W, H)=>{ c.fillStyle="#7a2a1e"; c.fillRect(0, 0, W, H); c.strokeStyle="#d8b860"; c.lineWidth=4; c.strokeRect(8, 8, W-16, H-16);
+    pzSay(c, "QUALITY IS EVERYBODY'S JOB", W/2, H*0.42, W*0.74, H*0.32, "#d8c890"); pzSay(c, "EDINBORO PRETZEL CO. · SINCE 1931", W/2, H*0.74, W*0.6, H*0.16, "#d8b860", "600"); });
+  const UVSAFE=pzRect(6, 262, 500, 200, (c, W, H)=>{ c.fillStyle="#1e3a2a"; c.fillRect(0, 0, W, H); c.strokeStyle="#d8c058"; c.lineWidth=5; c.strokeRect(9, 9, W-18, H-18);
+    c.fillStyle="#141414"; c.fillRect(W*0.08, H*0.18, W*0.3, H*0.62); pzSay(c, "214", W*0.23, H*0.49, W*0.24, H*0.42, "#e8a03a");
+    pzSay(c, "DAYS WITHOUT A", W*0.66, H*0.3, W*0.5, H*0.13, "#d8d0c0"); pzSay(c, "LOST-TIME INJURY", W*0.66, H*0.48, W*0.5, H*0.13, "#d8d0c0");
+    pzSay(c, "PLANT BEST: 389 DAYS", W*0.66, H*0.7, W*0.46, H*0.1, "#d8c058", "600"); });
+  const UVPROD=pzRect(516, 262, 500, 244, (c, W, H)=>{ c.fillStyle="#d0ccc0"; c.fillRect(0, 0, W, H); c.strokeStyle="#8a8e90"; c.lineWidth=6; c.strokeRect(3, 3, W-6, H-6);
+    pzSay(c, "PRODUCTION · 2ND SHIFT", W/2, H*0.11, W*0.7, H*0.08, "#1a3a8a");
+    const cols=["LINE", "PRODUCT", "TARGET", "ACTUAL"], rows=[["1", "TWISTS", "1,800", "1,742"],["2", "RODS", "2,400", "2,455"],["3", "SOURDOUGH", "1,500", "1,388"]];
+    c.strokeStyle="#2a2a2a"; c.lineWidth=2; for(let i=0;i<=4;i++){ c.beginPath(); c.moveTo(W*0.06, H*(0.22+i*0.16)); c.lineTo(W*0.94, H*(0.22+i*0.16)); c.stroke(); }
+    for(let j=0;j<=4;j++){ const x=W*[0.06, 0.2, 0.52, 0.73, 0.94][j]; c.beginPath(); c.moveTo(x, H*0.22); c.lineTo(x, H*0.86); c.stroke(); }
+    const cx=[0.13, 0.36, 0.625, 0.835];
+    cols.forEach((t, j)=>pzSay(c, t, W*cx[j], H*0.3, W*0.14, H*0.07, "#1a1a1a"));
+    rows.forEach((r, i)=>r.forEach((t, j)=>pzSay(c, t, W*cx[j], H*(0.46+i*0.16), W*(j===1 ? 0.26 : 0.16), H*0.08, j===3 ? (i===1 ? "#1a6a2a" : "#a82a1e") : "#1a3a8a", "600")));
+    pzSay(c, "HAIRNETS · BEARD NETS · NO JEWELRY", W/2, H*0.93, W*0.7, H*0.06, "#a82a1e"); });
+  bucketOf("pz_go", ()=>emitMat(0x3ad84a, 0.9, "indoor"));
+  LINES.forEach((L, li)=>{
+    // the line's sign, two-sided, hung from the truss over the twister on two rods
+    { const x=789.25, y=FLS+5.0; B(0.03, 0.56, 1.26, x, y, L, "#2a2c2e"); for(const s of [-1, 1]){ pzPlane(UVL[li], 1.2, 0.5, x+s*0.021, y, L, s*Math.PI/2); C(0.008, CEIL-0.7-(y+0.28), x, (CEIL-0.7+y+0.28)/2, L+s*0.5, DKSTEEL, 5); } }
+    // the stack light on the bagger: green lit, amber and red dark
+    { const x=830.5, z=L-0.62, y0=FLS+2.0; C(0.018, 0.22, x, y0+0.11, z, DKSTEEL, 6); C(0.05, 0.02, x, y0+0.005, z, DKSTEEL, 10);
+      push("pz_go", new T.CylinderGeometry(0.045, 0.045, 0.09, 12), x, y0+0.27, z, 0, "#ffffff"); C(0.045, 0.09, x, y0+0.365, z, "#8a6a1a", 12); C(0.045, 0.09, x, y0+0.46, z, "#6a1a14", 12); C(0.048, 0.02, x, y0+0.515, z, DKSTEEL, 12); }
+    // a speed rack of trays by the twister, the trays of pretzels on it
+    { const x=792.7, z=L-1.65; for(const [sx, sz] of [[-0.31,-0.24],[0.31,-0.24],[-0.31,0.24],[0.31,0.24]]){ B(0.025, 1.72, 0.025, x+sx, FLS+0.9, z+sz, STEEL); C(0.035, 0.03, x+sx, FLS+0.04, z+sz, "#2a2a2a", 8, Math.PI/2, 0, 0); }
+      for(let k=0;k<10;k++){ const y=FLS+0.22+k*0.155; B(0.6, 0.012, 0.44, x, y, z, "#a8acb0"); if(k%4!==3) B(0.54, 0.03, 0.38, x, y+0.021, z, k<4 ? "#e0c8a0" : "#9a5a24"); }
+      addCol(x-0.35, x+0.35, z-0.28, z+0.28, FLS-0.5, FLS+1.8); }
+    // flour on a pallet by the mixer: three layers of sacks, each layer turned
+    { const x=782.4, z=L-1.9; B(1.2, 0.14, 1.0, x, FLS+0.07, z, "#8a6a42");
+      for(let l=0;l<3;l++) for(let k=0;k<5;k++){ const turn=l%2, a=k<3 ? [-0.3+k*0.3, -0.24] : [-0.15+(k-3)*0.3, 0.24];
+        RB(turn ? 0.28 : 0.58, 0.15, turn ? 0.58 : 0.3, x+(turn ? a[1]*1.6 : a[0]*1.3)*(turn ? 0.75 : 1), FLS+0.22+l*0.152, z+(turn ? a[0]*1.25 : a[1]*1.6)*0.85, ["#cdbf9e","#c8b896","#d0c2a2"][(k+l)%3], 0, 0.06); }
+      addCol(x-0.62, x+0.62, z-0.52, z+0.52, FLS-0.5, FLS+0.75); }
+    // the eyewash by the lye bath, its green sign on its own post behind it
+    { const x=797.5, z=L+1.95; C(0.03, 0.95, x, FLS+0.475, z, "#c8a81a", 8); C(0.16, 0.02, x, FLS+0.01, z, "#c8a81a", 12);
+      ent(new T.CylinderGeometry(0.17, 0.08, 0.1, 14, 1, true), x, FLS+1.0, z, "#d8b81a"); B(0.18, 0.03, 0.03, x+0.14, FLS+0.85, z, "#2a6a2a");
+      C(0.025, 2.0, x, FLS+1.0, z+0.32, DKSTEEL, 6); B(0.46, 0.34, 0.02, x, FLS+1.75, z+0.3, "#1e6a3a"); pzPlane(UVEYE, 0.44, 0.31, x, FLS+1.75, z+0.3-0.016, Math.PI);
+      addCol(x-0.2, x+0.2, z-0.2, z+0.36, FLS-0.5, FLS+1.1); }
+    // a hood over the oven's way out, its duct to the roof
+    { const x=821.9; B(1.4, 0.5, 2.2, x, FLS+3.4, L, "#9aa0a4"); B(1.2, 0.04, 2.0, x, FLS+3.13, L, "#6a7074"); C(0.24, CEIL-(FLS+3.65), x, (CEIL+FLS+3.65)/2, L, "#9aa0a4", 12); }
+    // the cable tray along the line, its rungs, the cables in it, its hangers to the trusses, the drops to the machines
+    { const z=L+1.4, y=FLS+4.2, x0=785.6, x1=830.4; for(const s of [-1, 1]) B(x1-x0, 0.08, 0.02, (x0+x1)/2, y, z+s*0.2, "#8a8e90");
+      for(let x=x0+0.3; x<x1; x+=0.6) B(0.03, 0.02, 0.38, x, y-0.03, z, "#8a8e90");
+      B(x1-x0-0.1, 0.05, 0.26, (x0+x1)/2, y-0.005, z, "#2a2a2c");
+      for(let x=789; x<x1; x+=6) for(const s of [-1, 1]) C(0.008, CEIL-0.7-y, x, (CEIL-0.7+y)/2, z+s*0.22, DKSTEEL, 5);
+      for(const [x, yb, zb] of [[786.2, FLS+3.25, L+0.2],[790.5, FLS+1.7, L+0.6],[804.2, FLS+1.9, L+1.5],[829.4, FLS+2.0, L+0.4]]) tubeE(V3(x, y-0.04, z), V3(x, yb, zb), 0.025, "#4a4e52"); }
+    // a drain in the floor by the bath, a scrap bin at the oven's far end
+    B(0.42, 0.012, 0.42, 797.5, FLS+0.012, L+1.1, "#3a3c3e"); for(let k=0;k<5;k++) B(0.36, 0.006, 0.02, 797.5, FLS+0.021, L+0.94+k*0.08, "#1a1a1a");
+    { const x=834.0, z=L+1.3; C(0.28, 0.86, x, FLS+0.43, z, "#2a4a8a", 14); C(0.3, 0.05, x, FLS+0.885, z, "#1e3a6a", 14); addCol(x-0.3, x+0.3, z-0.3, z+0.3, FLS-0.5, FLS+0.9); } });
+  // the sprinkler mains across the floor, their heads; the riser by the west wall with its valve
+  for(const z of [-1606.0, -1597.0, -1582.0, -1561.0]){ const y=CEIL-0.3; tubeE(V3(BX0+WT+0.4, y, z), V3(DX-0.3, y, z), 0.05, "#a82a22");
+    for(let x=BX0+2.0; x<DX-1; x+=3.0){ C(0.012, 0.22, x, y-0.16, z, "#a82a22", 6); C(0.03, 0.012, x, y-0.28, z, "#b89a4a", 8); } }
+  { const x=BX0+WT+0.4, z=-1610.0; C(0.075, CEIL-0.3-FLS, x, (CEIL-0.3+FLS)/2, z, "#a82a22", 10); tubeE(V3(x, CEIL-0.3, z), V3(x, CEIL-0.3, -1561.0), 0.05, "#a82a22");
+    ent(new T.TorusGeometry(0.16, 0.02, 6, 16), x+0.2, FLS+1.3, z, "#a82a22", 0, Math.PI/2, 0); C(0.03, 0.2, x+0.1, FLS+1.3, z, "#a82a22", 6, 0, 0, Math.PI/2);
+    addCol(x-0.1, x+0.1, z-0.1, z+0.1, FLS-0.5, CEIL); }
+  // the boards: the safety board high on the north wall, the banner along it, the production board on the west wall by line 1
+  { const zf=BZ0+WT; B(2.62, 1.06, 0.02, 800.0, FLS+4.0, zf+0.022, "#2a2a2a"); pzPlane(UVSAFE, 2.5, 1.0, 800.0, FLS+4.0, zf+0.038, 0);
+    B(6.1, 0.96, 0.02, 816.0, FLS+5.4, zf+0.022, "#2a2a2a"); pzPlane(UVBAN, 6.0, 0.92, 816.0, FLS+5.4, zf+0.038, 0);
+    const xf=BX0+WT; B(0.02, 1.3, 2.56, xf+0.022, FLS+1.75, -1598.6, "#8a8e90"); pzPlane(UVPROD, 2.44, 1.19, xf+0.038, FLS+1.75, -1598.6, Math.PI/2);
+    B(0.06, 0.05, 1.6, xf+0.06, FLS+1.08, -1598.6, "#8a8e90"); }
+  // extinguishers on the walls, each with its sign over it
+  for(const [x, z, ry] of [[792.0, BZ0+WT, 0],[812.0, BZ0+WT, 0],[DX, -1601.0, -Math.PI/2],[DX, -1583.5, -Math.PI/2],[BX0+WT, -1607.5, Math.PI/2]]){ const nx=Math.sin(ry), nz=Math.cos(ry);
+    B(0.12, 0.2, 0.06, x+nx*0.042, FLS+1.1, z+nz*0.042, "#2a2a2a", ry); C(0.075, 0.5, x+nx*0.14, FLS+0.75, z+nz*0.14, "#b02a1e", 12); C(0.03, 0.08, x+nx*0.14, FLS+1.04, z+nz*0.14, "#2a2a2a", 8);
+    B(0.36, 0.26, 0.02, x+nx*0.022, FLS+1.55, z+nz*0.022, "#2a2a2a", ry); pzPlane(UVFIRE, 0.34, 0.24, x+nx*0.038, FLS+1.55, z+nz*0.038, ry);
+    addCol(Math.min(x, x+nx*0.24)-0.1, Math.max(x, x+nx*0.24)+0.1, Math.min(z, z+nz*0.24)-0.1, Math.max(z, z+nz*0.24)+0.1, FLS-0.5, FLS+1.2); }
+
   /* ---- the warehouse: racking to the roof in back-to-back rows, cartons on every pallet, the staging lanes, the docks ---- */
-  // (a carton atlas: kraft cartons, the name in red with a pretzel by it, stretch wrap catching the light)
-  const CTEX=signTex(512, 256, (c, W, H)=>{ c.fillStyle="#b0864e"; c.fillRect(0, 0, W, H);
-    for(let rr=0; rr<4; rr++) for(let q=0;q<4;q++){ const x=q*W/4, y=rr*H/4, w=W/4, h=H/4;
-      c.fillStyle=(rr+q)%2 ? "#b88e56" : "#a87e48"; c.fillRect(x, y, w, h); c.fillStyle="rgba(0,0,0,0.3)"; c.fillRect(x, y+h-3, w, 3); c.fillRect(x+w-2, y, 2, h);
-      c.fillStyle="#c8a46a"; c.fillRect(x+w*0.46, y, w*0.08, h*0.2);
-      c.fillStyle=RED; fitText(c, "EDINBORO", w*0.62, h*0.2, x+w*0.58, y+h*0.42, "900", "Georgia, serif"); fitText(c, "PRETZEL", w*0.62, h*0.16, x+w*0.58, y+h*0.64, "800", "Georgia, serif");
-      c.strokeStyle=RED; c.lineWidth=3; c.beginPath(); c.arc(x+w*0.16, y+h*0.48, w*0.07, 0, 7); c.stroke(); c.beginPath(); c.arc(x+w*0.16, y+h*0.6, w*0.05, 0, 7); c.stroke(); }
-    c.fillStyle="rgba(255,255,255,0.12)"; for(let k=-H;k<W;k+=34){ c.beginPath(); c.moveTo(k, H); c.lineTo(k+H, 0); c.lineTo(k+H+10, 0); c.lineTo(k+10, H); c.fill(); } });
-  CTEX.anisotropy=4;
-  function caseBox(x, y0, z, w, h, d){ const g=boxGeo(w, h, d), U=g.attributes.uv; for(let i=0;i<U.count;i++) U.setXY(i, 0.02+U.getX(i)*0.22, 0.76+U.getY(i)*0.22);
-    ST.push({geo:g, matrix:new T.Matrix4().makeTranslation(x, y0+h/2, z), color:new T.Color("#ffffff")}); }
-  const load=(x, y0, z, w, d, h)=>{ B(w+0.04, 0.14, d+0.04, x, y0+0.07, z, "#a8845a");
-    const g=boxGeo(w, h, d), U=g.attributes.uv; for(let i=0;i<U.count;i++) U.setXY(i, U.getX(i), U.getY(i)*Math.min(1, h/1.6));
-    ST.push({geo:g, matrix:new T.Matrix4().makeTranslation(x, y0+0.14+h/2, z), color:new T.Color("#ffffff")}); };
+  // (round 66: a carton is a carton. The whole atlas used to be laid on each face of a pallet's load, so a carton's print stood
+  //  nearly three times too tall for its width. Now each face of a load is cut into whole cartons, about 0.48 by 0.39 and 0.30
+  //  high, every one printed square to its own face; a pallet is one product (three, each its own texture of twelve cartons
+  //  a little different from one another: the kraft's shade, the tape, the lot), and its top is the cartons' taped lids)
+  const SKUS=[{name:"OLD-FASHIONED TWISTS", band:"#b8281e", ink:"#8a1a12"},{name:"BUTTER RODS", band:"#2a4a8a", ink:"#1a2a5a"},
+              {name:"SOURDOUGH HARD", band:"#6a3a1a", ink:"#4a2410"}];
+  const cartonFace=(c, x, y, w, h, K, v, q)=>{
+    const sh=[0, -9, 6, -4, 10, -13, 3, -6, 8, -2, 5, -10][v%12];
+    c.fillStyle="rgb("+(172+sh)+","+(132+Math.round(sh*0.8))+","+(80+Math.round(sh*0.5))+")"; c.fillRect(x, y, w, h);
+    for(let i=0;i<90;i++){ c.fillStyle=q()<0.5 ? "rgba(90,58,24,0.07)" : "rgba(230,200,150,0.07)"; c.fillRect(x+q()*w, y+q()*h, 1+q()*8, 1); }
+    c.fillStyle="rgba(60,36,14,0.30)"; c.fillRect(x, y+h*0.13, w, 2);                                 // (the lid's fold)
+    c.fillStyle="rgba(206,182,132,0.9)"; c.fillRect(x+w*(0.43+(v%3)*0.01), y, w*0.13, h*0.105);        // (the tape down over the edge)
+    // the print: the pretzel, the name, the product's band, the count, which way up, the lot
+    c.strokeStyle=K.ink; c.lineWidth=3.2; c.beginPath(); c.arc(x+w*0.17, y+h*0.30, w*0.055, 0, 7); c.stroke(); c.beginPath(); c.arc(x+w*0.17, y+h*0.40, w*0.04, 0, 7); c.stroke();
+    say(c, "EDINBORO PRETZEL CO.", x+w*0.57, y+h*0.33, w*0.6, h*0.12, K.ink, "900", "Georgia, serif");
+    c.fillStyle=K.band; c.fillRect(x+w*0.08, y+h*0.5, w*0.84, h*0.2);
+    say(c, K.name, x+w*0.5, y+h*0.605, w*0.74, h*0.12, "#efe3c8", "800", "'Arial Black', Arial");
+    say(c, "12 × 16 OZ BAGS", x+w*0.3, y+h*0.82, w*0.36, h*0.08, K.ink, "700", "Arial");
+    say(c, "LOT "+(2300+v*37+K.name.length*11), x+w*0.3, y+h*0.91, w*0.3, h*0.06, "rgba(40,30,20,0.75)", "700", "'Courier New', monospace");
+    c.fillStyle=K.ink; for(const ax of [0.74, 0.84]){ const px=x+w*ax, py=y+h*0.77;
+      c.beginPath(); c.moveTo(px, py); c.lineTo(px-w*0.03, py+h*0.06); c.lineTo(px+w*0.03, py+h*0.06); c.fill(); c.fillRect(px-w*0.008, py+h*0.06, w*0.016, h*0.08); }
+    // (a pass of stretch wrap: a faint sheen across)
+    c.fillStyle="rgba(255,255,255,0.06)"; c.fillRect(x, y+h*(0.2+q()*0.5), w, h*0.08);
+    // the joints between cartons: dark under and to the right, a lit edge along the top
+    c.fillStyle="rgba(40,24,10,0.55)"; c.fillRect(x+w-2, y, 2, h); c.fillRect(x, y+h-3, w, 3);
+    c.fillStyle="rgba(240,210,160,0.35)"; c.fillRect(x, y, w, 1); };
+  const cartonTex=(K, seed)=>{ const cv=cvs(1024, 512), c=cv.getContext("2d"), q=_trng(seed);
+    for(let rr=0; rr<3; rr++) for(let cc=0; cc<4; cc++) cartonFace(c, cc*256, rr*512/3, 256, 512/3, K, rr*4+cc, q);
+    const t=setSRGB(new T.CanvasTexture(cv)); t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=4; return t; };
+  const CTEXS=SKUS.map((K, i)=>cartonTex(K, 5100+i));
+  const CTOP=(function(){ const cv=cvs(256, 256), c=cv.getContext("2d"), q=_trng(5199);
+    c.fillStyle="#b08a54"; c.fillRect(0, 0, 256, 256);
+    for(let i=0;i<140;i++){ c.fillStyle=q()<0.5 ? "rgba(90,58,24,0.07)" : "rgba(230,200,150,0.07)"; c.fillRect(q()*256, q()*256, 1+q()*10, 1); }
+    c.fillStyle="rgba(60,36,14,0.45)"; c.fillRect(0, 127, 256, 2);                                       // (where the two flaps meet)
+    c.fillStyle="rgba(206,182,132,0.92)"; c.fillRect(0, 108, 256, 40); c.fillStyle="rgba(255,255,255,0.10)"; c.fillRect(0, 112, 256, 6);
+    c.fillStyle="rgba(60,36,14,0.25)"; c.fillRect(0, 108, 256, 1); c.fillRect(0, 147, 256, 1);
+    c.fillStyle="rgba(40,24,10,0.6)"; c.fillRect(252, 0, 4, 256); c.fillRect(0, 252, 256, 4);
+    const t=setSRGB(new T.CanvasTexture(cv)); t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=4; return t; })();
+  const CST=SKUS.map(()=>[]), CTP=[];
+  // (a box's sides only, its uvs in whole cartons; its lid a plane with the cartons' lids on it; its underside is never seen)
+  function cartonBox(x, y0, z, w, h, d, sku, nx, nz, m, co, ro){
+    const g=boxGeo(w, h, d), U=g.attributes.uv;
+    for(let f=0;f<6;f++) for(let i=0;i<4;i++){ const k=f*4+i, n=f<2 ? nz : nx;
+      U.setXY(k, (co+U.getX(k)*n)/4, (ro+U.getY(k)*m)/3); }
+    const ix=g.index.array; g.setIndex(Array.from(ix).filter((_, i)=>i<12 || i>=24));
+    CST[sku].push({geo:g, matrix:new T.Matrix4().makeTranslation(x, y0+h/2, z), color:new T.Color("#ffffff")});
+    const tg=new T.PlaneGeometry(w, d), TU=tg.attributes.uv; for(let i=0;i<TU.count;i++) TU.setXY(i, TU.getX(i)*nx, TU.getY(i)*nz);
+    CTP.push({geo:tg, matrix:new T.Matrix4().compose(V3(x, y0+h, z), new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2, 0, 0)), V3(1,1,1)), color:new T.Color("#ffffff")}); }
+  // (a single case, coming off a line: one carton each way)
+  function caseBox(x, y0, z, w, h, d, sku){ const hv=hash2(x*3.1, z*1.7); cartonBox(x, y0, z, w, h, d, sku||0, 1, 1, 1, Math.floor(hv*4), Math.floor(hv*12)%3); }
+  const load=(x, y0, z, w, d, h, mMax)=>{ B(w+0.04, 0.14, d+0.04, x, y0+0.07, z, "#a8845a");
+    const nx=Math.max(1, Math.round(w/0.48)), nz=Math.max(1, Math.round(d/0.39)), m=Math.max(1, Math.min(mMax||9, Math.round(h/0.30))), hh=m*0.30, hv=hash2(x*0.73, z*1.31+y0);
+    cartonBox(x, y0+0.14, z, w, hh, d, Math.floor(hv*SKUS.length)%SKUS.length, nx, nz, m, Math.floor(hv*40)%4, Math.floor(hv*97)%3); };
+  for(const a of CASES) caseBox(...a);
   const RZ0=-1607.8, BAY=2.8, NB=16, RZ1=RZ0+BAY*NB, LEV=[0, 1.65, 3.3, 4.95], RH=6.6;
   const rackRow=(rx)=>{ for(let k=0;k<=NB;k++) for(const s of [-1, 1]) B(0.09, RH, 0.09, rx+s*0.5, FLS+RH/2, RZ0+k*BAY, "#2a5aa8");
     for(let k=0;k<NB;k++){ const zm=RZ0+(k+0.5)*BAY;
       for(const lv of LEV){ if(lv>0) for(const s of [-1, 1]) B(0.06, 0.12, BAY-0.09, rx+s*0.5, FLS+lv-0.06, zm, "#e8701a");
-        for(const dz of [-0.68, 0.68]) if(r()<0.86) load(rx, FLS+lv, zm+dz, 0.96, 1.16, 0.9+r()*0.55); }
+        for(const dz of [-0.68, 0.68]) if(r()<0.86) load(rx, FLS+lv, zm+dz, 0.96, 1.16, 0.9+r()*0.55, 4); }      // (four high at most: clear of the beams over it)
       for(const s of [-1, 1]) for(const y of [0.9, 2.6, 4.2, 5.9]) B(0.03, 0.03, BAY-0.09, rx+s*0.5, FLS+y+0.15, zm, "#2a5aa8"); }
     addCol(rx-0.56, rx+0.56, RZ0-0.05, RZ1+0.05, FLS-0.5, FLS+RH); };
   for(const s of [840.5, 846.3, 852.1, 857.9, 863.7, 869.5]){ rackRow(s+0.55); rackRow(s+1.75); }
@@ -571,7 +693,9 @@ const PRETZ={routes:{}, lamps:[], bulbs:null, belt:null, lines:null};
   /* ---- what is built: the works, its cartons, the belts that move, the pretzels going down them ---- */
   const mat=new T.MeshStandardMaterial({vertexColors:true, roughness:0.7, metalness:0.08});
   detailMesh(ME, mat, "pretzel-works", true);
-  detailMesh(ST, new T.MeshStandardMaterial({vertexColors:true, map:CTEX, roughness:0.85}), "pretzel-works-cartons", true);
+  CST.forEach((L, i)=>{ if(L.length) detailMesh(L, new T.MeshStandardMaterial({vertexColors:true, map:CTEXS[i], roughness:0.85}), "pretzel-works-cartons-"+i, true); });
+  detailMesh(CTP, new T.MeshStandardMaterial({vertexColors:true, map:CTOP, roughness:0.85}), "pretzel-works-carton-lids", true);
+  { const t=setSRGB(new T.CanvasTexture(PZC)); t.anisotropy=4; detailMesh(PZA, new T.MeshStandardMaterial({vertexColors:true, map:t, roughness:0.6}), "pretzel-works-boards", true); }
   { const bt=signTex(64, 32, (c, W, H)=>{ c.fillStyle="#d8d6cc"; c.fillRect(0, 0, W, H); c.fillStyle="#b8b6ac"; for(let k=0;k<4;k++) c.fillRect(k*16, 0, 3, H);
       c.fillStyle="#c8c6bc"; for(let j=0;j<4;j++) c.fillRect(0, j*8, W, 1); });
     bt.wrapS=T.RepeatWrapping; bt.anisotropy=4;

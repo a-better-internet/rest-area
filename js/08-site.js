@@ -48,8 +48,8 @@ function layRibbon(bk, P, o0, o1, yOff, uv, color){
 function ribbonGeoVar(P, f0, f1, yOff, uv){
   const pos=[], uvs=[], idx=[], s=uv||0.35;
   for(let i=0;i<P.length;i++){
-    const n=pathSide(P,i), p=P[i], o0=f0(i,p,n), o1=f1(i,p,n);
-    pos.push(p.x+n.x*o0, (p.y||0)+yOff, p.z+n.z*o0,  p.x+n.x*o1, (p.y||0)+yOff, p.z+n.z*o1);
+    const n=pathSide(P,i), p=P[i], o0=f0(i,p,n), o1=f1(i,p,n), xa=p.x+n.x*o0, za=p.z+n.z*o0, xb=p.x+n.x*o1, zb=p.z+n.z*o1;
+    pos.push(xa, ribbonY(p, xa, za)+yOff, za,  xb, ribbonY(p, xb, zb)+yOff, zb);
     uvs.push(o0*s, p.s*s,  o1*s, p.s*s);
     if(i){ const a=(i-1)*2, b=a+1, c=a+2, d=a+3; idx.push(a,c,b, b,c,d); }
   }
@@ -104,7 +104,7 @@ function onPave(x, z, m){
 }
 // a painted line through points on the road, w wide, at the road's grade
 function paintLine(pts, w, color){
-  const P=pts.map(q=>({x:q[0], z:q[1], y:roadY(q[1])}));
+  const P=pts.map(q=>({x:q[0], z:q[1], y:roadSurfY(q[1])}));
   P.forEach((q,i)=>{ q.s=i ? P[i-1].s+Math.hypot(q.x-P[i-1].x, q.z-P[i-1].z) : 0; });
   if(P.length>1) layRibbon("paint", P, -w/2, w/2, PAVE_T+0.002, 1, color);
 }
@@ -138,7 +138,11 @@ function rampPave(P0, RW, X, s, at, taper, color, stop){
   const M0=stop && stop.mouth;
   { const over=Q.map((p,i)=>roomX(p, pathSide(Q,i))<RW || (M0 && Math.abs(p.z-M0.z)<M0.hw+RW) ? 1 : 0), lift=Q.map(()=>0);
     for(let i=0;i<Q.length;i++) if(over[i]) for(let j=0;j<Q.length;j++){ const d=Math.abs(Q[j].s-Q[i].s); if(d<15) lift[j]=Math.max(lift[j], 1-smoothstep(5, 15, d)); }
-    Q.forEach((q,i)=>{ q.y+=0.012*lift[i]; }); }
+    // (round 66: where it keeps to the road's grade its paving and lines follow the road's own surface under every edge
+    //  (yf, 01's ribbonY), not one height a point: a ramp crossing a 5% grade on the slant stood 9 cm off it at its far side)
+    //  (eased off as it leaves the grade, 04's gradeW, which grades the ground under it the same way)
+    const atG=Q.map(q=>gradeW(q));
+    Q.forEach((q,i)=>{ q.y+=0.012*lift[i]; const w=atG[i]; if(w>0){ const y0=q.y, r0=roadY(q.z); q.yf=(x, z)=>y0+w*(roadSurfY(z)-r0); } }); }
   /* Where its far end runs into a crossroad along x (US 6N: stop.mouth = {z, e, meet}, 08b) the ramp joins the
      road the way a slip road does, along it. It is paved only out to the crossroad's edge line (the road's own lanes
      keep their own surface), its lines run on until they meet that line, the one that never does is carried on
@@ -182,6 +186,7 @@ function rampPave(P0, RW, X, s, at, taper, color, stop){
       if(sd[i]>=0) out.push(Q[i]);
       if(M && i+1<Q.length && ok(i) && ok(i+1) && (sd[i]>=0)!==(sd[i+1]>=0)){ const t=sd[i]/(sd[i]-sd[i+1]), a=Q[i], b=Q[i+1];
         const q={x:lerp(a.x,b.x,t), z:lerp(a.z,b.z,t), y:lerp(a.y,b.y,t), s:lerp(a.s,b.s,t)}; out.push(q);
+        if(a.yf || b.yf) q.yf=(x, z)=>lerp(ribbonY(a, x, z), ribbonY(b, x, z), t);
         M.meet.push(q.x+pathSide(Q, t<0.5 ? i : i+1).x*off); } }
     if(out.length>2) layRibbon("paint", out, o0, o1, PAVE_T+0.008, 1, col);
     if(M && sd[ce]>=0){
@@ -216,26 +221,49 @@ function rampPave(P0, RW, X, s, at, taper, color, stop){
                  .sort((a,b)=>a.z-b.z);
     const xc=z=>{ if(z<=cl[0].z) return cl[0].x; for(let i=1;i<cl.length;i++) if(z<=cl[i].z)
                     return lerp(cl[i-1].x, cl[i].x, (z-cl[i-1].z)/((cl[i].z-cl[i-1].z)||1)); return cl[cl.length-1].x; };
+    // (each laid on what is under it, the road's shoulder or the gore's paving at the ramp's own height, a few points
+    //  along it: one flat chevron on a ramp that has left the road's grade floated off the one at one end and sank into
+    //  the other at the other. None where the gore is still too narrow for one: those were stubs at its point)
+    // (round 66: on the top one of whatever is laid there: the shoulder, the ramp's own paving where it lies over the shoulder
+    //  a centimetre up, and the gore's, which reaches 3 cm in over the shoulder's edge. Stepped at the gore's edge, not the
+    //  road's: on the road's, the last 3 cm of every chevron went under the gore's paving, and at a distance showed in bits)
+    const near=(x, z, i0, i1)=>{ let by=null, bd=1e9; for(let i=Math.max(0, i0); i<Math.min(Q.length-1, i1); i++){ const a=Q[i], b=Q[i+1], ex=b.x-a.x, ez=b.z-a.z, L2=ex*ex+ez*ez;
+        const t=L2>0 ? clamp(((x-a.x)*ex+(z-a.z)*ez)/L2, 0, 1) : 0, d=Math.hypot(x-a.x-ex*t, z-a.z-ez*t); if(d<bd){ bd=d; by=lerp(ribbonY(a, x, z), ribbonY(b, x, z), t); } }
+      return {d:bd, y:by}; };
+    const GE=-0.03;                                                          // the gore's paving's edge, s*(x-X)
+    const surf=(x, z)=>{ const f=s*(x-X); let y=f<=0 ? roadSurfY(z)+PAVE_T : -1e9;
+      const r=near(x, z, g0-12, g1+12); if(r.d<=RW+0.005) y=Math.max(y, r.y+PAVE_T);
+      if(f>=GE){ const g=near(x, z, g0-1, g1+1); y=Math.max(y, g.y+PAVE_T+0.018); }
+      return y>-1e8 ? y : roadSurfY(z)+PAVE_T; };
+    const chevron=(xa, za, xb, zb)=>{ const P=[], L=Math.hypot(xb-xa, zb-za), n=Math.max(2, Math.ceil(L/0.8));
+      for(let k=0;k<=n;k++){ const t=k/n, x=lerp(xa, xb, t), z=lerp(za, zb, t); P.push({x:x, z:z, y:surf(x, z), s:t*L}); }
+      // (where it steps from the gore onto the shoulder, the step's two sides as their own points, 2 mm either side of its edge)
+      for(let k=0;k<P.length-1;k++){ const a=P[k], b=P[k+1], fa=s*(a.x-X)-GE, fb=s*(b.x-X)-GE; if((fa>=0)!==(fb>=0)){ const t=fa/(fa-fb), x=lerp(a.x, b.x, t), z=lerp(a.z, b.z, t), sm=lerp(a.s, b.s, t);
+        const o=fa>=0 ? 1 : -1;
+        P.splice(k+1, 0, {x:x+o*s*0.002, z:z, y:surf(x+o*s*0.002, z), s:sm-0.001}, {x:x-o*s*0.002, z:z, y:surf(x-o*s*0.002, z), s:sm+0.001}); k+=2; } }
+      layRibbon("paint", P, -0.15, 0.15, 0.006, 1, WHITE_LINE); };
     if(cl.length>1) for(let z=zT-da*3; Math.sign(zN-z)===Math.sign(zN-zT) && Math.abs(zN-z)>1.0; z-=da*6){
-      const back=-da*Math.min(2.2, s*(xc(z)-XL)*0.6), w=s*(xc(z+back)-XL); if(w<1.4) continue;
-      stripe(xc(z+back)-s*0.35, z+back, XL+s*0.35, z, 0.30, WHITE_LINE, roadY(z)+PAVE_T+0.022); }      // (over the gore's paving too)
+      const back=-da*Math.min(2.2, s*(xc(z)-XL)*0.6), w=s*(xc(z+back)-XL); if(w<2.2) continue;
+      chevron(xc(z+back)-s*0.35, z+back, XL+s*0.35, z); }
     // (the edge line gives way from the taper's point to the gore's; dotted from where the ramp's line is clear of it)
     MERGE_ZONES.push({outer:XL, open:[Math.min(zA,zT), Math.max(zA,zT)], dot:[Math.min(zD,zT), Math.max(zD,zT)],
                       quiet:[Math.min(zA,zN), Math.max(zA,zN)]});
   }
   return {line:Q, gore:gore, nose:nose, tip:tip};
 }
-// a straight run along z at x, following the road's grade, in pieces
+// THE INTERSTATE AS IT IS LAID: straight between points 8 m apart from HWY.zN (roadRun below). Anything painted along it takes
+// its height from this and has a point at every one of those it passes, never roadY at its own two ends: on a sag a dash or
+// a line run from an odd place cut under the road's straight pieces by a millimetre or two, and showed in bits
+function roadSurfY(z){ const k=Math.floor((z-HWY.zN)/8+1e-9), a=HWY.zN+k*8, b=Math.min(a+8, HWY.zS); return b<=a+1e-6 ? roadY(z) : lerp(roadY(a), roadY(b), (z-a)/(b-a)); }
+// the points of a run along the road at x from za to zb: its ends and every 8 m point between (s along it from za's z)
+function roadPts(x, za, zb){ const P=[{x:x, z:za, y:roadSurfY(za), s:za}];
+  for(let g=HWY.zN+8*(Math.floor((za-HWY.zN)/8+1e-9)+1); g<zb-0.01; g+=8) if(g>za+0.01) P.push({x:x, z:g, y:roadY(g), s:g});
+  P.push({x:x, z:zb, y:roadSurfY(zb), s:zb}); return P; }
+// a straight run along z at x, following the road's grade, in pieces of about S metres, each on the road's own points
 function roadRun(bk, x, z0, z1, o0, o1, yOff, uv, color, step){
-  const S=step||192;
-  for(let a=z0; a<z1-0.01; a+=S){
-    const b=Math.min(z1, a+S), P=[];
-    for(let z=a; z<=b+0.01; z+=8) P.push({x:x, z:Math.min(z,b), y:roadY(Math.min(z,b))});
-    if(P[P.length-1].z<b) P.push({x:x, z:b, y:roadY(b)});
-    let s=0; P[0].s=0; for(let i=1;i<P.length;i++){ s+=P[i].z-P[i-1].z; P[i].s=s+a; }
-    P[0].s=a;
-    layRibbon(bk, P, o0, o1, yOff, uv, color);
-  }
+  const S=step||192, Q=roadPts(x, z0, z1);
+  for(let i=0;i<Q.length-1;){ let j=i+1; while(j<Q.length-1 && Q[j+1].z-Q[i].z<=S+0.01) j++;
+    layRibbon(bk, Q.slice(i, j+1), o0, o1, yOff, uv, color); i=j; }
 }
 // an asphalt rectangle laid as 7.4 m tiles, each with its own UV offset and
 // a quarter turn: one map over a hundred metres reads as a pattern otherwise
@@ -301,10 +329,7 @@ function stripe(x0,z0,x1,z1,w,color,y){
     const inner = dir<0 ? cx-HWY.lane : cx+HWY.lane;
     roadRun("paint", inner, HWY.zN, HWY.zS, -0.075, 0.075, PAVE_T+0.002, 1, YELLOW_LINE);
     // the lane line: ten-foot dashes on forty-foot centres
-    for(let z=HWY.zN; z<HWY.zS; z+=12.2){
-      const P=[{x:cx,z:z,y:roadY(z),s:0},{x:cx,z:z+3.05,y:roadY(z+3.05),s:3.05}];
-      layRibbon("paint", P, -0.075, 0.075, PAVE_T+0.002, 1, WHITE_LINE);
-    }
+    for(let z=HWY.zN; z<HWY.zS-3.05; z+=12.2) layRibbon("paint", roadPts(cx, z, z+3.05), -0.075, 0.075, PAVE_T+0.002, 1, WHITE_LINE);
   }
 })();
 
@@ -458,7 +483,7 @@ function interstateEdges(){
     for(let q=HWY.zN; q<HWY.zS; q+=24){
       if(Z.some(m=>q+16>m.quiet[0]-6 && q<m.quiet[1]+6)) continue;
       const xs = dir<0 ? outer+1.0 : outer-1.0;
-      layRibbon("soot", [{x:xs,z:q,y:roadY(q),s:0},{x:xs,z:q+16,y:roadY(q+16),s:16}], -0.20, 0.20, PAVE_T+0.003, 1, "#30302e");
+      layRibbon("soot", roadPts(xs, q, Math.min(q+16, HWY.zS)), -0.20, 0.20, PAVE_T+0.003, 1, "#30302e");
     }
   }
 }
@@ -468,7 +493,9 @@ function interstateEdges(){
 (function ramps(){
   // (each ramp's far end is the truck lot's edge: paved two hand-breadths into the lot, which is laid over it, and its
   //  lines cut square where they reach that edge; rampPave's crossroad mouth does both, along x at the lot's end)
-  const lotEnd=(zEdge, side)=>{ const f=()=>false; f.mouth={z:zEdge-side*4.0, e:3.7, meet:[], linesOnly:true}; return f; };    // (its lines to 0.155 m inside the edge; its paving on under the lot)
+  // (round 66: its lines to a centimetre short of the edge; its paving on under the lot. They ran 15 cm in under the lot's paving,
+  //  which hid them close to and let them flicker through it far off)
+  const lotEnd=(zEdge, side)=>{ const f=()=>false; f.mouth={z:zEdge-side*3.835, e:3.7, meet:[], linesOnly:true}; return f; };
   RAMP_EXIT.meet =rampPave(RAMP_EXIT,  4.2, NB_X1, 1, "start", 110, "#9a9a98", lotEnd(SITE.truck.z1, 1));
   // REST AREA and the arrow, just past the gore's nose, in the grass between the road and the ramp (as 08b's EXIT 166)
   { const q=RAMP_EXIT.meet.nose || RAMP_EXIT.find(p=>p.x-4.2-NB_X1>3.0), z=q.z-3.0, xin=q.x-4.2;
@@ -615,7 +642,9 @@ const PLAZA_Y=0.15;
   slab(P.x1, -5.0, 5.65, P.z1, "#c9c6be");
   // blue curb in front of the accessible stalls (photo 2)
   { const z0=CARLOT.stallZ0+35*CARLOT.stallW, z1=CARLOT.stallZ0+40*CARLOT.stallW;
-    bx("paint", 0.04, 0.16, z1-z0, W.x0-0.015, PLAZA_Y-0.08, (z0+z1)/2, 0, 0, "#2b5fb8"); }
+    // (round 66: a painted box in a plain bucket, over the curb's face and 6 cm of its top, the top a few millimetres up. In the
+    //  paint bucket its polygon offset brought its sides forward through the walk at a glance; its top lay in the walk's)
+    bx("concrete", 0.10, 0.166, z1-z0, W.x0+0.025, PLAZA_Y-0.077, (z0+z1)/2, 0, 0, "#2b5fb8"); }
   // the sign at the head of each accessible stall, on a post at the walk's edge
   for(const s of ADA_SIGNS){
     const sx=W.x0+0.30;

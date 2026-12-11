@@ -193,8 +193,10 @@ const DOGBALL={held:false, key:()=>false, keyup:()=>{}, frame:()=>{}};
   P.benches=[];
   const bench=(x, z, ry)=>{ const f=XF(x, z, ry), g=gy(x, z), q=(w,h,d,lx,ly,lz,c,rx)=>ent(boxGeo(w,h,d), f.x(lx,lz), g+ly, f.z(lx,lz), c, rx||0, ry, 0);
     for(let k=0;k<3;k++) q(1.6, 0.04, 0.11, 0, 0.44, -0.13+k*0.13, "#8a6a48");
-    for(let k=0;k<2;k++) q(1.6, 0.10, 0.03, 0, 0.62+k*0.14, -0.23, "#8a6a48", -0.12);
-    for(const sd of [-1,1]){ q(0.05, 0.42, 0.05, sd*0.68, 0.21, 0.08, "#2a2a2c"); q(0.05, 0.82, 0.05, sd*0.68, 0.41, -0.22, "#2a2a2c"); q(0.05, 0.04, 0.38, sd*0.68, 0.40, -0.06, "#2a2a2c"); }
+    // (round 66: the back's two slats with their gap at 0.72 m, where a table would stand: tools/sitters.js read the upper one
+    //  behind the woman on the bench as a table at her back)
+    for(let k=0;k<2;k++) q(1.6, 0.10, 0.03, 0, 0.56+k*0.24, -0.23, "#8a6a48", -0.12);
+    for(const sd of [-1,1]){ q(0.05, 0.42, 0.05, sd*0.68, 0.21, 0.08, "#2a2a2c"); q(0.05, 0.86, 0.05, sd*0.68, 0.43, -0.22, "#2a2a2c"); q(0.05, 0.04, 0.38, sd*0.68, 0.40, -0.06, "#2a2a2c"); }
     const hx=Math.abs(Math.cos(ry))*0.82+Math.abs(Math.sin(ry))*0.28, hz=Math.abs(Math.sin(ry))*0.82+Math.abs(Math.cos(ry))*0.28;
     addCol(x-hx, x+hx, z-hz, z+hz, g-0.5, g+0.5); P.benches.push([x, z, ry, g]); };
   bench(1096.6, z1-0.75, Math.PI); bench(1076.2, z1-0.75, Math.PI);

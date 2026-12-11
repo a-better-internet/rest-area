@@ -289,11 +289,14 @@ function pathSide(P,i){
 }
 // a flat strip along a path, from offset o0 to o1 across it (left positive),
 // at the path's own y plus yOff; u across, v along, both in metres*uv
+// (a point may carry yf(x, z), the height of the surface under it at each of its two edges, where it is flat across:
+//  08's ramps where they keep to the road's grade, which crosses them on the slant)
+function ribbonY(p, x, z){ return p.yf ? p.yf(x, z) : (p.y||0); }
 function ribbonGeo(P, o0, o1, yOff, uv){
   const pos=[], uvs=[], idx=[], s=uv||0.35;
   for(let i=0;i<P.length;i++){
-    const n=pathSide(P,i), p=P[i];
-    pos.push(p.x+n.x*o0, (p.y||0)+yOff, p.z+n.z*o0,  p.x+n.x*o1, (p.y||0)+yOff, p.z+n.z*o1);
+    const n=pathSide(P,i), p=P[i], xa=p.x+n.x*o0, za=p.z+n.z*o0, xb=p.x+n.x*o1, zb=p.z+n.z*o1;
+    pos.push(xa, ribbonY(p, xa, za)+yOff, za,  xb, ribbonY(p, xb, zb)+yOff, zb);
     uvs.push(o0*s, p.s*s,  o1*s, p.s*s);
     if(i){ const a=(i-1)*2, b=a+1, c=a+2, d=a+3;
       // both windings tested against +y: whichever faces up is kept
