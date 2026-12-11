@@ -89,6 +89,12 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
     const by=o[2]+(o[3]-o[2])*0.62, bo=0.12-0.02;
     xw ? B(ow-0.01, 0.06, 0.04, am, by, F-sg*bo, OAKd) : B(0.04, 0.06, ow-0.01, F-sg*bo, by, am, OAKd);
     xw ? B(0.04, o[3]-o[2]-0.01, 0.04, am, (o[2]+o[3])/2, F-sg*(bo+0.045), OAKd) : B(0.04, o[3]-o[2]-0.01, 0.04, F-sg*(bo+0.045), (o[2]+o[3])/2, am, OAKd);
+    // (round 66) the sash round the glass: stiles 3 mm in from the reveal, 8.5 to 12.4 cm in, and rails between them 2 mm
+    //  shallower each way and 2 mm up off the stiles' ends, so no face of one lies in a face of another. The glass stopped bare
+    //  a centimetre short of the opening, and the brick past its edge showed as a red line round every pane.
+    { const d0=0.085, d1=0.124, dm=F-sg*(d0+d1)/2, dd=d1-d0, s0=0.003, sw=0.045, hh=o[3]-o[2]-2*s0, rl=ow-2*(s0+sw)+0.004;
+      for(const [pa, sn] of [[o[0], 1], [o[1], -1]]) xw ? B(sw, hh, dd, pa+sn*(s0+sw/2), (o[2]+o[3])/2, dm, OAKd) : B(dd, hh, sw, dm, (o[2]+o[3])/2, pa+sn*(s0+sw/2), OAKd);
+      for(const [py, sn] of [[o[2], 1], [o[3], -1]]) xw ? B(rl, sw, dd-0.004, am, py+sn*(s0+0.002+sw/2), dm, OAKd) : B(dd-0.004, sw, rl, dm, py+sn*(s0+0.002+sw/2), am, OAKd); }
     // inside: an oak stool and the casing's head
     // (round 66: the stool runs back to just behind the glass, and the linings below start there too: the reveal between the
     //  glass and the lining was bare brick, a red strip down each side and along the foot of every window seen from inside)
