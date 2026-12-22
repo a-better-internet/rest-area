@@ -295,6 +295,10 @@ function frame(){
   scene.fog.far =1150+dn.nightAmount*400;
   scene.background=skyImg.hz;
   applyWeather(delta, now, dn, dark);
+  // (the dome's colour level with the eye: half way down 05's gradient, between its 0.42 and 0.58 stops; in fog the
+  //  fog's own, and at night darkened as the haze is. 03's SKY_EDGE: the world's edge goes into it)
+  _skyEdgeC.copy(skyImg.mid).lerp(skyImg.low, 0.17).lerp(NIGHT_HAZE, dn.nightAmount*0.72).lerp(scene.fog.color, clamp(WEATHER.fog*1.2, 0, 1));
+  SKY_EDGE.x=_skyEdgeC.r; SKY_EDGE.y=_skyEdgeC.g; SKY_EDGE.z=_skyEdgeC.b;
   keyShadow(keyShadeWant);
   // (the blue of distance is a clear day's: weather fog and the night have their own colour, 03)
   HAZE_U.w=(1-WEATHER.fog)*(1-WEATHER.cover*0.6)*(1-dn.nightAmount);
@@ -475,6 +479,7 @@ function frame(){
   _meter.cpu+=performance.now()-_meter.c0;                                        // (this frame's own work, for the meter and AUTO: 18c)
 }
 let _indoorMix=0, _buriedMix=0, _buriedDim=1, _buriedTint=0;
+const _skyEdgeC=new T.Color();
 const _tintSky=new T.Color(), _tintGnd=new T.Color();
 const UNDER_LIGHT={hemi:0.12, amb:0.09, sky:new T.Color(0xd9d4ca), ground:new T.Color(0x857f74)};
 const _sunCel=new T.Vector3(), _camX=new T.Vector3(), _camY=new T.Vector3();

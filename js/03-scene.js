@@ -196,12 +196,19 @@ const HAZE_U={x:0.64, y:0.72, z:0.86, w:1};
    close by easing to a paler grey toward the horizon, so each distance is its own shade.
      GLOOM_U: how much (0 off, 1 full), the ground's height under the camera, the drift clock, the far end in m */
 const GLOOM_U={x:0, y:0, z:0, w:200};
-for(const k in T.ShaderLib){ const u=T.ShaderLib[k].uniforms; if(u && u.fogColor){ u.uMist={value:MIST_U}; u.uMistC={value:MIST_C}; u.uHaze={value:HAZE_U}; u.uGloom={value:GLOOM_U}; u.uTun={value:TUN_U}; u.uTunV={value:TUN_V}; } }
-T.UniformsLib.fog.uMist={value:MIST_U}; T.UniformsLib.fog.uMistC={value:MIST_C}; T.UniformsLib.fog.uHaze={value:HAZE_U}; T.UniformsLib.fog.uGloom={value:GLOOM_U}; T.UniformsLib.fog.uTun={value:TUN_U}; T.UniformsLib.fog.uTunV={value:TUN_V};
+/* THE WORLD'S EDGE GOES INTO THE SKY BEHIND IT (round 67). The last two hundred metres in from GROUND_EDGE, and anything
+   coming up on the far plane, go wholly into the haze, so the world's edge is never seen. That haze was the fog's
+   colour, the horizon's (skyImg.hz), which the dome shows only well below the horizon: the sky just over a far ridge
+   is the dome's colour level with the eye, bluer and darker, and every far ridge stood against it with a pale rim,
+   snow on the tops. SKY_EDGE is the dome's colour level with the eye (19 sets it every frame from 05's gradient), and
+   the edge goes into that. One uniform; nothing more is worked out per pixel or per vertex. */
+const SKY_EDGE={x:0.6, y:0.7, z:0.8};
+for(const k in T.ShaderLib){ const u=T.ShaderLib[k].uniforms; if(u && u.fogColor){ u.uMist={value:MIST_U}; u.uMistC={value:MIST_C}; u.uHaze={value:HAZE_U}; u.uGloom={value:GLOOM_U}; u.uTun={value:TUN_U}; u.uTunV={value:TUN_V}; u.uSkyEdge={value:SKY_EDGE}; } }
+T.UniformsLib.fog.uMist={value:MIST_U}; T.UniformsLib.fog.uMistC={value:MIST_C}; T.UniformsLib.fog.uHaze={value:HAZE_U}; T.UniformsLib.fog.uGloom={value:GLOOM_U}; T.UniformsLib.fog.uTun={value:TUN_U}; T.UniformsLib.fog.uTunV={value:TUN_V}; T.UniformsLib.fog.uSkyEdge={value:SKY_EDGE};
 T.ShaderChunk.fog_pars_vertex += "\n#ifdef USE_FOG\n\tvarying vec3 vFogWorld;\n#endif";
 T.ShaderChunk.fog_vertex += "\n#ifdef USE_FOG\n\t{ mat3 vr=mat3(viewMatrix); vec3 v=mvPosition.xyz;"+
   " vFogWorld=cameraPosition+vec3(dot(vr[0],v),dot(vr[1],v),dot(vr[2],v)); }\n#endif";
-T.ShaderChunk.fog_pars_fragment += "\n#ifdef USE_FOG\n\tvarying vec3 vFogWorld;\n\tuniform vec4 uMist;\n\tuniform vec4 uMistC;\n\tuniform vec4 uHaze;\n\tuniform vec4 uGloom;\n\tuniform vec4 uTun;\n\tuniform vec4 uTunV;\n#endif";
+T.ShaderChunk.fog_pars_fragment += "\n#ifdef USE_FOG\n\tvarying vec3 vFogWorld;\n\tuniform vec4 uMist;\n\tuniform vec4 uMistC;\n\tuniform vec4 uHaze;\n\tuniform vec4 uGloom;\n\tuniform vec4 uTun;\n\tuniform vec4 uTunV;\n\tuniform vec3 uSkyEdge;\n#endif";
 T.ShaderChunk.fog_fragment = [
   "#ifdef USE_FOG",
   "if(uMistC.w>0.001){",
@@ -232,7 +239,7 @@ T.ShaderChunk.fog_fragment = [
     "fogFactor = min(fogFactor, mix(1.0-0.34*uHaze.w, 1.0, edgeK));\n"+
     // (and a long way off the haze is a blue-grey a shade under the sky's, the colour far ridges are, easing to the
     // sky's own only at the world's very edge)
-    "vec3 hazeC = fogColor*mix(vec3(1.0), mix(uHaze.rgb, vec3(0.74,0.81,0.93), fogFactor*fogFactor), uHaze.w*(1.0-edgeK));\n"+
+    "vec3 hazeC = mix(fogColor, uSkyEdge, edgeK)*mix(vec3(1.0), mix(uHaze.rgb, vec3(0.74,0.81,0.93), fogFactor*fogFactor), uHaze.w*(1.0-edgeK));\n"+
     // (zombie mode's gloom: see GLOOM_U above)
     "if(uGloom.x>0.001){\n"+
     "  float gd=distance(vFogWorld, cameraPosition), gh=smoothstep(3.0, 70.0, vFogWorld.y-uGloom.y);\n"+

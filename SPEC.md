@@ -794,3 +794,16 @@ of a white one); nothing by day or at night. No draws, no shader change (a unifo
 - Shots: b06 (the office lot's pole lights a soft warm pool on the asphalt), b02, b07, b09. The pool is faint by
   design; it reads in the office lot and the hotel's porte-cochère, less where a real light already lights the
   ground.
+
+### P1-2: far ridges as snow caps
+
+- Cause: 03's fog takes everything in the last 200 m before `GROUND_EDGE`, and anything near the far plane, wholly
+  to the fog's colour, which is 05's horizon colour `skyImg.hz` (pale, about `#cdd8e0`). The dome just over a far
+  ridge, level with the eye, is half way down the gradient (about `#81a6ca` at noon), so every ridge at the world's
+  edge stood against the sky with a pale rim.
+- Fix: a uniform, 03's `SKY_EDGE`, set each frame by 19 to the dome's colour level with the eye (`skyImg.mid`
+  eased 0.17 toward `skyImg.low`, darkened at night as the haze is, and taken to the fog's own colour in weather
+  fog), and the fog chunk's haze colour is `mix(fogColor, uSkyEdge, edgeK)`: only the world's edge goes into it.
+  One mix per pixel in a chunk every lit material already runs; no draws.
+- Shots: c11 and a36 (the white caps on the far shore's hills are gone; the ridges meet the sky in its own blue),
+  a10, c23. Day and night unchanged elsewhere.
