@@ -63,23 +63,44 @@ function envIn(m, k){ m.envMap=ENV.in; m.envMapIntensity=k; return m; }
    One material for a whole vehicle and still rubber that is not glossy and
    chrome that is: every part's uvs point at one texel of an 8×1 table whose
    green is roughness and blue is metalness. */
-const FIN={paint:0, trim:1, rubber:2, chrome:3, alloy:4, lens:5, metal:6, panel:7};
+const FIN={paint:0, trim:1, rubber:2, chrome:3, alloy:4, lens:5, metal:6, panel:7, glass:8};
+/* (round 67: sixteen texels, the ninth the dark glass of VEH_GLASS, so a coarse shell far off and its glass are one
+    draw, not two (farShell, below). Its red, 0 where every other texel's is 255, gives the glass VEH_GLASS's stronger
+    reflection: VEH_MAT's own shader takes the envmap's light times 1.1 there) */
 const VEH_LUT=(function(){
-  const F=[[0.28,0.32],[0.70,0.0],[0.92,0.0],[0.10,1.0],[0.26,0.85],[0.08,0.05],[0.52,0.40],[0.62,0.05]];
-  const d=new Uint8Array(8*4);
-  F.forEach(([r,m],i)=>{ d[i*4]=255; d[i*4+1]=Math.round(r*255); d[i*4+2]=Math.round(m*255); d[i*4+3]=255; });
-  const t=new T.DataTexture(d,8,1,T.RGBAFormat);
+  const F=[[0.28,0.32],[0.70,0.0],[0.92,0.0],[0.10,1.0],[0.26,0.85],[0.08,0.05],[0.52,0.40],[0.62,0.05],[0.05,0.45]];
+  const d=new Uint8Array(16*4);
+  F.forEach(([r,m],i)=>{ d[i*4]=i===FIN.glass ? 0 : 255; d[i*4+1]=Math.round(r*255); d[i*4+2]=Math.round(m*255); d[i*4+3]=255; });
+  const t=new T.DataTexture(d,16,1,T.RGBAFormat);
   t.magFilter=t.minFilter=T.NearestFilter; t.generateMipmaps=false; t.needsUpdate=true;
   return t;
 })();
 function finUV(geo, id){
-  const n=geo.attributes.position.count, a=new Float32Array(n*2), u=(id+0.5)/8;
+  const n=geo.attributes.position.count, a=new Float32Array(n*2), u=(id+0.5)/16;
   for(let i=0;i<n;i++){ a[i*2]=u; a[i*2+1]=0.5; }
   geo.setAttribute("uv", new T.BufferAttribute(a,2));
   return geo;
 }
 const VEH_MAT=envOut(new T.MeshStandardMaterial({vertexColors:true, roughness:1, metalness:1,
                        roughnessMap:VEH_LUT, metalnessMap:VEH_LUT}), 1.0);
+VEH_MAT.onBeforeCompile=(sh)=>{
+  sh.fragmentShader=sh.fragmentShader
+    .replace("#include <envmap_physical_pars_fragment>", "float vehEnvK=1.0;\n"+T.ShaderChunk.envmap_physical_pars_fragment.split("* envMapIntensity").join("* envMapIntensity * vehEnvK"))
+    .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nvehEnvK=1.0+0.1*(1.0-texelRoughness.r);"); };
+VEH_MAT.customProgramCacheKey=()=>"veh-mat";
+// (the shadow of a far shell with its glass in it: the glass casts none, as VEH_GLASS's own mesh never did)
+const VEH_FAR_DEPTH=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});
+VEH_FAR_DEPTH.onBeforeCompile=(sh)=>{
+  sh.vertexShader="varying float vGlass;\n"+sh.vertexShader.replace("void main() {", "void main() {\n  vGlass=uv.x;");
+  sh.fragmentShader="varying float vGlass;\n"+sh.fragmentShader.replace("void main() {", "void main() {\n  if(vGlass>0.5) discard;"); };
+VEH_FAR_DEPTH.customProgramCacheKey=()=>"veh-far-depth";
+// a coarse shell and its dark glass merged, the glass on the LUT's glass texel
+function farShell(op, gl){
+  const b=mergeEntries(op); if(!gl.length) return b;
+  const g=mergeEntries(gl), U=g.attributes.uv.array, I=new T.Matrix4();
+  for(let i=0;i<U.length;i+=2){ U[i]=(FIN.glass+0.5)/16; U[i+1]=0.5; }
+  return mergeEntries([{geo:b, matrix:I}, {geo:g, matrix:I}]);
+}
 const VEH_GLASS=envOut(new T.MeshStandardMaterial({vertexColors:true, roughness:0.05, metalness:0.45}), 1.1);
 // a car's own, close to: you see in through it to the seats and out through the far side's (a truck's cab
 // and any car far off keep the dark one, having nothing inside)

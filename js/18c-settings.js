@@ -13,12 +13,16 @@
    Four times a second is plenty: the haze has already closed over a tile by
    the time it goes. The back woods' tiles also answer to updateDeep. */
 let _cullT=1e9, _cullSH=false;
+const BAKE_FAR=300, SHEET_FAR=300;
 const _cullAt=new T.Vector3(1e9, 0, 0);
 function cullBaked(cam, dt, force){
   _cullT+=dt||0;
   if(_looseBuilt) cullFaded();
   // (at once after a jump, a warp or a seat in the drone: nothing near you waits a quarter second to be drawn)
-  if(!force && _cullT<0.25 && Math.abs(cam.x-_cullAt.x)+Math.abs(cam.z-_cullAt.z)<30 && SURFACE_HIDDEN===_cullSH) return;
+  if(force || _cullT>=0.25 || Math.abs(cam.x-_cullAt.x)+Math.abs(cam.z-_cullAt.z)>=30 || SURFACE_HIDDEN!==_cullSH) _cullBake(cam);
+  _bakeSupers();
+}
+function _cullBake(cam){
   _cullT=0; _cullAt.copy(cam); _cullSH=SURFACE_HIDDEN;
   const lim=DRAW_LEVELS[GFX.draw].cull;
   for(const m of BAKED){
@@ -26,7 +30,9 @@ function cullBaked(cam, dt, force){
     if(!g.boundingSphere) g.computeBoundingSphere();
     const bs=g.boundingSphere;
     const d=Math.hypot(bs.center.x-cam.x, bs.center.y-cam.y, bs.center.z-cam.z)-bs.radius;
-    m.visible = d<lim && (!m.userData.deep || _deepShown);
+    if(m.userData.bakeSuper){ m.userData.far=d>BAKE_FAR; continue; }
+    const on=d<lim && (!m.userData.deep || _deepShown);
+    m.userData.on=on; if(!m.userData.sup) m.visible=on;
   }
   const dl=Math.min(lim, DRAW_LEVELS[GFX.draw].detail*(cam.y-Terrain.heightAt(cam.x, cam.z)>40 ? 1.4 : 1));
   for(const m of DETAIL){
@@ -42,6 +48,29 @@ function cullBaked(cam, dt, force){
     if(off!==!!m._cd){ m._cd=off; m.layers.set(off ? 1 : 0); } }
 }
 let _sheets=null;
+/* (a square of a bucket's tiles is drawn as one, 01's bakeBuckets, once the nearest of it is BAKE_FAR off, every tile
+    in it is being drawn, and nearly all of it is in view: the same triangles from the same buffer, one draw. Looked
+    at every frame, against the frustum the camera was last drawn with; never past the draw distance, so nothing
+    shows that the tiles on their own would not, and the tiles out of view it draws as well are held to a fifth of it) */
+const _bkF=new T.Frustum(), _bkM=new T.Matrix4();
+function _bakeSupers(){
+  _bkM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _bkF.setFromProjectionMatrix(_bkM);
+  for(let i=0;i<BAKED.length;i++){ const m=BAKED[i]; if(!m.userData.bakeSuper) continue;
+    const F=m.userData.fines; let one=!!m.userData.far;
+    if(one){ let tot=0, out=0;
+      for(let k=0;k<F.length;k++){ const f=F[k]; if(!f.userData.on){ one=false; break; } const n=f.geometry.drawRange.count; tot+=n;
+        if(!_bkF.intersectsSphere(f.geometry.boundingSphere)) out+=n; }
+      if(one && out>tot*0.2) one=false; }
+    m.visible=one; for(let k=0;k<F.length;k++) F[k].visible=one ? false : !!F[k].userData.on; }
+  // (and the ground's and the canopy's squares, 01's tileSheet: never cut by distance, so only how far and how much in view)
+  const c=camera.position;
+  for(let i=0;i<SHEET_SUPERS.length;i++){ const m=SHEET_SUPERS[i], bs=m.geometry.boundingSphere, F=m.userData.fines;
+    let one=Math.hypot(bs.center.x-c.x, bs.center.y-c.y, bs.center.z-c.z)-bs.radius>SHEET_FAR;
+    if(one){ let tot=0, out=0;
+      for(let k=0;k<F.length;k++){ const g=F[k].geometry, n=g.drawRange.count; tot+=n; if(!_bkF.intersectsSphere(g.boundingSphere)) out+=n; }
+      if(out>tot*0.2) one=false; }
+    if(one!==m.visible){ m.visible=one; for(let k=0;k<F.length;k++) F[k].visible=!one; } }
+}
 
 /* --- and the loose things: doors, cars, signs, people, props ---------------
    Whatever is not baked into a tile is a mesh of its own in the scene, several thousand of them, and the camera's

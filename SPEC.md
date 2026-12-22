@@ -586,3 +586,60 @@ Found with a per-draw dump by top-level object (scratch `who2.js`), at every ove
 
 Shots of all 33 views (`set2.json`: the over-budget places by day and night, inside and out, and
 the velvet room's door), before and after, are pixel-identical but for the velvet room (above).
+
+### P0-2: draws (C), second pass
+
+- **Office floors** (14md): every carpet, ceiling, stone and raised floor was its own textured plane
+  (`texPlane`), a draw each. They are laid by `texPlaneM` into one mesh per texture and finish
+  (`TP_FLUSH`, `office-floors`), uvs scaled to keep each plane's repeat, the texture cloned at repeat 1.
+- **Far baked tiles** (01's `bakeBuckets`, 18c): a bucket's 96 m tiles in a square of four by four
+  are merged into one buffer; each tile's mesh draws its own run of it, and one more mesh draws the
+  whole run. `_bakeSupers` (every frame, against last frame's frustum) shows that one in place of its
+  tiles once it is 300 m off (`BAKE_FAR`), every tile in it is being drawn, and no more than a fifth
+  of it is out of view. Same triangles, same buffer, same material, so nothing changes on the
+  screen; the back woods' tiles are never squared with others (14d's `updateDeep`). Glass panes
+  point at the tile mesh that owns their vertices, so 21 still breaks them.
+- **Far ground and canopy** (01's `tileSheet`): the same, two by two tiles, past `SHEET_FAR`.
+- **Far cars** (04b's `farShell`): a coarse shell far off and its dark glass were two draws on two
+  materials. The glass is now a ninth finish on `VEH_LUT` (now 16 texels: roughness 0.05, metalness
+  0.45, and its red 0 so VEH_MAT's shader takes the envmap's light at 1.1, as VEH_GLASS did), merged
+  into the shell. The shell's shadow uses `VEH_FAR_DEPTH`, which drops the glass, so it casts what it
+  cast before. Roughness lands on the same clamp (0.0525); metalness is 115/255 for 0.45.
+- `tools/zfight.js` skips the squared meshes (their tiles are counted already).
+
+Shots: the 33 views of `set2.json` and eleven more of the default places (`set3x.json`: the car lot
+by day, turned and by night, the corporate park twice, the crossover by day and night, the beer
+distributor, the trailhead, Lake Street, the pines), before and after, each run fresh. All are
+identical but for single pixels: 36 of the fountain's drops, 10 on far glass in the car lot.
+
+**After (C), MEDIUM** (`tools/perf.js`, view draws / shadow draws / Mtri; before is the fixed perf.js on
+the old code):
+
+| Place | before day | after day | before shadow | after shadow | after Mtri | after night |
+|---|---|---|---|---|---|---|
+| THE CAR LOT | 1162 | 964 | 265 | 238 | 1.99 | |
+| LAKE STREET | 893 | 594 | 245 | 181 | 1.76 | |
+| HOLLOW ROAD CORPORATE PARK | 813 | 635 | 200 | 156 | 2.77 | |
+| FRENCH CREEK PINES | 451 | 425 | 205 | 151 | 1.15 | |
+| HOLLOW RIDGE TRAILHEAD | 668 | 510 | 220 | 183 | 1.40 | |
+| THE ARCADE | 656 | 549 | 163 | 0 | 0.43 | |
+| I-79 CROSSOVER | 915 | 746 | 194 | 163 | 1.51 | |
+| EDINBORO BEER | 983 | 697 | 199 | 168 | 1.55 | |
+| LAKESHORE FUN PARK | 1984 | 1174 | 289 | 117 | 4.63 | 1693 |
+| THE COSMIC OWL, INSIDE | 1684 | 1052 | 217 | 177 | 3.94 | 1485 |
+| MAPLE COVE CABINS | 1527 | 804 | 206 | 89 | 4.20 | 1231 |
+| THE VELVET ROOM | 1368 | 835 | 325 | 0 | 0.54 | 997 |
+| HOLLOW RIDGE OVERLOOK | 1188 | 916 | 170 | 138 | 4.08 | 921 |
+| ELK CREEK SUITES | 1114 | 602 | 272 | 223 | 2.93 | 968 |
+| THE LAKESIDE DIVE | 613 | 481 | 350 | 154 | 1.72 | 484 |
+| THE AINSWORTH FREE LIBRARY | 343 | 299 | 137 | 99 | 1.10 | 299 |
+
+Every place is under 1,200 by day. **Open at night:** the fun park, the Cosmic Owl and Maple Cove are
+over it at 22:00. The extra is mostly the traffic's lamps on I-79 (each vehicle's head and tail lamps,
+a lens plane and a sprite each, about 160 draws at 1.2 to 3.6 km from the fun park). They are drawn
+without fog and were drawn that far before, so hiding them would change the night view; batching
+them into one sprite pool per kind is the next step, not done in this round's C.
+
+`tools/zfight.js` now reads only a mesh's own draw range (a tile of a shared sheet drew the whole
+sheet's triangles as its own and every tile matched every other). Over the office park (x 780..900,
+z −1860..−1700) it lists the same 53 pairs before and after.

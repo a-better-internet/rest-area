@@ -40,8 +40,8 @@ const boxes=Array.isArray(arg) ? arg : [arg];
     const tris=[]; const a=new T.Vector3(), bb=new T.Vector3(), c=new T.Vector3(), n=new T.Vector3(), e1=new T.Vector3(), e2=new T.Vector3();
     srcs.forEach((s,si)=>{
       const pos=s.geo.attributes.position, idx=s.geo.index; if(!pos) return;
-      const cnt=idx?idx.count:pos.count;
-      for(let k=0;k<cnt;k+=3){
+      const dr=s.geo.drawRange, k0=dr.start, cnt=Math.min(idx?idx.count:pos.count, k0+dr.count);   // (a tile that draws its own run of a shared buffer, 01's tileSheet)
+      for(let k=k0;k<cnt;k+=3){
         const i0=idx?idx.getX(k):k, i1=idx?idx.getX(k+1):k+1, i2=idx?idx.getX(k+2):k+2;
         a.fromBufferAttribute(pos,i0).applyMatrix4(s.m); bb.fromBufferAttribute(pos,i1).applyMatrix4(s.m); c.fromBufferAttribute(pos,i2).applyMatrix4(s.m);
         const cx=(a.x+bb.x+c.x)/3, cy=(a.y+bb.y+c.y)/3, cz=(a.z+bb.z+c.z)/3;
@@ -69,6 +69,7 @@ const boxes=Array.isArray(arg) ? arg : [arg];
     // can the shared patch be seen? From its middle, a hair off the face, look out along the face's normal: anything solid
     // within a couple of centimetres (a wall it is buried in, the floor it lies on) hides it. ALL=1 lists the buried ones too
     const vm=[]; REST.scene.traverse(o=>{ if(!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || (o.geometry && o.geometry.isInstancedBufferGeometry)) return;   // (shown or not: the draw distance hides far tiles)
+      if(o.userData.bakeSuper || o.userData.sheetSuper) return;      // (a square of tiles drawn as one far off: its tiles are here already)
       if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const sp=o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld);
       if(sp.center.x+sp.radius<box.x0-1 || sp.center.x-sp.radius>box.x1+1 || sp.center.z+sp.radius<box.z0-1 || sp.center.z-sp.radius>box.z1+1) return; vm.push(o); });
     const rc=new T.Raycaster(); rc.far=3; rc.layers.enableAll(); const nm=new T.Matrix3(), wn=new T.Vector3();

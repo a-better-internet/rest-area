@@ -140,6 +140,20 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
   const texPlane=(w, h, tex, rep, x, y, z, rx, ry, rough, po)=>{ const t=tex.clone(); t.needsUpdate=true; t.repeat.set(w/rep, h/rep);
     const m=new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial(Object.assign({map:t, roughness:rough===undefined ? 0.9 : rough}, po ? {polygonOffset:true, polygonOffsetFactor:po, polygonOffsetUnits:po*2} : {})));
     m.rotation.set(rx||0, ry||0, 0, "YXZ"); m.position.set(x, y, z); m.receiveShadow=true; m.updateMatrix(); m.matrixAutoUpdate=false; scene.add(m); return m; };
+  /* (the floors and ceilings, a plane a strip a storey, each with a copy of its texture, were two hundred draws seen from
+     the fun park: round 67 lays them as texPlane did, the texture's repeat put into the plane's own uvs, and makes one
+     mesh of each texture, finish and step of the ladder for the whole park when every building is up, TP_FLUSH) */
+  const TPM=new Map();
+  const texPlaneM=(w, h, tex, rep, x, y, z, rx, ry, rough, po)=>{ const r=rough===undefined ? 0.9 : rough, ky=tex.uuid+"|"+r+"|"+(po||0);
+    let q=TPM.get(ky); if(!q) TPM.set(ky, q={tex:tex, rough:r, po:po, E:[]});
+    const g=new T.PlaneGeometry(w, h), uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i, uv.getX(i)*w/rep, uv.getY(i)*h/rep);
+    const o=new T.Object3D(); o.rotation.set(rx||0, ry||0, 0, "YXZ"); o.position.set(x, y, z); o.updateMatrix();
+    q.E.push({geo:g, matrix:o.matrix.clone()}); };
+  const TP_FLUSH=()=>{ for(const q of TPM.values()){ const t=q.tex.clone(); t.needsUpdate=true; t.repeat.set(1, 1); t.offset.set(0, 0);
+      const m=new T.Mesh(mergeEntries(q.E), new T.MeshStandardMaterial(Object.assign({map:t, roughness:q.rough}, q.po ? {polygonOffset:true, polygonOffsetFactor:q.po, polygonOffsetUnits:q.po*2} : {})));
+      for(const e of q.E) e.geo.dispose();
+      m.receiveShadow=true; m.matrixAutoUpdate=false; m.name="office-floors"; scene.add(m); }
+    TPM.clear(); };
 
   /* ---- the screens: one atlas of sixteen 1980s screens (4 x 4 cells of 256 x 192), each terminal given its own by turns:
      green and amber text, a word processor, spreadsheets, menus, a policy inquiry, a ledger, charts, a network map, a game, a logo.
@@ -511,14 +525,14 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
     const cx=(x0+x1)/2, cz=(z0+z1)/2, dc=Kd.dc, G=FL+Kd.FH0;
     // the slab and its edge, the ground floor's stone, the walkable floor
     B(x1-x0+0.1, FL-(LY-0.2), z1-z0+0.1, cx, (FL+LY-0.2)/2-0.006, cz, "#8a8680");
-    texPlane(x1-x0-2*WT, z1-z0-2*WT, STONE[Kd.id], Kd.id==="C" ? 0.6 : 1.2, cx, FL+0.004, cz, -Math.PI/2, 0, 0.22, -1);
+    texPlaneM(x1-x0-2*WT, z1-z0-2*WT, STONE[Kd.id], Kd.id==="C" ? 0.6 : 1.2, cx, FL+0.004, cz, -Math.PI/2, 0, 0.22, -1);
     addFlat(x0, x1, z0, z1, FL);
     // the floors above: a slab each (open over the shaft), carpet on it, its ceiling, its lamps, its zone; every floor its own carpet
     const around=[[-W/2, W/2, 0, VF],[-W/2, W/2, VB, D],[-W/2, -UC-0.95, VF, VB],[-UC+0.95, UC-0.95, VF, VB],[UC+0.95, W/2, VF, VB]];      // (open over both shafts)
     for(let f=0;f<nF;f++){ const y=levels[f], ch=f ? y+2.95 : FL+3.2;
       if(f){ for(const [u0, u1, v0, v1] of around){ K.box(u1-u0, 0.3, v1-v0, (u0+u1)/2, y-0.15, (v0+v1)/2, "#7a7468"); K.flat(u0, u1, v0, v1, y);
-          const R=K.rect(u0, u1, v0, v1); texPlane(R[1]-R[0], R[3]-R[2], Kd.carpets[f-1], 1.6, (R[0]+R[1])/2, y+0.012, (R[2]+R[3])/2, -Math.PI/2, 0, 1.0, -1); } }
-      for(const [u0, u1, v0, v1] of around){ const R=K.rect(u0, u1, v0, v1); texPlane(R[1]-R[0], R[3]-R[2], CEILT, 0.61, (R[0]+R[1])/2, ch, (R[2]+R[3])/2, Math.PI/2, 0, 0.95); }
+          const R=K.rect(u0, u1, v0, v1); texPlaneM(R[1]-R[0], R[3]-R[2], Kd.carpets[f-1], 1.6, (R[0]+R[1])/2, y+0.012, (R[2]+R[3])/2, -Math.PI/2, 0, 1.0, -1); } }
+      for(const [u0, u1, v0, v1] of around){ const R=K.rect(u0, u1, v0, v1); texPlaneM(R[1]-R[0], R[3]-R[2], CEILT, 0.61, (R[0]+R[1])/2, ch, (R[2]+R[3])/2, Math.PI/2, 0, 0.95); }
       for(let u=-W/2+2; u<W/2-1; u+=3.6) for(let v=1.8; v<D-1; v+=3.6){ if(Math.abs(Math.abs(u)-UC)<1.4 && v>VF-0.6 && v<VB+0.6) continue; const [x, z]=F.P(u, v); push("tube", boxGeo(F.swap ? 1.2 : 0.6, 0.02, F.swap ? 0.6 : 1.2, 0), x, ch-0.012, z, 0, "#ffffff"); }
       for(const [u, v] of [[-W/4, D*0.5],[W/4, D*0.5]]){ const [x, z]=F.P(u, v); LAMPS.push({x:x, y:ch-0.3, z:z, color:0xfff2e0, intensity:0.75, dist:20, decay:1.5, indoor:true}); }
       addZone(x0, x1, z0, z1, y-0.4, ch, Kd.name+" · "+(f ? (["","2ND","3RD","4TH","5TH"][f])+" FLOOR" : "THE LOBBY"), true); }
@@ -776,7 +790,7 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
     (K, y, W, D)=>{ // the computer room behind glass on its raised floor; the cafeteria in front
       K.glassWall(-W/2, 13.2, W/2, 13.2, y, 2.75, [[-1.0, 0.2]]);
       const RF=signTex(128, 128, (c, Wd, Hh)=>{ c.fillStyle="#a8a294"; c.fillRect(0, 0, Wd, Hh); c.strokeStyle="#7a7468"; c.lineWidth=3; c.strokeRect(1, 1, Wd-2, Hh-2); }); RF.wrapS=RF.wrapT=T.RepeatWrapping;
-      { const R=K.rect(-W/2, W/2, 13.3, D); texPlane(R[1]-R[0], R[3]-R[2], RF, 0.6, (R[0]+R[1])/2, y+0.035, (R[2]+R[3])/2, -Math.PI/2, 0, 0.6, -2); }
+      { const R=K.rect(-W/2, W/2, 13.3, D); texPlaneM(R[1]-R[0], R[3]-R[2], RF, 0.6, (R[0]+R[1])/2, y+0.035, (R[2]+R[3])/2, -Math.PI/2, 0, 0.6, -2); }
       for(let v=16.5; v<D-2; v+=3.6) for(let u=-W/2+3; u<W/2-3; u+=2.0){ if(Math.abs(u-UC)<2.4 && v<17) continue; const big=((u*7+v)|0)%3===0, o=K.obj(u, v, "front", y);
         o.rb(1.6, 1.8, 0.85, 0, 0.9, 0, big ? "#2a4a7a" : "#b4a88c", 0.02); o.b(1.5, 0.2, 0.02, 0, 1.6, 0.43, big ? "#1a2a4a" : "#8a7e64");
         if(!big) for(const s of [-1, 1]){ o.c(0.17, 0.03, s*0.38, 1.25, 0.44, "#3a3a3a", 18); o.c(0.05, 0.035, s*0.38, 1.25, 0.445, "#b8b0a0", 12); }
@@ -1226,6 +1240,7 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
     R(TWO, 2, "floor 3, into the training room", [[UC, 9.4],[UC, 8.0],[15.3, 8.0],[15.3, 12.5],[15.3, 15.5],[15.3, 16.2]]);
     R(THREE, 1, "floor 2, into Tri-County Temps", [[UC, 9.4],[7.0, 9.6],[10.6, 9.6],[10.6, 8.0],[11.0, 6.5]]); }
   OFFICE.bldg=[ONE, TWO, THREE];
+  TP_FLUSH();
 })();
 
 /* ---- the elevators, run here. OFFICE.step goes on the physics step (the top of 17's fixedUpdate); updateElevators draws them each frame ---- */

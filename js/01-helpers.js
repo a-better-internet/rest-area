@@ -522,7 +522,11 @@ function domeGeo(r, drop, seg){
   g.scale(1, drop/r, 1);
   return g;
 }
-const BAKE_TILE=96;
+const BAKE_TILE=96, BAKE_SUPER=4;
+// (every pane of glass in a baked mesh, where its vertices start: 21 breaks one by moving them)
+function _bakeGlass(name, ents, mesh, vo){
+  if(name!=="glass" && name!=="tint") return;
+  for(const e of ents){ const n=e.geo.attributes.position.count, P=_paneOf(e); if(P){ P.mesh=mesh; P.v0=vo; P.nv=n; GLASS_PANES.push(P); } vo+=n; } }
 /* NO TWO FACES IN ONE PLANE. Boxes that overlap and share a face plane —
    a wall's end and the next wall's face at a corner, a door post against the
    end of the wall it lines, a mullion on its sill, trim on trim — z-fight,
@@ -577,19 +581,35 @@ function bakeBuckets(scene){
       let t=tiles.get(k); if(!t){ t={solid:[], flat:[]}; tiles.set(k,t); }
       if(noCast(m) || isFlat(e.geo)) t.flat.push(e); else t.solid.push(e);
     }
-    for(const [k,t] of tiles){
-      for(const [ents, cast] of [[t.solid,true],[t.flat,false]]){
-        if(!ents.length) continue;
-        // one tile can still outgrow a 16-bit index; mergeEntries copes
-        const mesh=new T.Mesh(mergeEntries(ents), m);
-        if(name==="glass" || name==="tint"){ let vo=0;
-          for(const e of ents){ const n=e.geo.attributes.position.count, P=_paneOf(e); if(P){ P.mesh=mesh; P.v0=vo; P.nv=n; GLASS_PANES.push(P); } vo+=n; } }
-        mesh.castShadow=cast;
-        mesh.receiveShadow = !NO_SHADOW_IN.has(name);
-        mesh.name="bucket:"+name+":"+k+(cast?"":":flat");
-        mesh.matrixAutoUpdate=false;                        // (it never moves: nothing to work out again each frame)
-        scene.add(mesh); out.push(mesh);
-      }
+    /* (round 67: a far tile is not drawn as its own. The tiles of a bucket that lie in one square of BAKE_SUPER a side
+        are merged into one buffer, the tiles' meshes each draw their own run of it, and one more mesh draws the whole
+        run: 18c's cullBaked shows that one in place of them once all of them are far off and all within the draw
+        distance, so the same triangles from the same buffer are one draw, not up to sixteen. Seen from the fun park,
+        tiles four hundred metres and more away were three hundred and sixty draws. The back woods' tiles (x past 192,
+        14d's updateDeep) are never put in with the others) */
+    const supers=new Map();
+    for(const [k,t] of tiles){ const [ix, iz]=k.split(":").map(Number), sk=Math.floor(ix/BAKE_SUPER)+":"+Math.floor(iz/BAKE_SUPER)+":"+(ix>=2 ? 1 : 0);
+      let S=supers.get(sk); if(!S) supers.set(sk, S=[]); S.push([k, t, ix, iz]); }
+    for(const S of supers.values()) for(const [which, cast] of [["solid",true],["flat",false]]){
+      const parts=S.filter(q=>q[1][which].length);
+      if(!parts.length) continue;
+      const all=[], runs=[]; for(const [k, t] of parts){ runs.push([k, all.length, t[which].length]); for(const e of t[which]) all.push(e); }
+      // one tile can still outgrow a 16-bit index; mergeEntries copes
+      const geo=mergeEntries(all), ix0=geo.index, P=geo.attributes.position;
+      const mk=(g, k)=>{ const mesh=new T.Mesh(g, m); mesh.castShadow=cast; mesh.receiveShadow = !NO_SHADOW_IN.has(name);
+        mesh.name="bucket:"+name+":"+k+(cast?"":":flat"); mesh.matrixAutoUpdate=false; scene.add(mesh); out.push(mesh); return mesh; };
+      if(parts.length===1){ const mesh=mk(geo, parts[0][0]); _bakeGlass(name, all, mesh, 0); continue; }
+      // the index of each entry's first triangle, and of each entry's first vertex, in the merged buffers
+      const iAt=[0], vAt=[0]; for(const e of all){ iAt.push(iAt[iAt.length-1]+(e.geo.index ? e.geo.index.count : e.geo.attributes.position.count)); vAt.push(vAt[vAt.length-1]+e.geo.attributes.position.count); }
+      const fines=[];
+      for(const [k, e0, n] of runs){
+        const g=new T.BufferGeometry(); for(const a in geo.attributes) g.setAttribute(a, geo.attributes[a]); g.setIndex(ix0);
+        g.setDrawRange(iAt[e0], iAt[e0+n]-iAt[e0]);
+        const bb=new T.Box3(); for(let v=vAt[e0]; v<vAt[e0+n]; v++) bb.expandByPoint(_c.fromBufferAttribute(P, v));
+        g.boundingBox=bb; g.boundingSphere=bb.getBoundingSphere(new T.Sphere());
+        const mesh=mk(g, k); _bakeGlass(name, all.slice(e0, e0+n), mesh, vAt[e0]); fines.push(mesh); }
+      const sup=mk(geo, parts.reduce((a, q)=>q[2]<a[0] || (q[2]===a[0] && q[3]<a[1]) ? [q[2], q[3]] : a, [1e9, 1e9]).join(":"));
+      sup.visible=false; sup.userData.bakeSuper=true; sup.userData.fines=fines; for(const f of fines) f.userData.sup=sup;
     }
     // ?zdebug keeps the entries, named, for tools that hunt coplanar faces
     if(typeof location!=="undefined" && /zdebug/.test(location.search))
@@ -686,6 +706,11 @@ function detailMesh(ents, mat, name, cast){
    by where each one's middle is, and makes a mesh for each. The tiles share the sheet's own vertex buffers (they are
    sent to the card once) and each has its own index list and its own bounding sphere, so the camera's frustum throws
    out every tile it cannot see. `make(geometry)` builds each tile's mesh; the meshes are returned. */
+/* (round 67: and, as the baked tiles do, a square of two by two tiles far off is drawn as one. The tiles' index lists are
+    laid end to end in one buffer, square by square, and each tile draws its own run of it; a mesh for each square
+    draws the square's whole run, and 18c's _bakeSupers shows it in place of its tiles once it is SHEET_FAR off and
+    nearly all of it in view. The same triangles, from the same buffers, in fewer draws) */
+const SHEET_SUPERS=[], SHEET_SUPER=2;
 function tileSheet(geo, tile, make){
   const pos=geo.attributes.position, ix=geo.index.array, tiles=new Map(), out=[];
   for(let t=0;t<ix.length;t+=3){
@@ -694,17 +719,24 @@ function tileSheet(geo, tile, make){
     let L=tiles.get(k); if(!L) tiles.set(k, L=[]);
     L.push(a, b, c);
   }
-  for(const L of tiles.values()){
-    const g=new T.BufferGeometry();
-    for(const n in geo.attributes) g.setAttribute(n, geo.attributes[n]);
-    g.setIndex(L);
-    let x0=1e9, x1=-1e9, y0=1e9, y1=-1e9, z0=1e9, z1=-1e9;
+  const sq=new Map();
+  for(const [k, L] of tiles){ const [i, j]=k.split(":").map(Number), sk=Math.floor(i/SHEET_SUPER)+":"+Math.floor(j/SHEET_SUPER);
+    let S=sq.get(sk); if(!S) sq.set(sk, S=[]); S.push(L); }
+  const IX=pos.count>65535 ? new Uint32Array(ix.length) : new Uint16Array(ix.length), idx=new T.BufferAttribute(IX, 1);
+  const boxOf=(L)=>{ let x0=1e9, x1=-1e9, y0=1e9, y1=-1e9, z0=1e9, z1=-1e9;
     for(let i=0;i<L.length;i++){ const v=L[i], x=pos.getX(v), y=pos.getY(v), z=pos.getZ(v);
       if(x<x0) x0=x; if(x>x1) x1=x; if(y<y0) y0=y; if(y>y1) y1=y; if(z<z0) z0=z; if(z>z1) z1=z; }
-    g.boundingBox=new T.Box3(new T.Vector3(x0, y0, z0), new T.Vector3(x1, y1, z1));
-    g.boundingSphere=new T.Sphere(new T.Vector3((x0+x1)/2, (y0+y1)/2, (z0+z1)/2), Math.hypot(x1-x0, y1-y0, z1-z0)/2);
-    out.push(make(g));
-  }
+    return new T.Box3(new T.Vector3(x0, y0, z0), new T.Vector3(x1, y1, z1)); };
+  const part=(start, count, bb)=>{ const g=new T.BufferGeometry();
+    for(const n in geo.attributes) g.setAttribute(n, geo.attributes[n]);
+    g.setIndex(idx); g.setDrawRange(start, count);
+    g.boundingBox=bb; g.boundingSphere=new T.Sphere(bb.getCenter(new T.Vector3()), bb.min.distanceTo(bb.max)/2);
+    return g; };
+  let at=0; const sups=[];
+  for(const S of sq.values()){ const s0=at, sb=new T.Box3(), fines=[];
+    for(const L of S){ IX.set(L, at); const bb=boxOf(L); sb.union(bb); const m=make(part(at, L.length, bb)); out.push(m); fines.push(m); at+=L.length; }
+    if(S.length>1) sups.push([s0, at-s0, sb, fines]); }
+  for(const [s0, n, sb, fines] of sups){ const m=make(part(s0, n, sb)); m.visible=false; m.userData.sheetSuper=true; m.userData.fines=fines; SHEET_SUPERS.push(m); }
   return out;
 }
 

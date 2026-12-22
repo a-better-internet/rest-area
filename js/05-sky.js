@@ -648,8 +648,8 @@ function buildVehicleMesh(kind, paint, trailer, livery, opts){
   const body=new T.Mesh(mergeEntries(parts.OP), VEH_MAT); body.castShadow=true; body.receiveShadow=true;
   near.add(body);
   if(parts.GL.length) near.add(new T.Mesh(mergeEntries(parts.GL), parts.glassMat||VEH_GLASS));
-  const fb=new T.Mesh(mergeEntries(far.OP), VEH_MAT); fb.castShadow=true; farG.add(fb);
-  if(far.GL.length) farG.add(new T.Mesh(mergeEntries(far.GL), VEH_GLASS));
+  // (the coarse shell and its glass one draw, 04b's farShell)
+  const fb=new T.Mesh(farShell(far.OP, far.GL), VEH_MAT); fb.castShadow=true; fb.customDepthMaterial=VEH_FAR_DEPTH; farG.add(fb);
   farG.visible=false;
   g.add(near); g.add(farG);
   if(parts.LV && parts.LV.length){ const lv=new T.Mesh(mergeEntries(parts.LV), TRAILER_MAT); lv.castShadow=true; lv.receiveShadow=true; g.add(lv); }
