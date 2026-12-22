@@ -776,3 +776,21 @@ of a white one); nothing by day or at night. No draws, no shader change (a unifo
   not paint), and paving buckets (textured, outside `detailMesh`).
 - Shots `before/` → `after/`: c06 (the overlook's gravel, from `#f1ecdc` to about `#ccc4b0`), a19, b27 (the
   loungers and coping no longer clip), a01 / a02 / a29 (the white cars and the trailers are a warm pale grey).
+
+### P1-7: light pools under the lamps at night
+
+- 16's `LAMP_POOLS` (`buildLampPools`, from 19 before the warm-up): under every outdoor lamp 2.2 to 18 m over its
+  ground that has no pool of its own (not `under`, `indoor`, `fire`, `mod`, `vol`, `ob`, `flicker` or `noPool`;
+  08's `lampPost` has its own `lightpool` disc and is marked `noPool`), a disc of six rings of twenty, radius 1.2 ×
+  the lamp's height (4 to 15 m, never past its `dist`), laid on `surfaceY` 4 cm up and cut to nothing where the
+  surface jumps more than 2.5 m or is indoors. Its colour is the lamp's, falling off as (1 − t²)², times the square
+  root of its intensity. One merged mesh per 160 m tile and circuit, one additive `MeshBasicMaterial` per circuit
+  (no fog, no depth write, polygon offset −5/−10, over paint's −4), faded by the eye's distance from 180 to 315 m.
+  `updateLampPools(dark)` sets the opacity `K` (0.16) × ((dark − 0.25)/0.7)^1.5 × the circuit's `GRID` power: 0 by
+  day, so 18c's `FADED` stops drawing them, and 0 underground. A tile further than 330 m is hidden. No lights are
+  added and none change.
+- Perf at 22:00, MEDIUM (after all of phase 2): the car lot 1,181 (was 1,175), the fun park 1,193 (1,192); every
+  place is within the budget and under 1,200. By day nothing is drawn.
+- Shots: b06 (the office lot's pole lights a soft warm pool on the asphalt), b02, b07, b09. The pool is faint by
+  design; it reads in the office lot and the hotel's porte-cochère, less where a real light already lights the
+  ground.

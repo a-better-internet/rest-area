@@ -45,6 +45,7 @@ function gfxWarm(sc, cam, draw){
   }
   return Date.now()-t0;
 }
+buildLampPools();
 GFX.warmMs=gfxWarm(scene, camera, true);
 
 const bootEl=document.getElementById("boot");
@@ -351,6 +352,7 @@ function frame(){
   EMERG_LENS.color.setScalar(0.16+0.84*GRID.emerg);
   tickFlicker(delta);
   updateLights(darkL, camera.position);
+  updateLampPools(dark, camera.position);
   FOREST.update(camera.position);
   updateCrops(camera.position);
   if(typeof updateWear==="function") updateWear();

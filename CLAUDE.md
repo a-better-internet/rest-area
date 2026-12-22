@@ -2271,3 +2271,10 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   derivatives vanish the normal went NaN and lit as flat grey.
 - A walker's eased speed is `p.wspd` (14b). `p.v` is something else on a person; never use it for
   speed.
+- An outdoor face that looks up (01's `detailMesh`, out of doors and not BURIED) has its vertex colour held at or
+  under `UP_CAP` (0.40) in its brightest channel, eased in by how far it faces up: the noon sky and sun put about
+  2.4 times the albedo on it, and anything paler drew white whatever it was painted.
+- The lamps' pools at night are 16's `LAMP_POOLS`: a soft additive disc under each outdoor lamp, merged by 160 m
+  tile and circuit, opacity from `dark` and the circuit (`updateLampPools`). A lamp with its own disc (08's
+  `lampPost`) or that should have none carries `noPool`. They add no lights.
+

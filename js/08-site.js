@@ -714,7 +714,7 @@ function lampPost(x, z, h, y0){
   cyl("paintm", 0.10,0.22,0.06,14, x, y+h+0.42, z, "#868b8d");
   addCol(x-0.12, x+0.12, z-0.12, z+0.12, y-0.5, y+h);
   LAMPS.push({x:x, y:y+h+0.1, z:z, color: big?0xffc98a:0xffdcb0, intensity: big?1.25:0.95,
-              dist: big?26:18, decay:1.5, mothy:true, circ:"site"});
+              dist: big?26:18, decay:1.5, mothy:true, circ:"site", noPool:true});      // (noPool: it has its own disc, below; 16's LAMP_POOLS leaves it)
   push("lightpool", discGeo(big?8.5:5.5, 24, 0), x, y+0.045, z, 0, big?"#ffc98a":"#ffe2b8");
 }
 (function lights(){
