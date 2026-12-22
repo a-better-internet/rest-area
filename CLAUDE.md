@@ -2231,3 +2231,43 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   `[a, b]`. It used to take the whole wall's list, so the reading room's north shelves ran on through the partition,
   across the gallery's doorway and into the hall, the stacks and the quiet room, inside their own shelves. The hall now
   has shelves of its own either side of its back window, and the landing either side of its window seat.
+
+## Round 67 notes
+
+- **Baked tiles far off are drawn in squares** (01's `bakeBuckets`, 18c's `_bakeSupers`). A
+  bucket's 96 m tiles in a square of four by four share one buffer. Each tile draws its own run of
+  it, and one more mesh (`userData.bakeSuper`) draws the whole run. That one is shown in place of
+  its tiles once it is 150 m off (`BAKE_FAR`), every tile in it is being drawn, and at least 80% of
+  it is in view. The back woods' tiles are never squared with others. A pane in `GLASS_PANES`
+  points at its own tile's mesh, which shares the buffer, so breaking it shows in both.
+- **The ground's and the canopy's tiles do the same** in squares of two by two (01's `tileSheet`,
+  `SHEET_SUPERS`, past `SHEET_FAR`, 200 m). A tool that reads a mesh's triangles reads only its
+  `drawRange` (`tools/zfight.js` does), and skips the squares.
+- **A far vehicle is one draw** (04b's `farShell`): the coarse shell and its dark glass merged on
+  `VEH_MAT`. `VEH_LUT` is 16 texels; the ninth (`FIN.glass`) is the glass, and its red 0 makes
+  VEH_MAT take the envmap's light at 1.1. Its shadow uses `VEH_FAR_DEPTH`, which drops the glass.
+  Anything that starts hidden but is shown in play (the far shells) sets `userData.warmShow`, so
+  19's `gfxWarm` draws it once and its programs, the shadow's too, compile at load.
+- **A vehicle's lamps behind a hill are not drawn** (04b's `WHEEL_POOL`): past 300 m, while the
+  ground as drawn (`Terrain.groundAt`) stands 1.5 m over the line from the eye to a point a metre
+  over its roof, and forty metres ahead and behind. Three vehicles a frame, only while lit. The
+  ground is opaque and drawn first, so those lamps drew nothing.
+  Anything that hangs on a registered vehicle's group goes with its shell, and is looked at again
+  when the group gains a child.
+- `addBuried`'s tenth argument, `sealed`, hides the surface from anywhere in the volume, whatever
+  its depth (12f's velvet room, whose only door is into another room underground).
+- **People are frustum-culled** (14b's `skinned`): a sphere 2.2 m round a point at hip height.
+  Nothing a pose does may carry a bone further from that point.
+- 14md's floors and ceilings are laid by `texPlaneM` and made by `TP_FLUSH`: one mesh per texture
+  within each indoor zone the planes stand wholly in (`userData.inZone`, which 18c's `cullLoose`
+  takes as its zone), and otherwise per 32 m cell and height. Keep a merged loose mesh under 45 m
+  across, or cullLoose leaves it alone.
+- `tools/shot.js`: `WEATHER=clear` pins the weather, `STILL=1` runs the page on a fixed clock with
+  seeded randoms and counted ids, so before-and-after shots match pixel for pixel. Compare only
+  shots from runs of the same shot list in the same order. `tools/perf.js` measures both sets of
+  places by default (`SET=base` or `extra` for one), `HOUR=`, `PRESET=low`, `TOP=n`. Its counted
+  frame forces the wide shadow map (`_keyFresh`).
+- The lawn's bump (04) bends the normal only where `|det|` is over 1e-10. Where the screen's
+  derivatives vanish the normal went NaN and lit as flat grey.
+- A walker's eased speed is `p.wspd` (14b). `p.v` is something else on a person; never use it for
+  speed.

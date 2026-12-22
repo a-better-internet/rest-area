@@ -641,12 +641,95 @@ the old code):
 | THE LAKESIDE DIVE | 613 | 481 | 350 | 154 | 1.72 | 484 |
 | THE AINSWORTH FREE LIBRARY | 343 | 299 | 137 | 99 | 1.10 | 299 |
 
-Every place is under 1,200 by day. **Open at night:** the fun park, the Cosmic Owl and Maple Cove are
-over it at 22:00. The extra is mostly the traffic's lamps on I-79 (each vehicle's head and tail lamps,
-a lens plane and a sprite each, about 160 draws at 1.2 to 3.6 km from the fun park). They are drawn
-without fog and were drawn that far before, so hiding them would change the night view; batching
-them into one sprite pool per kind is the next step, not done in this round's C.
+Every place is under 1,200 by day. (The night column above was taken before the review fixes below.)
 
 `tools/zfight.js` now reads only a mesh's own draw range (a tile of a shared sheet drew the whole
 sheet's triangles as its own and every tile matched every other). Over the office park (x 780..900,
 z −1860..−1700) it lists the same 53 pairs before and after.
+
+### Review fixes (after phase 1's review)
+
+- **Office floors** (14md's `TP_FLUSH`): the park-wide meshes were over cullLoose's 45 m, so they had
+  lost the distance, indoor-zone and under-ground culling the separate planes had. Each texture's
+  planes are now one mesh per indoor zone they stood wholly in (the zone cullLoose put each plane
+  in; 18c takes it from `userData.inZone`), and otherwise one per 32 m cell and height: 57 meshes,
+  all under 45 m and in `LOOSE`. The planes that were zoned before (7 of the 89 merged) are zoned now.
+- **Warm-up** (19's `gfxWarm`): the far shells start hidden, so the warm-up draw never put them in
+  the shadow map and `VEH_FAR_DEPTH` would have compiled in play. Anything marked
+  `userData.warmShow` is shown for that one draw and the shadow maps are asked for. Checked: the
+  `veh-far-depth` program is in `renderer.info.programs` right after load. Programs at load: 92
+  (91 before round 67, plus that one). After four warps and 80 frames one more program appears,
+  `PUFF_DEPTH` for the trees, and the old code does the same: that hitch is older than this round
+  and is still open.
+- **The night breakdown was wrong.** At 22:00 the extra draws at the three places (fun park +519,
+  Cosmic Owl +433, Maple Cove +427) were *all* vehicle lamps, each a lens plane and a glow sprite,
+  drawn without fog: the traffic on I-79 (40-odd vehicles, 8 draws each, 1.2 to 3.8 km off) and the
+  rigs in the truck lot (7 marker lamps each, two draws a lamp), about 520 draws from the fun park. No
+  other kind of thing grows at night. Every one of them is behind the ridge from all three places
+  (checked against the ground as drawn). So `WHEEL_POOL` (04b) hides a vehicle's lamps past 300 m
+  while `Terrain.groundAt` (the rings' own triangles) stands 1.5 m over the line from the eye to a
+  point a metre over its roof, and to the same point 40 m ahead and behind, so it stays hidden for
+  longer than the next look takes. Three vehicles a frame, only while a lamp is lit. The ground is
+  opaque and drawn before them, so the hidden lamps drew no pixels; the night shots match.
+  The screen-size cutoff for far lens planes was not used: a lens is sub-pixel past 300 m, so it
+  either covers a pixel's middle or not, and hiding it could change single pixels.
+- **The walk-in trailer's doors** (10b) were hung on its rig after `WHEEL_POOL` had listed the
+  group's children, so they were drawn from anywhere (12 draws from the fun park, 2.3 km off).
+  The list is made again whenever the group gains a child.
+- **Squares nearer:** `BAKE_FAR` 150 m, `SHEET_FAR` 200 m. Same triangles, just fewer draws.
+- `_bakeSupers` runs over a list of the squares only (no longer every baked mesh).
+
+**Script cost a frame** (in the page, averaged over 300 calls, at 22:00): `_bakeSupers` 0.03 to 0.06
+ms; `WHEEL_POOL.update` with the lamp test 0.03 ms at the fun park, 0.10 at the car lot and 0.20 at
+the crossover, against 0.00, 0.11 and 0.06 for the old code. The worst added is about 0.19 ms (the
+crossover), inside the 0.3 ms tolerance. perf.js's msUpdate moves more than that from run to run on
+this shared machine (1.6 to 5.1 ms at the same place).
+
+**Final numbers, MEDIUM** (view draws / shadow draws / Mtri / msFrame / msUpdate; night and LOW are view
+draws; "before" is the old code counted the new way):
+
+| Place | day | shadow | Mtri | msFrame | msUpdate | night | night before | LOW | LOW before |
+|---|---|---|---|---|---|---|---|---|---|
+| THE CAR LOT | 943 | 238 | 1.99 | 11.2 | 1.9 | 1175 | 1364 | 822 | 983 |
+| LAKE STREET | 621 | 181 | 1.76 | 11.9 | 1.9 | 623 | 883 | 376 | 449 |
+| HOLLOW ROAD CORPORATE PARK | 682 | 156 | 2.77 | 12.1 | 2.9 | 675 | 807 | 536 | 624 |
+| FRENCH CREEK PINES | 411 | 151 | 1.15 | 6.4 | 1.9 | 441 | 470 | 401 | 432 |
+| HOLLOW RIDGE TRAILHEAD | 496 | 183 | 1.40 | 9.0 | 1.7 | 506 | 720 | 304 | 365 |
+| THE ARCADE | 527 | 0 | 0.43 | 8.9 | 1.8 | 536 | 800 | 288 | 324 |
+| I-79 CROSSOVER | 718 | 164 | 1.50 | 8.4 | 1.7 | 794 | 1090 | 472 | 567 |
+| EDINBORO BEER | 700 | 168 | 1.55 | 20.6 | 3.0 | 702 | 989 | 577 | 779 |
+| LAKESHORE FUN PARK | 1158 | 117 | 4.63 | 29.7 | 3.6 | 1192 | 2398 | 836 | 1457 |
+| THE COSMIC OWL, INSIDE | 1079 | 177 | 3.94 | 11.5 | 1.6 | 1078 | 2011 | 739 | 1040 |
+| MAPLE COVE CABINS | 823 | 89 | 4.20 | 23.0 | 2.4 | 826 | 1849 | 481 | 872 |
+| THE VELVET ROOM | 812 | 0 | 0.54 | 17.5 | 2.5 | 816 | 1528 | 587 | 975 |
+| HOLLOW RIDGE OVERLOOK | 896 | 138 | 4.08 | 14.1 | 2.2 | 896 | 1185 | 673 | 889 |
+| ELK CREEK SUITES | 592 | 223 | 2.93 | 9.7 | 1.8 | 593 | 1370 | 487 | 764 |
+| THE LAKESIDE DIVE | 474 | 154 | 1.72 | 18.2 | 3.4 | 479 | 535 | 447 | 583 |
+| THE AINSWORTH FREE LIBRARY | 291 | 99 | 1.10 | 7.6 | 1.9 | 293 | 345 | 243 | 279 |
+
+First set by day: 5,098 draws (6,541 before), 1,241 shadow draws (1,691 before, cap 1,776), 12.55 M
+triangles (13.05 M before). Every place is at or under 1,200 by day and at 22:00. msFrame is this
+machine's and noisy (the before runs ran 8.9 to 22.5 at the same places); it is not a figure for the Mac.
+
+**Load:** the build to the first frame took 46 to 64 s on this machine, before and after alike
+(`shot.js`'s "built in"; it varies with the machine's load more than with the code). The warm-up
+(`GFX.warmMs`) took 8.1 s against 7.4 s before, the extra being the far shells' one draw.
+
+**Checks:** `tools/lint.js` prints `clean` and `tools/shadows.js` finds no hidden or repeated global
+at every commit. `tools/zfight.js`, before and after, the same lists: the fireworks store's roll-up
+doors (x 890..912, z −1262..−1254) 10 pairs, both times in the store's own detail; the inspection
+garage's (x −34..−16, z −3004..−2972) none; the office park 53. No walkable place changed, so
+`walk.js` was not run.
+
+**P0-1 evidence:** 9,000 frames of play at 11:00, the draw switched off so the clock ran at full
+speed: no person's position or `wspd` ever went NaN; a driver got out of a car that had parked and
+walked 62 m in; the custodian walked 51 m; the dog walker 24 m.
+
+**Shots** (all under `r67/build/`, before/after made from the same shot list in the same order):
+`sb` / `se2` (set2's 33 views) and `sb` / `sex` (set3x's 11 views of the first set) by day, `nb` / `ne`
+(setN: the fun park, the Cosmic Owl, Maple Cove, the car lot, the crossover and the hotel at 22:00,
+each three ways, 30 frames so the lamps were tested) at night. All identical except the velvet
+room (its light easing in, as above), the hotel at night (a few thousand pixels off by one level,
+none by more), and single pixels on far glass in the car lot (up to 10). A first run of set2 on
+the same code (`se`) also had a bumper boat a pixel over, 36 of the fountain's drops and 3 pixels
+at Maple Cove; a second run (`se2`) had none of them, so those were the run, not the code.
