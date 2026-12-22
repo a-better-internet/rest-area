@@ -199,7 +199,9 @@ const BURIED=[];
 // (a ninth argument [yTop, yBottom] grades it: a stairwell going down is underground by degrees, none of it at yTop and
 // all of it at yBottom, so the light changes as you go down rather than all at once at some line)
 // (a graded one goes first, so a stairwell is asked before the basement it goes down into, however they overlap)
-function addBuried(x0,x1,z0,z1,y0,y1,amb,tint,grad){ const q={x0,x1,z0,z1,y0,y1,amb,tint:tint ? new T.Color(tint) : null, grad:grad||null}; if(grad) BURIED.unshift(q); else BURIED.push(q); }
+// (a tenth, sealed, says nothing above the ground can be seen from inside it, however shallow it is or near a stair:
+// a room walled round whose only way out is into another room under the ground; 06's SURFACE_HIDDEN then holds)
+function addBuried(x0,x1,z0,z1,y0,y1,amb,tint,grad,sealed){ const q={x0,x1,z0,z1,y0,y1,amb,tint:tint ? new T.Color(tint) : null, grad:grad||null, sealed:!!sealed}; if(grad) BURIED.unshift(q); else BURIED.push(q); }
 function buriedShare(q, y){ if(!q) return 0; if(!q.grad) return 1; const t=(q.grad[0]-y)/(q.grad[0]-q.grad[1]); return t<=0 ? 0 : t>=1 ? 1 : t*t*(3-2*t); }
 function buriedVolAt(x,z,y){
   for(let i=0;i<BURIED.length;i++){
@@ -218,6 +220,7 @@ function buriedAt(x,z,y){ return !!buriedVolAt(x,z,y); }
 let SURFACE_HIDDEN=false;
 function surfaceHiddenAt(x, z, y){
   const q=buriedVolAt(x, z, y); if(!q || q.grad) return false;
+  if(q.sealed) return true;
   for(let i=0;i<BURIED.length;i++){ const g=BURIED[i]; if(!g.grad) continue;
     if(Math.hypot(Math.max(g.x0-x, 0, x-g.x1), Math.max(g.z0-z, 0, z-g.z1))<10) return false; }
   return y<Terrain.heightAt(x, z)-3;

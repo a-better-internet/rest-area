@@ -546,3 +546,43 @@ vertex at w = 0 gets constant varyings in SwiftShader. Moving the eye 1 m off th
 it is a headless-renderer case, made visible by a real weakness in the shader. Fixed both ways: 04
 only bends the normal where `|det|` is above 1e-10 (no cost: one compare), and `shot.js` nudges the
 eye 3 mm (`exact` in a shot turns that off). Before/after shots differ only inside the band.
+
+### P0-3: sun shadows underground, and the Dive (B)
+
+- 19 works out `SURFACE_HIDDEN` before it asks for the sun's shade, and asks for none while it holds,
+  nor in any room under the ground once the sun's light has all but left it (last frame's
+  `_buriedMix` over 0.98: the light is `1 − mix`, so its map cannot be seen). The light keeps
+  casting; only the far planes are drawn in (03's `keyShadow`), so nothing compiles again.
+- The velvet room was not `SURFACE_HIDDEN`: its ceiling is 20 cm under the yard and it is within
+  10 m of the yard's stair. Its one door is into the poker room, also under the ground, so 06's
+  `addBuried` takes a tenth argument, `sealed`, and a sealed volume hides the surface whatever its
+  depth. Shots from the room and through its open door, before and after, settled (`_buriedMix` at
+  1, as in play), are identical; with the room's light still easing in (a warp straight there) the
+  after shot is lighter for a second, since the sun's last few per cent is no longer shaded.
+- `tools/perf.js` settles `_buriedMix` before counting: a slow headless frame rate never let it
+  ease in within the two seconds it waits.
+- **The Dive's 352 shadow draws were people.** Every person's skinned body had
+  `frustumCulled=false`, so every person in the world was drawn in the view and in both shadow
+  maps from anywhere (two draws each a map: a hundred people at the Dive, from the rest area 2 km
+  off). 14b's `skinned` now gives the body a sphere 2.2 m round a point at hip height and culls it.
+  Checked by walking every warp place at four hours: no bone came more than 1.12 m from that
+  point (poseP keeps the root by the hip; the group carries a person about).
+
+### P0-2: draws (C), first pass
+
+Found with a per-draw dump by top-level object (scratch `who2.js`), at every over-budget place:
+
+- **Roll-up doors** (01's `makeLiftDoor`, kind `roll`): 36 rib meshes a door, each its own material,
+  drawn from 650–900 m (cullLoose's reach for a 6.9 m door is 1.8 km). The ribs are one mesh now,
+  laid top down, drawn to as many as are below the drum (`setDrawRange`): 38 draws a door to 3.
+- **The truck lot's rigs**: `WHEEL_POOL` marks a vehicle `noCull` and hides its shells past
+  `min(900, cull)`, but the trailer's livery and the rigs' marker lamps hang on the group itself
+  and were drawn from everywhere (about 120 draws from the fun park, 2.3 km off). The livery now goes
+  with the shells (by layer, as cullLoose does), and the lamps join 18c's `FADED`, so a lamp is not
+  drawn while it is out (by day) and is seen as far as before at night.
+- **Held things** (14q's `crowdHold`): each part was its own mesh (a fork seven draws, so a diner
+  nine). They are merged into one mesh in their own colours on one material of the same finish;
+  only a fork's bite, which shows and hides, stays apart.
+
+Shots of all 33 views (`set2.json`: the over-budget places by day and night, inside and out, and
+the velvet room's door), before and after, are pixel-identical but for the velvet room (above).

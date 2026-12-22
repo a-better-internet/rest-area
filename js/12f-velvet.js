@@ -64,7 +64,7 @@ const VELVET={open:false, typing:false, door:null, radios:[], el:null};
   addVoid(X0, X1, Z0, Z1, FB-3, FB+1.5, FB); addVoid(DA, DB, Z0-0.27, Z0+0.02, FB-3, FB+1.5, FB);   // (only as high as feet go down here: the yard's ground is 20 cm over the ceiling)   // (and the doorway through the wall: not the yard's ground over it)
   addZone(X0, X1, Z0, Z1, FB-0.5, CB, "THE VELVET ROOM", true);
   addZone(X0, X1, ZP+WT, Z1, FB-0.5, CB, "THE VELVET ROOM · THE BACK ROOM", true);
-  addBuried(X0, X1, Z0, Z1, FB-0.5, CB+0.05, 0.3, 0x8a2a3a);
+  addBuried(X0, X1, Z0, Z1, FB-0.5, CB+0.05, 0.3, 0x8a2a3a, null, true);     // (sealed: its one door is into the poker room)
 
   /* ---- velvet on the walls: crimson, hung in pleats, 2 cm off the block; the north wall round the door. A carpet; a ceiling of it ---- */
   const pleat=signTex(512, 256, (c, W, H)=>{ for(let x=0;x<W;x++){ const t=Math.sin(x/W*Math.PI*2*12), v=0.55+0.45*t*Math.abs(t);

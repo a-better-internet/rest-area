@@ -234,7 +234,15 @@ function frame(){
   keyNear.position.copy(keyNear.target.position).addScaledVector(_sunDir, KEY_D);
   // at night the light is the moon's, as much of it as there is
   key.intensity=dn.sunIntensity-dn.nightAmount*0.30*(1-(0.25+0.75*MOON.bright));
-  keyShadeWant = dn.sunHeight > 0.04;                                     // (16b clears it in heavy cloud; keyShadow, 03)
+  /* (down in a room under the ground, 06's SURFACE_HIDDEN, the sun's shade is drawn in too: its maps cannot be seen
+     from there, and drawing them was the velvet room's three hundred shadow draws a frame. Worked out here, before
+     the shade is asked for, not a frame late; the light still casts, so nothing compiles again: 03's keyShadow) */
+  const _bv=buriedVolAt(camera.position.x, camera.position.z, camera.position.y);
+  SURFACE_HIDDEN=!!_bv && surfaceHiddenAt(camera.position.x, camera.position.z, camera.position.y);
+  // (and in any room under the ground that the sun's light has all but left, below: last frame's share of it, so
+  //  coming up a stair the shade is back while the light is still under a twentieth of its strength. The velvet room
+  //  is too near the stair down from the yard to count as SURFACE_HIDDEN)
+  keyShadeWant = dn.sunHeight > 0.04 && !SURFACE_HIDDEN && !(_bv && !_bv.grad && _buriedMix>0.98);   // (16b clears it in heavy cloud; keyShadow, 03)
   key.color.copy(DayNight.P.dayLight)
     .lerp(DayNight.P.setLight, Math.min(1,dn.sunsetAmount*1.2))
     .lerp(DayNight.P.nightLight, dn.nightAmount);
@@ -292,8 +300,6 @@ function frame(){
      and the pool lights take only the lamps that are down there (16). */
   // (a volume given a share, addBuried's last argument, holds the fill at that fraction of it: 12d's
   // sub-basement is all but dark between its bulbs)
-  const _bv=buriedVolAt(camera.position.x, camera.position.z, camera.position.y);
-  SURFACE_HIDDEN=!!_bv && surfaceHiddenAt(camera.position.x, camera.position.z, camera.position.y);
   _buriedMix += (buriedShare(_bv, camera.position.y)-_buriedMix)*Math.min(1, delta*(_bv && _bv.grad ? 6 : 2.5));
   _buriedDim += (((_bv && _bv.amb) || 1)-_buriedDim)*Math.min(1, delta*1.2);
   // (and one given a colour, its eighth, has its fill that colour: 12e's boiler hall is red)

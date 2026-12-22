@@ -64,7 +64,11 @@ function skinned(parts, bones, mat){
   const mesh=new T.SkinnedMesh(rigidSkin(parts), mat||PEOPLE_MAT);
   mesh.add(bones[0]); mesh.updateMatrixWorld(true);
   mesh.bind(new T.Skeleton(bones));
-  mesh.castShadow=true; mesh.frustumCulled=false;
+  /* (culled by a sphere that holds the body in any pose, not left out of culling: round 67, every person in the world
+      was drawn in the view and in both shadow maps from wherever you stood, a hundred people's worth of shadow draws
+      at the Lakeside Dive from the rest area two kilometres off. poseP keeps the root by the hip, and the group,
+      not the bones, carries a person about, so 2.2 m round a point at hip height holds them standing, sat or lying) */
+  mesh.castShadow=true; mesh.geometry.boundingSphere=new T.Sphere(new T.Vector3(0, 0.9, 0), 2.2); mesh.frustumCulled=true;
   return mesh;
 }
 /* ---- a person ------------------------------------------------------------- */

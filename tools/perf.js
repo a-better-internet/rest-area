@@ -45,6 +45,9 @@ console.log("spots: "+SET+" · hour "+HOUR+" · gfx "+GFXS);
     const ok=await p.evaluate((name)=>{ const i=WARP.places.findIndex(q=>q[0]===name); if(i<0) return false; WARP.go(i); cullBaked(camera.position, 1, true); return true; }, name);
     if(!ok){ console.log("no warp place called", name); continue; }
     await p.waitForTimeout(2000);
+    // (a room under the ground eases its light in over a second or two of frames, more than a slow headless card
+    //  draws in two seconds: settle it where it would come to, as it does in play)
+    await p.evaluate(()=>{ const c=camera.position; _buriedMix=buriedShare(buriedVolAt(c.x, c.z, c.y), c.y); });
     // one real frame with both shadow maps drawn, counted (19 takes the wide map's turn from _keyFresh: setting the
     // key's needsUpdate here was overwritten by the loop, so the wide map was drawn or not by its turn, and a place's
     // shadow draws came out at either of two numbers from run to run)
