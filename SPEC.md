@@ -391,6 +391,69 @@ Parallel builders (for example one on P0-2's draw cuts and one on P1's shaders) 
 owner's OK, and each in its own git worktree, since the scripts share one global scope and merge
 conflicts in 03, 04 and 07 are likely. Browser tools are run one at a time on this shared machine.
 
+## Critique of the draft (second agent, no edits) and what it changes
+
+Folded in before the owner's approval. Where this section and the findings
+above disagree, this section wins.
+
+- **P0-1 is worse than drafted.** `_stepWalker` (14b:656) eases `p.v`, which a
+  driver (14b:921) and the custodian (14h:152) already use for their vehicle
+  record. On the first step `p.v` becomes a string, `p.x`/`p.z` go NaN, and
+  every driver and the custodian vanish; drivers are then marked done
+  silently. 14q's townsfolk are not affected. Fix: rename the eased speed in
+  14b's `_stepWalker` only (`p.wspd`; `spd` is taken by 17b). Check:
+  `Number.isFinite(p.x)` for every driver and the custodian after a minute
+  of play, and a driver walks to the door, not just "no page error".
+- **P0-4 (grey band) is unproven.** It sits at the same screen row in every
+  shot and is absent looking down, so it is tied to the screen, not to
+  distance. Treat it as a probable `tools/shot.js` artefact until a
+  `gl.readPixels` straight after a render, a fresh page per shot and a list
+  of meshes within 1 m of the camera say otherwise. No world change for it
+  without that proof.
+- **P0-3:** add `&& !SURFACE_HIDDEN` where 19-loop sets `keyShadeWant`, with
+  `SURFACE_HIDDEN` worked out before that line (it is one frame late now).
+  The Dive is above ground: its 352 shadow draws are their own item.
+- **P1-5 overlook shelf:** raycast what is actually seen before changing a
+  colour; it is likely the graded ground or a verge over the slab. The
+  trailer bands in 04b:47-48 are canvas fills `capWhite` never sees: edit
+  the colours themselves.
+- **P1-1:** some "slivers" may be a far road or cut. The sky-key test must
+  set the fog colour to the key too, or a sky-coloured fogged skirt hides.
+- **P1-6:** re-shoot with the weather pinned before calling it a fault.
+- **P1-7:** 16 already keeps only the nearest lamps real.
+- **Fix methods that must change to keep the rules:**
+  - P1-2 fog toward the dome: per vertex, not per pixel (or gated by `uFx`).
+  - P1-3: no new planting where a place is over budget without the owner's
+    say; do not retune `canCrown` world-wide (rounds 51 and 63 tuned it).
+  - P1-4 far paint: ease its colour toward the asphalt by pixel coverage,
+    staying opaque; no new transparent paint.
+  - P1-7 pools: merged into each place's `detailMesh` tiles, `depthWrite`
+    false, on the offset ladder, counted in a night perf run.
+  - P1-8 litter: baked into the terrain's vertex colour at build, free per
+    pixel.
+  - P0-2: glass and glow never merge into opaque buckets; any new material
+    goes through `gfxWarm`.
+  - P2-7 cypresses through the forest's own model; P2-10 contact shade as
+    merged decals or a vertex-colour bake, never loose meshes.
+- **Gaps added to the acceptance criteria:**
+  - Log `renderer.info.programs.length`, `renderer.info.memory` and the
+    "built in" time before and after; none may grow without a reason.
+  - Run perf on MEDIUM by day, MEDIUM at night and LOW with SURFACE DETAIL
+    off, at the baseline spots and the new over-budget ones.
+  - Before/after shots: weather pinned, crowd/traffic/wind frozen, a pixel
+    diff threshold for "unchanged".
+- **Tolerances:** view draws, shadow draws and triangles are binding (they do
+  not depend on the hardware). `msFrame` on this container's software
+  renderer is advisory only; `msUpdate` is a median of three runs. Every
+  place is also capped against this round's starting baseline, so 3% per
+  commit cannot compound. Measure the noise floor with two unchanged runs
+  first. Per-pixel cost can only be read on the Mac (18c's FPS overlay).
+- **Order of work for the one builder:** P0-1; the tooling (shot.js pinned
+  and fresh, the P0-4 check, perf.js's new spots and night/LOW runs, the
+  noise floor); P0-3 then P0-2 (fun park, Cosmic Owl, Maple Cove first);
+  P1-5; the sky-key tool then P1-1 and P1-2; P1-4; P1-6; then, once the
+  owner has answered, P1-7, P1-8 and P1-3; then P2.
+
 ## Open questions for the owner
 
 1. **The budget**: are the tolerances above right? Should the over-budget places be required to
