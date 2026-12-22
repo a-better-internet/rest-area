@@ -854,3 +854,39 @@ of a white one); nothing by day or at night. No draws, no shader change (a unifo
   names (a10, a20, b15, c23, c25, c27, a35). So the pale streaks are not sky through a seam. The far ones were
   the edge fog's pale colour (P1-2's fix removes them: a10, a36, c11). What is left (the thin pale diagonal on
   c23's left slope, the notches in c25 / c27) is lit geometry, not a hole; it is left for P2 to identify.
+
+### P1-3: the canopy shell seen close from the ground: needs the owner's say
+
+Tried by hiding the shell's material outright (`t/nocan`, shots in `r67-shots/12-canopy-shell-on-vs-off.png`): where
+real trees stand in front of it (a22, the radio station) nothing is lost, but behind Lake Street's far shore and at
+the fun park's bank (b17-, b19-type views) the hills behind it come out bare brown ground, which is worse than the
+smooth green hill. Hiding it "from the ground" therefore means planting real trees on those slopes, which the
+critique rules out without the owner's say where a place is near its budget (the fun park is at 1,172 / 1,193 of
+1,200). Not built. The choice for the owner: (a) leave the shell, (b) plant real trees on the named slopes and
+spend draws, or (c) give the bare ground a woods-floor tint and accept bare-looking hills from the ground.
+
+### Phase 2's numbers (tools/perf.js, MEDIUM, this machine)
+
+| place | view day before → after | shadow | Mtri | view 22:00 before → after |
+|---|---|---|---|---|
+| THE CAR LOT | 943 → 945 | 238 → 238 | 1.99 → 1.99 | 1,175 → 1,181 |
+| LAKE STREET | 621 → 622 | 181 → 178 | 1.76 → 1.76 | 623 → 629 |
+| CORPORATE PARK | 682 → 682 | 156 → 153 | 2.77 → 2.77 | 675 → 687 |
+| FRENCH CREEK PINES | 411 → 413 | 151 → 151 | 1.15 → 1.15 | 441 → 449 |
+| TRAILHEAD | 496 → 497 | 183 → 183 | 1.40 → 1.40 | 506 → 503 |
+| THE ARCADE | 527 → 531 | 0 → 0 | 0.43 → 0.43 | 536 → 537 |
+| I-79 CROSSOVER | 718 → 722 | 164 → 163 | 1.50 → 1.50 | 794 → 805 |
+| EDINBORO BEER | 700 → 696 | 168 → 167 | 1.55 → 1.55 | 702 → 711 |
+| LAKESHORE FUN PARK | 1,158 → 1,172 | 117 → 118 | 4.63 → 4.63 | 1,192 → 1,193 |
+| COSMIC OWL, INSIDE | 1,079 → 1,081 | 177 → 176 | 3.94 → 3.94 | 1,078 → 1,082 |
+| MAPLE COVE CABINS | 823 → 829 | 89 → 89 | 4.20 → 4.20 | 826 → 831 |
+| THE VELVET ROOM | 812 → 813 | 0 → 0 | 0.54 → 0.54 | 816 → 816 |
+| HOLLOW RIDGE OVERLOOK | 896 → 902 | 138 → 138 | 4.08 → 4.08 | 896 → 912 |
+| ELK CREEK SUITES | 592 → 591 | 223 → 223 | 2.93 → 2.93 | 593 → 590 |
+| THE LAKESIDE DIVE | 474 → 479 | 154 → 154 | 1.72 → 1.72 | 479 → 490 |
+| THE AINSWORTH LIBRARY | 291 → 294 | 99 → 99 | 1.10 → 1.10 | 293 → 297 |
+
+Every place is inside +max(25, 3%) view draws, +max(15, 5%) shadow draws and +5% triangles, and under 1,200 by day
+and at 22:00. Programs at load: 98 (was 92 after the first item: wires, pools, far paint and the three paving
+wears), the same after warping round, so all are warmed. Shots: `p2/before/` (2647e64) and `p2/after/` (174e60e's
+code), 46 views in one list and order; ten curated pairs in `r67-shots/` (not committed).
