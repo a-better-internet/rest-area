@@ -150,7 +150,10 @@ function updateCritters(dt, now, dark){
   MIST_U.x = 0.030*Math.min(1.3,k);
   MIST_U.w = now;
   // lit by the sky it lies under: the haze's own colour, paler, and dark at night
-  const f=scene.fog.color, lit=0.10+0.86*day;
+  // (and dimmer while the sun is low: at dusk and dawn the things it lies over are lit only by the sky, a fraction of
+  //  noon's light, and the mist lit as brightly as the sunset's horizon turned every tree past fifty metres into a pale
+  //  ghost: round 67. It keeps its full brightness from the sun's height of about 0.45, mid-morning, and in the night as it was)
+  const f=scene.fog.color, lit=(0.10+0.86*day)*lerp(0.45+0.55*smoothstep(0.10, 0.45, DayNight.state.sunHeight), 1, DayNight.state.nightAmount);
   MIST_C.x=(f.r*0.45+0.55*0.90)*lit; MIST_C.y=(f.g*0.45+0.55*0.91)*lit; MIST_C.z=(f.b*0.45+0.55*0.93)*lit;
   // not indoors: through the glass it is out there, not in here
   MIST_C.w = k>0.01 ? 1-_indoorMix : 0;

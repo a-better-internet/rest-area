@@ -748,3 +748,14 @@ The first chunk mesh of the woods (07) is marked `userData.warmShow`, so 19's `g
 92 after warps to the car lot, Lake Street, the trailhead and the fun park; the old code had 91 at load and 92 after,
 the new one being `PUFF_DEPTH`. The warm-up took 15.8 s against 14.9 s for the old code in the same session (this
 machine's load moves it more than that). Nothing drawn changes.
+
+### P1-6: the dusk haze was the ground mist
+
+With the weather pinned clear (`WEATHER=clear`) the pale lavender ghosts were still there at 19.5 to 19.8 h and at
+dawn (b01, b04, b11, b15, c26), so it is a fault. It is not the haze: a run with the mist switched off (`t/dusk`)
+was clear, one with the fog's colour darkened as well added nothing. 14c's evening and morning mist was lit at the
+sunset horizon's colour, about 0.4, over trees lit only by the sky. Its colour now takes `0.45 + 0.55 ×
+smoothstep(0.10, 0.45, sunHeight)` of that while the sun is low (all of it from mid-morning, and in the night as it
+was). Tried at 0.5 and 0.3 of the old colour first (`t/mist`): 0.5 kept the mist and lost the ghosts. Shots
+`before/` → `after-white/`: b01, b04, b11, b15 and c26 changed (the mist is a grey veil over the far trees instead
+of a white one); nothing by day or at night. No draws, no shader change (a uniform's value).
