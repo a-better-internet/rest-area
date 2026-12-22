@@ -49,7 +49,10 @@ const RIDGE={routes:{}, lamps:[], look:null};
   if(typeof FOREST!=="undefined") FOREST.trail(PTS, 0.75);               // (no tree set down after this covers it, 07)
   { const P=[], U=[], I=[], HW=0.75;
     PTS.forEach((p, i)=>{ const a=PTS[Math.max(0, i-1)], b=PTS[Math.min(PTS.length-1, i+1)], tx=b.x-a.x, tz=b.z-a.z, tl=Math.hypot(tx, tz)||1, nx=-tz/tl, nz=tx/tl;
-      for(const o of [-HW, 0, HW]){ const x=p.x+nx*o, z=p.z+nz*o; P.push(x, gy(x, z)+0.04, z); U.push(o*0.8, p.s*0.8); } });
+      // (round 67: across the overlook's shelf the bark goes under the gravel, so the shelf's round edge is the line
+      //  between them. Laid a centimetre under the shelf's top, it fought it in a sawtooth where they crossed)
+      for(const o of [-HW, 0, HW]){ const x=p.x+nx*o, z=p.z+nz*o, rl=Math.hypot(x-LK.x, z-LK.z);
+        P.push(x, gy(x, z)+lerp(-0.06, 0.04, smoothstep(5.9, 6.25, rl)), z); U.push(o*0.8, p.s*0.8); } });
     for(let i=0;i<PTS.length-1;i++) for(let j=0;j<2;j++){ const a=i*3+j, b=a+1, c=a+3, d=a+4; I.push(a, c, b, b, c, d); }
     const g=new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
     if(g.attributes.normal.getY(0)<0){ for(let i=0;i<I.length;i+=3){ const t=I[i]; I[i]=I[i+1]; I[i+1]=t; } g.setIndex(I); g.computeVertexNormals(); }

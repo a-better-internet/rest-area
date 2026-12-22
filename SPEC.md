@@ -823,3 +823,22 @@ of a white one); nothing by day or at night. No draws, no shader change (a unifo
 - Perf: within budget everywhere (see the table at the end of this phase); a few draws for the wire tiles in view.
 - Shots: a12 and b04 (the pole line along Hollow Road and Lake Street is a fine line, not dashes), a08 and a01 (the
   far stall lines no longer crawl). The wires read a little fainter at middle distance than before.
+
+### P1-8: paving and ground
+
+- The overlook's shelf against the trail's bark (a19, c06): the bark ribbon (14mj) lay 4 cm over the ground and the
+  shelf's top 5 cm, and they fought in a sawtooth where they crossed. Across the shelf the ribbon now goes 6 cm
+  under the ground (from 5.9 to 6.25 m out it rises back), so the shelf's round edge is the line between them.
+- Verges' square ends (15): where a run of the worn strip stopped (at a doorway, a room, other paving) it stopped
+  square, and read as a step cut in the ground. Each end of a run now narrows to nothing over its last 2.5 m (the
+  ends are the points only one kept edge has; each point's distance along the run to the nearest end sets how much
+  of its width it keeps). At load only.
+- The Dive's gravel step (a21 850,600) is still there: it is not a verge end and not the gravel union's outline as
+  far as I could find in the time. Left open.
+- Asphalt tiling (a07, a11, a13, a15): `road`, `asphalt` and `lotpave` take two broad world-space patches (about 7
+  and 26 m, ±9%) over their texture (08's `paveWear`, value noise with its cell wrapped mod 289), with SURFACE
+  DETAIL on only; off it is the mean, 1.
+- The forest floor (04's `tint`): the litter breaks up at a few metres and at under one (drifts of paler leaves,
+  dark wet hollows, a per-vertex speckle), worked out once per ground vertex at build. Nothing per pixel.
+- Shots: a19 and c06 (the shelf's clean round edge, and its gravel no longer white), a07 / a13 (the asphalt's
+  repeat broken up), a02 / b17 (the woods' floor).

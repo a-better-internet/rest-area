@@ -115,7 +115,7 @@ const VERGES={};
     // (its rows as drawn, top down: v 0 is the paving's side, so the canvas is not turned over)
     const t=setSRGB(new T.CanvasTexture(c)); t.flipY=false; t.wrapS=T.RepeatWrapping; t.wrapT=T.ClampToEdgeWrapping; t.anisotropy=4; return t; })();
   bucketOf("verge", ()=>new T.MeshStandardMaterial({map:tex, transparent:true, depthWrite:false, roughness:1.0, polygonOffset:true, polygonOffsetFactor:-1.5, polygonOffsetUnits:-3}));
-  const tiles=new Map(); let kept=0;
+  const tiles=new Map(), keep=[]; let kept=0;
   for(const E of edges){ const A=E.A, B=E.B, ex=B.x-A.x, ez=B.z-A.z, L=Math.hypot(ex, ez); if(L<0.04) continue;
     let ox=ez/L, oz=-ex/L; const mx=(A.x+B.x)/2, mz=(A.z+B.z)/2; if((E.W.x-mx)*ox+(E.W.z-mz)*oz>0){ ox=-ox; oz=-oz; }      // (out: away from its own triangle)
     const my=(A.y+B.y)/2, Wd=SRC[E.src][0];
@@ -124,11 +124,25 @@ const VERGES={};
     // (a strip of grass between two pavings under two metres wide is a join that missed: noted, for the checks)
     for(const d of [1.1, 1.5, 1.9]) if(paved(mx+ox*d, mz+oz*d, my)){ (VERGES.gaps=VERGES.gaps||[]).push([+mx.toFixed(1), +mz.toFixed(1), d, E.src, +L.toFixed(2)]); break; }
     const gA=Terrain.groundAt(A.x, A.z), gB=Terrain.groundAt(B.x, B.z); if(A.y-gA>0.5 && B.y-gB>0.5) continue; if(A.y-gA<-0.05 && B.y-gB<-0.05) continue;
+    keep.push({E:E, ox:ox, oz:oz, mx:mx, mz:mz, my:my, Wd:Wd, L:L}); }
+  /* (round 67: where a run of strip stops, at a doorway, a room, other paving or the water, it stopped square, and from
+     any way off that end read as a step cut in the ground. Each end of a run now narrows to nothing over the last
+     2.5 m along it: the strip's ends are found as the points only one kept edge has, and every point's distance
+     along the run to the nearest of them sets how much of its width it keeps) */
+  const nk=(p)=>Math.round(p.x*50)*1e7+Math.round(p.z*50), adj=new Map();
+  for(const K of keep) for(const [p, q] of [[K.E.A, K.E.B],[K.E.B, K.E.A]]){ const a=nk(p); let L=adj.get(a); if(!L) adj.set(a, L=[]); L.push([nk(q), K.L]); }
+  const far=new Map(), TAPER=2.5;
+  // (from each end, walked along its run, through points two edges have, until 2.5 m or a fork)
+  for(const [a0, L0] of adj){ if(L0.length!==1) continue; far.set(a0, 0); let prev=a0, a=L0[0][0], d=L0[0][1];
+    while(d<TAPER){ if(!far.has(a) || d<far.get(a)) far.set(a, d); const L=adj.get(a); if(!L || L.length!==2) break;
+      const nx=L[0][0]===prev ? L[1] : L[0]; prev=a; a=nx[0]; d+=nx[1]; } }
+  const wOf=(p)=>{ const d=far.get(nk(p)); return d===undefined ? 1 : smoothstep(0, TAPER, d); };
+  for(const K of keep){ const E=K.E, A=E.A, B=E.B, ox=K.ox, oz=K.oz, mx=K.mx, mz=K.mz, my=K.my, Wd=K.Wd, L=K.L, wA=wOf(A), wB=wOf(B);
     // four rows across it: just inside the edge, the edge, part way out, all the way out; the outer ones on the ground
     // (where the ground stands over the paving's own edge, the edge you see is where the grass cuts it: start the strip from there)
     let din=0; for(let d=0; d<=1.4; d+=0.1){ const qx=mx-ox*d, qz=mz-oz*d; if(Terrain.groundAt(qx, qz)<=my-0.01){ din=d; break; } din=d; }
     const rows=[[-0.06-din, 0],[-din, 0.1],[Wd*0.45, 0.5],[Wd, 1]], pos=[], uv=[], col=new T.Color(SRC[E.src][1]), cols=[];
-    for(const [d, v] of rows) for(const p of [A, B]){ const x=p.x+ox*d, z=p.z+oz*d, gy=Terrain.groundAt(x, z), on=gy+0.03, y=d<=0.001 ? Math.max(p.y+0.006, on) : d<Wd*0.9 ? Math.max(on, lerp(p.y+0.006, on, 0.65)) : on;
+    for(const [d0, v] of rows) for(const p of [A, B]){ const d=d0>0 ? d0*(p===A ? wA : wB) : d0, x=p.x+ox*d, z=p.z+oz*d, gy=Terrain.groundAt(x, z), on=gy+0.03, y=d<=0.001 ? Math.max(p.y+0.006, on) : d<Wd*0.9 ? Math.max(on, lerp(p.y+0.006, on, 0.65)) : on;
       pos.push(x, y, z); uv.push((p===A ? 0 : L)/6+(A.x*0.37+A.z*0.11)%1, v); cols.push(col.r, col.g, col.b); }
     const k=Math.floor(mx/96)+":"+Math.floor(mz/96); let T2=tiles.get(k); if(!T2) tiles.set(k, T2={pos:[], uv:[], col:[], idx:[]});
     const b0=T2.pos.length/3; T2.pos.push(...pos); T2.uv.push(...uv); T2.col.push(...cols);

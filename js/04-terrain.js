@@ -811,7 +811,7 @@ let TERRAIN_MAT=null, TERRAIN_TINT=null;      // (the ground's colour at a point
   //  yellow is in its dry patches and the blue in its shade and its lush hollows, never all over it)
   const lawnC=new T.Color(0x4c6b36), mowC=new T.Color(0x55703a), vergeC=new T.Color(0x62703e),
         dryC=new T.Color(0x7a7646), lushC=new T.Color(0x395a32), farmGC=new T.Color(0x65683f),
-        litterC=new T.Color(0x5f4d35), mossC=new T.Color(0x4d5a30), deepC=new T.Color(0x3d3729),
+        litterC=new T.Color(0x5f4d35), mossC=new T.Color(0x4d5a30), deepC=new T.Color(0x3d3729), leafC=new T.Color(0x76603e), wetC=new T.Color(0x2e281e),
         gravelC=new T.Color(0x8e8a7e), rockC=new T.Color(0x6f6a5c), bedC=new T.Color(0x5a5446), shoreC=new T.Color(0x857a60);
   const _c2=new T.Color();
   // the colour of the ground at (x,z): mown lawn, verge, or the forest floor
@@ -837,6 +837,12 @@ let TERRAIN_MAT=null, TERRAIN_TINT=null;      // (the ground's colour at a point
     const patch=Terrain.fbm(x*0.07+5,z*0.07+1,3);
     _c2.copy(litterC).lerp(mossC, smoothstep(0.42,0.62,patch));
     _c2.lerp(deepC, smoothstep(8,40,sd)*0.7);
+    // (round 67: and finer, the floor broken up the way leaf litter is: drifts of this year's paler leaves, dark
+    //  hollows of old wet ones and bare earth, at a few metres and at under one, worked out here once for every
+    //  vertex of the ground and nothing per pixel. On the 2 and 4 m ground it shows as it is; on the coarse rings
+    //  the vertices only catch its average, which is the floor's colour as it was)
+    if(m>0.02){ const f1=Terrain.fbm(x*0.31+1.7, z*0.31+9.3, 2), f2=hash2(x*1.37+0.5, z*1.37+3.1);
+      _c2.lerp(leafC, smoothstep(0.55, 0.78, f1)*0.42).lerp(wetC, smoothstep(0.42, 0.22, f1)*0.38).multiplyScalar(0.92+0.16*f2); }
     out.lerp(_c2, m);
     // the camp: bare trodden dirt round the fire, going to litter at the edge
     const dc=Math.hypot(x-CAMP.x, z-CAMP.z);

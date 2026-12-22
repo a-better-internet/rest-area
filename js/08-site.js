@@ -12,8 +12,24 @@
 // flat on another carries a polygon offset, each a step stronger than the
 // thing it lies on: terrain, road, lots and ramps, paint.
 const _po=(f)=>({polygonOffset:true, polygonOffsetFactor:f, polygonOffsetUnits:f*2});
-bucketOf("road",     ()=>new T.MeshStandardMaterial(Object.assign({map:TEX.road, roughness:0.96}, _po(-1))));
-bucketOf("asphalt",  ()=>new T.MeshStandardMaterial(Object.assign({map:TEX.asphalt, roughness:0.97}, _po(-2))));
+/* (round 67: the asphalt's texture repeats every few metres, and down a long lot or a road the repeat showed as a
+    lattice. Over it go two broad patches in world space, at about 7 and 26 m, a few per cent lighter and darker: the
+    wear and the patching any real lot has, which breaks the repeat up. A cheap value noise, its cell wrapped first
+    (mod 289) so a kilometre out it does not ring. Only with SURFACE DETAIL on (03's FX_U); off, it is the mean, 1) */
+const PAVE_WEAR_V="#include <common>\nvarying vec3 vWWear;", PAVE_WEAR_F=`#include <common>
+uniform float uFx; varying vec3 vWWear;
+float pwH(vec2 c){ c=mod(c, 289.0); return fract(sin(dot(c, vec2(127.1, 311.7)))*43758.5453); }
+float pwN(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+  return mix(mix(pwH(i), pwH(i+vec2(1.0,0.0)), f.x), mix(pwH(i+vec2(0.0,1.0)), pwH(i+vec2(1.0,1.0)), f.x), f.y); }`;
+function paveWear(m, key){
+  m.onBeforeCompile=(sh)=>{ sh.uniforms.uFx=FX_U;
+    sh.vertexShader=sh.vertexShader.replace("#include <common>", PAVE_WEAR_V)
+      .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\n  vWWear=(modelMatrix*vec4(transformed, 1.0)).xyz;");
+    sh.fragmentShader=sh.fragmentShader.replace("#include <common>", PAVE_WEAR_F)
+      .replace("#include <map_fragment>", "#include <map_fragment>\n  if( uFx > 0.5 ){ float w=pwN(vWWear.xz*0.14)*0.6+pwN(vWWear.xz*0.038+7.3)*0.4;\n    diffuseColor.rgb*=0.91+0.18*w; }"); };
+  m.customProgramCacheKey=()=>key; return m; }
+bucketOf("road",     ()=>paveWear(new T.MeshStandardMaterial(Object.assign({map:TEX.road, roughness:0.96}, _po(-1))), "pave-road"));
+bucketOf("asphalt",  ()=>paveWear(new T.MeshStandardMaterial(Object.assign({map:TEX.asphalt, roughness:0.97}, _po(-2))), "pave-asphalt"));
 // the lots: a step over the ramps they run into, so the overlap shows the lot
 bucketOf("lotpave",  ()=>paveWear(new T.MeshStandardMaterial(Object.assign({map:TEX.asphalt, roughness:0.97}, _po(-3))), "pave-lot"));
 /* (round 67: a stripe ten centimetres wide is under a pixel across from a few dozen metres off, and a row of stall
