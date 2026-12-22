@@ -501,3 +501,48 @@ above that disagrees.
    with P2/P3 as a backlog? Or should the round also clear P2?
 9. Should `tools/shot.js` gain a pinned-weather option, and hide the CONTROLS button, so that the
    before/after sets are stable?
+
+## Build log (round 67)
+
+Numbers are `tools/perf.js` on this machine, MEDIUM by day unless said. Scratch and shots are under
+the session scratchpad (`r67/build/`).
+
+### Tooling (A)
+
+- `tools/shot.js` (commit 4fa9f26): `WEATHER=clear` pins the weather per shot, `STILL=1` drives the
+  page on a fixed clock (seeded `Math.random`, a frame pump) and holds traffic and wind once placed,
+  the HUD and the CONTROLS button are hidden unless `HUD=1`, and each shot is rendered fresh and read
+  straight back with `gl.readPixels` (`SCREEN=1` for a page screenshot). The old format still works.
+- `tools/perf.js`: `SET=base|extra|all` (the extra set is the over-budget places, by warp name),
+  `HOUR=`, `PRESET=low`, `TOP=n`. The counted frame now forces the wide shadow map through
+  `_keyFresh`: setting `needsUpdate` was overwritten by the loop, so shadow draws flipped between two
+  numbers from run to run (CORP PARK 51 or 200, TRAILHEAD 220 or 80).
+
+**Noise floor** (old code, perf.js before the `_keyFresh` fix, two runs): ALL draws 6508 / 6517,
+shadow 1098 / 1107, 13.05 / 13.07 M triangles. Per place the view draws moved by 1 to 7; the shadow
+draws moved by up to 150 at two places, which is what the fix above is for.
+
+**Extended set, before any change** (day / night 22:00 / LOW by day, view draws; day shadow; Mtri):
+
+| Place | day | night | LOW | shadow | Mtri |
+|---|---|---|---|---|---|
+| LAKESHORE FUN PARK | 1986 | 2398 | 1457 | 129 | 4.81 |
+| THE COSMIC OWL, INSIDE | 1681 | 2011 | 1040 | 94 | 4.01 |
+| MAPLE COVE CABINS | 1525 | 1849 | 872 | 206 | 4.40 |
+| THE VELVET ROOM | 1363 | 1528 | 975 | 325 | 1.83 |
+| HOLLOW RIDGE OVERLOOK | 1195 | 1185 | 889 | 67 | 4.13 |
+| ELK CREEK SUITES | 1109 | 1370 | 764 | 90 | 3.01 |
+| THE LAKESIDE DIVE | 610 | 535 | 583 | 350 | 2.10 |
+| THE AINSWORTH FREE LIBRARY | 340 | 345 | 279 | 64 | 1.15 |
+
+### P0-4: the grey band — verdict
+
+Not the tool's page or canvas size (canvas 1280×720 as asked; a page screenshot and `readPixels`
+agree). The band is in the frame itself, drawn by the `ground-east` terrain tile. Its grey (194) is a
+NaN normal: round 65's lawn bump in 04 divides by `det = dot(dFdx(view pos), …)`, and where the
+derivatives are exactly 0 the normal goes NaN and lights as flat grey. The derivatives are 0 because
+the warp put the eye exactly on a 4 m ground-lattice line (HOLLOW ROAD, z −1220): a triangle with a
+vertex at w = 0 gets constant varyings in SwiftShader. Moving the eye 1 m off the line clears it. So
+it is a headless-renderer case, made visible by a real weakness in the shader. Fixed both ways: 04
+only bends the normal where `|det|` is above 1e-10 (no cost: one compare), and `shot.js` nudges the
+eye 3 mm (`exact` in a shot turns that off). Before/after shots differ only inside the band.

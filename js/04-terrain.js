@@ -1014,12 +1014,15 @@ let TERRAIN_MAT=null, TERRAIN_TINT=null;      // (the ground's colour at a point
               gr+=0.055*cos(dot(p, D3)*0.73+0.4)*D3*(1.0-smoothstep(1.5, 4.0, fw));
               gr*=0.35+0.65*smoothstep(25.0, 90.0, distance(vWPos, cameraPosition));
               normal=normalize(normal-mat3(viewMatrix)*vec3(gr.x, 0.0, gr.y)*2.2);
-              // (round 65: close to, the lawn's own blades lift and shade it: a bump from the grain's light and dark, gone by 22 m)
+              // (round 65: close to, the lawn's own blades lift and shade it: a bump from the grain's light and dark, gone by 22 m.
+              //  Round 67: where the screen gives no slope across a pixel (dFdx and dFdy of the view position both nothing,
+              //  as SwiftShader gave for every lawn pixel within about 4.5 m), det is 0 and the normal was normalize of
+              //  nothing: NaN, lit as a flat grey band across the foot of the view, day and night. Then it is left alone)
               float bd = distance(vWPos, cameraPosition);
               if(vGrass.x > 0.05 && bd < 22.0){ float hb = dot(texture2D(lawnMap, vWPos.xz*0.625).rgb, vec3(0.33));
                 vec2 dh = vec2(dFdx(hb), dFdy(hb))*0.035*vGrass.x*(1.0 - smoothstep(10.0, 22.0, bd));
                 vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx);
-                float det = dot(sx, r1); normal = normalize(abs(det)*normal - sign(det)*(dh.x*r1 + dh.y*r2)); } }`);
+                float det = dot(sx, r1); if(abs(det) > 1e-10) normal = normalize(abs(det)*normal - sign(det)*(dh.x*r1 + dh.y*r2)); } }`);
       };
       TERRAIN_MAT.extensions={derivatives:true};
       TERRAIN_MAT.customProgramCacheKey=()=>"terrain-lawn";
