@@ -653,17 +653,17 @@ function _stepWalker(p, dt, speed){
   let dy=want-p.yaw; while(dy>Math.PI) dy-=Math.PI*2; while(dy<-Math.PI) dy+=Math.PI*2;
   p.yaw+=dy*Math.min(1,dt*7);
   // (round 60) speed eased, slower through a sharp turn; the stride's size follows it
-  const vt=sp*clamp(0.35+0.65*Math.cos(Math.min(Math.abs(dy), 1.4)), 0.3, 1); p.v=p.v===undefined ? vt : p.v+clamp(vt-p.v, -dt*(sp>0 ? 3.2 : 7), dt*1.8);
-  if(p.P) p.P.gaitAmp=clamp(p.v/(speed||1.3), 0.35, 1.1);
-  const step=Math.min(d, p.v*dt), nx=p.x+Math.sin(p.yaw)*step, nz=p.z+Math.cos(p.yaw)*step;
+  const vt=sp*clamp(0.35+0.65*Math.cos(Math.min(Math.abs(dy), 1.4)), 0.3, 1); p.wspd=p.wspd===undefined ? vt : p.wspd+clamp(vt-p.wspd, -dt*(sp>0 ? 3.2 : 7), dt*1.8);
+  if(p.P) p.P.gaitAmp=clamp(p.wspd/(speed||1.3), 0.35, 1.1);
+  const step=Math.min(d, p.wspd*dt), nx=p.x+Math.sin(p.yaw)*step, nz=p.z+Math.cos(p.yaw)*step;
   // never into anything: hold where you are instead, and after a moment
   // give the point up and make for the next one
-  if(step>0 && !loose && _hitAt(nx, nz, y, BODY_R*0.9, p)){ p.stuck=(p.stuck||0)+dt; p.moving=false; p.v=Math.max(0, p.v-dt*7); return false; }
+  if(step>0 && !loose && _hitAt(nx, nz, y, BODY_R*0.9, p)){ p.stuck=(p.stuck||0)+dt; p.moving=false; p.wspd=Math.max(0, p.wspd-dt*7); return false; }
   if(step>0) p.stuck=Math.max(0,(p.stuck||0)-dt*0.5);
   p.x=nx; p.z=nz;
   p.y=surfaceY(p.x, p.z, y+0.45);
   p.ph=(p.ph+step/1.45)%1;
-  p.moving=step>0 && p.v>0.12;
+  p.moving=step>0 && p.wspd>0.12;
   return false;
 }
 // someone coming or going is at this door: it opens for them (17-player).
