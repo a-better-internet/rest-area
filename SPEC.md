@@ -454,7 +454,33 @@ above disagree, this section wins.
   P1-5; the sky-key tool then P1-1 and P1-2; P1-4; P1-6; then, once the
   owner has answered, P1-7, P1-8 and P1-3; then P2.
 
-## Open questions for the owner
+## Owner's decisions (approved 2026-12-22)
+
+The owner approved this spec with these answers. They override anything
+above that disagrees.
+
+1. **P0-1 first**, as its own commit before the sweep, with the check that
+   every driver and the custodian keep a finite position and walk in.
+2. **Draw target 1,200** this round for the over-budget places (fun park,
+   Cosmic Owl, Maple Cove, velvet room, overlook, hotel), keeping how they
+   look; 1,000 is for a later round.
+3. **Night lamps throw faint pools**: soft decals merged into each place's
+   detail tiles, no new lights, about one draw per area, counted in a night
+   perf run.
+4. **Done is P0 + P1 + P2**, each with before-and-after shots and the
+   budget held. P3 is backlog.
+5. **Dusk haze is a fault** if it still shows with the weather pinned clear.
+6. **The canopy shell is hidden from the ground** (anywhere you can walk or
+   drive); drone views far off may still show it.
+7. **White vehicles and trailer bands are toned** to about `#d8d0c8`.
+8. **The owner reads FPS on the Mac** (menu: FRAME METER) at three spots
+   before and after: THE CAR LOT, LAKE STREET and the fun park, on MEDIUM
+   with resolution AUTO, by day.
+9. **Taste items only on HIGH and ULTRA** (or behind SURFACE DETAIL), so
+   MEDIUM on the Intel Mac is untouched; indoor contact shade only as a
+   vertex-colour bake, which is free.
+
+## Open questions for the owner (answered above)
 
 1. **The budget**: are the tolerances above right? Should the over-budget places be required to
    reach ≤ 1,000 draws (round 52's guide) this round, or is ≤ 1,200 enough for now?
