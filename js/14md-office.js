@@ -148,11 +148,27 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
     let q=TPM.get(ky); if(!q) TPM.set(ky, q={tex:tex, rough:r, po:po, E:[]});
     const g=new T.PlaneGeometry(w, h), uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i, uv.getX(i)*w/rep, uv.getY(i)*h/rep);
     const o=new T.Object3D(); o.rotation.set(rx||0, ry||0, 0, "YXZ"); o.position.set(x, y, z); o.updateMatrix();
-    q.E.push({geo:g, matrix:o.matrix.clone()}); };
+    q.E.push({geo:g, matrix:o.matrix.clone(), r:Math.hypot(w, h)/2}); };
+  /* (the indoor zone a plane on its own was put in by 18c's cullLoose: the first indoor zone that holds its middle, with
+      its whole sphere, as cullLoose reckons it, half a metre inside the zone's walls. The planes of one texture in one
+      zone are one mesh that cullLoose takes as standing in that zone, userData.inZone) */
+  const tpZone=(x, y, z, R)=>{ const m=R*1.2+0.5;
+    for(const q of ZONES){ if(!q.indoor || !(x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1&&y>=q.y0&&y<q.y1) || (q.ob && !obIn(q.ob, x, z))) continue;
+      return (q.ob || x<q.x0+m || x>q.x1-m || z<q.z0+m || z>q.z1-m) ? null : q; }
+    return null; };
+  /* (each mesh is one texture's planes in one 32 m cell at one height, so it stays small enough for 18c's cullLoose,
+      under 45 m: drawn by distance as the planes were, not at all from a room under the ground, and from outside a
+      floor's zone only within LOOSE_IN when it lies wholly in it. One material a texture, shared by its meshes) */
   const TP_FLUSH=()=>{ for(const q of TPM.values()){ const t=q.tex.clone(); t.needsUpdate=true; t.repeat.set(1, 1); t.offset.set(0, 0);
-      const m=new T.Mesh(mergeEntries(q.E), new T.MeshStandardMaterial(Object.assign({map:t, roughness:q.rough}, q.po ? {polygonOffset:true, polygonOffsetFactor:q.po, polygonOffsetUnits:q.po*2} : {})));
-      for(const e of q.E) e.geo.dispose();
-      m.receiveShadow=true; m.matrixAutoUpdate=false; m.name="office-floors"; scene.add(m); }
+      const mt=new T.MeshStandardMaterial(Object.assign({map:t, roughness:q.rough}, q.po ? {polygonOffset:true, polygonOffsetFactor:q.po, polygonOffsetUnits:q.po*2} : {}));
+      const cells=new Map(), el=(e, i)=>e.matrix.elements[i];
+      for(const e of q.E){ const x=el(e, 12), y=el(e, 13), z=el(e, 14), zq=tpZone(x, y, z, e.r);
+        const k=zq ? "z"+ZONES.indexOf(zq) : Math.floor(x/32)+":"+Math.floor(z/32)+":"+Math.round(y/0.5);
+        let L=cells.get(k); if(!L) cells.set(k, L={zq:zq, E:[]}); L.E.push(e); }
+      for(const [k, L] of cells){ const m=new T.Mesh(mergeEntries(L.E), mt);
+        if(L.zq) m.userData.inZone=L.zq;
+        m.receiveShadow=true; m.matrixAutoUpdate=false; m.name="office-floors:"+k; scene.add(m); }
+      for(const e of q.E) e.geo.dispose(); }
     TPM.clear(); };
 
   /* ---- the screens: one atlas of sixteen 1980s screens (4 x 4 cells of 256 x 192), each terminal given its own by turns:

@@ -114,6 +114,7 @@ const _rectD=(q, x, z)=>Math.hypot(Math.max(q.x0-x, 0, x-q.x1), Math.max(q.z0-z,
 //  only with its whole sphere half a metre inside the zone's walls, and as underground only in a room, never in a
 //  stair graded up to the day, whose top is above the ground)
 function _place(L){ _lv.copy(L.c).applyMatrix4(L.o.matrixWorld); const x=_lv.x, y=_lv.y, z=_lv.z, m=L.r+0.5; L.px=x; L.pz=z; L.py=y;
+  if(L.o.userData.inZone){ L.bur=null; L.zone=L.o.userData.inZone; return; }      // (pieces merged from things that each stood wholly in it: 14md's floors)
   let b=buriedVolAt(x, z, y); if(b && b.grad) b=null;
   let q=b ? null : _indoorZone(x, z, y); if(q && (q.ob || x<q.x0+m || x>q.x1-m || z<q.z0+m || z>q.z1-m)) q=null;
   L.bur=b; L.zone=q; }
