@@ -49,7 +49,14 @@ fs.mkdirSync(OUT,{recursive:true});
   let errors=0;
   page.on("console", m=>{ if(m.type()==="error"||m.type()==="warning"){ console.log("[console."+m.type()+"]", m.text()); if(m.type()==="error") errors++; } });
   page.on("pageerror", e=>{ console.log("[pageerror]", e.message, (e.stack||"").split("\n").slice(1, 4).join(" · ")); errors++; });
-  await page.route("**/three.min.js", r=>r.fulfill({path:THREE_JS, contentType:"application/javascript"}));
+  // (with STILL, three's object ids come from a counter, not Math.random: every geometry, material and object made
+  //  takes four draws of it for its uuid, so a change that makes one mesh more or fewer used to shift every seeded
+  //  thing after it, and the people's looks and idle poses with it, between a before shot and an after)
+  const T3=()=>{ const src=fs.readFileSync(THREE_JS, "utf8"), m=src.match(/function (\w+)\(\)\{const t=4294967295\*Math\.random\(\)/);
+    if(!m){ console.log("[shot] three's uuid maker not found: ids stay random"); return src; }
+    return src.replace(m[0], "let __uid=0;function "+m[1]+"(){__uid++;return '00000000-0000-4000-8000-'+('000000000000'+__uid.toString(16)).slice(-12);const t=4294967295*Math.random()"); };
+  await page.route("**/three.min.js", r=>STILL ? r.fulfill({body:T3(), contentType:"application/javascript"})
+                                               : r.fulfill({path:THREE_JS, contentType:"application/javascript"}));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r=>r.fulfill({status:200, contentType:"text/css", body:""}));
   // (a seeded Math.random and a counted clock, before any of the page's scripts run)
   if(STILL) await page.addInitScript(()=>{
