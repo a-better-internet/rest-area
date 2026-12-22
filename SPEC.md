@@ -117,6 +117,11 @@ Second set, measured for this draft (`perf-extra.txt`). These places are not in 
   median of two runs, since this machine is shared). msUpdate up by no more than **0.3 ms**.
 - Totals for the first set: draws ≤ **6,740** (+3%), shadow draws ≤ **1,170** (+5%), triangles
   ≤ **13.7 M** (+5%), frames ≤ **98 ms**.
+  *Restated in the build (round 67):* the shadow cap above was set from the old way of counting,
+  in which the counted frame might not draw the wide map. With `_keyFresh` (perf.js forces it) the
+  old code measures **1,691** shadow draws for the first set (1,690 on a second run), so that is the
+  cap's basis now: shadow draws for the first set ≤ **1,776** (+5%). Per place the tolerances are
+  taken against the new-method numbers in the build log. After C the first set is at 1,240.
 - The places over budget (draws > 1,000 on MEDIUM, round 52's guide) may only go **down**. The
   target for this round is each of them ≤ 1,200 draws, and the velvet room ≤ 60 shadow draws.
 - Any commit that adds per-pixel work states its cost at FX on and FX off. At FX off the extra
@@ -476,6 +481,8 @@ above that disagrees.
 8. **The owner reads FPS on the Mac** (menu: FRAME METER) at three spots
    before and after: THE CAR LOT, LAKE STREET and the fun park, on MEDIUM
    with resolution AUTO, by day.
+   *Changed 2026-12-22: the owner skips the Mac FPS readings. The budget rests on `tools/perf.js`'s
+   draw and triangle numbers alone, and the visual phase does not wait on readings from the Mac.*
 9. **Taste items only on HIGH and ULTRA** (or behind SURFACE DETAIL), so
    MEDIUM on the Intel Mac is untouched; indoor contact shade only as a
    vertex-colour bake, which is free.
