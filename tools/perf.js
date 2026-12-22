@@ -45,8 +45,10 @@ console.log("spots: "+SET+" · hour "+HOUR+" · gfx "+GFXS);
     const ok=await p.evaluate((name)=>{ const i=WARP.places.findIndex(q=>q[0]===name); if(i<0) return false; WARP.go(i); cullBaked(camera.position, 1, true); return true; }, name);
     if(!ok){ console.log("no warp place called", name); continue; }
     await p.waitForTimeout(2000);
-    // one real frame with both shadow maps drawn, counted
-    const cnt=await p.evaluate((top)=>new Promise(res=>{ requestAnimationFrame(()=>{ _P.main=0; _P.sh=0; _P.tri=0; _P.on=true; key.shadow.needsUpdate=true; _P.top=top ? new Map() : null;
+    // one real frame with both shadow maps drawn, counted (19 takes the wide map's turn from _keyFresh: setting the
+    // key's needsUpdate here was overwritten by the loop, so the wide map was drawn or not by its turn, and a place's
+    // shadow draws came out at either of two numbers from run to run)
+    const cnt=await p.evaluate((top)=>new Promise(res=>{ requestAnimationFrame(()=>{ _P.main=0; _P.sh=0; _P.tri=0; _P.on=true; _keyFresh=true; _P.top=top ? new Map() : null;
       requestAnimationFrame(()=>{ _P.on=false; if(_P.top) _P.list=[..._P.top].sort((a,b)=>b[1]-a[1]).slice(0, top);
         res({draws:_P.main, shadow:_P.sh, Mtri:+(_P.tri/1e6).toFixed(2)}); }); }); }), TOP);
     // then frames called by hand with the draws made no-ops: the median of five rounds, and the update alone
