@@ -450,6 +450,8 @@ function mergeEntries(entries, bevelUV){
       else if(uv){ U[(vo+i)*2]=uv.getX(i); U[(vo+i)*2+1]=uv.getY(i); }
       if(vc){ C[(vo+i)*3]=vc.getX(i)*col.r; C[(vo+i)*3+1]=vc.getY(i)*col.g; C[(vo+i)*3+2]=vc.getZ(i)*col.b; }
       else  { C[(vo+i)*3]=col.r; C[(vo+i)*3+1]=col.g; C[(vo+i)*3+2]=col.b; }
+      if(e.upCap && n.y>0.35){ const o=(vo+i)*3, mx=Math.max(C[o], C[o+1], C[o+2]);
+        if(mx>e.upCap){ const k=1+(e.upCap/mx-1)*smoothstep(0.35, 0.8, n.y); C[o]*=k; C[o+1]*=k; C[o+2]*=k; } }
     }
     if(g.index){ for(let k=0;k<g.index.count;k++) IDX[io++]=vo+g.index.getX(k); }
     else       { for(let k=0;k<pos.count;k++)    IDX[io++]=vo+k; }
@@ -686,10 +688,18 @@ function surfaceGrain(mat){ if(!mat || mat.map || mat.userData.grain || !mat.isM
 const WHITE_CAP=0.85;
 function capWhite(c){ if(!c) return c; const C=c.isColor ? c : new T.Color(c), mx=Math.max(C.r, C.g, C.b), mn=Math.min(C.r, C.g, C.b);
   if(mx<=WHITE_CAP || mx-mn>0.16) return c; return C.clone().multiplyScalar(WHITE_CAP/mx); }
+/* (round 67: and a face turned up to the sky out of doors is held lower still. The sun and the sky together put about
+    2.4 times a colour's own value on a face looking up at noon, so anything paler than about 0.4 there came out white
+    however it was painted: the overlook's gravel, the pool's loungers and coping, the pretzel works' steps. Such a face's
+    vertex colours are brought down to UP_CAP in their brightest channel, its cast kept, easing in as it turns up from
+    the side; walls, and anything in an indoor zone or under the ground, keep the colour they were given) */
+const UP_CAP=0.40;
 function detailMesh(ents, mat, name, cast){
   const tiles=new Map(), _c=new T.Vector3(), out=[];
   if(!mat.map && mat.toneMapped!==false && !(mat.emissive && mat.emissive.getHex()) && !mat.transparent)
-    for(const e of ents) if(e.color) e.color=capWhite(e.color);
+    for(const e of ents){ if(e.color) e.color=capWhite(e.color);
+      _c.setFromMatrixPosition(e.matrix);
+      if(!(typeof indoorsAt==="function" && indoorsAt(_c.x, _c.z, _c.y)) && !(typeof buriedAt==="function" && buriedAt(_c.x, _c.z, _c.y))) e.upCap=UP_CAP; }
   if(typeof location!=="undefined" && /zdebug/.test(location.search))                 // (the checks see a place's own pieces too)
     (window.ZDBG=window.ZDBG||[]).push(...ents.map(e=>({bucket:"detail:"+(name||"detail"), geo:e.geo, matrix:e.matrix, color:e.color})));
   for(const e of ents){ _c.setFromMatrixPosition(e.matrix); const k=Math.floor(_c.x/64)+":"+Math.floor(_c.z/64);

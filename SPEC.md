@@ -759,3 +759,20 @@ smoothstep(0.10, 0.45, sunHeight)` of that while the sun is low (all of it from 
 was). Tried at 0.5 and 0.3 of the old colour first (`t/mist`): 0.5 kept the mist and lost the ghosts. Shots
 `before/` → `after-white/`: b01, b04, b11, b15 and c26 changed (the mist is a grey veil over the far trees instead
 of a white one); nothing by day or at night. No draws, no shader change (a uniform's value).
+
+### P1-5: never white (vehicles, trailers, and what faces the sky)
+
+- 04b: `CAR_PAINTS`' white `#e9e9e6` is `#d8d0c8` and its pale grey `#d6d6d2` `#ccc8c0`; `TRUCK_PAINTS`' white
+  `#e7e5df` is `#d8d0c8`; the four trailer bands are `#d6`..`#d9` tints with doors a step darker; the DOT tape, the
+  rear tape, the NO STEP placard and the KEY STATE lettering are `#d8d0c0`. 10-cars' truck-lot trailers are the
+  same tints. Paint stays opaque. (The indoor envmap's `#e9e8e2` / `#fffef6` in 04b is a reflection, left.)
+- The pool's loungers and coping, the overlook's gravel and the pretzel works' steps were already tinted (`#c4`..
+  `#d0`) and still drew white: a face turned up to the noon sky gets about 2.4 times its albedo before 03's ease,
+  so anything over about 0.4 there clips. 01's `detailMesh` now marks every entry out of doors (not in an indoor
+  zone, not BURIED) with `upCap` 0.40, and `mergeEntries` brings each up-facing vertex's brightest channel down to
+  it, easing in between normals 0.35 and 0.8 up, the cast kept. Walls, indoor rooms and textured or glowing meshes
+  are untouched. At bake only: no draws, no shader.
+- Not changed: the barn roofs (galvanized `roofmetal`, a textured bucket with metalness: it is a metal roof in sun,
+  not paint), and paving buckets (textured, outside `detailMesh`).
+- Shots `before/` → `after/`: c06 (the overlook's gravel, from `#f1ecdc` to about `#ccc4b0`), a19, b27 (the
+  loungers and coping no longer clip), a01 / a02 / a29 (the white cars and the trailers are a warm pale grey).

@@ -108,9 +108,9 @@ const VEH_GLASS_CAR=envOut(new T.MeshStandardMaterial({vertexColors:true, roughn
                      transparent:true, opacity:0.80, depthWrite:false, side:T.DoubleSide}), 1.6);
 
 // paint people actually buy, now: mostly greyscale, then blue and red
-const CAR_PAINTS=["#e9e9e6","#1c1d20","#9fa3a8","#5b5f64","#273a5c","#7c1c1c","#d6d6d2",
+const CAR_PAINTS=["#d8d0c8","#1c1d20","#9fa3a8","#5b5f64","#273a5c","#7c1c1c","#ccc8c0",
                   "#3b3f44","#4d5b3e","#6b4a33","#2d4b6b","#a8a9aa"];
-const TRUCK_PAINTS=["#c9c9c4","#7a1e1a","#1d3b6e","#262626","#e7e5df","#356b3a","#d9a522","#5d6168"];
+const TRUCK_PAINTS=["#c9c9c4","#7a1e1a","#1d3b6e","#262626","#d8d0c8","#356b3a","#d9a522","#5d6168"];
 
 const VEH_SPEC={
   0:{len:4.86, nose:2.44, tail:-2.42, hw:0.93, ht:1.45, wr:0.34, axles:[1.42,-1.42], track:0.80, tw:0.22},
@@ -652,7 +652,7 @@ const TRAILER_TEX=(function(){
       x.fillStyle=g; x.fillRect(0,ry,SW,h); x.fillStyle="rgba(60,60,58,0.6)"; for(let i=6;i<SW;i+=11) x.fillRect(i,ry+h/2-1,3,3); };
     rail(y0, 14); rail(y0+238, 18);
     // DOT conspicuity tape along the bottom rail, red and white
-    for(let i=20;i<SW-20;i+=64){ x.fillStyle="#c41a1a"; x.fillRect(i,y0+226,30,10); x.fillStyle="#f1f1ec"; x.fillRect(i+30,y0+226,30,10); }
+    for(let i=20;i<SW-20;i+=64){ x.fillStyle="#c41a1a"; x.fillRect(i,y0+226,30,10); x.fillStyle="#d8d0c0"; x.fillRect(i+30,y0+226,30,10); }
     // the livery
     if(opts.draw) opts.draw(x, y0, SW);
     // grime: streaks from the roof rail, road spray up from the bottom
@@ -669,29 +669,29 @@ const TRAILER_TEX=(function(){
     for(const k of [0.14,0.36,0.64,0.86]){ x.fillStyle="#c6c9ca"; x.fillRect(RX+RW*k-3,y0+14,6,228);
       x.fillStyle="#7c7f80"; x.fillRect(RX+RW*k-7,y0+120,14,26); }
     for(const k of [0.02,0.98]) for(const hy of [40,128,216]){ x.fillStyle="#5f6263"; x.fillRect(RX+RW*k-8,y0+hy,16,14); }
-    for(let i=0;i<10;i++){ x.fillStyle=i%2?"#f1f1ec":"#c41a1a"; x.fillRect(RX+14+i*37,y0+230,37,8); }
-    x.fillStyle="#f1f1ec"; x.fillRect(RX+RW*0.70,y0+60,52,34); x.fillStyle="#222"; x.font="bold 13px Arial"; x.fillText("NO",RX+RW*0.70+16,y0+75); x.fillText("STEP",RX+RW*0.70+9,y0+90);
+    for(let i=0;i<10;i++){ x.fillStyle=i%2?"#d8d0c0":"#c41a1a"; x.fillRect(RX+14+i*37,y0+230,37,8); }
+    x.fillStyle="#d8d0c0"; x.fillRect(RX+RW*0.70,y0+60,52,34); x.fillStyle="#222"; x.font="bold 13px Arial"; x.fillText("NO",RX+RW*0.70+16,y0+75); x.fillText("STEP",RX+RW*0.70+9,y0+90);
     g=x.createLinearGradient(0,y0+150,0,y0+256); g.addColorStop(0,"rgba(96,84,64,0)"); g.addColorStop(1,"rgba(96,84,64,0.45)");
     x.fillStyle=g; x.fillRect(RX,y0+150,RW,106);
     x.restore();
   };
-  band(0, {base:"#e7e6e0", door:"#dcdbd4", post:40, posts:true});
-  band(1, {base:"#e9e8e3", door:"#dddcd5", post:40, posts:true, draw:(x,y0,SW)=>{
+  band(0, {base:"#d8d1c8", door:"#cdc7be", post:40, posts:true});
+  band(1, {base:"#d9d2c9", door:"#cec8bf", post:40, posts:true, draw:(x,y0,SW)=>{
     x.fillStyle="#2f5a35"; x.fillRect(0,y0+150,SW,22); x.fillStyle="#c9a54a"; x.fillRect(0,y0+174,SW,6);
     x.fillStyle="#2f5a35";
     x.beginPath(); x.moveTo(470,y0+142); x.lineTo(560,y0+52); x.lineTo(610,y0+100); x.lineTo(660,y0+66); x.lineTo(760,y0+142); x.fill();
     x.font="bold 64px Oswald, Impact, Arial Black, sans-serif"; x.textBaseline="middle";
     x.fillText("NORTHERN TIER", 790, y0+86);
     x.font="600 30px Oswald, Arial, sans-serif"; x.fillText("F R E I G H T   ·   W I L L I A M S P O R T ,  P A", 794, y0+128); }});
-  band(2, {base:"#eeeeea", door:"#e2e2dc", post:400, posts:false, draw:(x,y0,SW)=>{
+  band(2, {base:"#d6d1ca", door:"#cbc7c0", post:400, posts:false, draw:(x,y0,SW)=>{
     const g=x.createLinearGradient(0,0,SW,0); g.addColorStop(0,"#1d4f91"); g.addColorStop(1,"#3a86c8");
     x.fillStyle=g; x.beginPath(); x.moveTo(0,y0+200); x.bezierCurveTo(500,y0+130,900,y0+215,SW,y0+150); x.lineTo(SW,y0+224); x.lineTo(0,y0+224); x.fill();
     x.fillStyle="#1d4f91"; x.font="bold 70px Oswald, Impact, Arial Black, sans-serif"; x.textBaseline="middle";
     x.fillText("KEYSTONE COLD CHAIN", 120, y0+80);
     x.font="600 26px Oswald, Arial, sans-serif"; x.fillText("FRESH · FROZEN · ON TIME", 126, y0+124); }});
-  band(3, {base:"#efefe9", door:"#d6d6d0", post:400, posts:false, draw:(x,y0,SW)=>{
+  band(3, {base:"#d8d0c6", door:"#c9c3ba", post:400, posts:false, draw:(x,y0,SW)=>{
     x.fillStyle="#d2671f"; x.fillRect(60,y0+40,480,150);
-    x.fillStyle="#f6f4ee";
+    x.fillStyle="#d8d0c0";
     fitText(x, "KEY STATE", 400, 44, 300, y0+88, "bold", "Oswald, Impact, 'Arial Black', sans-serif");
     fitText(x, "RENTALS", 400, 44, 300, y0+140, "bold", "Oswald, Impact, 'Arial Black', sans-serif");
     x.fillStyle="#1f1f1f"; fitText(x, "ONE WAY OR LOCAL · 1-800-555-0179", 440, 22, 300, y0+210, "600", "Oswald, Arial, sans-serif"); }});

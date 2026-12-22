@@ -152,7 +152,7 @@ const RIG_MARKER=(function(){
     const kind=[5,6,5,7,6,5][k%6];
     const walk=k===pick;
     const m=buildVehicleMesh(kind, TRUCK_PAINTS[(k*3+1)%TRUCK_PAINTS.length],
-                             ["#e8e7e2","#dcdad3","#c9c9c4","#e9e9e6"][k%4], walk?1:k%2, walk?{open:true}:undefined);
+                             ["#d8d0c8","#d0cbc3","#c9c9c4","#d6d1c9"][k%4], walk?1:k%2, walk?{open:true}:undefined);
     const S=m.spec, back=1.2-S.tail;            // tail sits 1.2 m off the aisle edge
     const cx=TL.aisle0+dx*back, cz=z0+dz*back;
     m.g.position.set(cx, PAVE_T, cz);
