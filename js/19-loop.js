@@ -34,10 +34,14 @@ function gfxWarm(sc, cam, draw){
   if(draw){
     const off=[], was=renderer.getRenderTarget(), rt=new T.WebGLRenderTarget(64, 64);
     rt.texture.encoding=renderer.outputEncoding;
-    sc.traverse(o=>{ if(o.frustumCulled){ o.frustumCulled=false; off.push(o); } });
+    // (and what starts hidden but is shown in play without a new program, userData.warmShow: a far vehicle's coarse
+    //  shell, whose shadow is drawn with its own depth material, 04b's VEH_FAR_DEPTH, which nothing else compiles)
+    const shown=[];
+    sc.traverse(o=>{ if(o.frustumCulled){ o.frustumCulled=false; off.push(o); } if(o.userData.warmShow && !o.visible){ o.visible=true; shown.push(o); } });
+    renderer.shadowMap.needsUpdate=true; for(const l of [key, keyNear]) if(l.castShadow) l.shadow.needsUpdate=true;
     try{ renderer.setRenderTarget(rt); renderer.render(sc, cam); }
     catch(e){ console.warn("warm-up: draw", e); }
-    finally{ renderer.setRenderTarget(was); for(const o of off) o.frustumCulled=true; rt.dispose(); }
+    finally{ renderer.setRenderTarget(was); for(const o of off) o.frustumCulled=true; for(const o of shown) o.visible=false; rt.dispose(); }
   }
   return Date.now()-t0;
 }

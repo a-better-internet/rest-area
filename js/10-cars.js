@@ -62,7 +62,7 @@ function parkCar(x, z, yaw, kind, paint, y0){
   const REST_DROP=S.wr-CAR_RIDE, WP=[[-S.track, S.axles[0]],[S.track, S.axles[0]],[-S.track, S.axles[1]],[S.track, S.axles[1]]];
   const fb=new T.Mesh(farShell(sh(far.OP).concat(WP.map(w=>({geo:wf, matrix:new T.Matrix4().makeTranslation(w[0], REST_DROP, w[1])}))), sh(far.GL)), VEH_MAT);
   fb.castShadow=true; fb.customDepthMaterial=VEH_FAR_DEPTH; farG.add(fb);
-  farG.visible=false;
+  farG.visible=false; farG.userData.warmShow=true;
   g.add(near); g.add(farG);
   for(const w of WP){
     const wm=new T.Mesh(wg, VEH_MAT);
