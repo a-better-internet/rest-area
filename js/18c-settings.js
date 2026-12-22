@@ -13,7 +13,7 @@
    Four times a second is plenty: the haze has already closed over a tile by
    the time it goes. The back woods' tiles also answer to updateDeep. */
 let _cullT=1e9, _cullSH=false;
-const BAKE_FAR=300, SHEET_FAR=300;
+const BAKE_FAR=150, SHEET_FAR=200;
 const _cullAt=new T.Vector3(1e9, 0, 0);
 function cullBaked(cam, dt, force){
   _cullT+=dt||0;
@@ -52,10 +52,11 @@ let _sheets=null;
     in it is being drawn, and nearly all of it is in view: the same triangles from the same buffer, one draw. Looked
     at every frame, against the frustum the camera was last drawn with; never past the draw distance, so nothing
     shows that the tiles on their own would not, and the tiles out of view it draws as well are held to a fifth of it) */
-const _bkF=new T.Frustum(), _bkM=new T.Matrix4();
+const _bkF=new T.Frustum(), _bkM=new T.Matrix4(); let _bkS=null;
 function _bakeSupers(){
   _bkM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _bkF.setFromProjectionMatrix(_bkM);
-  for(let i=0;i<BAKED.length;i++){ const m=BAKED[i]; if(!m.userData.bakeSuper) continue;
+  if(!_bkS) _bkS=BAKED.filter(m=>m.userData.bakeSuper);
+  for(let i=0;i<_bkS.length;i++){ const m=_bkS[i];
     const F=m.userData.fines; let one=!!m.userData.far;
     if(one){ let tot=0, out=0;
       for(let k=0;k<F.length;k++){ const f=F[k]; if(!f.userData.on){ one=false; break; } const n=f.geometry.drawRange.count; tot+=n;

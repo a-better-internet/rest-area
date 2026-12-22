@@ -950,7 +950,7 @@ const WHEEL_POOL=(function(){
   function register(v, S){
     const truck=S.wr>0.45, type=truck?"truck":"car", T0=types[type];
     v.wheelSlots=wheelSlots(S).map(([x,z])=>({x:x, z:z, y:S.wr, s:S.wr/T0.r, type:type}));
-    v.spin=v.spin||0;
+    v.spin=v.spin||0; v._ht=S.ht;
     if(v.g) v.g.userData.noCull=true;                       // (its shell goes by the distances below, with its wheels, not by 18c's cullLoose)
     slots.push(v);
   }
@@ -964,11 +964,37 @@ const WHEEL_POOL=(function(){
     built=true;
   }
   const _m=new T.Matrix4(), _r=new T.Matrix4(), _s=new T.Matrix4();
+  /* (round 67: a vehicle's lamps behind the hill are not drawn. Lit at night, a lamp is a lens and a glow drawn without
+      fog from anywhere, and from the fun park every one on I-79 and in the truck lot, five hundred draws, was behind
+      the ridge. Past LAMP_LOS metres a vehicle's lamps are hidden (by layer, _cd, as 18c does) while the ground, as
+      drawn (Terrain.groundAt: the rings' own triangles), stands a metre and a half over the line from the eye to a
+      point a metre over its roof, and to the same point forty metres ahead of it and behind it, so it stays hidden
+      for longer than it takes to be looked at again. The ground is opaque and drawn first: those lamps drew nothing.
+      A few vehicles a frame, only while a lamp is lit) */
+  const LAMP_LOS=300, LAMP_N=3; let _lq=0, _lf=0;
+  function _losBlocked(cam, x, y, z){
+    // (every 12 m for the first 240, then every 24: past that the ground is a lattice of 16 and 32 m anyway)
+    const dx=x-cam.x, dz=z-cam.z, d=Math.hypot(dx, dz);
+    for(let s=24; s<d-12; s+=(s<240 ? 12 : 24)){ const t=s/d; if(Terrain.groundAt(cam.x+dx*t, cam.z+dz*t)>cam.y+(y-cam.y)*t+1.5) return true; }
+    return false;
+  }
+  function _lampsHid(v, cam, d2){
+    let hid=false;
+    if(d2>LAMP_LOS*LAMP_LOS){
+      if(v._lq!==_lf) return;                                   // (not this vehicle's turn: keep what was decided)
+      let lit=false; for(const m of v._lmp) if(m.material.opacity>=0.004){ lit=true; break; }
+      if(lit){ const g=v.g, fx=Math.sin(g.rotation.y)*40, fz=Math.cos(g.rotation.y)*40, y=g.position.y+(v._ht||4)+1;
+        hid=_losBlocked(cam, g.position.x, y, g.position.z) && _losBlocked(cam, g.position.x+fx, y, g.position.z+fz) && _losBlocked(cam, g.position.x-fx, y, g.position.z-fz); }
+    }
+    if(hid!==v._hid){ v._hid=hid; for(const m of v._lmp){ m._cd=hid; _setL(m); } }
+  }
   // only the wheels that are drawn are written, packed from the front; the
   // instance count is cut to them, so hidden ones cost nothing
   function update(cam){
     if(!built) build();
     const nN={car:0, truck:0}, nF={car:0, truck:0};
+    _lf=(_lf+1)%Math.max(1, Math.ceil(slots.length/LAMP_N));
+    for(let i=0;i<slots.length;i++) slots[i]._lq=(i/LAMP_N)|0;
     for(const v of slots){
       const g=v.g;
       const dx=g.position.x-cam.x, dz=g.position.z-cam.z, d2=dx*dx+dz*dz;
@@ -978,11 +1004,13 @@ const WHEEL_POOL=(function(){
       //  draws of livery and marker lamps with no truck under them, from everywhere. The livery goes past the same
       //  distance; a lamp is left to be seen as far as it was, but like every lamp in 18c's FADED it is not drawn
       //  while it is out. By layer, as 18c's cullLoose does, so whoever else shows and hides them is undisturbed)
-      if(!v._fd){ v._fd=true; v._opq=[]; for(const c of g.children){ if(v.lod && (c===v.lod.near || c===v.lod.far)) continue;
+      // (looked at again if the group has gained a child since: 10b hangs the walk-in trailer's doors on it later)
+      if(v._fd!==g.children.length){ v._fd=g.children.length; v._opq=[]; v._lmp=[]; v._gone=undefined; v._hid=false; for(const c of g.children){ if(v.lod && (c===v.lod.near || c===v.lod.far)) continue;
           c.traverse(m=>{ if(!(m.isMesh || m.isSprite) || !m.material || Array.isArray(m.material)) return;
-            if(m.material.transparent){ if(!m.material.isShaderMaterial) FADED.push(m); } else v._opq.push(m); }); } }
+            if(m.material.transparent){ if(!m.material.isShaderMaterial){ if(!m._fdd){ m._fdd=true; FADED.push(m); } v._lmp.push(m); } } else v._opq.push(m); }); } }
       const gone=d2>cull*cull;
       if(gone!==!!v._gone){ v._gone=gone; for(const m of v._opq){ m._cd=gone; _setL(m); } }
+      if(v._lmp.length) _lampsHid(v, cam, d2);
       if(d2>cull*cull || !g.visible) continue;
       const near=d2<60*60;                 // (the far wheel is all a wheel is past sixty metres)
       g.updateMatrixWorld();
