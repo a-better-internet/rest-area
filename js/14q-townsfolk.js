@@ -84,7 +84,19 @@ function crowdHold(P, kind, right){
     add(new T.CylinderGeometry(0.125, 0.10, 0.014, 20), "#d8ccb0", 0, 0.0, 0.11); add(new T.SphereGeometry(0.06, 10, 6, 0, 6.283, 0, 1.3), "#d8cca0", -0.03, 0.002, 0.13).scale.set(1, 0.55, 1);
     add(new T.CylinderGeometry(0.05, 0.05, 0.018, 14), "#c0642a", 0.05, 0.006, 0.08); add(new T.CylinderGeometry(0.045, 0.045, 0.018, 14), "#3e5a24", 0.02, 0.006, 0.18);
     add(new T.BoxGeometry(0.12, 0.012, 0.07), "#d8a860", -0.02, 0.02, 0.06, 0.2); }
-  g.position.set(0, -0.29*h, 0.02); bone.add(g); return g; }
+  _heldMerge(g); g.position.set(0, -0.29*h, 0.02); bone.add(g); return g; }
+/* (round 67: whatever is held is one mesh, not a mesh a part: a fork was seven draws and a diner nine, and a full
+   dining room three hundred. Every part hung straight on the hand's group goes into one geometry in its own colours,
+   on one material of the same finish; the bite on a fork, which shows and hides, and the tray's level frame stay
+   as they are) */
+const _HELD_VC=new T.MeshStandardMaterial({vertexColors:true, roughness:0.4, metalness:0.1});
+function _heldMerge(g){
+  const E=[], parts=[];
+  for(const m of g.children){ if(!m.isMesh || m===g.bite || m.material.transparent) continue;
+    m.updateMatrix(); E.push({geo:m.geometry, matrix:m.matrix.clone(), color:m.material.color}); parts.push(m); }
+  if(parts.length<2) return;
+  for(const m of parts){ g.remove(m); m.geometry.dispose(); }
+  const mm=new T.Mesh(mergeEntries(E), _HELD_VC); g.add(mm); }
 // add a person to a group: o.look (buildPerson's options) or o.seed (one at random); o.x, o.z, o.y, o.yaw where; o.mode
 // the part; o.path [[x,z,y?,pause?],...] for a walker, o.loop round it or else back and forth, o.speed; o.held a thing in hand
 function crowdAdd(G, o){

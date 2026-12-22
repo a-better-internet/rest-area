@@ -909,11 +909,16 @@ function makeLiftDoor(xf, y0, w, h, col, label, colBox, kind){
     const E2=[], c=new T.Color(col||"#eeeee8"), dk=new T.Color(col||"#eeeee8").multiplyScalar(0.86);
     E2.push({geo:boxGeo(w+0.04, 1, 0.05), matrix:new T.Matrix4().makeTranslation(0, -0.5, 0), color:c});
     const cur=new T.Mesh(mergeEntries(E2), mat); g.add(cur);
-    const rib=new T.Group(); g.add(rib);
-    const n=Math.round(h/0.19); for(let k=0;k<n;k++) for(const sd of [-1,1]){ const m=new T.Mesh(boxGeo(w, 0.018, 0.012), new T.MeshStandardMaterial({color:dk, roughness:0.5})); m.position.set(0, -(k+0.5)*0.19, sd*0.031); rib.add(m); }
+    /* (the ribs, both faces, are one mesh laid from the top down, and as the curtain winds up only as many of them
+        are drawn as are still below the drum: round 67, they were thirty-odd draws a door, seen from a kilometre) */
+    const RE=[], rg=boxGeo(w, 0.018, 0.012), n=Math.round(h/0.19);
+    for(let k=0;k<n;k++) for(const sd of [-1,1]) RE.push({geo:rg, matrix:new T.Matrix4().makeTranslation(0, -(k+0.5)*0.19, sd*0.031), color:dk});
+    const rib=new T.Mesh(mergeEntries(RE), new T.MeshStandardMaterial({vertexColors:true, roughness:0.5})); g.add(rib);
+    const per=2*(rg.index ? rg.index.count : rg.attributes.position.count);
     const bar=new T.Mesh(boxGeo(w+0.02, 0.06, 0.07), new T.MeshStandardMaterial({color:0x3a3a3a, roughness:0.7})); g.add(bar);
     D.lift=(t)=>{ const down=Math.max(0.12, h*(1-t)); cur.position.y=h; cur.scale.y=down; bar.position.y=h-down;
-      rib.position.y=h; rib.children.forEach((m)=>{ m.visible=-m.position.y<down-0.04; }); };
+      rib.position.y=h; let nv=0; while(nv<n && (nv+0.5)*0.19<down-0.04) nv++;
+      rib.visible=nv>0; rib.geometry.setDrawRange(0, nv*per); };
   }else{
     // four sections, raised panels on their outer faces; the track's bend a quarter circle under the head
     const n=4, sh=h/n, E2=[], c=new T.Color(col||"#f4f2ec"), pc=new T.Color(col||"#f4f2ec").multiplyScalar(0.94);

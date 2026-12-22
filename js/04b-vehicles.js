@@ -953,6 +953,15 @@ const WHEEL_POOL=(function(){
       const dx=g.position.x-cam.x, dz=g.position.z-cam.z, d2=dx*dx+dz*dz;
       const cull=Math.min(900, DRAW_LEVELS[GFX.draw].cull);
       if(v.lod){ const bodyNear=d2<130*130; v.lod.near.visible=bodyNear; v.lod.far.visible=!bodyNear && d2<cull*cull; }
+      // (and what hangs on the group itself goes with the shell: round 67, the lot's rigs were a hundred and twenty
+      //  draws of livery and marker lamps with no truck under them, from everywhere. The livery goes past the same
+      //  distance; a lamp is left to be seen as far as it was, but like every lamp in 18c's FADED it is not drawn
+      //  while it is out. By layer, as 18c's cullLoose does, so whoever else shows and hides them is undisturbed)
+      if(!v._fd){ v._fd=true; v._opq=[]; for(const c of g.children){ if(v.lod && (c===v.lod.near || c===v.lod.far)) continue;
+          c.traverse(m=>{ if(!(m.isMesh || m.isSprite) || !m.material || Array.isArray(m.material)) return;
+            if(m.material.transparent){ if(!m.material.isShaderMaterial) FADED.push(m); } else v._opq.push(m); }); } }
+      const gone=d2>cull*cull;
+      if(gone!==!!v._gone){ v._gone=gone; for(const m of v._opq){ m._cd=gone; _setL(m); } }
       if(d2>cull*cull || !g.visible) continue;
       const near=d2<60*60;                 // (the far wheel is all a wheel is past sixty metres)
       g.updateMatrixWorld();
