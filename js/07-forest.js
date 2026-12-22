@@ -1240,6 +1240,7 @@ vec4 canCrown(vec2 p, out float id){
       }
     }
     const m4=new T.Matrix4(), q=new T.Quaternion(), e=new T.Euler(), p=new T.Vector3(), s=new T.Vector3();
+    let warmOne=false;
     const build=(G, cast)=>{
       G.sphere=new T.Sphere(new T.Vector3((G.x0+G.x1)/2, (G.ymin+G.ymax)/2, (G.z0+G.z1)/2),
                             Math.hypot(G.x1-G.x0, G.z1-G.z0, G.ymax-G.ymin)/2+14);       // (and room for a crown thinned and grown)
@@ -1268,6 +1269,9 @@ vec4 canCrown(vec2 p, out float id){
         im.customDepthMaterial=DEPTH_MAT;
         im.userData.list=list; im.userData.levels=base.userData.levels; im.userData.gone=V.gone;
         im.visible=false; im.matrixAutoUpdate=false;
+        // (the first chunk mesh is shown for 19's warm-up draw, so the trees' shadow program, DEPTH_MAT's PUFF_DEPTH,
+        //  compiles at load and not on the first frame a chunk casts in play)
+        if(cast && !warmOne){ im.userData.warmShow=true; warmOne=true; }
         scene.add(im);
         G.meshes.push(im);
       }

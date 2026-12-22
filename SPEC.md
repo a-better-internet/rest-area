@@ -733,3 +733,18 @@ room (its light easing in, as above), the hotel at night (a few thousand pixels 
 none by more), and single pixels on far glass in the car lot (up to 10). A first run of set2 on
 the same code (`se`) also had a bumper boat a pixel over, 36 of the fountain's drops and 3 pixels
 at Maple Cove; a second run (`se2`) had none of them, so those were the run, not the code.
+
+## Build log, phase 2 (round 67: the P1 items)
+
+Shots for every item are under the session scratchpad (`r67/p2/`): `p1.json` is the one shot list (46 views:
+34 by day, five at dusk or dawn, seven at night), always run `WEATHER=clear STILL=1`, `before/` from the code at
+2647e64 and `after-*/` after each item, the same list in the same order. A curated set of pairs is in `r67-shots/`
+in the working tree (not committed).
+
+### The trees' shadow program compiles at load
+
+The first chunk mesh of the woods (07) is marked `userData.warmShow`, so 19's `gfxWarm` shows it for its one draw and
+`DEPTH_MAT`'s `PUFF_DEPTH` program is built with the rest. Checked (scratch `t/progs.js`): 92 programs at load and still
+92 after warps to the car lot, Lake Street, the trailhead and the fun park; the old code had 91 at load and 92 after,
+the new one being `PUFF_DEPTH`. The warm-up took 15.8 s against 14.9 s for the old code in the same session (this
+machine's load moves it more than that). Nothing drawn changes.
