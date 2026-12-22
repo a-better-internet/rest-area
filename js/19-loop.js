@@ -46,6 +46,7 @@ function gfxWarm(sc, cam, draw){
   return Date.now()-t0;
 }
 buildLampPools();
+buildWires();
 GFX.warmMs=gfxWarm(scene, camera, true);
 
 const bootEl=document.getElementById("boot");
@@ -299,6 +300,7 @@ function frame(){
   //  fog's own, and at night darkened as the haze is. 03's SKY_EDGE: the world's edge goes into it)
   _skyEdgeC.copy(skyImg.mid).lerp(skyImg.low, 0.17).lerp(NIGHT_HAZE, dn.nightAmount*0.72).lerp(scene.fog.color, clamp(WEATHER.fog*1.2, 0, 1));
   SKY_EDGE.x=_skyEdgeC.r; SKY_EDGE.y=_skyEdgeC.g; SKY_EDGE.z=_skyEdgeC.b;
+  WIRE_U.value=2*Math.tan(camera.fov*Math.PI/360)/Math.max(1, renderer.domElement.height);      // (a pixel's width a metre out: 01's WIRES)
   keyShadow(keyShadeWant);
   // (the blue of distance is a clear day's: weather fog and the night have their own colour, 03)
   HAZE_U.w=(1-WEATHER.fog)*(1-WEATHER.cover*0.6)*(1-dn.nightAmount);

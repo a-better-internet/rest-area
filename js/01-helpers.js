@@ -694,8 +694,48 @@ function capWhite(c){ if(!c) return c; const C=c.isColor ? c : new T.Color(c), m
     vertex colours are brought down to UP_CAP in their brightest channel, its cast kept, easing in as it turns up from
     the side; walls, and anything in an indoor zone or under the ground, keep the colour they were given) */
 const UP_CAP=0.40;
+/* WIRES (round 67). A power line's wire is a tube a centimetre or two across: thinner than a pixel from twenty metres
+   off, so drawn plainly it broke up into dashes and dots all down a street. Every thin long tube a place puts in its
+   detail (a CylinderGeometry of radius 2 cm or less, at least thirty times as long as it is wide, more than 3 m over
+   the ground and not in an indoor zone) is taken out of
+   that place's mesh into WIRES instead, and buildWires (19, before the warm-up) makes them in 128 m tiles on one
+   material, WIRE_MAT: its vertex shader holds each tube at least WIRE_PX of a pixel across (pushing its sides out
+   along their normals by what it lacks, from WIRE_U, a pixel's width a metre out, which 19 sets from the camera) and
+   lets it be that much fainter (its alpha the share of that width the real wire fills), so far off a wire is a fine,
+   faint, unbroken line, and close to it is the tube it was. Its shadow is not drawn (it was a thread). The tiles are
+   in DETAIL, so the draw distance takes them as it took the place's own mesh. */
+const WIRES=[], WIRE_U={value:0.0012}, WIRE_PX=0.75;
+let _wiresBuilt=false;
+function _isWire(e){ const g=e.geo; if(!g || g.type!=="CylinderGeometry") return false; const p=g.parameters;
+  if(Math.abs(p.radiusTop-p.radiusBottom)>1e-6 || p.radiusTop>0.02) return false;
+  const m=e.matrix.elements, sx=Math.hypot(m[0],m[1],m[2]), sy=Math.hypot(m[4],m[5],m[6]);
+  if(!(p.height*sy>=30*2*p.radiusTop*sx && Math.abs(sx-1)<1e-3)) return false;
+  // (and up in the air out of doors: a handrail, a curtain rod or a towel bar is not a wire)
+  const x=m[12], y=m[13], z=m[14];
+  return y-Terrain.groundAt(x, z)>3 && !(typeof indoorsAt==="function" && indoorsAt(x, z, y)); }
+const WIRE_MAT=new T.MeshStandardMaterial({vertexColors:true, roughness:0.6, metalness:0.2, transparent:true, depthWrite:false});
+WIRE_MAT.onBeforeCompile=(sh)=>{ sh.uniforms.uWirePx=WIRE_U;
+  sh.vertexShader=sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aR;\nuniform float uWirePx;\nvarying float vWCov;")
+    .replace("#include <begin_vertex>", `#include <begin_vertex>
+  { float wd=-(modelViewMatrix*vec4(transformed, 1.0)).z, want=0.5*${WIRE_PX.toFixed(2)}*max(wd, 0.0)*uWirePx;
+    transformed+=objectNormal*max(0.0, want-aR); vWCov=aR/max(aR, want); }`);
+  sh.fragmentShader=sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vWCov;")
+    .replace("#include <alphatest_fragment>", "diffuseColor.a*=vWCov;\n#include <alphatest_fragment>"); };
+WIRE_MAT.customProgramCacheKey=()=>"wire";
+function buildWires(){
+  _wiresBuilt=true; const tiles=new Map(), _c=new T.Vector3();
+  for(const e of WIRES){ _c.setFromMatrixPosition(e.matrix); const k=Math.floor(_c.x/128)+":"+Math.floor(_c.z/128);
+    let L=tiles.get(k); if(!L) tiles.set(k, L=[]); L.push(e); }
+  for(const [k, L] of tiles){ const g=mergeEntries(L), n=g.attributes.position.count, R=new Float32Array(n);
+    let o=0; for(const e of L){ const c=e.geo.attributes.position.count, r=e.geo.parameters.radiusTop; R.fill(r, o, o+c); o+=c; }
+    g.setAttribute("aR", new T.BufferAttribute(R, 1));
+    const m=new T.Mesh(g, WIRE_MAT); m.castShadow=false; m.receiveShadow=true; m.name="wires:"+k; m.matrixAutoUpdate=false;
+    scene.add(m); DETAIL.push(m); }
+}
 function detailMesh(ents, mat, name, cast){
   const tiles=new Map(), _c=new T.Vector3(), out=[];
+  if(!_wiresBuilt && !mat.map && !mat.transparent && ents.some(_isWire)){
+    const keep=[]; for(const e of ents){ if(_isWire(e)) WIRES.push(e); else keep.push(e); } ents=keep; }
   if(!mat.map && mat.toneMapped!==false && !(mat.emissive && mat.emissive.getHex()) && !mat.transparent)
     for(const e of ents){ if(e.color) e.color=capWhite(e.color);
       _c.setFromMatrixPosition(e.matrix);

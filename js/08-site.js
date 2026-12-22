@@ -15,8 +15,17 @@ const _po=(f)=>({polygonOffset:true, polygonOffsetFactor:f, polygonOffsetUnits:f
 bucketOf("road",     ()=>new T.MeshStandardMaterial(Object.assign({map:TEX.road, roughness:0.96}, _po(-1))));
 bucketOf("asphalt",  ()=>new T.MeshStandardMaterial(Object.assign({map:TEX.asphalt, roughness:0.97}, _po(-2))));
 // the lots: a step over the ramps they run into, so the overlap shows the lot
-bucketOf("lotpave",  ()=>new T.MeshStandardMaterial(Object.assign({map:TEX.asphalt, roughness:0.97}, _po(-3))));
-bucketOf("paint",    ()=>new T.MeshStandardMaterial(Object.assign({map:TEX.enamel,  roughness:0.68}, _po(-4))));
+bucketOf("lotpave",  ()=>paveWear(new T.MeshStandardMaterial(Object.assign({map:TEX.asphalt, roughness:0.97}, _po(-3))), "pave-lot"));
+/* (round 67: a stripe ten centimetres wide is under a pixel across from a few dozen metres off, and a row of stall
+    lines far down a lot drew as rows of dots. So the paint eases toward the asphalt's own colour as the ground a pixel
+    covers grows past what a line can be drawn across, staying opaque: from 35 cm a pixel (the geometric mean of its
+    two sides on the ground), all but gone by 1.4 m. It is worked out only with SURFACE DETAIL on, 03's FX_U; off, the paint is as it was) */
+bucketOf("paint",    ()=>{ const m=new T.MeshStandardMaterial(Object.assign({map:TEX.enamel,  roughness:0.68}, _po(-4)));
+  m.extensions={derivatives:true};
+  m.onBeforeCompile=(sh)=>{ sh.uniforms.uFx=FX_U;
+    sh.fragmentShader=sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uFx;")
+      .replace("#include <color_fragment>", "#include <color_fragment>\n  if( uFx > 0.5 ){ float pw = sqrt( length( dFdx( vViewPosition ) ) * length( dFdy( vViewPosition ) ) );\n    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.17, 0.17, 0.165 ), 0.85 * smoothstep( 0.35, 1.4, pw ) ); }"); };
+  m.customProgramCacheKey=()=>"paint-far"; return m; });
 bucketOf("walkflat", ()=>new T.MeshStandardMaterial(Object.assign({map:TEX.concrete,roughness:0.95}, _po(-2))));
 bucketOf("bed",      ()=>new T.MeshStandardMaterial(Object.assign({map:TEX.riverRock,roughness:1.0}, _po(-3))));
 bucketOf("mulchbed", ()=>new T.MeshStandardMaterial(Object.assign({map:TEX.mulch,   roughness:1.0}, _po(-3))));

@@ -807,3 +807,19 @@ of a white one); nothing by day or at night. No draws, no shader change (a unifo
   One mix per pixel in a chunk every lit material already runs; no draws.
 - Shots: c11 and a36 (the white caps on the far shore's hills are gone; the ridges meet the sky in its own blue),
   a10, c23. Day and night unchanged elsewhere.
+
+### P1-4: thin lines that broke into dashes (wires, far paint)
+
+- Wires: 01's `detailMesh` takes every thin long tube out of a place's own mesh (a `CylinderGeometry` of radius 2 cm
+  or less, thirty times as long as it is wide, more than 3 m over the ground, not indoors: 14y's and 14me's pole
+  lines, drops and spans) into `WIRES`, and `buildWires` (19, before the warm-up) merges them in 128 m tiles on one
+  material, `WIRE_MAT`. Its vertex shader keeps each tube at least 0.75 px across (its sides pushed out along their
+  normals by what it lacks, from `WIRE_U`, a pixel's width a metre out, which 19 sets) and its alpha the share of
+  that width the wire really fills, so a far wire is a faint unbroken thread and a near one the tube it was. It
+  casts no shadow. 3,070 tubes in 34 tiles; the places' own detail tiles are the same in number.
+- Paint: 08's `paint` bucket eases toward the asphalt's colour (`#2b2b2a`, 85% at most) as the pixel's footprint on
+  the ground (the geometric mean of its two sides, `dFdx` / `dFdy` of the view position) grows from 0.35 to 1.4 m,
+  staying opaque; no new transparent paint. Only with SURFACE DETAIL on (`FX_U`); off it is as it was.
+- Perf: within budget everywhere (see the table at the end of this phase); a few draws for the wire tiles in view.
+- Shots: a12 and b04 (the pole line along Hollow Road and Lake Street is a fine line, not dashes), a08 and a01 (the
+  far stall lines no longer crawl). The wires read a little fainter at middle distance than before.
