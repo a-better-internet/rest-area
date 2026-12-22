@@ -7,6 +7,14 @@ by a file before it, and nothing defined after it, at load time. The README
 describes the world. The comment block at the top of each file describes
 that file.
 
+**Read `SPEC.md` before starting any work, and update it after.** CLAUDE.md
+holds the visual and code rules. SPEC.md holds the goals, the decisions and
+the reasons for them, and the acceptance criteria, including the performance
+budget that every change must keep. Work follows the loop it sets out: a
+drafted spec, a critique, the owner's approval, one builder, then the
+`reviewer` subagent (`.claude/agents/reviewer.md`) checks the result against
+the spec.
+
 ## Standing rules
 
 These hold for everything already built and everything added from now on.
