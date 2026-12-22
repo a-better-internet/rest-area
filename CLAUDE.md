@@ -2277,4 +2277,16 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
 - The lamps' pools at night are 16's `LAMP_POOLS`: a soft additive disc under each outdoor lamp, merged by 160 m
   tile and circuit, opacity from `dark` and the circuit (`updateLampPools`). A lamp with its own disc (08's
   `lampPost`) or that should have none carries `noPool`. They add no lights.
+- The world's edge fades into the sky's colour level with the eye (03's `SKY_EDGE`, set by 19 from 05's gradient),
+  not the fog's horizon colour: that was much paler than the dome just over a far ridge and drew snow on it.
+- Pole-line wires are not in a place's detail mesh: 01's `detailMesh` hands any thin long tube up in the air out of
+  doors (radius 2 cm or less, 30 times as long as wide, 3 m over the ground) to `WIRES`, and `buildWires` (19) lays
+  them on `WIRE_MAT`, which holds a wire at least 0.75 px wide and fades it by the share it fills (`WIRE_U`). A
+  new power line built from `tubeE`-style cylinders goes there on its own.
+- Road and lot paint (08's `paint`) eases toward the asphalt as a pixel covers more ground, opaque; `road`,
+  `asphalt` and `lotpave` take 08's `paveWear` (two broad world-space patches). Both only with SURFACE DETAIL on.
+- 15's verge strips narrow to nothing over the last 2.5 m of a run, so a run that stops never stops square.
+- `tools/skykey.js [views] [outDir]` draws the ground and canopy shells with the sky and the fog keyed and counts
+  sky seen below ground in a column (a crack through the ground). Run it after changing a ring, a hole, a stitch or
+  a shell's skirt. Views from under the ground or the water are skipped.
 

@@ -842,3 +842,15 @@ of a white one); nothing by day or at night. No draws, no shader change (a unifo
   dark wet hollows, a per-vertex speckle), worked out once per ground vertex at build. Nothing per pixel.
 - Shots: a19 and c06 (the shelf's clean round edge, and its gravel no longer white), a07 / a13 (the asphalt's
   repeat broken up), a02 / b17 (the woods' floor).
+
+### P1-1: sky through the hills (tools/skykey.js)
+
+- `tools/skykey.js` (new): for each view (a ring of 56 drone views round the seven places where slivers were seen,
+  or a shot list) it draws only the ground's tiles and the canopy shells with the sky magenta and the fog green, then
+  again with the baked meshes and every detail mesh; a magenta pixel with ground above it in its column in the
+  first draw and still magenta in the second is sky through the ground. Views from under the ground or the water
+  are skipped (the first run's one "crack" was the drone under the lake bed).
+- Result: 0 crack pixels in the 56 ring views and in the 35 day views of p1.json, which take in every view P1-1
+  names (a10, a20, b15, c23, c25, c27, a35). So the pale streaks are not sky through a seam. The far ones were
+  the edge fog's pale colour (P1-2's fix removes them: a10, a36, c11). What is left (the thin pale diagonal on
+  c23's left slope, the notches in c25 / c27) is lit geometry, not a hole; it is left for P2 to identify.
