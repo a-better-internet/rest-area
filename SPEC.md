@@ -1,0 +1,414 @@
+# SPEC · Round 67 · A graphics sweep that keeps the frame budget
+
+Status: DRAFT for critique and owner approval. Nothing is built yet.
+
+All screenshots cited below are in
+`/tmp/claude-0/s/706888555958/scratchpad/r67/draft-shots/` (1280 × 720, `tools/shot.js`,
+SwiftShader, default first-run graphics: MEDIUM, resolution AUTO). The shot lists that made them are
+`b1.json`, `b2.json` and `b3.json` in `/tmp/claude-0/s/706888555958/scratchpad/r67/`.
+Extra perf numbers are in `/tmp/claude-0/s/706888555958/scratchpad/r67/perf-extra.txt`.
+
+## Goal
+
+Find and fix the graphical shortcomings that show across the whole world, worst first. Each fix
+must stay inside a hard performance budget that is measured before and after, because rounds 31
+and 52 halved the frame's cost and that work must not be lost. "Comprehensive" means a sweep by
+*kind of fault*, run over every place, instead of a pass over each of 114 files. Each fault class
+gets one fix in the shared code (03, 04, 07, 01, 15, 16, 19). Hand fixes in a single place are
+kept to the few places where the shared fix cannot reach. The round also finds and records a
+regression that is already there: the places added since round 59 are over the draw budget that
+round 52 set.
+
+## Questioning the idea
+
+- **"Comprehensive" cannot mean every object.** There are about 120 warp places, 19,000 meshes
+  and 42,000 tree instances. One sweep that touches everything can't be reviewed or measured, and
+  it would land as one huge diff. So: sweep by fault class, fix in shared code, and prove it with
+  the same screenshot set before and after.
+- **"Don't lose the processor work" needs a number.** Today there is a baseline for 8 places and
+  no tolerance. This spec sets tolerances, and it adds the newer places to `tools/perf.js` so that
+  a regression there shows up too. Several of those places are already over budget (finding P0-2).
+- **Some faults are taste, not bugs.** Leaf edges, shadow softness, how dark night is and how
+  much haze there is at dusk are trade-offs against cost or mood. They are listed as open
+  questions for the owner. They are not fixed by default.
+- **The headless renderer is not the Mac.** SwiftShader draws the same picture but does not
+  measure GPU time. So the budget is counted in draws, shadow draws, triangles and script ms. It
+  does not use FPS. Anything costly per pixel must also be gated by `FX_U` (SURFACE DETAIL) or by
+  a menu level.
+
+## Scope
+
+In scope (the fault classes, each with a shared fix):
+
+1. Faults that are bugs or cost frames: the `p.v` clash, the places over the draw budget, sun
+   shadows drawn underground.
+2. Sky or pale slivers through hills, and the far ridges' pale "snow" fringe.
+3. The canopy shell read close up: a smooth lime "reptile-scale" hill where real trees should
+   stand.
+4. Thin things that break into dashes far off: power wires, guy wires, lot stripes.
+5. Never plain white (round 38/47): car and trailer paints, chaises, and pale slabs that render
+   white.
+6. Dusk and night look: the dusk haze that whitens trees, and lamps that light nothing.
+7. Paving and ground: jagged pave edges, visible asphalt tiling, bare tan dirt under the woods.
+8. One-off faults seen in the sweep (listed under P2/P3), fixed where cheap.
+
+Out of scope this round:
+
+- New places, new games, gameplay and audio.
+- Replacing the tree model, the puff foliage or the shadow cascade. These are tuned only through
+  their existing knobs, if the owner says so.
+- Post-processing (SSAO, bloom passes, TAA). Each is a full-screen pass that the UHD 630 can't
+  afford at Retina.
+- Zombie mode's look (it has its own gloom rules), and the arcade cabinets' own screens.
+- Any change to physics, driving figures or walk routes, except where a visual fix moves a
+  collider.
+
+## Decisions and reasons
+
+| Decision | Why |
+|---|---|
+| Sweep by fault class, fix in shared files first | One fix reaches every place, and the review stays small. 114 hand passes would never be checked. |
+| A fixed screenshot set (the ~95 shots here), re-shot after each class | Before/after pictures of the same views are the only honest test of a look change. |
+| Fix P0 (bugs and budget) before any look change | A look change measured on top of a running leak or an over-budget scene measures the wrong thing. |
+| Count draws, shadow draws, triangles and script ms. Never headless FPS | SwiftShader's FPS says nothing about the Intel UHD 630. Round 52 showed that draws are the cost there. |
+| No new lights, no light toggling; night pools are decals or emissive | Round 28/31 rule: a change in the light count recompiles every shader (a freeze of a second or more on the Mac). A lamp's `dist` bounds its cost. |
+| Per-pixel additions gated by `FX_U` (and SURFACE DETAIL 0 takes the mean) | The rule from round 31. The Intel chip at Retina is the floor. |
+| Taste items (leaf edges, shadow softness, night darkness, haze strength) wait for the owner | They trade cost or mood. A builder should not guess them. |
+| One builder, then a reviewer subagent | A shared global scope across 114 scripts. Parallel builders collide unless each has its own worktree and the owner says yes. |
+
+## Performance budget (HARD)
+
+### Baseline
+
+From `tools/perf.js` on this machine, before any change, default GFX
+(`{"res":1,"fps":60,"shadows":1,"draw":1,"lights":8,"aa":false,"fx":true}`):
+
+| Place | draws | shadow | Mtri | msFrame | msUpdate |
+|---|---|---|---|---|---|
+| THE CAR LOT | 1164 | 70 | 2.03 | 14.5 | 2.2 |
+| LAKE STREET | 895 | 247 | 1.85 | 14.9 | 2.1 |
+| HOLLOW ROAD CORPORATE PARK | 814 | 52 | 2.83 | 10.6 | 1.9 |
+| FRENCH CREEK PINES | 447 | 71 | 1.24 | 8.9 | 1.9 |
+| HOLLOW RIDGE TRAILHEAD | 665 | 222 | 1.47 | 11.3 | 1.4 |
+| THE ARCADE | 657 | 57 | 0.48 | 12.1 | 1.8 |
+| I-79 CROSSOVER | 917 | 195 | 1.55 | 11.1 | 1.4 |
+| EDINBORO BEER | 986 | 201 | 1.60 | 10.1 | 1.2 |
+| **ALL** | **6545** | **1115** | **13.05** | **93.5** | **13.9** |
+
+Second set, measured for this draft (`perf-extra.txt`). These places are not in perf.js's default
+`SPOTS`:
+
+| Place | draws | shadow | Mtri | msFrame | msUpdate |
+|---|---|---|---|---|---|
+| LAKESHORE FUN PARK | **1986** | 130 | 4.81 | 23.7 | 2.6 |
+| THE COSMIC OWL, INSIDE | **1681** | 95 | 4.01 | 25.5 | 2.8 |
+| MAPLE COVE CABINS | **1524** | 208 | 4.40 | 21.0 | 2.6 |
+| THE VELVET ROOM (underground) | **1371** | **327** | 1.83 | 24.0 | 2.2 |
+| HOLLOW RIDGE OVERLOOK | 1193 | 172 | 4.12 | 11.0 | 1.5 |
+| ELK CREEK SUITES | 1105 | 91 | 3.01 | 20.1 | 2.4 |
+| THE LAKESIDE DIVE | 617 | 352 | 2.10 | 13.4 | 2.1 |
+| THE AINSWORTH FREE LIBRARY | 347 | 65 | 1.15 | 11.5 | 2.1 |
+
+### Tolerances (every commit, against the numbers just before it)
+
+- Per place in either set: view draws up by no more than **max(25, 3%)**, and shadow draws up by
+  no more than **max(15, 5%)**.
+- Per place: triangles up by no more than **5%**. msFrame up by no more than **10%** (take the
+  median of two runs, since this machine is shared). msUpdate up by no more than **0.3 ms**.
+- Totals for the first set: draws ≤ **6,740** (+3%), shadow draws ≤ **1,170** (+5%), triangles
+  ≤ **13.7 M** (+5%), frames ≤ **98 ms**.
+- The places over budget (draws > 1,000 on MEDIUM, round 52's guide) may only go **down**. The
+  target for this round is each of them ≤ 1,200 draws, and the velvet room ≤ 60 shadow draws.
+- Any commit that adds per-pixel work states its cost at FX on and FX off. At FX off the extra
+  work must be zero.
+- `tools/perf.js`'s default `SPOTS` grows to include the second set, so later rounds are held to
+  the same budget.
+
+### Rules every change must keep (from CLAUDE.md, rounds 28–53)
+
+- A place's hand-merged detail goes through `detailMesh` (64 m tiles, `cullBaked` by `DRAW_LEVELS`).
+  Never use a plain `new T.Mesh(mergeEntries(...))` for it.
+- Big sheets go through `tileSheet`. Anything that never moves sets `matrixAutoUpdate=false`.
+- Loose meshes are culled by 18c's `cullLoose` (layer 1, never `visible`). No camera may enable
+  layer 1. `userData.noCull` only for things that must be seen from anywhere.
+- Never an `InstancedMesh` for something drawn hundreds of times a frame. Trees are a plain Mesh
+  over an `InstancedBufferGeometry`. Never `frustumCulled=false` with a world-sized reach.
+- Never change which lights are in the scene, or `castShadow`, at run time. Turn a light to
+  intensity 0 instead. The sun's shade goes through `keyShadeWant` / `keyShadow()`. Keep a lamp's
+  `dist` honest.
+- Per-pixel work reads `uFx` (`FX_U`) and takes the mean at 0. Patterns finer than a pixel fade to
+  their average with distance (`soft` textures, fade by `fwidth`).
+- Nothing grows or shrinks with distance in the woods: it dissolves (`FADE_GLSL`). There is one
+  model per tree at every distance.
+- The shadow maps are drawn every other frame on LOW/MEDIUM only while nothing quick is in them.
+  The key moves only on a frame its map is drawn.
+- A matrix is made again only when it changes (01's `updateMatrixWorld`). Do not call
+  `updateMatrix()` by hand.
+- Anything a mode builds at its start goes through `gfxWarm`.
+- The floor is the Intel UHD Graphics 630 Mac at Retina. AUTO resolution never goes past 1× on
+  an integrated chip. Anything costly scales with a menu setting.
+- No local name hides a global, and no global is made twice (`tools/shadows.js`).
+
+## Findings (prioritised)
+
+Severity: **P0** a bug, or a cost to frames. **P1** shows across the world. **P2** shows in a place
+or two. **P3** polish. Cost is the expected change to the budget once fixed.
+
+### P0 — bugs and budget
+
+**P0-1. A walker's eased speed overwrites the person's vehicle record (`p.v`). A string then
+grows every frame.**
+- Seen: the `shot.js` run for b1 printed `[pageerror] Cannot create property 'col' on string
+  '[object Object]NaNNaNNaN…'` twice (after a26 and a29, while the custodian works).
+- Cause: round 60's easing (`14b-people.js:656`, `14q-townsfolk.js:119/143/146/292`) writes
+  `p.v` as a speed. But `14b-people.js:921` (drivers, `v:v`) and `14h-custodian.js:152`
+  (`v:{col:null}`) already use `p.v` for the vehicle and its collider. `p.v + clamp(vt-p.v,…)` turns
+  the object into a string that grows by "NaN" every frame. That costs memory and time, and the
+  cart or mower collider is lost (`14h:359–368` throws).
+- Fix: rename the eased speed (for example `p.spd`) everywhere round 60 added it. Run the crowd
+  and custodian for a few game minutes headless and check that no page error appears.
+- Cost: negative (a leak removed).
+
+**P0-2. The places added since round 59 are over round 52's draw guide.**
+- Seen: the second perf table. The fun park (1,986), Cosmic Owl inside (1,681), Maple Cove
+  (1,524), velvet room (1,371), overlook (1,193) and hotel (1,105) are all above the ~1,000 draws
+  on MEDIUM. The fun park at night drew 2,404 calls (`b09_funpark_night` log line).
+- Likely cause: loose meshes, glass and glow pieces kept as separate meshes, and per-object
+  materials in `14ml`, `14mk`, `14mn`, `12f` and `14w3`.
+- Fix: one place at a time, list its meshes by draw (a perf.js mode that dumps the top 40 by
+  material and object). Then merge statics into `detailMesh`, share materials, and put repeated
+  props on atlases. Each place's draws come down with no visual change (before/after shots
+  identical).
+- Cost: draws −30 to −40% at those places.
+
+**P0-3. Sun shadows are drawn underground.**
+- Seen: THE VELVET ROOM does 327 shadow draws, and the Lakeside Dive 352. Both are above any
+  baseline place. Under ground, the sun's map can't be seen.
+- Fix: while `SURFACE_HIDDEN` holds (06), draw in the key's far planes through `keyShadeWant`
+  (never toggle `castShadow`). Check that the near map's casters are limited to what is in the
+  room. Look at why the Dive's shadow count is high (its pole lamps? the woods behind it?).
+- Cost: shadow draws −250 underground.
+
+**P0-4. A flat grey band (or wedge) across the bottom of the view, within about 3 m of the eye.**
+- Seen in about 15 of ~95 first-person shots: a10, a12, a15, a16, a21, a23, a34, b05, b06, b11, b18,
+  b19, c02, c22 (bottom 80 px). Also wedges in a18 and a30, and a flat, untextured near road in
+  a24 and b17 (within ~6 m).
+- It is the canvas (elementFromPoint), not the DOM. It stays the same at night (b05, b06), so it
+  is unlit. It persists after 40 frames (c02). A raycast from the camera does not hit it (c01's
+  probe hits `lotpave` at 3.59 m). The same spot with pitch −0.3 (c03) is clean.
+- This may be a tooling artefact (paused clock, warp straight into place) or a real near-field
+  fault (the near shadow cascade, the verge/`FADED` pass, or a transparent sheet near the eye).
+  **First reproduce it in a live Chrome session** at HOLLOW ROAD (733.5, −1220, yaw 0, pitch 0).
+  Fix it if it is real. If it is only the tool, fix `tools/shot.js` (it also leaves the CONTROLS
+  button showing).
+- Cost: unknown until found.
+
+### P1 — faults that show across the world
+
+**P1-1. Sky or pale slivers through hills.**
+- Seen: hairline white streaks along far ridges and down far slopes in a10, a20, b15
+  (650–950, 320–350, very clear at dawn), c07, c23 (left slope). There are white notches inside
+  mid-distance hillsides in c25 (240,475 and 845,465) and c27 (700,250). There is also a V of sky
+  in the horizon at the I-79 corridor in a35.
+- Likely cause: seams between the 16 m and 32 m ground rings or the far canopy shell's edges
+  (04's `grid` stitching or `skirt`, 07's shell skirt, round 46/63). The white is the sky through
+  a crack, or the fog's sky colour on a skirt.
+- Fix: a tool that renders the sky in a key colour (magenta clear colour, no sky dome) from a ring
+  of drone views and counts key pixels below the horizon line. Then close each seam with
+  stitching or skirts, and keep the tool.
+- Cost: negligible (a few skirt triangles).
+
+**P1-2. The far horizon's pale "snow caps".**
+- Seen: white fringes on the farthest ridges in a23, b11 (pink at dusk), b30, c11, c24
+  (both sides) and a36.
+- Likely cause: 03's fog takes far terrain to the sky's colour over the last 200 m before
+  `GROUND_EDGE`. That colour is paler than the sky right behind the ridge, so the ridge tops read
+  as snow.
+- Fix: fade to the sky dome's colour at that pixel's elevation (the same gradient the dome
+  uses), not the single horizon colour.
+- Cost: a few ALU in the fog chunk, gated by nothing (it is cheap).
+
+**P1-3. The canopy shell is seen close up as a smooth lime hill of "reptile scales".**
+- Seen: behind the fun park (a22, c09, c27), the Saffron Lantern (b19), over the Lake Ridge
+  Tunnel (a24, b17, c03), the hotel's woods from the air (c25), behind the radio tower (a32) and
+  over the lake woods (a36). CLAUDE.md (round 37/46/63) says the shell is only ever to be seen
+  behind real trees.
+- Likely cause: `canopyY` does not hold the shell low near these places, and too few real tree
+  rows stand in front of it. The `canCrown` cell pattern is high-contrast and large, so it reads
+  as scales from a drone or a hilltop.
+- Fix:
+  1. Add these sites to `canopyY`'s lists and plant real trees several rows deep there, as 14n
+     does by the shore.
+  2. In 07, lower the crown cells' contrast and add a second, larger mottle so a far shell reads
+     as forest, not scales (FX-gated, mean at 0).
+- Cost: more trees cost draws and shadow draws near these places. That fights P0-2, so it must
+  be measured. The shader change is free at FX 0.
+
+**P1-4. Thin lines break into dashes and dots far off.**
+- Seen: power wires (a08 top, a17 top, a09, a12), radio guys (c12, a07), and lot stripes as rows
+  of dots (a08, a15, a17, b21, a29).
+- Cause: 1 cm tubes (`14y-wear.js:212`, `14me-hollow.js:53`) and thin `paint` planes go below a
+  pixel. Only `fencewire` fades with distance (round 31).
+- Fix: put the wires in a bucket that fades like `fencewire` (or holds a minimum screen width in
+  the vertex shader). Give the paint bucket a distance fade toward the asphalt's colour.
+- Cost: none in draws (same buckets). It is per-vertex work.
+
+**P1-5. Never plain white is broken.**
+- Car paints `#e9e9e6` and `#d6d6d2` (`04b-vehicles.js:90`), truck paints `#e7e5df`
+  (`04b:92`), trailer bands `#e9e8e3`–`#efefe9` (`04b:47–48, 658–673`) and the trailer list in
+  `10-cars.js:155`. Seen in a01, a02, a29 and c24 (barn roofs).
+- The hotel pool's chaises and coping are seen in b27.
+- The overlook's gravel shelf is painted `#8e8676` (`14mj-trail.js:129`) but renders near white
+  (c06, a19). That points to a lighting or vertex-colour fault on that detail mesh, not only the
+  paint, so find out why. The pretzel works' front steps are near white too (a14).
+- Fix:
+  1. Tone the paints down to the round 38 range.
+  2. Find why a mid-grey slab renders white. Candidates: the light the sun puts on an up-facing
+     cylinder cap, the `capWhite` / ease-back in 03 not reaching it, or a doubled vertex colour.
+  3. Extend `capWhite` or a bake-time check to vehicle and trailer materials.
+- Cost: none.
+
+**P1-6. At dusk the haze whitens everything 40 m off.**
+- Seen: b01 (rest-area lot, 19.8 h), b04 (Lake Street), b11 (Maple Cove). Trees past 40–60 m turn
+  pale lavender-white ghosts, and the street reads as fogged in.
+- Likely cause: `HAZE_U` and the fog colour at sunset, possibly with the weather's random fog
+  (16b) in the headless run. **Check with weather pinned clear.**
+- Fix: at low sun, darken the fog colour toward the shadowed side of the sky, keep `HAZE_U.w` down,
+  and add a pinned-weather option to shot.js.
+- Cost: none.
+
+**P1-7. At night, lamps light nothing.**
+- Seen: the rest-area lot's pole lamps leave the lot uniformly dark (b02). Lake Street at 23 h is
+  black, with no street-light pools (b03). The fun park's lot and lamps show only the self-lit sign
+  (b09). Office-park lot lamps make one faint pool (b06). The library's globe lamps are grey balls,
+  not lit (b10). The interstate and Hollow Road are fine dark.
+- Cause: the lamp pool (16) has `lights` 8, which is spent near the camera. Lenses outdoors use
+  `lamplens`, which is dim by day but is not obviously on at night here.
+- Fix (no new lights):
+  1. Lay a soft light-pool decal under each pole lamp: one merged transparent bucket, its opacity
+     driven by `dark`, its colour the lamp's.
+  2. Make the lenses and globes emissive at night through their glow material.
+  3. Only the nearest few lamps keep a real light.
+- Cost: about one draw per area (merged decals), plus a small blend fill. FX-gated if it uses
+  noise.
+
+**P1-8. Paving and ground.**
+- Jagged sawtooth where pave shapes meet: the overlook's shelf against the trail's bark (a19,
+  c06 300–460, 520–550) and the Dive's gravel step (a21 850,600). Make these `sdPaveGeo` unions,
+  or put fillets on the meshing.
+- Asphalt tiling shows: its dark blotches repeat on a visible grid in a07, a11, a13 and a15.
+  Fix: a second, larger noise scale or a rotated second sample, FX-gated, mean at 0.
+- The forest floor reads as bare tan dirt with hard light: the woods by the rest area (a02 left,
+  a04 right slope), the trailhead (a18), the fun park bank (a22, c09) and the tunnel cuts (a24,
+  b17). Fix: tint the terrain shader with leaf litter and patchiness under canopy, using
+  `clearDist`, FX-gated.
+- Cost: per-pixel only, gated.
+
+### P2 — faults in one place or two
+
+- **P2-1.** Maple Cove cabin: the view out of the front window shows a flat pinkish-brown plane
+  over the lower half (b22). It is either the neighbouring wall untextured or a stray plane. The
+  ceiling boards are drawn at about 3× the wall's board scale (b22). (`14mn-cabins.js`, `KNOTTY`
+  uvs.)
+- **P2-2.** A pale diagonal sliver on the cut slope east of the I-79 crossover, at about
+  (−90, −265), seen by day (a04, 820,345) and still pale at night (b13). Identify it.
+- **P2-3.** Far white blocks in the middle distance (c24 530–640,450; a36 600–700,470). These are
+  likely far buildings' shells that the haze does not reach. Check that they take the fog.
+- **P2-4.** The Lakeside Dive's siding has a blurred horizontal band across every board at about
+  1.6 m (a21). Look at its board texture.
+- **P2-5.** The office plaza's pavers are huge, saturated orange and cream squares (a16). Scale
+  them down to a real paver's size and mute the orange.
+- **P2-6.** The summit's two benches are plain boxes with slab legs (a20, b15), far plainer than
+  the rest of the world. Rebuild them with slats and `rboxGeo`. Keep the slat gap at 0.72 m
+  (round 59).
+- **P2-7.** Maple Cove's cypresses are smooth dark cones (a23, b11). Use the puff foliage or a
+  textured cone.
+- **P2-8.** Pool water is an over-saturated cyan with heavy blotches (b27). The lake's near ripples
+  show pale blotches (c11 lower right). Tone the pool, and ease the lake's normal strength near the
+  eye.
+- **P2-9.** The porte-cochère's underside is flat olive with no light from its cans by day (a27).
+  It is fine at night (b08).
+- **P2-10.** Interiors are lit flat and even, with no contact shade under furniture (b24 hotel
+  room, a03 lobby, a28). Candidate fix: a baked contact-shade decal under each piece, merged into
+  each place's detail mesh, as 18t's `finish` does for its stages.
+
+### P3 — polish, or a matter of taste (owner decides)
+
+- **P3-1.** Crown edges are dithered and pixelated (alpha test) at mid distance (a08, a12, a31,
+  a34). Near the eye the puffs read as round balls (c22). The trees are 3/4 of GPU time (round 52),
+  so any change here is costly.
+- **P3-2.** Shadows have visible texel steps under small things (c06's sign, c12's glass block).
+  This is the PCF `radius` on MEDIUM.
+- **P3-3.** People's faces and hands are simple at 3 m (c05). Round 42 set a vertex limit.
+- **P3-4.** The crosswalk and stall paint read very bright (a01). This is fine if the paint stays
+  under the round 38 cap.
+
+## Acceptance criteria
+
+Each item is checked by a tool or a pair of screenshots.
+
+1. `node tools/lint.js` prints `clean`. `ALL=1 node tools/shadows.js` prints that no local hides a
+   global and no global is made twice.
+2. `tools/perf.js` is run over both sets (the default `SPOTS` extended as above) before and after
+   each commit. Every number is within the tolerances. The over-budget places did not go up, and
+   by the end of the round each is ≤ 1,200 draws and the velvet room ≤ 60 shadow draws.
+3. P0-1: a headless run of the rest area for 5 game minutes (custodian and drivers active) has no
+   page error. `shot.js` over b1.json reports 0 errors.
+4. P0-4: reproduced live and fixed, or shown to be the tool and fixed in `tools/shot.js`. The
+   re-shot set has no band.
+5. P1-1: the new sky-key tool reports 0 key pixels below the horizon from its ring of views. b15,
+   c25 and c27 re-shot show no slivers.
+6. Every visual change has a before/after pair from the same shot JSON (same place, yaw, pitch and
+   hour), named `NAME_before.png` / `NAME_after.png`, listed in the report.
+7. `tools/zfight.js` is clean (with `ALL` unset) over a box around every touched place or
+   bucket. Decals and pools sit at least 5 mm clear, on the polygon-offset ladder.
+8. `tools/signaudit.js` reports nothing new.
+9. `ONLY=<place>` `tools/walk.js` passes for every place whose colliders, floors or furniture
+   moved. If people or seats moved, `tools/sitters.js`, `tools/standers.js` and `tools/seats.js`
+   pass.
+10. Every new per-pixel term reads `uFx`. A shot at SURFACE DETAIL off matches the old look within
+    noise.
+11. No commit adds or removes a light from the scene, or changes `castShadow`, at run time (a
+    grep of the diff for `new T.*Light`, `.castShadow=` and `scene.remove(` on lights).
+
+## The working loop
+
+1. **Draft** (this file): the spec drafter questions the idea, looks at the world, and writes
+   SPEC.md.
+2. **Critique**: a second agent reads SPEC.md against CLAUDE.md and the shots and lists gaps,
+   wrong causes and missing checks. The spec is revised.
+3. **Owner approval**: the owner answers the open questions and approves the scope and budget.
+   Nothing is built before that.
+4. **One builder** works through the findings in priority order (P0 first), with one commit per
+   finding or fault class. Each commit has its perf numbers and before/after shots.
+5. **Reviewer**: the subagent in `.claude/agents/reviewer.md` checks each commit against these
+   acceptance criteria. It reports bugs, gaps and one alternative approach, and does not edit.
+6. **Fix**: the builder fixes what the reviewer finds, and the reviewer checks again.
+7. **Report** to the owner: what changed, the before/after pairs, the perf table before and after,
+   and anything left open.
+
+Parallel builders (for example one on P0-2's draw cuts and one on P1's shaders) only with the
+owner's OK, and each in its own git worktree, since the scripts share one global scope and merge
+conflicts in 03, 04 and 07 are likely. Browser tools are run one at a time on this shared machine.
+
+## Open questions for the owner
+
+1. **The budget**: are the tolerances above right? Should the over-budget places be required to
+   reach ≤ 1,000 draws (round 52's guide) this round, or is ≤ 1,200 enough for now?
+2. **P0-1 is a code bug, not a look.** Fix it first in this round (recommended), or as a separate
+   hotfix?
+3. **Night**: how dark should a lit lot or street be? Should real pools under every lamp be added
+   as decals (P1-7)? Or is the present darkness the intended look away from the rest area's
+   building?
+4. **Dusk haze** (P1-6): is the pale lavender fog at sunset meant (mood), or a fault?
+5. **The canopy shell** (P1-3): planting real trees near the fun park, the Saffron Lantern and the
+   tunnel ridge costs draws in places that are already over budget. Accept a looser budget there,
+   or fix the shell's shader only?
+6. **Taste items** (P3-1 leaf edges, P3-2 shadow steps, P3-3 faces): leave them, or spend frame
+   budget on any of them, and on which menu levels?
+7. **Interiors** (P2-10): is baked contact shade under furniture wanted? It is the biggest
+   "flatness" in rooms, but it is a lot of hand-placed work across ~40 interiors.
+8. **"Done"**: is done "every P0 and P1 closed with before/after shots and the budget held",
+   with P2/P3 as a backlog? Or should the round also clear P2?
+9. Should `tools/shot.js` gain a pinned-weather option, and hide the CONTROLS button, so that the
+   before/after sets are stable?
