@@ -1772,3 +1772,103 @@ sunk. Floors: 4,158 points, 23 flagged. Bounds: 0. Ranked:
 2. "The underground bunker sub-basement": the only missing ground confirmed by shot is the tuning house's shelter. If the
    owner meant the sub-basement under the generator house (12d), the black puddles are the only thing there that
    reads as missing floor. Is there a particular spot they saw?
+
+## Build log, phase 5 (round 67: floating, sunk, missing)
+
+The owner chose to fix both the shelter's landing and the puddles, and to level the ground under the fun park's picnic
+row. Everything below was found or checked with `tools/grounded.js` (`ALL=1`), with a shot of each kind.
+
+### The owner's two faults
+
+- **The shelter's landing (14s3).** It has a floor now: a box in a plain bucket from `QX1`+1 cm to `LB`, z −1515.25 to
+  −1514.05, its top at `SF`, flush with its `addFlat`. The lower stair's last block, whose height worked out negative,
+  is left out (its tread is the landing). zfight over the landing: 0.
+- **The fun park's picnic row (04).** `EAST.north.fun.picnic` (x 996..1032, z −2076..−2068, on `RING_PRETZ`'s 4 m
+  lattice) is held at the park's level, eased into the bank over 6 m, the ease itself faded out within 1.5..6 m of the
+  water (`lakeSD`), so the shore stays where it was. Every lattice corner in the box and every table leg is at `Y`
+  exactly; the trees by it (z −2067) stand on the ground as drawn. The fourteen samples within 8 m of the box where `heightAt` is
+  above `wy`−0.45 with `lakeSD` under 0 (x 1036..1039, z −2061..−2062) are the shore's own shallows, which the ease
+  cannot touch (it is 0 within 1.5 m of the water); the bank's wall, laid from `lakeSD`, is where it was.
+- **The puddles (12d, 12e).** The `puddle` bucket is a soft-edged blotch texture (seeded radial blobs, alpha only),
+  transparent, no depth write, polygon offset −5, roughness 0.22 and no metal, each puddle's vertex colour the floor's
+  own 35% darker (12d `#33312e` on `#4e4c47`, 12e `#332e2b` on `#4e4642`), 1 cm up. No added draws.
+
+### The sweep's other fixes
+
+- The graveyard (14l): every stone on the ground drawn under its lowest corner, sunk 4 cm (a flat marker 2 cm); its
+  collider with it. 167 stones were up to 22 cm over the grass at one corner.
+- The substations (14s, 14s4): each radiator's headers run across all its fins (they met only the middle two, and the
+  rest hung over the pad), with a stub back to the tank.
+- Lake Street's propane tanks (14n): the saddles reach the tank (it stood 24 cm over them).
+- Elk Creek Suites (14w3): the towel bar in all 166 baths has its two brackets to the wall (it was 6.75 cm off the
+  wall on nothing). The ground floor's four doorways out of the bar and the lobby's front door have a stone sill across
+  the wall's thickness, 4 mm under the floor (the four walkable flats there had nothing drawn under them).
+- French Creek Pines (14z): the flat across each trailer's door ran on past the trailer to the deck's far side, a
+  walkable shelf with nothing under it; it stops at the trailer's wall now. Each lot's fire ring, its chairs and the
+  night's sitters are on the ground under them, which falls away from the lane (they were 5 to 11 cm into it).
+- The fun park (14ml): the pit gate's chain and the boats' gate chain are links end to end (they were beads a quarter
+  of a metre apart, dots in the air); each bulb on the walk's string lights hangs on a socket; whoever stands about the
+  park stands on the paving laid there.
+- People (14q): `crowdAdd`'s default height is the walkable surface within 40 cm over the ground (the fuel stop's people
+  stood 18 cm down in the pad); Lake Street's kneeler's root 0.54 (her shins were 20 cm in the lawn); a `low` angler
+  (the jon boat's, 14mg) sits knees up with the feet on the sole; the pretzel cart's vendor stands on the bank where he
+  is, not at the cart's middle (14v; he was under the ground).
+- `tools/lint.js` fails an assignment to a member in a line comment as well (a bone's turn was lost to one during this
+  phase and found by the sweep).
+
+### The tool's own exceptions (each by kind, with its reason, in the file's header)
+
+Moving people judged by the planted foot; a machine's pedals (`drive`) and a recliner's footrest; sitters whose seat is
+0.62 h or more over the floor (stools, deck edges) and children's feet hanging under 20 cm; instances as sources; Lines
+and `WIRES` as wires; boxes within 3 cm of a big thin piece held; a sign's face alone left to round 36's check; a foot
+set under 30 cm into the ground resting on it; the inside of the water tower's drum; floors at LOW and MEDIUM.
+
+### The tool's counts, before and after
+
+| pass | before (HEAD 56611e2) | after |
+|---|---|---|
+| people flagged | 159 | 94 (92 more excused by kind); nearly all 4 to 9 cm, and ±10 from run to run with the idle poses |
+| props floating | 1,047 | 445 |
+| floors with nothing drawn | 23 | 0 |
+| dark flats on a floor | 11 (10 puddles) | 2 |
+| bounds | 0 | 0 |
+
+`tools/grounded.js` still exits 1: acceptance criterion 1 is not met in full. What is left is below.
+
+### Phase 5's numbers (tools/perf.js, MEDIUM, this machine)
+
+Day (13:00), before → after: the car lot 924 → 950 view draws (within 3%), the fun park 1,142 → 1,132, Lake Street
+608 → 611, the sub-basement 439 → 443, the shelter 318 → 325; shadow draws unchanged everywhere (2,234 → 2,235 in all);
+triangles 35.87 → 35.89 M. HOUR=22: all 11,775 → 11,809 view draws, the car lot 1,045 → 1,069, the fun park 1,135 →
+1,146. Every place is within its tolerances and under 1,200 view draws. The script's update time fell in both runs (47.5
+→ 34.9 ms and 52.0 → 38.8 ms over all places: timing noise on this machine, and the reason the velvet room's 1.6 → 2.2 ms
+at night is not taken as a change; nothing there changed).
+
+### Checks (phase 5)
+
+`lint.js` clean; `ALL=1 shadows.js` clean; zfight over the shelter's landing, the hotel's five sills, both chains, the
+walk's lights, the puddles in 12d and 12e, both substations' radiators, a hotel bath and the Pines' fires: 0 that show.
+`walk.js` for the fun park, Lake Street, the tuning house and shelter (`gate:true`), the sub-basement and boiler hall
+stairs, French Creek Pines, Elk Creek Suites and the chapel: 66 ok, 0 stuck. `sitters.js`: 0 backwards, 0 with a table
+behind; `standers.js`: 0; `seats.js`: lists the hotel's two business-corner chairs by the desk (`table behind`), which
+this phase did not touch. `skykey.js`: 56 views, 0 crack pixels. `signaudit.js`: 9 lines, none in a file this phase
+changed. Shots (`WEATHER=clear STILL=1`, the same list in the old tree and the new): `r67-shots/p7-03-before/` and
+`p7-03-after/` (shelter, picnic row from four sides, the puddles, graveyard, radiators, propane, the pretzel cart, the
+hotel's door, the fun park's chains and lights), `p7-04-*` (the kart chain, the Pines' fire at night, the jon boat).
+The puddle's material does not change with the menu, so the MEDIUM shots stand for LOW and ULTRA.
+
+### Left open (phase 5)
+
+- **Props, 445 floating, by place** (`ALL=1`): the pretzel works' floor 47 (1 cm bits over a loose mesh), the bait
+  shop 38 and the Cosmic Owl 35 (things on shelves and pegboards behind glass or held more than 3 cm off), the fuel
+  mart 27 (shelf strips, false), the Corporate Park 20, the arcade 19 (a ShaderMaterial piece at 9 cm, the cabinets'
+  screens), the brewery 12 and the beer distributor's pennants 11 (bulbs and flags on lines the tool does not see as
+  wires), the camp and the old house's ribbons on trees (false), the hotel lobby's balloons (false), and a tail of
+  fewer than ten a place. Each wants a shot and either a fix in place or a named exception in the tool.
+- **People, 94**: sitters' feet 4 to 9 cm into rugs and paving (the Pines, the library, the Perky Loon, the plaza's
+  benches 4 to 9 cm over the pavers), standers 5 cm into the fun park's walk where they walk, the inspection yard's two
+  in its gravel, the dock anglers at the marina and Maple Cove whose foot falls between the planks to the lake (false).
+- **Dark flats, 2**: a `paintm` piece 0.8 m across in the old house (315.35, 163) and a 0.34 m piece in the listening
+  room (−50.66, −2917.98), each nearly black on its floor; to look at by eye.
+- The fun park's walk and bench sitters stand on `Y`, 5 cm under the walk laid there: lifting them lifts the benches'
+  seats off their benches, so the benches would move with them.
