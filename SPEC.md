@@ -1213,13 +1213,11 @@ wall beside the crowned top. They are the same thing as P2-2 / P2-3, not sky and
   670,455 is the shell's crown at the same edge.
 - c27's white diagonal is a strip facing +z at z −2400.0 (x 770 to 784, y 116 to 127).
 
-They are left with P2-2 / P2-3 for the owner (decision 6). The reviewer's lip-normal option would light these the
-same way.
+They went with P2-2 / P2-3 to the owner (decision 6), who chose the lip-normal option; closed below.
 
 **Open for the owner.**
-- P2-2 and P2-3, the canopy shell's lit skirt and edge strips (and c23 / c25 / c27, the same): open, with the reviewer's option (each skirt and edge
-  vertex takes the normal of the shell vertex at its lip; no draws, triangles or per-pixel cost, hides nothing). See
-  P2-2 / P2-3 above.
+- P2-2 and P2-3, the canopy shell's lit skirt and edge strips (and c23 / c25 / c27, the same): closed. The owner chose
+  the reviewer's option (2026-12-23); see "The canopy shell's edge strips shaded" below.
 - AC10's deviation, as told to the owner: two of the round's per-pixel terms do not read `uFx`. One is the wires'
   coverage alpha (`WIRE_U`): with it off at SURFACE DETAIL 0 the wires would dash again. The other is `SKY_EDGE`'s mix
   in the fog: one `mix()` in a chunk every lit material already runs, and the fix for a fault (the snow on far
