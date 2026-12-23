@@ -1187,3 +1187,13 @@ commit before round 67's work.
 
 There are fewer geometries and textures, from the merges and the one-draw far shells. There are 7 more programs,
 the round's new materials (pools, wires, verges, far shells and their depth), all compiled at load and none in play.
+
+**Open for the owner.**
+- P2-2 and P2-3, the canopy shell's lit skirt and edge strips: open, with the reviewer's option (each skirt and edge
+  vertex takes the normal of the shell vertex at its lip; no draws, triangles or per-pixel cost, hides nothing). See
+  P2-2 / P2-3 above.
+- AC10's deviation, as told to the owner: two of the round's per-pixel terms do not read `uFx`. One is the wires'
+  coverage alpha (`WIRE_U`): with it off at SURFACE DETAIL 0 the wires would dash again. The other is `SKY_EDGE`'s mix
+  in the fog: one `mix()` in a chunk every lit material already runs, and the fix for a fault (the snow on far
+  ridges), not taste. Everything else new per pixel (the lawn's terms, paint easing, paving wear, the lake's near
+  ripples) reads `uFx`.
