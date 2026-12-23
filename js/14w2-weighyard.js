@@ -325,7 +325,7 @@ const WEIGHYARD={routes:{}};
   /* ---- the out-of-service lot: three rigs held, chocked, a sawhorse and a placard in front of each ---- */
   const OOSR=[];
   [[-29.5, 7, 4],[-22.0, 5, 6],[-14.5, 6, 0]].forEach(([x, kind, pi], k)=>{
-    const m=buildVehicleMesh(kind, TRUCK_PAINTS[pi], ["#c9c9c4","#e8e7e2","#b8b4aa"][k], k%2), S=m.spec, nz=OS.z0+2.6, zc=nz+S.nose, mid=zc-(S.nose+S.tail)/2, gy=roadY(mid)+PAVE_T;
+    const m=buildVehicleMesh(kind, TRUCK_PAINTS[pi], ["#c9c9c4","#d8d0c8","#b8b4aa"][k], k%2), S=m.spec, nz=OS.z0+2.6, zc=nz+S.nose, mid=zc-(S.nose+S.tail)/2, gy=roadY(mid)+PAVE_T;
     m.g.position.set(x, gy, zc); m.g.rotation.y=Math.PI; scene.add(m.g); WHEEL_POOL.register({g:m.g, lod:m.lod, spin:0}, S);
     addColOB(x, mid, Math.PI, S.hw+0.03, (S.nose-S.tail)/2, gy, gy+S.ht);
     OOSR.push({x:x, nz:nz, tz:zc-S.tail, S:S, gy:gy});

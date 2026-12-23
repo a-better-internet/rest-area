@@ -671,7 +671,7 @@ const WEIGH_RT={active:0, max:3, open:true, onScale:null, sig:"", sigT:0, t:0, f
   /* ---- the apron: two rigs pulled over nose to the north, chocks under one, cones round it, the inspector's tool cart ---- */
   { const AP=W.apron, ry=Math.PI;                                    // nose to the north (−z)
     [[AP.x0+6.5+4.6*0.5, 7], [AP.x0+6.5+4.6*2.5, 5]].forEach(([x, kind], k)=>{
-      const m=buildVehicleMesh(kind, TRUCK_PAINTS[(k*5+2)%TRUCK_PAINTS.length], ["#e8e7e2","#c9c9c4"][k], k%2);
+      const m=buildVehicleMesh(kind, TRUCK_PAINTS[(k*5+2)%TRUCK_PAINTS.length], ["#d8d0c8","#c9c9c4"][k], k%2);
       const S=m.spec, zc=AP.z0+3.5+S.nose, mid=zc-(S.nose+S.tail)/2, gy=PV(mid);   // its nose three and a half metres short of the apron's head
       m.g.position.set(x, gy, zc); m.g.rotation.y=ry; scene.add(m.g);
       WHEEL_POOL.register({g:m.g, lod:m.lod, spin:0}, S);

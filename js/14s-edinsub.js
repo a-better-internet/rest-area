@@ -229,7 +229,7 @@ const HUM_POS=[];                                   // transformers that hum and
     const hx=x+Math.sin(ry)*0.5, hz=z+Math.cos(ry)*0.5; B(0.40, 0.20, 0.55, hx, Y+8.9, hz, "#5a5d60", ry); push("tube", planeGeo(0.32, 0.44, 0), hx, Y+8.795, hz, ry, "#ffffff", Math.PI/2, 0);
     LAMPS.push({x:hx, y:Y+8.6, z:hz, color:0xffd9a8, intensity:1.1, dist:28, decay:1.3, mothy:true}); }
   B(1.20, 1.05, 1.00, -3.0, Y+0.53, -1390.2, "#2f5a3a"); B(1.24, 0.04, 1.04, -3.0, Y+1.07, -1390.2, "#2a4e33"); addCol(-3.65, -2.35, -1390.75, -1389.65, Y-0.5, Y+1.1);
-  parked(2, "#f2f0ea", 21.0, -1380.4, Math.PI/2, Y+0.034-PAVE_T);
+  parked(2, "#d8d0c8", 21.0, -1380.4, Math.PI/2, Y+0.034-PAVE_T);
 
   /* ======================================================================
      THE CONTROL HOUSE

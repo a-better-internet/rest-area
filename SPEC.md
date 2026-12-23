@@ -890,3 +890,11 @@ Every place is inside +max(25, 3%) view draws, +max(15, 5%) shadow draws and +5%
 and at 22:00. Programs at load: 98 (was 92 after the first item: wires, pools, far paint and the three paving
 wears), the same after warping round, so all are warmed. Shots: `p2/before/` (2647e64) and `p2/after/` (174e60e's
 code), 46 views in one list and order; ten curated pairs in `r67-shots/` (not committed).
+
+### Review fixes (phase 2)
+
+**Never white, the leftovers.** 05's interstate trailers (`#e8e7e2`, `#e9e9e6` → `#d8d0c8`, `#d6d1c9`, and
+`#dcdad3` → `#d0cbc3`), the weigh station's and the inspection yard's trailers (`#e8e7e2` → `#d8d0c8`), 04b's reefer
+unit (`0xe8e8e4` → `0xd6d2ca`) and lumber wrap (`0xf0efe8` → `0xd8d2c4`), the substation's parked car (`#f2f0ea` →
+`#d8d0c8`) and 14e's cone band (`0xf2f2ee` → `0xd8d0c0`). A grep for `#e`/`#f` neutrals on vehicles leaves only
+lenses, the indoor envmap, the trailer's inside and paper.

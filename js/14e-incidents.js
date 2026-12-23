@@ -356,7 +356,7 @@ const INC=(function(){
     bump.position.set(shoulderX+1.6, gy(az+8)+0.2, az+8); bump.rotation.set(Math.PI/2,0,1.1); root.add(bump); }
   // flares down the shoulder edge and across the lane, cones along the taper
   const flares=[], cones=[];
-  const coneMat=new T.MeshStandardMaterial({color:0xff6a10, roughness:0.6}), band=new T.MeshStandardMaterial({color:0xf2f2ee, roughness:0.4});
+  const coneMat=new T.MeshStandardMaterial({color:0xff6a10, roughness:0.6}), band=new T.MeshStandardMaterial({color:0xd8d0c0, roughness:0.4});
   const L0=laneX(-1,0), edgeR=L0+HWY.lane/2-0.3, edgeL=L0-HWY.lane/2+0.3;
   const taper=(z)=>lerp(edgeR, edgeL, clamp((CRASH.zt-z)/42,0,1));
   for(let z=CRASH.zt; z>=CRASH.zEnd; z-= (z>CRASH.zt-45 ? 7 : 14)){

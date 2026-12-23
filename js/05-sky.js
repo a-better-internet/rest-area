@@ -683,7 +683,7 @@ function buildVehicleMesh(kind, paint, trailer, livery, opts){
     const dir=(i%2)?1:-1, kind=MIX[i%MIX.length];
     const big=kind>=4;
     const paint=big ? TRUCK_PAINTS[(i*5)%TRUCK_PAINTS.length] : CAR_PAINTS[(i*7+3)%CAR_PAINTS.length];
-    const trailer=["#e8e7e2","#dcdad3","#c9c9c4","#e9e9e6","#b9bcbf"][(i*3)%5];
+    const trailer=["#d8d0c8","#d0cbc3","#c9c9c4","#d6d1c9","#b9bcbf"][(i*3)%5];
     const m=buildVehicleMesh(kind, paint, trailer, (i>>1)%2);
     const v={g:m.g, kind:kind, spec:m.spec, nose:m.spec.nose, tail:m.spec.tail,
              hw:m.spec.hw+0.04, ht:m.spec.ht, big:big,

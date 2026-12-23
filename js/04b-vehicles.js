@@ -834,7 +834,7 @@ function truckParts(kind, paintHex, trailerHex, livery, coarse, opts){
     for(let k=0;k<4;k++){
       const zc=2.4-k*3.35;
       vBox(OP, 2.32, 0.92, 3.10, 0, 2.02, zc, 0xc8ab78, FIN.panel);
-      vBox(OP, 2.34, 0.70, 3.12, 0, 2.12, zc, 0xf0efe8, FIN.panel);       // the wrap
+      vBox(OP, 2.34, 0.70, 3.12, 0, 2.12, zc, 0xd8d2c4, FIN.panel);       // the wrap
       vBox(OP, 2.36, 0.04, 3.14, 0, 2.48, zc, 0x2c5e9e, FIN.panel);
       vBox(OP, 2.33, 0.20, 3.11, 0, 1.645, zc, 0xb89a68, FIN.panel);
       for(const dz of [-1.0,0.0,1.0]){
@@ -869,7 +869,7 @@ function truckParts(kind, paintHex, trailerHex, livery, coarse, opts){
     for(const sd of [-1,1]) vBox(OP, 0.12, 0.60, 0.12, sd*0.9, 0.92, z0+0.30, 0x2b2c2e, FIN.metal);
     vBox(OP, 0.32, 0.16, 0.012, 0.6, 1.02, z0-0.012, 0xf2f0e6, FIN.lens);
     if(kind===6){                                         // the refrigeration unit on the nose
-      vBox(OP, 2.06, 1.50, 0.46, 0, 3.24, z1+0.24, 0xe8e8e4, FIN.panel);
+      vBox(OP, 2.06, 1.50, 0.46, 0, 3.24, z1+0.24, 0xd6d2ca, FIN.panel);
       vBox(OP, 1.70, 1.00, 0.03, 0, 3.26, z1+0.48, 0x2c2f32, FIN.trim);
       for(let k=0;k<8;k++) vBox(OP, 1.64, 0.02, 0.03, 0, 2.84+k*0.12, z1+0.50, 0x4a4e52, FIN.trim);
       vBox(OP, 0.80, 0.18, 0.02, 0, 3.86, z1+0.48, 0x1d4f91, FIN.panel);
