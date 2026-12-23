@@ -32,6 +32,18 @@ const RIDGE={routes:{}, lamps:[], look:null};
   const sign=(w,h,draw,px,py,pz,ry,lit,cw)=>signPanel(w,h, signTex(cw||Math.round(w*240), Math.round((cw||w*240)*h/w), draw), px,py,pz,ry,lit);
   const gy=(x, z)=>Terrain.groundAt(x, z);
   const BROWN="#5a3e26", CREAM="#d8ccae", POST="#5a4430";
+  /* (round 67) a park bench facing +x, its back to -x: three seat slats and two back slats on cast-iron ends, the slats
+     eased boxes (rboxGeo), the back leaning away from the seat and open across 0.72 m over the ground (tools/sitters.js
+     reads a solid back there as a table). It replaces the plain board and slab legs the trail's three benches had */
+  const bench=(bx, bz, gg)=>{ const WA="#6a5038", WB="#5e4630", IRON="#2c2926", TILT=0.12, tn=Math.tan(TILT);
+    for(let k=0;k<3;k++) ent(rboxGeo(0.115, 0.034, 1.5, 0.012, 2), bx+0.13-k*0.13, gg+0.433, bz, k%2 ? WB : WA);
+    const ux=(y)=>bx-0.196-(y-0.45)*tn;                             // (the line the ends' uprights lean along)
+    for(const [y, c] of [[0.615, WA],[0.825, WB]]) ent(rboxGeo(0.03, 0.105, 1.5, 0.01, 2), ux(y)+0.03, gg+y, bz, c, 0, 0, TILT);
+    for(const s of [-0.66, 0.66]){ const z=bz+s;
+      B(0.04, 0.47, 0.05, bx+0.17, gg+0.175, z, IRON);                  // the front leg, its top in the rail
+      ent(boxGeo(0.04, 0.95, 0.05), ux(0.425), gg+0.425, z, IRON, 0, 0, TILT);   // the back leg and upright, leaning
+      B(0.43, 0.035, 0.044, bx-0.025, gg+0.40, z, IRON);               // the rail under the slats (narrower than the legs: no shared face)
+      B(0.36, 0.025, 0.04, bx-0.02, gg+0.09, z+0.003, IRON); } };       // the foot bar, a little off the legs' faces
   const tube=(a, b, r0, c)=>{ const d=b.clone().sub(a), Ld=d.length(); ME.push({geo:new T.CylinderGeometry(r0, r0, Ld, 8),
     matrix:new T.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new T.Quaternion().setFromUnitVectors(V3(0,1,0), d.normalize()), V3(1,1,1)), color:new T.Color(c)}); };
   // a brown parks board: cream lettering in a cream rule, every line fitted with its padding
@@ -107,8 +119,7 @@ const RIDGE={routes:{}, lamps:[], look:null};
     B(0.05, 0.62, 0.86, x-0.025, g+1.5, z, BROWN);
     sign(0.8, 0.56, parkBoard(["HOLLOW RIDGE TRAIL", "OVERLOOK  "+(LEN_LK/1609).toFixed(2)+" MI", "SUMMIT  "+(LEN/1609).toFixed(2)+" MI", "FOLLOW THE BLUE BLAZES"]), x+0.012, g+1.5, z, Math.PI/2, false, 320); }
   // a bench by the kiosk, looking along the lot; a can
-  { const x=LT.x0+1.0, z=LT.z0+4.0, g=gy(x, z); B(0.42, 0.05, 1.5, x, g+0.45, z, "#6a5038"); B(0.05, 0.42, 1.5, x-0.19, g+0.7, z, "#6a5038");
-    for(const dz of [-0.65, 0.65]) B(0.4, 0.43, 0.06, x, g+0.215, z+dz, "#3a2a1a"); addCol(x-0.23, x+0.23, z-0.78, z+0.78, g-0.5, g+0.5);
+  { const x=LT.x0+1.0, z=LT.z0+4.0, g=gy(x, z); bench(x, z, g); addCol(x-0.23, x+0.23, z-0.78, z+0.78, g-0.5, g+0.5);
     for(const dz of [-0.4, 0.4]) addSeat(x, z+dz, g, -Math.PI/2, "THE BENCH AT THE TRAILHEAD");
     C(0.28, 0.9, LT.x0+0.9, g+0.45, LT.z0+6.4, "#3a4a3a", 16); addCol(LT.x0+0.6, LT.x0+1.2, LT.z0+6.1, LT.z0+6.7, g-0.5, g+0.9); }
 
@@ -141,8 +152,7 @@ const RIDGE={routes:{}, lamps:[], look:null};
         addColOB(mx, mz, Math.atan2(p.x-q.x, p.z-q.z), 0.06, Math.hypot(p.x-q.x, p.z-q.z)/2, Math.min(p.y, q.y)-0.2, Math.max(p.y, q.y)+1.0); } });
     // two benches facing east, their backs to the hill
     const BENCH=[-2.0, 2.0, 3.8, -3.8].filter(dz=>![-0.75, 0, 0.75].some(o=>onTrail(x+1.2, z+dz+o, 1.4))).slice(0, 2); RIDGE.bench=BENCH;
-    for(const dz of BENCH){ const bx=x+1.2, bz=z+dz; B(0.42, 0.05, 1.5, bx, g+0.45, bz, "#6a5038"); B(0.05, 0.42, 1.5, bx-0.19, g+0.72, bz, "#6a5038");
-      for(const o of [-0.65, 0.65]) B(0.4, 0.43, 0.06, bx, g+0.215, bz+o, "#3a2a1a"); addCol(bx-0.23, bx+0.23, bz-0.78, bz+0.78, g-0.5, g+0.5);
+    for(const dz of BENCH){ const bx=x+1.2, bz=z+dz; bench(bx, bz, g); addCol(bx-0.23, bx+0.23, bz-0.78, bz+0.78, g-0.5, g+0.5);
       for(const o of [-0.4, 0.4]) addSeat(bx, bz+o, g, -Math.PI/2, "A BENCH AT THE OVERLOOK"); }
     // the viewer on its post, by the fence
     { const vx=x+4.6, vz=z-1.0; C(0.06, 1.1, vx, g+0.55, vz, "#3a4a3a", 10); ent(new T.CylinderGeometry(0.11, 0.13, 0.36, 12), vx, g+1.25, vz, "#3a5a4a", 0, 0, Math.PI/2);
@@ -173,8 +183,7 @@ const RIDGE={routes:{}, lamps:[], look:null};
     // two benches facing east, backs to the outcrop
     // (east of the trail's way onto the top, which comes up along its east side)
     const BX=4.5, BENCH=[-2.2, 2.2, 4.0, -4.0, 0].filter(dz=>![-0.75, 0, 0.75].some(o=>onTrail(x+BX, z+dz+o, 1.4))).slice(0, 2);
-    for(const dz of BENCH){ const bx=x+BX, bz=z+dz, gg=gy(bx, bz); B(0.42, 0.05, 1.5, bx, gg+0.45, bz, "#6a5038"); B(0.05, 0.42, 1.5, bx-0.19, gg+0.72, bz, "#6a5038");
-      for(const o of [-0.65, 0.65]) B(0.4, 0.43, 0.06, bx, gg+0.215, bz+o, "#3a2a1a"); addCol(bx-0.23, bx+0.23, bz-0.78, bz+0.78, gg-0.5, gg+0.5);
+    for(const dz of BENCH){ const bx=x+BX, bz=z+dz, gg=gy(bx, bz); bench(bx, bz, gg); addCol(bx-0.23, bx+0.23, bz-0.78, bz+0.78, gg-0.5, gg+0.5);
       for(const o of [-0.4, 0.4]) addSeat(bx, bz+o, gg, -Math.PI/2, "A BENCH ON THE SUMMIT"); }
     // the sign: on the outcrop's side, read from the top, its posts beyond its ends
     { const sx=x-3.4, sz=z+0.6, g2=gy(sx, sz), w=1.5, h=0.8, yc=g2+1.35;
