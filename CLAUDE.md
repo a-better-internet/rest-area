@@ -2323,3 +2323,20 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   `steep` is 0, so it takes the crowns' mean, not crowns down a wall.
 - 14n's lake eases its ripples to 0.55 within 3 m of the eye (with SURFACE DETAIL), so the sky's light on them near
   the eye is not pale blotches.
+- **SURFACE DETAIL has three settings** (round 67, phase 4): `GFX.fx` 0 PLAIN, 1 FULL, 2 FINE, and `FX_U` carries the
+  number. LOW is 0, MEDIUM 1, HIGH and ULTRA 2; a saved `true` / `false` reads as 1 / 0. Per-pixel work only FINE
+  should pay for tests `uFx > 1.5` (07's near-puff lean, 08's worn paint); MEDIUM must draw exactly as it did. Alpha to
+  coverage on the crowns (03's `CROWN_A2C`, its `mats` set by 18c) runs only with FINE and the canvas made with
+  antialiasing (`GFX.aa0`). On shadow levels 3 and 4 the map's type is `PCFSoftShadowMap`, and 03 replaces three's soft
+  body with a 5 × 5 box weighted by cover (25 fetches); 18c sets the type on every menu change.
+- The evening mist (14c, 03's `fog_fragment`) is anchored per fragment at `min(uMist.z, y + 5)`: the ground under you,
+  or five metres over a point well below it, so a valley seen from a ridge or the drone is not in the mist's densest
+  foot for the whole ray. `MIST_U.z` snaps to the ground on any camera jump over 30 m (`MIST_SNAP`); the evening term
+  follows the sun's height, not the clock.
+- Indoors (any indoor zone, not underground) 18c's `cullBaked` holds baked tiles and loose things to `INDOOR_FAR`
+  (300 m) and detail tiles to `INDOOR_DETAIL` (150 m) on every level, and culls at once when you go in or out.
+- Road and lot paint is `WHITE_LINE` (08, `#d2cec4`) everywhere; never a paler hand-laid line.
+- A limb in 07's trees is `vPuff.z` 0.3 (a puff 1, a trunk 0): it takes half the map's shade and a soft fill, so a
+  limb under a crown is bark in shade, not a black spoke.
+- `tools/shot.js` takes `GFXS` (the saved graphics as JSON), leaves the drone before a view's `eval`, and nudges the eye
+  10 cm along the view after it (`nudge`, or `exact:true` for none); it says when the camera is not at your eyes.

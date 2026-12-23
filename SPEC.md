@@ -1432,3 +1432,202 @@ so 1 and 2 draw the same until a term reads `uFx > 1.5`. MEDIUM keeps 1 and is u
    a window they are a few pixels in the haze.
 4. **P3-1:** spend per-pixel cost on the crowns on FINE? *Recommended:* yes, FINE only, with one FRAME METER reading
    on HIGH if the owner is willing.
+
+## Build log, phase 4 (round 67: refinement)
+
+Shots are in `r67-shots/p6-NN-before/` and `p6-NN-after/` (git-ignored), all `WEATHER=clear STILL=1`, 1280 × 720.
+`med-` is MEDIUM (the default graphics), `high-` is HIGH (`res 1, shadows 3, draw 2, lights 12, fx 2`), and `highaa-`
+is the same with antialiasing on. Each "before" is the tree at 4e8d738 (the fixed shot tool, the old game) and
+each "after" is this phase's tip, from the same list in the same order.
+
+### R1-4: the shot tool (01, commit 4e8d738)
+
+- **Cause.** The warp ran before `REST.drone(false)`, so the next view was taken from the drone, and the chase ease
+  (`_handT`) ran past the shot's frames. P0-4's band came back because the eye stood exactly on a lattice line.
+- **Fix.** Leave the drone before the `eval` and end the ease. Nudge the eye 10 cm along the view after it (`nudge`,
+  `exact:true` for none): 3 mm, 5 mm and 2 cm still left the pines' band. Add `GFXS`. The stats line says when the
+  camera is more than 0.5 m from your eyes.
+- **Checks.** All 77 views of `p5.json` on MEDIUM, with no CAMERA warning, no view from the wrong place, and no band
+  in a sheet of every view's bottom rows.
+
+### R1-1: the dusk mist (02)
+
+- **Cause.** As the critique found: one anchor, `MIST_U.z`, for every fragment, so all ground below it sat in the
+  densest foot for the ray's whole length. The evening term also ran by the clock from 18:30.
+- **Fix.**
+  - 03 anchors per fragment at `min(uMist.z, y + 5)`. Without the 5 m, a road that only fell away gently lost its
+    mist on foot.
+  - 14c snaps `MIST_U.z` on any camera jump over 30 m (`MIST_SNAP`), and takes the evening term from the sun's height.
+- **Evidence.** Mist on minus mist off, mean levels, anchor settled (`mist.json`):
+
+| view | 19:30 before → after | 21:00 before → after |
+|---|---|---|
+| ridge from the drone (x09) | +36.4 → 0.0 | −5.9 → 0.0 |
+| overlook on foot | +9.9 → 0.0 | −3.5 → −1.1 |
+| summit on foot | +8.5 → 0.0 | −2.1 → −0.6 |
+| Hollow Road on foot | +10.9 → 0.0 | −2.5 → −0.8 |
+
+  At `x09` the mist moves the picture by 0.0 levels (criterion: under 4). At 21:00 on foot the mist still lies on the
+  road and the grass, but about a third as strongly as before. `med-o18_drone_ridge_dusk` shows the white veil gone.
+
+### R1-2: limbs (03)
+
+- **Fix (07).** A limb is `vPuff.z` 0.3 (a puff is 1, a trunk 0). It takes half the map's shade and a soft fill
+  (0.42 × (0.45 + 0.55 N·L) of the sun), in a branch only bark takes. The puffs' tests are all `> 0.5`, and the limbs'
+  `0.15..0.4`.
+- **Cost.** One vertex line. The fill is a few ALU, on bark only. All levels.
+- **Evidence.** `p1_crowns_near`: the spokes are brown bark in shade, no longer ink.
+
+### R1-3 and P3-1: crowns (04)
+
+- **Diagnosis.** On `o02_lakest_day` I toggled the normal lean (v1), the cut-off's fall with distance (v2), the
+  underside darkening (v3) and a capped lean (v4, v5). No toggle removes the dark speckles:
+  - lean off makes the rim darker on average (edge luminance 61.4 → 59.9);
+  - the falloff off adds speckled edge pixels (13,668 → 14,670);
+  - the darkening off lightens the whole crown alike.
+
+  The speckles are the shaded side's own tone, cut hard into pixels in and out. There is no free fix, so it goes
+  behind FINE.
+- **Fix (07, FINE only).**
+  - With antialiasing on (`CROWN_A2C`), the cut-off is a one-pixel ramp, `(a − cut)/fwidth(a) + 0.5`, taken as
+    coverage (`alphaToCoverage` on `NEAR_MAT`, a render state with no new program).
+  - Within 6 to 14 m the puff's lean eases from 0.62 to 0.35.
+- **Cost.** About eight ALU and one `fwidth` per tree fragment, on FINE only. MEDIUM's branch is the old code.
+- **Evidence.** `highaa-o02_lakest_day`: the edges gain partial-coverage pixels, a modest change in SwiftShader. On
+  MEDIUM the crowns are unchanged beyond 2/255 except where the limbs changed.
+
+### R2-1: the overlook (05)
+
+- **Fix (14mj).** A `gravelbed` disc from `sdPaveGeo(SD_ellipse)`, every vertex set on the ground (+3 cm), colour
+  `#66604f`. The trail's rise to it is eased to 6.1..6.35 m.
+- **Evidence.** `o05_overlook_day`: there is no chalk, and no V notches at the edge, and the verge softens the rim. The
+  fence's far posts now show, which the level cylinder's top had hidden.
+- **Checks.** zfight round the overlook: 0 pairs that show. walk `ONLY="hollow ridge"`: all six routes ok.
+
+### R2-2: the library's overmantel (06)
+
+- **Fix (14mo).** The slate box is gone. In its place is the snow picture from the house's atlas, gilt-framed, its
+  backing 14 mm off the walnut panel.
+- **Checks.** zfight at the hearth finds 3 pairs that show, `wood ~ brick` at y 6.42, the top of the wall against the
+  gallery's floor. They are not this change and are the same at 4e8d738 (see below).
+
+### R2-3: the far world indoors (perf)
+
+- **Fix (18c).** Inside an indoor zone, not underground, on every level, `cullBaked` holds baked tiles and loose things
+  to 300 m (`INDOOR_FAR`) and detail tiles to 150 m (`INDOOR_DETAIL`). It culls at once on the frame you go in or out.
+- **Evidence.** The reading room on HIGH by day goes from 1,792 to **614** draws (at 22:00, 1,802 to 616), and the
+  Cosmic Owl inside on MEDIUM from 1,049 to 665.
+
+### FINE (the setting)
+
+- `GFX.fx` is 0 / 1 / 2, and `FX_U` carries the number. A saved `true` / `false` migrates to 1 / 0.
+- The presets are LOW 0, MEDIUM 1, HIGH 2 and ULTRA 2. The menu row reads PLAIN / FULL / FINE, and the preset match
+  compares the numbers. An integrated chip's first run sets 1.
+- `tools/perf.js` has `PRESET=high`.
+- Every FINE term tests `uFx > 1.5`. Every view that changed on MEDIUM is explained by a free fix (the mist, the limbs,
+  the overlook, the overmantel, the paint's colour, the snapped anchor at night).
+
+### P3-2: shadow steps on HIGH and ULTRA (07)
+
+- **Fix (03, 18c).** Shadow levels 3 and 4 use `PCFSoftShadowMap`'s slot. Three's soft body is replaced by a 5 × 5 box
+  of point compares round the texel grid, each weighted by how much of a texel the 4-texel box covers (1−f, 1, 1, 1, f
+  on each axis, divided by 16).
+- **Cost.** 25 fetches a lookup against plain PCF's 17. In the cascade's band, where both maps are read, that is 50
+  against 34. LOW and MEDIUM keep plain PCF.
+- **Why not round 30's blobs.** Three's soft PCF lerps 2 × 2 groups at sub-texel offsets of a radius-scaled grid, so
+  it smears texel steps into wavy shapes. This box is fixed on the texel grid, and its weights are exactly the overlap
+  of a 4-texel square, so an edge falls linearly over four texels and keeps its shape.
+- 18c sets the type on every shadow change, and `_rebuildMaterials` runs when the level crosses 3 (the menu's one
+  allowed recompile).
+- **Evidence.** `high-p2_shadow_steps`: the sign's shadow is a straight soft edge with no stair. MEDIUM's shadow code is
+  unchanged.
+
+### P3-3: hands (08): dropped
+
+- **Tried (14b, 284f819).** The crowd's hand, one sphere that `sph` forced to 16 × 12 (221 vertices), was replaced by a
+  palm, a curl of fingers and a thumb. These were three small spheres on the forearm's bone, placed in the crowd arm's
+  own frame, 112 vertices in all.
+- **Dropped (reverted in 04e7cc1).** Close to (`p6-08`, a man at the fuel stop 2.4 m off), the three spheres read as a
+  thin, lumpy claw, narrower than the sleeve. The single round hand reads better at every distance the crowd is seen.
+  The face's vertex-colour detail was not added, as the critique said. Nothing about people changes this phase.
+- **Checks** (run with the hands in). `sitters`: 0 sitters turned from their seat, and the same 5 with no seat as
+  before, to look at by eye. `standers`: 97 standing, 0 in a seat or inside something. `seats`: only the hotel
+  rooms' chairs listed with a table behind, which is old and not touched here.
+
+### P3-4: paint (09)
+
+- **Fix.** `WHITE_LINE` is `#d2cec4`, and the hand-laid `#eceae2` lines in 08, 13b, 14k, 14m, 14n and 14r use it (the
+  mile marker's sign face keeps its own). On FINE, `paint` takes worn patches from `paveWear`'s noise.
+- **Evidence.** `o01_lot_night`: the crosswalk is no longer the brightest thing in the lot, and on HIGH its stripes
+  are worn in places.
+
+### Skirt uv (10)
+
+- **Fix (07).** Each foot vertex takes its lip's uv, so the mottle no longer streaks down a strip. Its colour and
+  normal are the lip's, as decision 5 says.
+- **Evidence.** `p5_skirt`: 0.17% of pixels change by more than 2/255. The strips are seldom in view, and where they
+  are, the texture now runs on across them.
+
+### Phase 4's numbers (tools/perf.js, this machine)
+
+MEDIUM, both sets: view / shadow / Mtri by day, then the view at 22:00. Phase 3's view draws are in brackets.
+
+| place | day | 22:00 |
+|---|---|---|
+| THE CAR LOT | 952 / 238 / 2.00 (929) | 1,067 (1,047) |
+| LAKE STREET | 611 / 178 / 1.77 (613) | 615 (620) |
+| CORPORATE PARK | 684 / 153 / 2.76 (679) | 685 (683) |
+| FRENCH CREEK PINES | 399 / 151 / 1.16 (391) | 427 (432) |
+| TRAILHEAD | 481 / 183 / 1.43 (472) | 482 (487) |
+| THE ARCADE | 511 / 0 / 0.44 (512) | 509 (514) |
+| I-79 CROSSOVER | 703 / 162 / 1.51 (705) | 869 (875) |
+| EDINBORO BEER | 695 / 167 / 1.57 (690) | 706 (704) |
+| LAKESHORE FUN PARK | 1,135 / 117 / 4.64 (1,133) | 1,138 (1,148) |
+| COSMIC OWL, INSIDE | 665 / 176 / 2.83 (1,049) | 681 (1,058) |
+| MAPLE COVE CABINS | 794 / 92 / 4.23 (795) | 811 (807) |
+| THE VELVET ROOM | 794 / 0 / 0.55 (796) | 790 (804) |
+| HOLLOW RIDGE OVERLOOK | 898 / 140 / 4.11 (892) | 905 (900) |
+| ELK CREEK SUITES | 552 / 223 / 2.94 (553) | 565 (561) |
+| THE LAKESIDE DIVE | 467 / 154 / 1.72 (468) | 471 (476) |
+| THE AINSWORTH LIBRARY | 284 / 100 / 1.10 (285) | 283 (287) |
+
+Every place is within its tolerance and under 1,200, by day and at 22:00. The car lot's +23 is under max(25, 3%).
+
+LOW by day matches phase 3's within a few draws: the car lot 801 (800), the fun park 798 (809).
+
+HIGH, `perf_high.txt`'s four spots, view draws: before (phase 3's tip) → after.
+
+| place | day | 22:00 |
+|---|---|---|
+| THE LIBRARY'S READING ROOM | 1,792 → 614 | 1,802 → 616 |
+| LAKESHORE FUN PARK | 1,901 → 1,908 | 1,916 → 1,917 |
+| THE CAR LOT | 1,639 → 1,645 | 1,773 → 1,754 |
+| ELK CREEK SUITES · LOBBY | 302 → 303 | 310 → 304 |
+
+The reading room is under 1,000. The other three are flat within a handful of draws, which is the counted frame's own
+noise; none of this phase's changes adds a draw outdoors. HIGH's msFrame moved by up to ±20% between runs on this
+shared machine, in both directions, and is not a measurement of the FINE terms: those are per pixel, on the card.
+
+### Checks (phase 4)
+
+- lint: clean. `ALL=1 shadows`: clean.
+- skykey: 56 views, 0 crack px.
+- signaudit: the same cabinet and station screens as before (8, none touched).
+- zfight:
+  - The overlook has 0 pairs that show.
+  - The hearth has 3 pairs that show, the same 3 at 4e8d738: the wall's top against the gallery's floor at y 6.42.
+    They are not from this change and are left open.
+  - A lot's paint has no pair involving `paint`. Its 7 other pairs (oil spots, tar seal, light pools) are the same at
+    4e8d738.
+- walk `ONLY="hollow ridge"`: six routes ok.
+- No new program compiles in play. The only per-level branches are on `uFx` (a uniform), and `alphaToCoverage` is a
+  render state. The shadow type changes only from the menu, as before.
+
+### Left open (phase 4)
+
+- **P3-3's hands** are dropped (above). The faces were not touched.
+- **The mist on foot at 21:00** is about a third of what it was. It is still there, but the owner may want it back
+  stronger in the valleys.
+- **The hearth's wood-on-brick plane** at the reading room's west wall (y 6.42) is an old fault.
+- **A2C** can only be judged on a real card. In SwiftShader it adds a few partial-coverage pixels at the crowns'
+  edges.
