@@ -131,8 +131,8 @@ function buildLampPools(){
 }
 const POOL_FOG={value:new T.Vector4(60, 1500, 0, POOL_FAR)}, POOL_GW={value:200};
 function updateLampPools(dark, cam){
-  // (the fog's reach and the gloom's)
-  const far=POOL_FAR;
+  // (the fog's reach, the gloom's, and how far a pool is drawn: no further than the draw distance's detail, 03)
+  const far=Math.min(POOL_FAR, DRAW_LEVELS[GFX.draw].detail);
   POOL_FOG.value.set(scene.fog.near, Math.max(scene.fog.near+1, scene.fog.far), GLOOM_U.x, far); POOL_GW.value=GLOOM_U.w;
   const k=LAMP_POOLS.K*Math.pow(clamp((dark-0.25)/0.7, 0, 1), 1.5);
   const hid=SURFACE_HIDDEN || (_buriedMix>0.98);

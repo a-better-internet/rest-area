@@ -935,3 +935,9 @@ lamps, 13c's wall pack, 12's substation flood and 13b's soffit cans (a grep for 
 shader now takes each vertex's colour down by the scene's linear fog (`scene.fog.near` to `far`, which the weather
 shortens) and, in zombie mode, by the gloom as an exponential of `GLOOM_U.w`, through one `vec4` uniform
 (`POOL_FOG`) and one float set each frame by `updateLampPools`. Per vertex, so nothing more per pixel.
+
+**Pools and the draw distance.** The pools are not merged into the detail tiles: they are additive and unlit, and a
+tile of `detailMesh` is one lit opaque material, so merging them would mean a second material per detail tile, a
+draw each, more than the 160 m tiles cost. Instead they follow the draw distance as the detail tiles do: they fade
+out over the last 40% of, and are dropped past, the lesser of `POOL_FAR` (330 m) and `DRAW_LEVELS[GFX.draw].detail`
+(360 m on NEAR and up, so today 330 m on every level; a nearer `detail` would bring them in with it).
