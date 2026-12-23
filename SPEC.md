@@ -913,3 +913,12 @@ their sides kept it, porches and pavilions under a roof were darkened, and piece
   slide and the roof unchanged), r07 / r08 the marina's boats and pier, r09 the brewery's roof, r05 the fun park:
   saturated tops are as they were; r02 the overlook gravel (241 → about 215), r03 the pool's coping and loungers,
   r04 the pretzel works' steps toned a little.
+
+**Wires.** `WIRE_PX` is 1.2: at 0.75 px with no antialiasing a far wire missed pixel centres along its run and still
+dashed. Alpha is still its coverage, so it is no heavier. `_isWire` takes only dark tubes (brightest channel 0.3 or
+less): what it took, counted at load, was the pole lines' conductors (14y, 14me, 14mk: `#2a2a2a`), the brewery's
+string-light cords, the substations' bus (`#3a3c3e`) and the radio's and the Dive's cords, 2,980 in all; the pale
+rods it also took before (the Pine Knot trailers' `#a8acb0` rods, galvanized `#8a8d90` pieces at 14k and the
+substations, the radio's `#6a6d70`, Birch Hollow's rail) now stay solid tubes that cast shadows. The wire's
+coverage alpha is not gated by SURFACE DETAIL: off, the wires would dash again, and it is a multiply in a shader
+that only wires use.

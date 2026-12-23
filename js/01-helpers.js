@@ -705,18 +705,22 @@ function _upOpen(e){ const g=e.geo; if(!g) return false; if(!g.boundingBox) g.co
   return true; }
 /* WIRES (round 67). A power line's wire is a tube a centimetre or two across: thinner than a pixel from twenty metres
    off, so drawn plainly it broke up into dashes and dots all down a street. Every thin long tube a place puts in its
-   detail (a CylinderGeometry of radius 2 cm or less, at least thirty times as long as it is wide, more than 3 m over
-   the ground and not in an indoor zone) is taken out of
+   detail (a dark CylinderGeometry, brightest channel 0.3 or less, of radius 2 cm or less, at least thirty times as
+   long as it is wide, more than 3 m over the ground and not in an indoor zone) is taken out of
    that place's mesh into WIRES instead, and buildWires (19, before the warm-up) makes them in 128 m tiles on one
-   material, WIRE_MAT: its vertex shader holds each tube at least WIRE_PX of a pixel across (pushing its sides out
+   material, WIRE_MAT: its vertex shader holds each tube at least WIRE_PX (1.2) of a pixel across, so that with no
+   antialiasing it always covers a pixel's centre somewhere along its run, (pushing its sides out
    along their normals by what it lacks, from WIRE_U, a pixel's width a metre out, which 19 sets from the camera) and
    lets it be that much fainter (its alpha the share of that width the real wire fills), so far off a wire is a fine,
    faint, unbroken line, and close to it is the tube it was. Its shadow is not drawn (it was a thread). The tiles are
    in DETAIL, so the draw distance takes them as it took the place's own mesh. */
-const WIRES=[], WIRE_U={value:0.0012}, WIRE_PX=0.75;
+const WIRES=[], WIRE_U={value:0.0012}, WIRE_PX=1.2;
 let _wiresBuilt=false;
 function _isWire(e){ const g=e.geo; if(!g || g.type!=="CylinderGeometry") return false; const p=g.parameters;
   if(Math.abs(p.radiusTop-p.radiusBottom)>1e-6 || p.radiusTop>0.02) return false;
+  // (dark only: a conductor or a cord. A pale rod, a rail, an antenna's whip or a flag halyard keeps its solid tube
+  //  and its shadow)
+  if(!e.color || Math.max(e.color.r, e.color.g, e.color.b)>0.3) return false;
   const m=e.matrix.elements, sx=Math.hypot(m[0],m[1],m[2]), sy=Math.hypot(m[4],m[5],m[6]);
   if(!(p.height*sy>=30*2*p.radiusTop*sx && Math.abs(sx-1)<1e-3)) return false;
   // (and up in the air out of doors: a handrail, a curtain rod or a towel bar is not a wire)
@@ -744,7 +748,7 @@ function buildWires(){
 function detailMesh(ents, mat, name, cast){
   const tiles=new Map(), _c=new T.Vector3(), out=[];
   if(!_wiresBuilt && !mat.map && !mat.transparent && ents.some(_isWire)){
-    const keep=[]; for(const e of ents){ if(_isWire(e)) WIRES.push(e); else keep.push(e); } ents=keep; }
+    const keep=[]; for(const e of ents){ if(_isWire(e)){ e.from=name; WIRES.push(e); } else keep.push(e); } ents=keep; }
   if(!mat.map && mat.toneMapped!==false && !(mat.emissive && mat.emissive.getHex()) && !mat.transparent)
     for(const e of ents){ if(e.color) e.color=capWhite(e.color);
       if(e.upCap===undefined && _upOpen(e)) e.upCap=UP_CAP; }
