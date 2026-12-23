@@ -334,13 +334,7 @@ function buildPerson(o){
     add(cyl(0.050*h,0.045*h,0.16*h,8), _pm(s*sw,Y(0.43),0), o.shirt, sh);
     add(cyl(0.042*h,0.038*h,0.13*h,8), _pm(s*sw,Y(0.30),0), o.long?o.shirt:o.skin, sh);
     add(cyl(0.037*h,0.031*h,0.25*h,8), _pm(s*sw,Y(0.135),0), o.long?o.shirt:o.skin, el);
-    // (the hand: a palm to the thigh, the fingers curled a little under it and the thumb at the front, as the fine
-    //  body's are, set on this arm's own line and wrist. Round 67, phase 4: it was one ball, and sph's sixteen by twelve
-    //  made it 221 vertices; these three are 112)
-    { const hx=s*sw, hy=Y(-0.015);
-      add(new T.SphereGeometry(1, 7, 5), _pmR(hx, hy+0.012*h, 0.004, 0.019*h, 0.044*h, 0.036*h, 0, 0, -s*0.05), o.skin, el);
-      add(new T.SphereGeometry(1, 7, 4), _pmR(hx-s*0.004*h, hy-0.030*h, 0.004+0.004*h, 0.016*h, 0.027*h, 0.031*h, 0.2, 0, s*0.2), _shade(o.skin, 0.96, 0.93, 0.92), el);
-      add(new T.SphereGeometry(1, 5, 3), _pmR(hx-s*0.011*h, hy+0.010*h, 0.004+0.031*h, 0.010*h, 0.022*h, 0.011*h, -0.3, 0, -s*0.25), o.skin, el); }
+    add(sph(0.042*h,8,6), _pm(s*sw,Y(-0.015),0.005, 0.8,1.1,0.6), o.skin, el);
   }
   // legs: thigh, shin (bare under shorts), the shoe
   if(!o.fine) for(const [s,hp,kn] of [[-1,hpL,knL],[1,hpR,knR]]){
