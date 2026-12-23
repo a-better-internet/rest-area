@@ -1631,3 +1631,33 @@ shared machine, in both directions, and is not a measurement of the FINE terms: 
 - **The hearth's wood-on-brick plane** at the reading room's west wall (y 6.42) is an old fault.
 - **A2C** can only be judged on a real card. In SwiftShader it adds a few partial-coverage pixels at the crowns'
   edges.
+
+### Review fixes (phase 4)
+
+- **The indoor cull fired in open places.** `addZone` takes a ninth argument, `open`, and 18c's cull skips a zone
+  that has it.
+  - `tools/enclosed.js` (new) works out which zones need it. From a 3 × 3 grid across each indoor zone, it casts
+    eight level rays at eye height over the floor and marches each until it is past the zone's rect plus 1 m and out
+    of every indoor zone (another room of the same house is still indoors), or 60 m out.
+  - A ray is stopped by a collider, a pane in `GLASS_PANES`, or anything drawn along it (a roof's slope over an upstairs
+    room has no collider at eye height). It fails any zone over 0.3 of its rays out that is not marked open.
+  - The first, collider-only pass flagged 82 zones, almost all upstairs rooms under roof slopes and rooms opening onto
+    other rooms. Looked at by eye, they are closed.
+  - Marked open: PICNIC SHELTER (0.92 of rays out), THE LAKE RIDGE TUNNEL (0.25: open portals, its zone 4 m past
+    them), HOLLOW RUN MARINA · THE SERVICE SHED (0.24: its zone runs out past the shed's open side) and EDINBORO BEER ·
+    THE DRIVE THRU (0.11: open at both ends).
+  - Looked at and left closed: the brewery (0.19, glass doors), THE STAIR DOWN (0.18) and the tuning house's shelter
+    (0.11), both underground, the hotel lobby (0.17, glass), LAKESHORE DATA SYSTEMS · THE BAY (0.13, a glass front),
+    and the pretzel works' dock trailers (0.04, their open ends face into the works).
+  - Now 0 zones fail.
+  - perf afterwards, on HIGH: the reading room 609, the Cosmic Owl inside 824, the lobby 289. On MEDIUM, the car lot
+    924.
+- **Paint.** The truck stalls (08), the beer drive-thru's dashes (14mb) and the kart track's grid and lines (14ml,
+  `#d8d4c8`) take `WHITE_LINE`. A grep of every stripe and paint colour finds nothing else paler.
+- **shot.js** nudges the eye only when the view's `eval` or `go` has just moved you, so views without a warp no longer
+  drift.
+- **The overlook's disc** has its normals worked out again after draping. The shelf is not level under it: the ground
+  falls up to 1.07 m from its middle to its rim on the downhill side (measured with `Terrain.groundAt` on rings out to
+  6.2 m).
+- **A HIGH saved before this change** (`fx:true`) loads as SURFACE DETAIL 1 (FULL), so the graphics menu shows CUSTOM
+  until HIGH is picked again. This is left as it is: the migration keeps what was saved.

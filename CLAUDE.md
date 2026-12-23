@@ -2334,7 +2334,9 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   foot for the whole ray. `MIST_U.z` snaps to the ground on any camera jump over 30 m (`MIST_SNAP`); the evening term
   follows the sun's height, not the clock.
 - Indoors (any indoor zone, not underground) 18c's `cullBaked` holds baked tiles and loose things to `INDOOR_FAR`
-  (300 m) and detail tiles to `INDOOR_DETAIL` (150 m) on every level, and culls at once when you go in or out.
+  (300 m) and detail tiles to `INDOOR_DETAIL` (150 m) on every level, and culls at once when you go in or out. An indoor
+  zone you can see out of on a whole side carries `open` (06's `addZone`, ninth argument) and is left alone; run
+  `tools/enclosed.js` after adding an indoor zone, which fails any that leaks to the outdoors and is not marked.
 - Road and lot paint is `WHITE_LINE` (08, `#d2cec4`) everywhere; never a paler hand-laid line.
 - A limb in 07's trees is `vPuff.z` 0.3 (a puff 1, a trunk 0): it takes half the map's shade and a soft fill, so a
   limb under a crown is bark in shade, not a black spoke.
