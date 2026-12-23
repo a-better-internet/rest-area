@@ -60,7 +60,7 @@ const parked=(kind, paint, x, z, yaw, y)=>parkCar(x, z, yaw, kind, paint, y+PAVE
   addPaveRect(L.x0, L.x1, L.z0, L.z1, Y);
   addZone(L.x0, L.x1, L.z0, L.z1, Y-2, Y+8, "FRENCH CREEK FUEL");
   // parking lines along the store's front and its east side
-  for(let x=-8; x<=L.x1-2; x+=2.8) bx("paint", 0.11, 0.004, 5.2, x, LY+0.008, Z-58.0, 0, 0, "#eceae2");
+  for(let x=-8; x<=L.x1-2; x+=2.8) bx("paint", 0.11, 0.004, 5.2, x, LY+0.008, Z-58.0, 0, 0, WHITE_LINE);
 
   /* ---- the store ---- */
   const S={x0:-40, x1:-12, z0:Z-64, z1:Z-50}, WT=0.25, FLS=Y+0.18, CEILH=FLS+3.0, TOPW=FLS+3.9;

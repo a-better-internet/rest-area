@@ -38,9 +38,14 @@ bucketOf("lotpave",  ()=>paveWear(new T.MeshStandardMaterial(Object.assign({map:
     two sides on the ground), all but gone by 1.4 m. It is worked out only with SURFACE DETAIL on, 03's FX_U; off, the paint is as it was) */
 bucketOf("paint",    ()=>{ const m=new T.MeshStandardMaterial(Object.assign({map:TEX.enamel,  roughness:0.68}, _po(-4)));
   m.extensions={derivatives:true};
+  /* (and on FINE, worn: two patches of noise in world space, at about 60 cm and 2 m, and where they run high the paint
+      is worn through toward the asphalt under it, the way a stall line is scuffed where the wheels go. About ten ALU a
+      paint pixel, FINE only (uFx > 1.5): MEDIUM's paint is as it was. Round 67, phase 4) */
   m.onBeforeCompile=(sh)=>{ sh.uniforms.uFx=FX_U;
-    sh.fragmentShader=sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uFx;")
-      .replace("#include <color_fragment>", "#include <color_fragment>\n  if( uFx > 0.5 ){ float pw = sqrt( length( dFdx( vViewPosition ) ) * length( dFdy( vViewPosition ) ) );\n    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.17, 0.17, 0.165 ), 0.85 * smoothstep( 0.35, 1.4, pw ) ); }"); };
+    sh.vertexShader=sh.vertexShader.replace("#include <common>", PAVE_WEAR_V)
+      .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\n  vWWear=(modelMatrix*vec4(transformed, 1.0)).xyz;");
+    sh.fragmentShader=sh.fragmentShader.replace("#include <common>", PAVE_WEAR_F)
+      .replace("#include <color_fragment>", "#include <color_fragment>\n  if( uFx > 1.5 ){ float wn = pwN( vWWear.xz*1.7 )*0.55 + pwN( vWWear.xz*0.45 + 3.1 )*0.45;\n    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.17, 0.17, 0.165 ), 0.6 * smoothstep( 0.56, 0.78, wn ) ); }\n  if( uFx > 0.5 ){ float pw = sqrt( length( dFdx( vViewPosition ) ) * length( dFdy( vViewPosition ) ) );\n    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.17, 0.17, 0.165 ), 0.85 * smoothstep( 0.35, 1.4, pw ) ); }"); };
   m.customProgramCacheKey=()=>"paint-far"; return m; });
 bucketOf("walkflat", ()=>new T.MeshStandardMaterial(Object.assign({map:TEX.concrete,roughness:0.95}, _po(-2))));
 bucketOf("bed",      ()=>new T.MeshStandardMaterial(Object.assign({map:TEX.riverRock,roughness:1.0}, _po(-3))));
@@ -57,7 +62,9 @@ bucketOf("rubber",   ()=>new T.MeshStandardMaterial({map:TEX.rubber, roughness:0
 bucketOf("soot",     ()=>new T.MeshBasicMaterial(Object.assign({color:0xffffff, transparent:true, opacity:0.18,
                           map:TEX.soot, depthWrite:false}, _po(-5))));
 
-const WHITE_LINE="#e6e4dc", YELLOW_LINE="#d9a925", HWY_GREEN="#0f6a43";
+// (white paint is a warm off-white under round 38's cap: #e6e4dc, and the #eceae2 13b, 14k, 14m, 14n and 14r had laid by
+//  hand, was the brightest thing in a lot at night and clipped at noon. Round 67, phase 4: every lot's paint takes this)
+const WHITE_LINE="#d2cec4", YELLOW_LINE="#d9a925", HWY_GREEN="#0f6a43";
 
 // a ribbon, built in world space and then re-centred, so the bake can tile
 // it by where it actually is rather than lumping it in at the origin
@@ -576,9 +583,9 @@ const ADA_SIGNS=[], ADA_TEX={};
       const za2=za+0.04, h=zb-za-0.08;
       for(let x0=xa-h; x0<xb; x0+=0.62){
         const t0=Math.max(0, xa+0.15-x0), t1=Math.min(h, xb-0.20-x0);
-        if(t1-t0>0.15) stripe(x0+t0, za2+t0, x0+t1, za2+t1, 0.10, "#e6e4dc");
+        if(t1-t0>0.15) stripe(x0+t0, za2+t0, x0+t1, za2+t1, 0.10, WHITE_LINE);
       }
-      stripe(xb-0.06, za, xb-0.06, zb, 0.10, "#e6e4dc");
+      stripe(xb-0.06, za, xb-0.06, zb, 0.10, WHITE_LINE);
       flat(npMat, 2.4, 0.6, -30.6, zc);
       continue;
     }

@@ -92,7 +92,7 @@ const VENDHUT_RT={brew:0, pour:0, mugUnder:false, board:null, flick:null, lamp:n
   sign(1.3, 0.28, brown, SX1+0.045, ROOF+0.12, 0.5, Math.PI/2);
   // and across the truck aisle to its door, a crosswalk
   for(let x=TRUCKLOT.aisle0+0.5; x<TRUCKLOT.aisle1-0.2; x+=0.9)
-    push("paint", planeGeo(0.45, 2.2, 0), x, PAVE_T+0.004, 0.5, 0, "#eceae2", -Math.PI/2, 0);
+    push("paint", planeGeo(0.45, 2.2, 0), x, PAVE_T+0.004, 0.5, 0, WHITE_LINE, -Math.PI/2, 0);
   addZone(IX0, IX1, IZ0, IZ1, FLV-0.5, CEILH, "VENDING", true);
 
   /* ---- the light: two flat fixtures, cold, and one tube in them going ---- */

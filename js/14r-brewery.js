@@ -66,7 +66,7 @@ const BREWERY={bulbs:null, fans:[], screens:null, scrT:0, fire:null};
   { const g=new T.PlaneGeometry(X1-X0, (Z-HW)-LOTZ), U=g.attributes.uv; for(let i=0;i<U.count;i++) U.setXY(i, U.getX(i)*(X1-X0)*0.62, U.getY(i)*((Z-HW)-LOTZ)*0.62);
     push("lotpave", g, (X0+X1)/2, Y+0.03, (LOTZ+Z-HW)/2, 0, "#bebcb6", -Math.PI/2, 0);
     addPaveRect(X0, X1, LOTZ, Z-HW, Y); EAST.noPole.push([X0-1.5, X1+1.5]);
-    for(let x=X0+1.4; x<=X1-1.0; x+=2.8) push("paint", planeGeo(0.10, 5.0, 0), x, Y+0.034, LOTZ+2.6, 0, "#eceae2", -Math.PI/2, 0);
+    for(let x=X0+1.4; x<=X1-1.0; x+=2.8) push("paint", planeGeo(0.10, 5.0, 0), x, Y+0.034, LOTZ+2.6, 0, WHITE_LINE, -Math.PI/2, 0);
     const cars=[[0,"#5a2a2a"],[2,"#e8e4da"],[1,"#2a3a5a"],[3,"#7a8a96"],[0,"#2a4a2a"]];
     [1, 2, 5, 7, 11].forEach((k, i)=>parkCar(X0+1.4+k*2.8+1.4, LOTZ+2.7, Math.PI, cars[i][0], cars[i][1], Y+0.03));
     // the walk along the front, and the sign at the lot's mouth

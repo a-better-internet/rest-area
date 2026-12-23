@@ -491,7 +491,7 @@ const YARD_HOOPS=[];
   addFlat(LX0, LX1, SZ0-0.25, SZ0, Y+0.21);
   { const ang=Math.PI/3, len=6.2, dz=len*Math.sin(ang), ddx=len*Math.cos(ang);
     for(let x=LX0+5.0; x<LX1-3; x+=3.18){ const xa=x, za=SZ0+dz+0.05, xb=x+ddx, zb=SZ0+0.05;
-      push("paint", planeGeo(0.11, len, 0), (xa+xb)/2, Y+0.054, (za+zb)/2, Math.atan2(xb-xa, zb-za), "#eceae2", -Math.PI/2, 0);
+      push("paint", planeGeo(0.11, len, 0), (xa+xb)/2, Y+0.054, (za+zb)/2, Math.atan2(xb-xa, zb-za), WHITE_LINE, -Math.PI/2, 0);
       if(x<LX1-6) B(1.8, 0.12, 0.18, x+1.59+ddx*0.9, Y+0.10, SZ0+0.6, "#bab6ac", 0); } }
   car(1, "#2a3a5a", 1290.3, SZ0+2.7, Math.PI-0.5236, Y+0.045); car(0, "#b8b4a8", 1306.2, SZ0+2.7, Math.PI-0.5236, Y+0.045); car(2, "#5a2a2a", 1325.3, SZ0+2.7, Math.PI-0.5236, Y+0.045);
   // the park's sign at the road, routed wood on posts; the rules by the water

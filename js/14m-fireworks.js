@@ -117,8 +117,8 @@ const FIREWORKS={};
   addPaveRect(S.x0+2, S.x1-2, Z-62, Z-HW+0.05, Y);
   A.noPole.push([S.x0-4, S.x1+4]);
   const line=(x, z, w, d, y, col)=>push("paint", planeGeo(w, d, 0), x, y, z, 0, col, -Math.PI/2, 0);
-  for(let x=931.4; x<=962; x+=2.8) line(x, Z-55.4, 0.11, 5.0, LY+0.008, "#eceae2");
-  for(let x=878; x<=890; x+=2.8) line(x, Z-55.4, 0.11, 5.0, LY+0.008, "#eceae2");
+  for(let x=931.4; x<=962; x+=2.8) line(x, Z-55.4, 0.11, 5.0, LY+0.008, WHITE_LINE);
+  for(let x=878; x<=890; x+=2.8) line(x, Z-55.4, 0.11, 5.0, LY+0.008, WHITE_LINE);
   line(960.8, Z-55.4, 2.5, 4.8, LY+0.012, "#3a62b8");                                               // (the accessible stall, in blue, over its lines)
   addZone(S.x0, S.x1, S.z0, S.z1, Y-2, Y+12, "FRENCH CREEK FIREWORKS");
 
