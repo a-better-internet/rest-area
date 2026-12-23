@@ -32,8 +32,9 @@
      GFXS='{...}'    the graphics settings to start with, as 18c saves them
                      (as perf.js takes them), e.g. HIGH's
                      '{"res":1,"shadows":3,"draw":2,"lights":12,"aa":false,"fx":2}'.
-   On foot the eye is put 10 cm on along the way it looks (not with `exact`):
-   see the note where it is done. A shot after a drone shot leaves the drone
+   On foot, when the shot's `eval` or `go` has put you somewhere, the eye is put
+   10 cm on along the way it looks (not with `exact`): see the note where it is
+   done. A shot after a drone shot leaves the drone
    before its own `eval` and `go`, and the camera's ease down from the chase
    view (19's `_handT`) is ended, so it is taken from where it says.
    Every DOM panel (the mast, the CONTROLS button, the gauges, the map, the
@@ -103,6 +104,7 @@ fs.mkdirSync(OUT,{recursive:true});
       // (off the drone first: setDrone(false) turns you to the drone's heading, and the next frame would start the
       //  camera's half-second ease down from the chase view, so a warp done before it was taken from the drone)
       if(!s.drone && document.__drone){ REST.drone(false); document.__drone=0; _wasChase=false; _handT=0; }
+      const p0=[player.pos.x, player.pos.z, player.feetY];      // (where you stood: the nudge is only for a place just set)
       if(s.eval) (0,eval)(s.eval);
       REST.season(!!s.autumn);
       if(s.hour!==undefined) REST.hour(s.hour);
@@ -116,8 +118,11 @@ fs.mkdirSync(OUT,{recursive:true});
       // (10 cm on along the view: a warp's round numbers can put a corner of a near triangle in the plane through the eye
       //  square to the view (w = 0), and SwiftShader then draws that triangle with one flat colour: round 67's band.
       //  A step along x and z leaves that plane on the corner whenever the view runs along the lattice, and 3 mm, 5 mm
-      //  and 2 cm along the view all still left the band at French Creek Pines; 10 cm clears it. `nudge` sets it)
-      if(!s.drone && !s.exact){ const cp=Math.cos(player.pitch), d=s.nudge||0.1;
+      //  and 2 cm along the view all still left the band at French Creek Pines; 10 cm clears it. `nudge` sets it,
+      //  and only when the view's eval or go has just put you somewhere: a view that leaves you where the last one did
+      //  must not drift 10 cm further with every shot)
+      const moved=player.pos.x!==p0[0] || player.pos.z!==p0[1] || player.feetY!==p0[2];
+      if(!s.drone && !s.exact && moved){ const cp=Math.cos(player.pitch), d=s.nudge||0.1;
         player.pos.x-=Math.sin(player.yaw)*cp*d; player.pos.z-=Math.cos(player.yaw)*cp*d; player.feetY+=Math.sin(player.pitch)*d;
         player.ox=undefined; _wasChase=false; _handT=0; }
       REST.view(s.view||"fp");
