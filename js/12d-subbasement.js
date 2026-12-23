@@ -244,10 +244,18 @@ const SUBBASE={drip:2.5, vols:[]};
                          [62.8,-232.0,1],[62.8,-222.0,1],[62.4,-210.6,3],[92.0,-239.4,0],[92.0,-245.6,2],[97.2,-246.8,0],[98.6,-250.6,1]]) bulb(x, z, SB+SH, st);
   bulb(98.6, -256.4, SB+SH, 1, 0xff3a2a);
 
-  // water standing on the floor, a few millimetres proud of it
-  bucketOf("puddle", ()=>new T.MeshStandardMaterial({color:0x0c0e10, roughness:0.05, metalness:0.65, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2}));
-  for(const [x,z,sx,sz,ry] of [[92.0,-215.5,0.62,0.42,0.3],[92.3,-224.6,0.44,0.30,1.1],[80.8,-232.0,0.55,0.35,-0.4],[100.0,-193.2,0.40,0.28,0.8],[62.8,-226.0,0.50,0.30,0.2]]){
-    const g=new T.CircleGeometry(1, 24); g.scale(sx, sz, 1); push("puddle", g, x, SB+0.010, z, ry, "#ffffff", -Math.PI/2, 0); }
+  // water standing on the floor, a few millimetres proud of it: a soft-edged wet patch, the floor's own colour darkened
+  // (the vertex colour) and a little glossy, never a hard black disc (round 67: those read as holes in the floor). 12e
+  // lays its own in the same bucket; its polygon offset is a step over the boiler hall's painted lines (-4)
+  bucketOf("puddle", ()=>new T.MeshStandardMaterial(Object.assign({roughness:0.22, metalness:0.0, transparent:true, depthWrite:false, map:signTex(256, 256, (c, W, H)=>{
+    c.clearRect(0, 0, W, H); const q=_trng(2486);
+    for(let k=0;k<11;k++){ const a=q()*Math.PI*2, d=q()*W*0.13, bx2=W/2+Math.cos(a)*d, by=H/2+Math.sin(a)*d, rr=W*(0.17+q()*0.13),
+        g=c.createRadialGradient(bx2, by, 0, bx2, by, rr);
+      g.addColorStop(0, "rgba(255,255,255,0.55)"); g.addColorStop(0.65, "rgba(255,255,255,0.42)"); g.addColorStop(1, "rgba(255,255,255,0)");
+      c.fillStyle=g; c.beginPath(); c.ellipse(bx2, by, rr, rr*(0.7+q()*0.35), q()*3, 0, 7); c.fill(); } })}, _po(-5))));
+  const PUD="#33312e";                                                       // (the floor's #4e4c47, 35% darker)
+  for(const [x,z,sx,sz,ry] of [[92.0,-215.5,0.62,0.42,0.3],[92.3,-224.6,0.44,0.30,1.1],[80.8,-232.0,0.55,0.35,-0.4],[100.0,-193.2,0.40,0.28,0.8],[62.8,-226.0,0.50,0.30,0.2]])
+    push("puddle", new T.PlaneGeometry(sx*2.4, sz*2.4), x, SB+0.010, z, ry, PUD, -Math.PI/2, 0);
 
   // the shelter's stencil at the stair's foot; chalk further in
   sign(1.00, 0.24, (c,W,Hh)=>{ c.fillStyle="#2a2824"; c.fillRect(0,0,W,Hh); say(c, "SHELTER AREA B  →", W/2, Hh/2, W*0.84, Hh*0.60, "#c9a21c", "700", "'Arial Black', Arial"); },

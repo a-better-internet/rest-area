@@ -279,7 +279,7 @@ const BOILERS={t:0, roar:0, wheel:null, door:null, fires:[], fireMat:null, gauge
   for(const z of [-263.2, -265.95]) bx("paint", 22.0, 0.004, 0.08, 100.0, HF+0.006, z, 0, 0, "#c9a21c");
   for(const x of [92.0, 98.5, 104.5, 110.0]) bx("paint", 0.08, 0.004, 2.67, x, HF+0.006, -264.575, 0, 0, "#c9a21c");
   for(const [x,z,sx,sz,ry] of [[98.6,-265.2,0.9,0.5,0.3],[104.8,-264.8,0.6,0.4,1.0],[109.2,-270.0,0.7,0.45,0.4],[88.2,-268.5,0.5,0.35,0.2]]){
-    const g=new T.CircleGeometry(1, 24); g.scale(sx, sz, 1); push("puddle", g, x, HF+0.010, z, ry, "#ffffff", -Math.PI/2, 0); }
+    push("puddle", new T.PlaneGeometry(sx*2.4, sz*2.4), x, HF+0.010, z, ry, "#332e2b", -Math.PI/2, 0); }      // (12d's soft wet patch, the hall's floor #4e4642 35% darker)
   sign(2.4, 0.42, (c,W,H)=>{ c.fillStyle="#d8d2c0"; c.fillRect(0,0,W,H); c.fillStyle="#b8201a"; c.fillRect(0,0,W,H*0.36);
       say(c, "DANGER", W/2, H*0.18, W*0.80, H*0.26, "#f4efe2", "900", "'Arial Black', Arial");
       say(c, "HIGH PRESSURE STEAM · EAR PROTECTION REQUIRED", W/2, H*0.66, W*0.80, H*0.22, "#1a1a1a", "800", "Arial"); }, 92.6, SB+3.2, Z1-0.012, Math.PI, false, 900);

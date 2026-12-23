@@ -163,7 +163,7 @@ const TUNE={};
   for(const [a, b, c, d] of [[IX0, IX1, IZ0, L0],[IX0, LB, L0, IZ1],[LA, IX1, L0, IZ1]]){ B(b-a, 0.25, d-c, (a+b)/2, BF-0.125, (c+d)/2, "#8e8a80"); addFlat(a, b, c, d, BF); }
   // the lower stair: fifteen steps solid to the shelter's floor, its well railed round on the cellar's side
   for(let k=0;k<15;k++){ const y=BF-(k+1)*RS, xb=LA-k*LRUN, xa=xb-LRUN;
-    B(LRUN, y-0.03-(SF-0.02), L1-L0-0.004, (xa+xb)/2, (y-0.03+SF-0.02)/2, (L0+L1)/2, "#8e8a80");
+    if(y-0.03-(SF-0.02)>0.02) B(LRUN, y-0.03-(SF-0.02), L1-L0-0.004, (xa+xb)/2, (y-0.03+SF-0.02)/2, (L0+L1)/2, "#8e8a80");   // (the last is its tread alone, on the floor)
     RB(LRUN+0.03, 0.03, L1-L0, (xa+xb)/2+0.015, y-0.015, (L0+L1)/2, "#6a6a64", 0, 0.01);
     if(y-0.3>SF+0.15) addCol(xa, xb, L0, L1, SF-0.5, y-0.3); }
   addRamp(LB-0.02, LA+0.02, L0, L1, "x", LA, LB, BF, SF);
@@ -216,6 +216,9 @@ const TUNE={};
   q(LA+PT-(QX1+PT)+0.02, BF-0.25-(SF-0.2), PT, (QX1+PT-0.02+LA+PT)/2, (BF-0.25+SF-0.2)/2, L0-PT/2); addCol(QX1+PT, LA+PT, L0-PT, L0, SF-0.2, BF-0.25);
   q(PT, BF-0.25-(SF-0.2), L1-L0+2*PT, LA+PT/2, (BF-0.25+SF-0.2)/2, (L0+L1)/2);
   q(LA-(QX1+PT)+0.02, BF-0.25-(SF-0.2), 0.1, (QX1+PT-0.02+LA)/2, (BF-0.25+SF-0.2)/2, L1+0.05); addCol(QX1+PT, LA, L1, L1+0.1, SF-0.2, BF-0.25);
+  // (round 67: the landing's floor, from the steel door's sill to the foot of the stair, its top the walkable flat's;
+  //  before, nothing was drawn there and from the stair you saw the clear colour through it)
+  B(LB-QX1-0.01, 0.18, L1-L0, (QX1+0.01+LB)/2, SF-0.09, (L0+L1)/2, "#7a7468");
   addFlat(QX1-0.02, LB, L0, L1, SF); addFlat(QX0, QX1, QZ0, QZ1, SF); addFlat(QX1-0.02, QX1+PT+0.02, SDOOR.a, SDOOR.b, SF);
   B(QX1-QX0, 0.01, QZ1-QZ0, (QX0+QX1)/2, SF+0.005, (QZ0+QZ1)/2, "#7a7468");
   // the steel door, latched: you open it

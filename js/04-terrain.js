@@ -173,7 +173,8 @@ const EAST=(function(){
      holed on RING_PRETZ's 4 m lattice: FUN_HOLES), cages (the batting cages), track (the go-karts' centre line, closed) */
   const F={road:[{x0:872, x1:888, z0:-2050, z1:-1990},{x0:880, x1:930, z0:-2070, z1:-2054}], site:{x0:915, x1:1052, z0:-2158, z1:-2050},
            level:{x0:922, x1:1046, z0:-2154, z1:-2074}, lot:{x0:924, x1:962, z0:-2090, z1:-2064}, shack:{x0:966, x1:984, z0:-2094, z1:-2078},
-           pool:{x0:992, x1:1036, z0:-2100, z1:-2080}, cages:{x0:996, x1:1014.6, z0:-2136, z1:-2110}, turn:{x:898, z:-2044, r:18}},
+           pool:{x0:992, x1:1036, z0:-2100, z1:-2080}, cages:{x0:996, x1:1014.6, z0:-2136, z1:-2110}, turn:{x:898, z:-2044, r:18},
+           picnic:{x0:996, x1:1032, z0:-2076, z1:-2068}},
         R=[{x:C.cx, z:-1990}, {x:C.cx, z:-2044}];
   for(let k=0;k<=12;k++){ const a=Math.PI-k/12*Math.PI/2; R.push({x:F.turn.x+Math.cos(a)*F.turn.r, z:F.turn.z-Math.sin(a)*F.turn.r}); }
   R.push({x:930, z:-2062}); F.path=R;
@@ -467,6 +468,10 @@ const Terrain=(function(){
       { const bd=boxDist(EAST.north.bait.level,x,z); if(bd<12) h=toward(h, EDIN.y, bd, 0, 12); }
       { const bd=Math.min(boxDist(EAST.north.curry.level,x,z), boxDist(EAST.north.curry.road,x,z)); if(bd<12) h=toward(h, EDIN.y, bd, 0, 12); }   // (and the Saffron Lantern's, round 60)
       { const F=EAST.north.fun, bd=Math.min(boxDist(F.level,x,z), boxDist(F.lot,x,z), boxDist(F.road[0],x,z), boxDist(F.road[1],x,z)); if(bd<14) h=toward(h, EDIN.y, bd, 0, 14); }   // (and Lakeshore Fun Park's, round 61)
+      // (round 67) its picnic row on the lake lawn (14ml): held at the park's level over a box on RING_PRETZ's 4 m lattice, so
+      // the corners drawn under every leg and bench are level with them, and eased into the bank over 6 m; the ease is let go
+      // near the water (lakeSD under 1.5 m), so it never lifts the shore or the bed
+      { const P=EAST.north.fun.picnic, pd=boxDist(P,x,z); if(pd<=0) h=EDIN.y; else if(pd<6) h=h+(EDIN.y-h)*(1-smoothstep(0, 6, pd))*smoothstep(1.5, 6, ls); }
       // (round 63) Maple Cove's: its lane and the cabins' ground level with the road; the lawn in front of the cabins falls to the
       // walk on the shore wall, and past the wall's face the bed is held under the water (the wall stands in it, 14mn)
       { const V=EAST.north.cove, L=V.lane, bd=Math.min(boxDist(V.level,x,z), boxDist(L.w,x,z), boxDist(L.s,x,z), boxDist(L.c,x,z)); if(bd<12) h=toward(h, EDIN.y, bd, 0, 12);
