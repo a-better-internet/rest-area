@@ -475,8 +475,8 @@ above that disagrees.
 4. **Done is P0 + P1 + P2**, each with before-and-after shots and the
    budget held. P3 is backlog.
 5. **Dusk haze is a fault** if it still shows with the weather pinned clear.
-6. **The canopy shell is hidden from the ground** (anywhere you can walk or
-   drive); drone views far off may still show it.
+6. **The canopy shell is kept as it is** (decided 2026-12-23, replacing "hidden from the ground only"): no
+   change to the shell, no planting for it. P1-3 is closed.
 7. **White vehicles and trailer bands are toned** to about `#d8d0c8`.
 8. **The owner reads FPS on the Mac** (menu: FRAME METER) at three spots
    before and after: THE CAR LOT, LAKE STREET and the fun park, on MEDIUM
@@ -855,7 +855,7 @@ of a white one); nothing by day or at night. No draws, no shader change (a unifo
   the edge fog's pale colour (P1-2's fix removes them: a10, a36, c11). What is left (the thin pale diagonal on
   c23's left slope, the notches in c25 / c27) is lit geometry, not a hole; it is left for P2 to identify.
 
-### P1-3: the canopy shell seen close from the ground: needs the owner's say
+### P1-3: the canopy shell seen close from the ground: closed, kept by the owner (2026-12-23; no code change)
 
 Tried by hiding the shell's material outright (`t/nocan`, shots in `r67-shots/12-canopy-shell-on-vs-off.png`): where
 real trees stand in front of it (a22, the radio station) nothing is lost, but behind Lake Street's far shore and at
