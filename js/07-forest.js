@@ -1042,10 +1042,14 @@ vec4 canCrown(vec2 p, out float id){
       // a skirt from the shell's outer edge down under the ground, both ways round: where a finer shell is let into a
       // coarser one their edges never quite agree (the finer one has a vertex between each two of the coarser's, and its
       // own crowns on top), and a slot of sky showed along the seam across a hillside
+      // (round 67: each skirt vertex is lit as the shell vertex at its lip is, its colour and, once the normals are
+      //  worked out, its normal: the strip reads as the crown's mean beside it, not a pale wall. Its triangles go both
+      //  ways round, so its own normal summed to nothing, and seen from far off the strip lit as a bright blue-grey)
+      const LIP=[];
       { const rim=(k)=>{ const x=P[k*3], z=P[k*3+2];
           P.push(x, Terrain.heightAt(x, z)-5, z); U.push(x/26, z/26+0.3);
-          CS.push(CS[k*3]*0.55, CS[k*3+1]*0.55, CS[k*3+2]*0.55); CA.push(CA[k*3]*0.55, CA[k*3+1]*0.55, CA[k*3+2]*0.55);
-          return P.length/3-1; };
+          CS.push(CS[k*3], CS[k*3+1], CS[k*3+2]); CA.push(CA[k*3], CA[k*3+1], CA[k*3+2]);
+          LIP.push(P.length/3-1, k); return P.length/3-1; };
         // (and round every hole a finer shell is let into, where the finer one may be cleared to nothing at its edge)
         const out=(i, j)=> i<0||j<0||i>=nx||j>=nz || inHole(R.x0+i*cell, R.x0+(i+1)*cell, R.z0+j*cell, R.z0+(j+1)*cell);
         const live=(i, j)=>{ if(out(i, j)) return false; const a=j*(nx+1)+i, b=a+1, d=a+nx+1, e=d+1;
@@ -1062,6 +1066,7 @@ vec4 canCrown(vec2 p, out float id){
       const colAttr=new T.Float32BufferAttribute(CS.slice(),3);
       g.setAttribute("color", colAttr);
       g.setIndex(IDX); g.computeVertexNormals();
+      { const Nn=g.attributes.normal.array; for(let q=0;q<LIP.length;q+=2){ const l=LIP[q]*3, k=LIP[q+1]*3; Nn[l]=Nn[k]; Nn[l+1]=Nn[k+1]; Nn[l+2]=Nn[k+2]; } }
       // (in tiles, 01's tileSheet, so only the woods in view are drawn; they share the one colour buffer the season repaints)
       const tiles=tileSheet(g, Math.max(cell*48, 512), (tg)=>{ const mesh=new T.Mesh(tg, mat2); mesh.receiveShadow=true; mesh.name="canopy"; mesh.matrixAutoUpdate=false; scene.add(mesh); return mesh; });
       if(tiles.length){ CAN.meshes.push(tiles[0]); CAN.colS.push(new Float32Array(CS)); CAN.colA.push(new Float32Array(CA)); }

@@ -477,6 +477,10 @@ above that disagrees.
 5. **Dusk haze is a fault** if it still shows with the weather pinned clear.
 6. **The canopy shell is kept as it is** (decided 2026-12-23, replacing "hidden from the ground only"): no
    change to the shell, no planting for it. P1-3 is closed.
+   *Amended 2026-12-23: the shell is still kept and not hidden, but its skirt and edge strips (P2-2, P2-3 and
+   the strips in c23 / c25 / c27) are shaded to match the crown beside them: each strip vertex takes the lit
+   inputs of the shell vertex at its lip, so the strip reads as the crown's mean colour, with no new draws,
+   triangles or per-pixel cost, and the skirt still runs under the ground.*
 7. **White vehicles and trailer bands are toned** to about `#d8d0c8`.
 8. **The owner reads FPS on the Mac** (menu: FRAME METER) at three spots
    before and after: THE CAR LOT, LAKE STREET and the fun park, on MEDIUM
@@ -1066,7 +1070,7 @@ back, the lake by the dock; `p3e.json` for the cabin and the rooms after the las
 - **P2-3, the far white blocks.** Also the canopy shell: vertical faces of its edge at z 336, 12 m tall, facing north,
   seen from the drone 1.85 km off. They are fogged (the material takes the haze); they read pale because a lit flat
   face at that distance comes out lighter than the crowned top beside it. Left, for the same reason.
-- **P2-2 and P2-3 are open, for the owner.** No code change here: the shell is kept (decision 6). The reviewer's
+- **P2-2 and P2-3 are open, for the owner** (closed since: the owner chose the shading, see "The canopy shell's edge strips shaded" below). No code change here: the shell is kept (decision 6). The reviewer's
   option, put to the owner: give each skirt and edge vertex the normal of the shell vertex at its lip, so the strip
   is lit like the crown beside it instead of as a flat wall. It costs no draws, no triangles and nothing per pixel,
   and hides nothing (the strip is still there to close the gap).
@@ -1221,3 +1225,49 @@ same way.
   in the fog: one `mix()` in a chunk every lit material already runs, and the fix for a fault (the snow on far
   ridges), not taste. Everything else new per pixel (the lawn's terms, paint easing, paving wear, the lake's near
   ripples) reads `uFx`.
+
+### The canopy shell's edge strips shaded (owner's amendment to decision 6, 2026-12-23)
+
+- **Cause.** Every shell's skirt (07's `shell`) is a strip from a live cell's edge down under the ground. Its
+  triangles go both ways round, so in `computeVertexNormals` each skirt vertex's normal summed to nothing, and the
+  vertex took 0.55 of its lip's colour. Seen from far off, the strip lit as a pale blue-grey wall (luma about 180
+  against the crown's 95). This was P2-2's sliver, P2-3's far blocks and the strips in c23, c25 and c27.
+- **Fix.** Each skirt vertex now takes its lip vertex's colour (summer and autumn) and, after the normals are worked
+  out, its normal (`LIP`). This is in the one builder, so every shell takes it: RING_MID, EAST.can, pcan, tcan, ccan,
+  WEST.can, RING_MIDN, RING_FAR and the 32 m shell.
+  - On the strip's vertical face `canCrown`'s `steep` (from the screen's own normal) is 0, so it takes the crowns'
+    mean tone. It does not draw crowns down a wall, and it does not go dark.
+  - It adds no draws, no triangles and no per-pixel work. Nothing is hidden, and the skirt still runs 5 m under the
+    ground.
+- **Shots.** Pairs from `WEATHER=clear STILL=1`, against de77a88, by day and at 19:30, are `r67-shots/p4-01` to
+  `p4-14`. They cover the crossover (a04), the far blocks (c24, a36), c23, c25, c27 and a close shell view behind
+  the fun park (a22).
+  - The strips are gone in every view.
+  - a22 is pixel-identical by day and at dusk: the crown itself is unchanged.
+  - The changed pixels in the other views are the strips alone (82 to 606 px a view).
+- **Checks.**
+  - skykey: the ring has 0 crack px (one view skipped, in among the shell), and the day set's 34 views have 0.
+  - lint and `ALL=1 shadows` are clean.
+- **Numbers.** perf, MEDIUM, both sets; view / shadow / Mtri by day, then the view at 22:00:
+
+| place | day | 22:00 |
+|---|---|---|
+| THE CAR LOT | 929 / 238 / 2.00 | 1,047 |
+| LAKE STREET | 613 / 178 / 1.77 | 620 |
+| CORPORATE PARK | 679 / 153 / 2.76 | 683 |
+| FRENCH CREEK PINES | 391 / 151 / 1.16 | 432 |
+| TRAILHEAD | 472 / 183 / 1.42 | 487 |
+| THE ARCADE | 512 / 0 / 0.44 | 514 |
+| I-79 CROSSOVER | 705 / 164 / 1.53 | 875 |
+| EDINBORO BEER | 690 / 167 / 1.57 | 704 |
+| LAKESHORE FUN PARK | 1,133 / 117 / 4.65 | 1,148 |
+| COSMIC OWL, INSIDE | 1,049 / 176 / 3.97 | 1,058 |
+| MAPLE COVE CABINS | 795 / 92 / 4.24 | 807 |
+| THE VELVET ROOM | 796 / 0 / 0.55 | 804 |
+| HOLLOW RIDGE OVERLOOK | 892 / 138 / 4.11 | 900 |
+| ELK CREEK SUITES | 553 / 223 / 2.94 | 561 |
+| THE LAKESIDE DIVE | 468 / 154 / 1.72 | 476 |
+| THE AINSWORTH LIBRARY | 285 / 99 / 1.10 | 287 |
+
+Every place is within its tolerance of the P2 numbers and under 1,200 by day and at 22:00. P2-2, P2-3 and the c23 /
+c25 / c27 strips are closed.

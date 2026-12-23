@@ -2317,5 +2317,9 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   `arbor()`); never a lathe cone.
 - A ceiling out of doors under a canopy (14w3's porte-cochère, `pc_soffit`) takes a little warm glow of its own by day,
   gone by dark: lit only by the hemisphere from below it reads as flat olive.
+- A canopy shell's skirt (07's `shell`, every shell) is lit as its lip is: each skirt vertex takes the lip vertex's
+  colour and, after `computeVertexNormals`, its normal (`LIP`). The skirt's triangles go both ways round, so its own
+  normals summed to nothing and the strips lit as pale blue-grey walls (P2-2, P2-3). On its vertical face `canCrown`'s
+  `steep` is 0, so it takes the crowns' mean, not crowns down a wall.
 - 14n's lake eases its ripples to 0.55 within 3 m of the eye (with SURFACE DETAIL), so the sky's light on them near
   the eye is not pale blotches.
