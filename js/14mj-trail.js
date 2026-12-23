@@ -145,6 +145,10 @@ const RIDGE={routes:{}, lamps:[], look:null};
     //  the 4 m ground's triangles leave the level shelf they came up through its edge in V notches)
     { const gg=sdPaveGeo(SD_ellipse(x, z, 6.2, 6.2), x-6.5, x+6.5, z-6.5, z+6.5, 0.25, 3), P=gg.attributes.position;
       for(let k=0;k<P.count;k++) P.setY(k, gy(P.getX(k), P.getZ(k))-g+0.03);
+      // (lit as the ground under it: draped, its normals are worked out again. The shelf is not level under the disc,
+      //  whose rim stands up to 1.07 m below its middle on the downhill side, and up-normals lit that slope as flat)
+      gg.computeVertexNormals(); { const N=gg.attributes.normal; let sy=0; for(let k=0;k<N.count;k++) sy+=N.getY(k);
+        if(sy<0){ for(let k=0;k<N.count;k++) N.setXYZ(k, -N.getX(k), -N.getY(k), -N.getZ(k)); } }
       push("gravelbed", gg, 0, g, 0, 0, "#66604f"); }
     // the fence: posts round the east half, two rails between each pair
     const R=6.6, posts=[]; for(let k=0;k<=8;k++){ const a=-Math.PI/2+k*Math.PI/8, px=x+Math.cos(a)*R, pz=z+Math.sin(a)*R; posts.push(V3(px, gy(px, pz), pz)); }
