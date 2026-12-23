@@ -29,8 +29,13 @@
                      the card (gl.readPixels), so what is saved is exactly the
                      frame just drawn.
      HUD=1           keeps the HUD (and the CONTROLS button) in a SCREEN shot.
-   On foot the eye is put 3 mm off the spot asked for (not with `exact`): see
-   the note where it is done.
+     GFXS='{...}'    the graphics settings to start with, as 18c saves them
+                     (as perf.js takes them), e.g. HIGH's
+                     '{"res":1,"shadows":3,"draw":2,"lights":12,"aa":false,"fx":2}'.
+   On foot the eye is put 10 cm on along the way it looks (not with `exact`):
+   see the note where it is done. A shot after a drone shot leaves the drone
+   before its own `eval` and `go`, and the camera's ease down from the chase
+   view (19's `_handT`) is ended, so it is taken from where it says.
    Every DOM panel (the mast, the CONTROLS button, the gauges, the map, the
    toasts) is hidden unless HUD is set. */
 const fs=require("fs"), path=require("path");
@@ -46,6 +51,7 @@ fs.mkdirSync(OUT,{recursive:true});
   const browser=await chromium.launch({args:["--use-gl=angle","--use-angle=swiftshader",
     "--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]});
   const page=await browser.newPage({viewport:{width:W,height:H}});
+  if(process.env.GFXS) await page.addInitScript((g)=>{ try{ localStorage.setItem("restarea.gfx", g); }catch(e){} }, process.env.GFXS);
   let errors=0;
   page.on("console", m=>{ if(m.type()==="error"||m.type()==="warning"){ console.log("[console."+m.type()+"]", m.text()); if(m.type()==="error") errors++; } });
   page.on("pageerror", e=>{ console.log("[pageerror]", e.message, (e.stack||"").split("\n").slice(1, 4).join(" · ")); errors++; });
@@ -94,6 +100,9 @@ fs.mkdirSync(OUT,{recursive:true});
   for(const s of list){
     const t1=Date.now();
     await page.evaluate(([s, wx])=>{
+      // (off the drone first: setDrone(false) turns you to the drone's heading, and the next frame would start the
+      //  camera's half-second ease down from the chase view, so a warp done before it was taken from the drone)
+      if(!s.drone && document.__drone){ REST.drone(false); document.__drone=0; _wasChase=false; _handT=0; }
       if(s.eval) (0,eval)(s.eval);
       REST.season(!!s.autumn);
       if(s.hour!==undefined) REST.hour(s.hour);
@@ -103,16 +112,22 @@ fs.mkdirSync(OUT,{recursive:true});
       if(s.drone){ if(!document.__drone){ REST.drone(true); document.__drone=1; }
         REST.droneSet(...s.drone);
         if(!s.showDrone) drone.visible=false; }           // (the chase view looks at the drone: leave it out of the picture)
-      else { if(document.__drone){ REST.drone(false); document.__drone=0; } }
       if(s.go) REST.go(...s.go);
-      // (3 mm off the spot: a warp's round numbers put the eye exactly over a line of the ground's lattice, and SwiftShader
-      //  then draws the triangle whose corners stand level with the eye (w = 0) with one flat colour: round 67's band)
-      if(!s.drone && !s.exact){ player.pos.x+=0.003; player.pos.z+=0.003; }
+      // (10 cm on along the view: a warp's round numbers can put a corner of a near triangle in the plane through the eye
+      //  square to the view (w = 0), and SwiftShader then draws that triangle with one flat colour: round 67's band.
+      //  A step along x and z leaves that plane on the corner whenever the view runs along the lattice, and 3 mm, 5 mm
+      //  and 2 cm along the view all still left the band at French Creek Pines; 10 cm clears it. `nudge` sets it)
+      if(!s.drone && !s.exact){ const cp=Math.cos(player.pitch), d=s.nudge||0.1;
+        player.pos.x-=Math.sin(player.yaw)*cp*d; player.pos.z-=Math.cos(player.yaw)*cp*d; player.feetY+=Math.sin(player.pitch)*d;
+        player.ox=undefined; _wasChase=false; _handT=0; }
       REST.view(s.view||"fp");
     }, [s, WX]);
     // let a few frames draw: LOD, lights, the camera follow
     await frames(s.frames||4);
-    const stats=await page.evaluate(()=>{ const i=REST.renderer.info; return i.render.calls+" calls, "+(i.render.triangles/1000|0)+"k tris"; });
+    const stats=await page.evaluate((dr)=>{ const i=REST.renderer.info, c=REST.camera.position, p=player.pos;
+      // (on foot the camera must be at your eyes, not still on its way down from a chase view)
+      const off=dr || (typeof YOU!=="undefined" && YOU.camOn()) ? 0 : Math.hypot(c.x-p.x, c.z-p.z);
+      return i.render.calls+" calls, "+(i.render.triangles/1000|0)+"k tris"+(off>0.5 ? " · CAMERA "+off.toFixed(1)+" m FROM YOUR EYES" : ""); }, !!s.drone);
     const file=path.join(OUT, s.name+".png");
     if(SCREEN) await page.screenshot({path:file, timeout:600000});
     else {
