@@ -535,6 +535,27 @@ const FOREST=(function(){
     near.puff(new T.Vector3(0, H-0.5, 0), 1.3, RG.conifer, leafTone(r), 0.8, C0, 0.6, 0.02);
     return {near:near.geo(o.gone), trunkR:o.r0*1.2};
   }
+  /* --- columnar arborvitae (round 67): a narrow dark column, clipped, round at the shoulders, a point at the top; tiers
+     of small puffs close round the trunk. Planted by 14mn between the cabins, where it was a smooth lathe cone */
+  function columnar(seed, o){
+    const r=_trng(seed), near=new TG(), H=o.H, bark=BARK_D;
+    near.limb(V3(0,-0.2,0), V3(0,H*0.5,0), o.r0*1.2, o.r0*0.7, 6, bark, RG.bark, 0, 0, "trunk");
+    near.limb(V3(0,-0.2,0), V3(0,H*0.9,0), o.r0*1.1, 0.04, 4, bark, RG.bark, 0, 0.4, "far");
+    const tiers=o.tiers||12, C0=V3(0, H*0.45, 0);
+    for(let i=0;i<tiers;i++){
+      const t=i/(tiers-1), y=0.3+t*(H-0.75);
+      const rad=o.R*(0.62+0.38*Math.pow(Math.sin(Math.PI*Math.min(1, t*1.12+0.06)), 0.55))*(1-t*0.45)+0.1;
+      const per=Math.max(4, Math.round(6-t*2)), tr=i%2 ? 0.30 : 0;
+      for(let k=0;k<per;k++){
+        const yaw=k/per*6.283+i*1.3+r()*0.5, d=rad*(0.34+r()*0.1);
+        near.puff(V3(Math.cos(yaw)*d, y+(r()-0.5)*0.12, Math.sin(yaw)*d), rad*(1.25+r()*0.2), RG.conifer, leafTone(r).multiplyScalar(0.80+0.20*t), 0.12+0.35*t,
+                  C0, 0.45, tr+((k*2+1)%per+r())/per*0.55);
+      }
+      near.puff(V3((r()-0.5)*0.1, y+0.1, (r()-0.5)*0.1), rad*0.95, RG.conifer, leafTone(r).multiplyScalar(0.68), 0.12, V3(0, y-2, 0), 0.9, 0.45+r()*0.45);
+    }
+    near.puff(V3(0, H-0.3, 0), 0.42, RG.conifer, leafTone(r), 0.5, C0, 0.6, 0.02);
+    return {near:near.geo(o.gone), trunkR:o.r0*1.2};
+  }
   /* --- white pine: tiers of horizontal limbs with tufts at the ends ----- */
   function pine(seed, o){
     const r=_trng(seed), near=new TG();
@@ -622,6 +643,8 @@ const FOREST=(function(){
             summer:["#3f622d","#466831"], autumn:["#cf3b24","#e0731e","#e4b02e"]},
     spruce:{build:(s)=>hemlock(s,{H:13,cb:0.04,R:3.0,r0:0.22,tiers:10}), seeds:[163],
             summer:["#3e5852"], autumn:["#3e5852"]},
+    arbor: {build:(s)=>columnar(s,{H:6,R:0.74,r0:0.08,tiers:18}), seeds:[211],
+            summer:["#34513a","#304c36","#3a573c"], autumn:["#34513a","#304c36","#3a573c"]},
     shrub: {build:(s)=>shrub(s,{h:1.9,w:2.2,cards:8,gone:125}), seeds:[171], gone:125,
             summer:["#40602e","#4a6a33","#3b5729"], autumn:["#b8322a","#c9582a","#8e7a32"]},
     bush:  {build:(s)=>shrub(s,{h:1.0,w:1.3,cards:7,gone:125}), seeds:[191], gone:125,        // clipped boxwood, the beds

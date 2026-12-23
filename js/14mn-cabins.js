@@ -62,7 +62,10 @@ function cabinsBuild(K){
       m.receiveShadow=true; m.matrixAutoUpdate=false; m.updateMatrix(); scene.add(m); } };
   // a gable triangle across x from a to b at the base y0, apex at (xm, y1), extruded from z to z+d
   const gable=(bk, a, b, y0, xm, y1, z, d, col)=>{ const sh=new T.Shape(); sh.moveTo(a, y0); sh.lineTo(b, y0); sh.lineTo(xm, y1); sh.lineTo(a, y0);
-    const g=new T.ExtrudeGeometry(sh, {depth:d, bevelEnabled:false}); push(bk, g, 0, 0, z, 0, col); };
+    const g=new T.ExtrudeGeometry(sh, {depth:d, bevelEnabled:false});
+    // (round 67: its uvs are the shape's metres; the walls' boards repeat over 1.67 m (wallBox's 0.6), so the gable's are scaled to match)
+    const uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i, uv.getX(i)*0.6, uv.getY(i)*0.6);
+    push(bk, g, 0, 0, z, 0, col); };
 
   /* ================================================================ a cabin ================================================================ */
   // (cx: its middle across; ZF: the front wall's face, toward the lake; Wd across, D deep; kind: "cabin", "lodge", "office")
@@ -144,7 +147,7 @@ function cabinsBuild(K){
       gable("cabinpine", IN.x0, IN.x1, EH-0.06, cx, RG-0.15, IN.z1-0.02, 0.02, PINE); gable("cabinpine", IN.x0, IN.x1, EH-0.06, cx, RG-0.15, IN.z0, 0.02, PINE);
       // (the ceiling's top runs 17 cm under the roof's line, so it meets the side liners just under their tops and clears the roof's underside)
       for(const s of [-1, 1]){ const xa=s<0 ? IN.x0+0.005 : cx, xb=s<0 ? cx : IN.x1-0.005, L=Math.abs(xb-xa)/Math.cos(th), xm=(xa+xb)/2, yt=RG-0.172-Math.abs(xm-cx)*tn;
-        push("cabinpine", boxGeo(L, 0.025, IN.z1-IN.z0-0.02), xm, yt-0.0125/Math.cos(th), ZM, 0, PINEd, 0, -s*th); }
+        push("cabinpine", boxGeo(L, 0.025, IN.z1-IN.z0-0.02, 0.6), xm, yt-0.0125/Math.cos(th), ZM, 0, PINEd, 0, -s*th); }
       B(0.14, 0.2, IN.z1-IN.z0-0.01, cx, RG-0.172-0.09, ZM, "#8a6234");
       for(const z of [ZM-D*0.25, ZM+D*0.25]){ const y=RG-0.172-(Wd/2-WT-0.3)*tn; B(Wd-2*WT-0.06, 0.12, 0.1, cx, y-0.12, z, "#8a6234"); }
       /* (round 65) the finish inside: a casing round every opening on the liner's face, 16 mm back from the opening's edge (the bake
@@ -225,7 +228,9 @@ function cabinsBuild(K){
     // a floor lamp in the corner by the door, a rag rug, a print on the left wall
     C(0.012, 1.5, IN.x0+0.3, FL+0.75, ZF-WT-0.3, "#2a2a2a", 6); CN(0.12, 0.18, 0.24, IN.x0+0.3, FL+1.55, ZF-WT-0.3, "#d8c8a0", 14); addCol(IN.x0+0.18, IN.x0+0.42, ZF-WT-0.42, ZF-WT-0.18, FL, FL+1.7);
     push("rn_rug", boxGeo(1.6, 0.012, 1.0), cx-0.3, FL+0.026, ZP+1.35, 0, ["#7a4a3a","#4a5a6a","#6a6a3a","#5a3a4a"][n%4]);
-    B(0.03, 0.5, 0.7, IN.x0+0.05, FL+1.5, ZP+2.4, "#3a3a32"); B(0.02, 0.42, 0.62, IN.x0+0.075, FL+1.5, ZP+2.4, ["#6a8a9a","#8a7a5a","#5a7a5a","#9a7a6a"][n%4]);
+    // (round 67: it hung at ZP+2.4, square over the side window, and from inside the window read as a pinkish board over its lower half;
+    //  now it is clear of the window's casing, behind it, toward the partition)
+    { const pz=ZF-2.4-0.06-0.35-0.4; B(0.03, 0.5, 0.7, IN.x0+0.05, FL+1.5, pz, "#3a3a32"); B(0.02, 0.42, 0.62, IN.x0+0.075, FL+1.5, pz, ["#6a8a9a","#8a7a5a","#5a7a5a","#9a7a6a"][n%4]); }
     // the bunk room: the metal bunk along the back wall, its mattresses and blankets, a ladder; a dark dresser by the partition
     { const bx0=IN.x0+0.02, bx1=bx0+2.02, bz=IN.z0+0.47, MET="#3a3e44";
       for(const x of [bx0+0.03, bx1-0.03]) for(const z of [bz-0.44, bz+0.44]) B(0.04, 1.75, 0.04, x, FL+0.875, z, MET, 0, CH);
@@ -264,9 +269,9 @@ function cabinsBuild(K){
       for(const f of [0.26, -0.18]){ const [p, q2, r2]=P(f, s*0.33, 0.29); ent(boxGeo(0.05, 0.58, 0.05), p, q2, r2, col, 0, yaw, 0); } }
     addColOB(x, z, yaw, 0.4, 0.42, y, y+0.4);
     CABINS.seats.push(addSeat(x+fx*0.02, z+fz*0.02, y, yaw, "THE ADIRONDACK CHAIR", false, 0.76)); };
-  // a columnar arborvitae, tall and narrow, dark
-  const arbor=(x, z, h)=>{ const g0=gy(x, z), P=[]; for(let k=0;k<=10;k++){ const t=k/10; P.push(new T.Vector2(t<1 ? 0.18+0.62*Math.pow(Math.sin(Math.PI*Math.min(1, t*1.15+0.05)), 0.55)*(1-t*0.35) : 0.0, t*h)); }
-    ent(new T.LatheGeometry(P, 10), x, g0-0.05, z, ["#2e4a2e","#2a4430","#34502e"][(q()*3)|0], 0, q()*6, 0); addCol(x-0.32, x+0.32, z-0.32, z+0.32, g0-0.5, g0+h); };
+  // a columnar arborvitae, tall and narrow, dark: 07's own tree (round 67: it was a smooth lathe cone), its collider here
+  const arbor=(x, z, h)=>{ const g0=gy(x, z); q(); q();                       // (the two draws the cone took, so the stream after is as it was)
+    FOREST.plant("arbor", x, z, {scale:h/6, y:g0-0.05, solid:false}); addCol(x-0.32, x+0.32, z-0.32, z+0.32, g0-0.5, g0+h); };
 
   /* ================================================================ the cabins, the lodges, the office ================================================================ */
   const SID=["#c8a878","#c88a6e","#b89a74","#c4927a"];
