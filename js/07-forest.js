@@ -279,7 +279,9 @@ const FOREST=(function(){
     "    if( aPuff.z > 0.0 ) puffS = sc; else transformed = aLodC.xyz + ( transformed - aLodC.xyz ) * sc;",
     "    float gf = 1.0 - smoothstep( aGone*0.66, aGone, ld*uLod.w ), gs = step( 0.001, gf );",
     "    vFade = vFade < 1.5 ? vFade * gf : vFade; transformed *= gs; puffS *= gs * isc; }",
-    "  vPuff = vec3( aPuff.xy, aPuff.z > 0.0 ? 1.0 : 0.0 );",
+    // (vPuff.z: 1 a puff, 0.3 a limb, 0 a trunk. Every test for a puff is > 0.5 and the limbs' is 0.15 to 0.4, so no
+    //  interpolation between the two can be taken for the other)
+    "  vPuff = vec3( aPuff.xy, aPuff.z > 0.0 ? 1.0 : ( aLodC.w > 1.5 && aLodC.w < 2.5 ? 0.3 : 0.0 ) );",
     "  float ph = ip.x*0.071 + ip.z*0.093;",
     "  float sw = aSway * ( 0.55 + uGust ) * ( sin( uTime*1.15 + ph ) * 0.6 + sin( uTime*2.9 + ph*2.3 + position.y*0.4 ) * 0.28 );",
     "  transformed.x += sw * 0.16;",
@@ -345,13 +347,18 @@ const FOREST=(function(){
          of a crown is in the shadow of the puffs sunward of it, and a tree within the map's reach went dark all over
          while the same tree past it, where there is no map, stood in full sun: near trees dull, far trees bright. The
          crown's shade is in its puffs' own tones and the way they are lit; the map adds a third, enough for a tree
-         under a building's shadow to sit in it. The bark takes all of it.) */
-      .replace("#include <lights_fragment_begin>", T.ShaderChunk.lights_fragment_begin.split("directLight.color *= shK;").join("directLight.color *= mix( shK, 1.0, 0.66 * vPuff.z );")
+         under a building's shadow to sit in it. A trunk takes all of it, a limb half.) */
+      .replace("#include <lights_fragment_begin>", T.ShaderChunk.lights_fragment_begin.split("directLight.color *= shK;").join("directLight.color *= mix( shK, 1.0, min( 0.66, 1.65 * vPuff.z ) );")
         /* (and leaves let the light through. The side of a puff turned from the sun, and the whole underside of a crown
            seen from the lawn beneath it, is not black: it is lit from behind, yellower, the green of a leaf held up
            to the light: most of all when you look up through it toward the sun, a little from any side.) */
         +"\n#if NUM_DIR_LIGHTS > 0\n  if( vPuff.z > 0.5 ) reflectedLight.directDiffuse += 0.95 * ( 0.22 + 0.78 * max( 0.0, -dot( geometry.viewDir, directionalLights[ 0 ].direction ) ) ) * max( 0.0, -dot( geometry.normal, directionalLights[ 0 ].direction ) ) * directionalLights[ 0 ].color * material.diffuseColor * vec3( 1.10, 1.14, 0.60 );\n#endif\n")
       .replace("#include <alphatest_fragment>", "if ( diffuseColor.a < ALPHATEST * mix( 1.0, 0.30, smoothstep( uLod.x*0.8, uLod.y, length( vViewPosition ) ) ) ) discard;\n  if( fadeOut() ) discard;"); };
+        /* (a limb is a thin round of bark under the crown: seen from below, nearly all of it is turned from the sun and
+           in the shade of the puffs over it, and it came out black, spokes drawn in ink across every crown. Leaves
+           round it throw light back onto it, so a limb takes a soft fill from all round, more on its sunward side,
+           and only half the map's shade: bark in the shade of a tree, not a line of ink. Round 67, phase 4.) */
+        +"\n#if NUM_DIR_LIGHTS > 0\n  if( vPuff.z > 0.15 && vPuff.z < 0.4 ) reflectedLight.directDiffuse += 0.42 * ( 0.45 + 0.55 * max( 0.0, dot( geometry.normal, directionalLights[ 0 ].direction ) ) ) * directionalLights[ 0 ].color * material.diffuseColor;\n#endif\n"
   const DEPTH_MAT=new T.MeshDepthMaterial({map:ATLAS, alphaTest:0.42, depthPacking:T.RGBADepthPacking,
     side:T.DoubleSide});
   DEPTH_MAT.defines={PUFF_DEPTH:1};
