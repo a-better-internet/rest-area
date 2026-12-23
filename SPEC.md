@@ -1066,6 +1066,10 @@ back, the lake by the dock; `p3e.json` for the cabin and the rooms after the las
 - **P2-3, the far white blocks.** Also the canopy shell: vertical faces of its edge at z 336, 12 m tall, facing north,
   seen from the drone 1.85 km off. They are fogged (the material takes the haze); they read pale because a lit flat
   face at that distance comes out lighter than the crowned top beside it. Left, for the same reason.
+- **P2-2 and P2-3 are open, for the owner.** No code change here: the shell is kept (decision 6). The reviewer's
+  option, put to the owner: give each skirt and edge vertex the normal of the shell vertex at its lip, so the strip
+  is lit like the crown beside it instead of as a flat wall. It costs no draws, no triangles and nothing per pixel,
+  and hides nothing (the strip is still there to close the gap).
 - **P2-4, the Dive's band.** Not the board texture: with the siding's map taken off the band stays, and at 9:00 it
   is gone. It is the edge of the eave's shadow (the 45 cm overhang, the gutter 55 cm out) across the south wall at
   midday, softened by the shadow filter; above it the wall is in the eave's shade, as a real one is. Not a fault.
@@ -1129,3 +1133,21 @@ The car lot's 954 in the full run is traffic and order: run alone, item 0's code
 buckets share programs already built). `tools/zfight.js` over the summit, the overlook, the trailhead, the plaza, a
 cabin and the porte-cochère: nothing new (the cabin's partitions and siding, and a verge on the overlook, were
 listed before). `tools/lint.js` and `ALL=1 tools/shadows.js` clean.
+
+### Review fixes (phase 3)
+
+**P2-10, contact shade, corrected.** See P2-10 above: a tall piece is shaded only as an upright box cut by a ring
+of vertices 0.3 m up, so the shade stops there; shots `p3-10-*` re-taken against 4bdb58d.
+
+**msUpdate after phase 3 (AC2).** tools/perf.js, `SPOTS="THE CAR LOT|LAKESHORE FUN PARK"`, MEDIUM by day, three runs
+each of b0dec46 (each tree's own perf.js) and of this code, alternated:
+
+| place | b0dec46 runs | median | phase 3 runs | median | change |
+|---|---|---|---|---|---|
+| THE CAR LOT | 3.1, 2.8, 2.4 | 2.8 | 3.8, 3.0, 2.7 | 3.0 | +0.2 |
+| LAKESHORE FUN PARK | 2.7, 3.0, 2.9 | 2.9 | 6.6, 2.5, 2.8 | 2.8 | −0.1 |
+
+Both inside the 0.3 ms tolerance, so nothing is cut. The car lot's 7.1 ms in the phase 2 review table, against 1.9
+before, was noise: it was one run, and single runs here jump the same way (the fun park's 6.6 above, between 2.5 and
+2.8 on the same code). This machine is shared and the measurement is twelve frames five times. The lamp test in play
+is bounded by `LAMP_MS` (0.15 ms a frame) and measured at a median 0.10 ms (item 0).
