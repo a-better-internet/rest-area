@@ -450,8 +450,8 @@ function mergeEntries(entries, bevelUV){
       else if(uv){ U[(vo+i)*2]=uv.getX(i); U[(vo+i)*2+1]=uv.getY(i); }
       if(vc){ C[(vo+i)*3]=vc.getX(i)*col.r; C[(vo+i)*3+1]=vc.getY(i)*col.g; C[(vo+i)*3+2]=vc.getZ(i)*col.b; }
       else  { C[(vo+i)*3]=col.r; C[(vo+i)*3+1]=col.g; C[(vo+i)*3+2]=col.b; }
-      if(e.upCap && n.y>0.35){ const o=(vo+i)*3, mx=Math.max(C[o], C[o+1], C[o+2]);
-        if(mx>e.upCap){ const k=1+(e.upCap/mx-1)*smoothstep(0.35, 0.8, n.y); C[o]*=k; C[o+1]*=k; C[o+2]*=k; } }
+      if(e.upCap && n.y>0.35){ const o=(vo+i)*3, mx=Math.max(C[o], C[o+1], C[o+2]), mn=Math.min(C[o], C[o+1], C[o+2]);
+        if(mx>e.upCap && mx-mn<0.16){ const k=1+((e.upCap+(mx-e.upCap)/3)/mx-1)*smoothstep(0.35, 0.8, n.y); C[o]*=k; C[o+1]*=k; C[o+2]*=k; } }
     }
     if(g.index){ for(let k=0;k<g.index.count;k++) IDX[io++]=vo+g.index.getX(k); }
     else       { for(let k=0;k<pos.count;k++)    IDX[io++]=vo+k; }
@@ -688,12 +688,21 @@ function surfaceGrain(mat){ if(!mat || mat.map || mat.userData.grain || !mat.isM
 const WHITE_CAP=0.85;
 function capWhite(c){ if(!c) return c; const C=c.isColor ? c : new T.Color(c), mx=Math.max(C.r, C.g, C.b), mn=Math.min(C.r, C.g, C.b);
   if(mx<=WHITE_CAP || mx-mn>0.16) return c; return C.clone().multiplyScalar(WHITE_CAP/mx); }
-/* (round 67: and a face turned up to the sky out of doors is held lower still. The sun and the sky together put about
-    2.4 times a colour's own value on a face looking up at noon, so anything paler than about 0.4 there came out white
-    however it was painted: the overlook's gravel, the pool's loungers and coping, the pretzel works' steps. Such a face's
-    vertex colours are brought down to UP_CAP in their brightest channel, its cast kept, easing in as it turns up from
-    the side; walls, and anything in an indoor zone or under the ground, keep the colour they were given) */
-const UP_CAP=0.40;
+/* (round 67: and a pale, nearly grey face turned up to the sky out of doors is held a little lower. The sun and the
+    sky together put about 2.4 times a colour's own value on a face looking up at noon, so a pale neutral there came
+    out white however it was painted: the overlook's gravel, the pool's loungers and coping, the pretzel works' steps.
+    Only a near-neutral colour (its channels within 0.16, as capWhite) is touched, and softly: past UP_CAP it keeps a
+    third of what it had over it, its cast kept, easing in as the face turns up from the side. A saturated colour (a
+    kayak, a slide, an umbrella, paint) is left alone, and so are walls, and whatever stands in an indoor zone, under
+    an addRoof or underground, judged at the middle of the piece's own geometry. An entry may set upCap itself: false
+    to keep out, or its own knee) */
+const UP_CAP=0.42, _upB=new T.Box3(), _upV=new T.Vector3();
+function _upOpen(e){ const g=e.geo; if(!g) return false; if(!g.boundingBox) g.computeBoundingBox();
+  _upB.copy(g.boundingBox).applyMatrix4(e.matrix); _upB.getCenter(_upV); const x=_upV.x, y=_upV.y, z=_upV.z;
+  if(typeof indoorsAt==="function" && indoorsAt(x, z, y)) return false;
+  if(typeof buriedAt==="function" && buriedAt(x, z, y)) return false;
+  if(typeof ROOF_EXTRA!=="undefined") for(const r of ROOF_EXTRA) if(x>r[0] && x<r[2] && z>r[1] && z<r[3] && y<r[4]) return false;
+  return true; }
 /* WIRES (round 67). A power line's wire is a tube a centimetre or two across: thinner than a pixel from twenty metres
    off, so drawn plainly it broke up into dashes and dots all down a street. Every thin long tube a place puts in its
    detail (a CylinderGeometry of radius 2 cm or less, at least thirty times as long as it is wide, more than 3 m over
@@ -738,8 +747,7 @@ function detailMesh(ents, mat, name, cast){
     const keep=[]; for(const e of ents){ if(_isWire(e)) WIRES.push(e); else keep.push(e); } ents=keep; }
   if(!mat.map && mat.toneMapped!==false && !(mat.emissive && mat.emissive.getHex()) && !mat.transparent)
     for(const e of ents){ if(e.color) e.color=capWhite(e.color);
-      _c.setFromMatrixPosition(e.matrix);
-      if(!(typeof indoorsAt==="function" && indoorsAt(_c.x, _c.z, _c.y)) && !(typeof buriedAt==="function" && buriedAt(_c.x, _c.z, _c.y))) e.upCap=UP_CAP; }
+      if(e.upCap===undefined && _upOpen(e)) e.upCap=UP_CAP; }
   if(typeof location!=="undefined" && /zdebug/.test(location.search))                 // (the checks see a place's own pieces too)
     (window.ZDBG=window.ZDBG||[]).push(...ents.map(e=>({bucket:"detail:"+(name||"detail"), geo:e.geo, matrix:e.matrix, color:e.color})));
   for(const e of ents){ _c.setFromMatrixPosition(e.matrix); const k=Math.floor(_c.x/64)+":"+Math.floor(_c.z/64);

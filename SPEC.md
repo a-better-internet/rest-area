@@ -898,3 +898,18 @@ code), 46 views in one list and order; ten curated pairs in `r67-shots/` (not co
 unit (`0xe8e8e4` → `0xd6d2ca`) and lumber wrap (`0xf0efe8` → `0xd8d2c4`), the substation's parked car (`#f2f0ea` →
 `#d8d0c8`) and 14e's cone band (`0xf2f2ee` → `0xd8d0c0`). A grep for `#e`/`#f` neutrals on vehicles leaves only
 lenses, the indoor envmap, the trailer's inside and paper.
+
+**UP_CAP, narrowed.** The reviewer found the round's first rule far too broad: it took every outdoor up face past
+0.40 down to 0.40, so saturated tops (kayaks, slides, umbrellas, boats, red roofs, paint) lost their colour while
+their sides kept it, porches and pavilions under a roof were darkened, and pieces laid in world coordinates
+(identity matrix, e.g. 14z2's) were judged indoors or out at the origin. Now:
+- only a near-neutral colour is touched (its channels within 0.16, as `capWhite`), and softly: past `UP_CAP` (0.42)
+  it keeps a third of its excess, eased in by how far the face turns up;
+- indoors, underground and under an `addRoof` are judged at the middle of the piece's own geometry, transformed
+  (`_upOpen`);
+- an entry can set `upCap` itself (`false` to keep out, a number for its own knee).
+- The overlook's shelf, which even softly capped stayed chalky, is painted `#7e7668` (crushed stone) in 14mj.
+- Shots against the pre-phase-2 code (`p2/rv-before/` from 2647e64, `p2/rv-after/`): r06 the playground (the red
+  slide and the roof unchanged), r07 / r08 the marina's boats and pier, r09 the brewery's roof, r05 the fun park:
+  saturated tops are as they were; r02 the overlook gravel (241 → about 215), r03 the pool's coping and loungers,
+  r04 the pretzel works' steps toned a little.

@@ -129,7 +129,7 @@ const RIDGE={routes:{}, lamps:[], look:null};
   /* ---- Hollow Ridge Overlook: a gravel shelf, a split-rail fence along its downhill edge, two benches looking east,
      a viewer on a post, the sign; the view cut open east down over the valley to the lake ---- */
   { const x=LK.x, z=LK.z, g=LK.y;
-    C(6.2, 0.1, x, g+0.0, z, "#8e8676", 40);      // (the shelf's gravel: a slab in the detail mesh, not a paving bucket, so no verge is laid round it)
+    C(6.2, 0.1, x, g+0.0, z, "#7e7668", 40);      // (round 67: a shade darker, crushed stone, not chalk) (the shelf's gravel: a slab in the detail mesh, not a paving bucket, so no verge is laid round it)
     // the fence: posts round the east half, two rails between each pair
     const R=6.6, posts=[]; for(let k=0;k<=8;k++){ const a=-Math.PI/2+k*Math.PI/8, px=x+Math.cos(a)*R, pz=z+Math.sin(a)*R; posts.push(V3(px, gy(px, pz), pz)); }
     // (open where the trail comes in: no rail, and no post, within a couple of metres of it)
