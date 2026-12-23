@@ -54,11 +54,11 @@ function funParkBuild(K){
   // the start line: a band of squares across the track; the grid's boxes
   { const p=F.track[si], h=at(p.s).h, cs=Math.cos(h), sn=Math.sin(h);
     for(let i=-6;i<6;i++) for(let j=0;j<2;j++){ const o=(i+0.5)*0.6, a=j*0.6-0.3;
-      push("paint", planeGeo(0.6, 0.6, 0), p.x+cs*o+Math.sin(h)*a, TY+0.008, p.z-sn*o+Math.cos(h)*a, h, (i+j)%2 ? "#1a1a1a" : "#d8d4c8", -Math.PI/2, 0); }
+      push("paint", planeGeo(0.6, 0.6, 0), p.x+cs*o+Math.sin(h)*a, TY+0.008, p.z-sn*o+Math.cos(h)*a, h, (i+j)%2 ? "#1a1a1a" : WHITE_LINE, -Math.PI/2, 0); }
     for(const g of FP.grid){ const c2=Math.cos(g.h), s2=Math.sin(g.h);
       // (round 66: the sides stop at the front line's edge, not under it: one paint over another at a corner flickers)
       for(const [u, v, w, l] of [[0, 1.0, 1.3, 0.1],[-0.65, 0.15, 0.1, 1.6],[0.65, 0.15, 0.1, 1.6]]){ const x=g.x+c2*u+s2*v, z=g.z-s2*u+c2*v;
-        push("paint", planeGeo(w, l, 0), x, TY+0.008, z, g.h, "#d8d4c8", -Math.PI/2, 0); } } }
+        push("paint", planeGeo(w, l, 0), x, TY+0.008, z, g.h, WHITE_LINE, -Math.PI/2, 0); } } }
   // the tyre walls: two tyres a stack, each stack 0.62 m on, a belt along the track side in red and pale; none where the
   // pit apron opens onto the straight (a chain across it there instead), none where the wall would cross the track
   { const off=tw+0.42, n=F.track.length, belts=[["#b8281e"],["#d0c8b4"]];

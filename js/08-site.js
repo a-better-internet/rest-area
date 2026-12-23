@@ -612,9 +612,9 @@ const ADA_SIGNS=[], ADA_TEX={};
     // to the lot's west edge, or its north curb, whichever it reaches first
     const L=Math.min((TL.aisle0-Tk.x0-0.6)/sa, (z-Tk.z0-6)/ca);         // (clear of the way in from the ramp, as the aisle's line is)
     if(L<2) continue;
-    stripe(TL.aisle0, z, TL.aisle0-sa*L, z-ca*L, 0.14, "#e2e0d8");
+    stripe(TL.aisle0, z, TL.aisle0-sa*L, z-ca*L, 0.14, WHITE_LINE);
   }
-  stripe(TL.aisle0, Tk.z0+6, TL.aisle0, Tk.z1-6, 0.14, "#e2e0d8");
+  stripe(TL.aisle0, Tk.z0+6, TL.aisle0, Tk.z1-6, 0.14, WHITE_LINE);
   // the lane they drive in, worn dark down the wheel paths
   for(const dx of [-1.0,1.0]){
     push("soot", planeGeo(1.1, Tk.z1-Tk.z0-12, 0), (TL.aisle0+TL.aisle1)/2+dx, PAVE_T+0.004,
