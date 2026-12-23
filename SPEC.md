@@ -1626,8 +1626,8 @@ shared machine, in both directions, and is not a measurement of the FINE terms: 
 ### Left open (phase 4)
 
 - **P3-3's hands** are dropped (above). The faces were not touched.
-- **The mist on foot at 21:00** is about a third of what it was. It is still there, but the owner may want it back
-  stronger in the valleys.
+- **The mist on foot at 21:00** is about a third of what it was. Closed: the owner chose to leave it as it is
+  (2026-12-23).
 - **The hearth's wood-on-brick plane** at the reading room's west wall (y 6.42) is an old fault.
 - **A2C** can only be judged on a real card. In SwiftShader it adds a few partial-coverage pixels at the crowns'
   edges.
