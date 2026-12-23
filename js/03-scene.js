@@ -12,9 +12,11 @@ const app=document.getElementById("app");
    resolution and shadow size; the menu that changes them is 18c-settings.
    res 0 is "native": the screen's own pixel density, up to 2x. */
 const GFX=(function(){
-  const D={res:0, fps:60, shadows:3, draw:2, lights:12, meter:false, aa:true, fx:true};
+  const D={res:0, fps:60, shadows:3, draw:2, lights:12, meter:false, aa:true, fx:2};
   let s=null;
   try{ s=JSON.parse(localStorage.getItem("restarea.gfx")||"null"); }catch(e){}
+  // (SURFACE DETAIL was on or off until round 67's phase 4 added FINE: a setting saved before then is true or false)
+  if(s && typeof s==="object" && typeof s.fx==="boolean") s.fx=s.fx ? 1 : 0;
   const o=Object.assign({}, D, (s && typeof s==="object") ? s : {});
   for(const k in D) if(typeof o[k]!==typeof D[k]) o[k]=D[k];
   o.saved=!!(s && typeof s==="object");                    // (nothing saved yet: the first run, set to the card below)
@@ -68,13 +70,20 @@ const renderer=new T.WebGLRenderer({antialias:GFX.aa, powerPreference:"high-perf
 GFX.aa0=GFX.aa;                                              // (what the canvas was made with: a change takes a reload, 18c)
 GFX.gpu=_gpuOf(renderer.getContext());
 GFX.tier=_tierOf(GFX.gpu);
-if(!GFX.saved && GFX.tier==="integrated"){ GFX.res=-1; GFX.auto=1; GFX.shadows=1; GFX.draw=1; GFX.lights=8; }
+if(!GFX.saved && GFX.tier==="integrated"){ GFX.res=-1; GFX.auto=1; GFX.shadows=1; GFX.draw=1; GFX.lights=8; GFX.fx=1; }
 /* SURFACE DETAIL (GFX.fx, the menu's row). A few materials work a good deal out for every pixel: the crowns on the
    canopy shell (07), the lawn's second grain and the ground's swells (04).
    Each reads this one number and steps over that work when it is 0, taking the mean it would have come to: the
    woods across a valley are then smooth and evenly lit, and a slow chip draws them for a fraction of the cost.
    A uniform, so switching it compiles nothing. */
-const FX_U={value:GFX.fx ? 1 : 0};
+GFX.fx=Math.max(0, Math.min(2, GFX.fx|0));
+const FX_U={value:GFX.fx};
+/* (FINE, SURFACE DETAIL 2, set by HIGH and ULTRA, adds what a faster card can afford and MEDIUM never pays for; a shader
+    tests uFx > 1.5 for it. The crowns' smoothed edge is alpha to coverage, which needs the canvas's own multisampling:
+    CROWN_A2C is 1 only with FINE and antialiasing on (GFX.aa0, fixed when the canvas was made), and `mats` are the
+    materials whose alphaToCoverage 18c's applyGraphics sets to match. A render state, not the shader: switching it
+    compiles nothing) */
+const CROWN_A2C={value:GFX.aa0 && GFX.fx===2 ? 1 : 0, mats:[]};
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(gfxPixelRatio());
 renderer.shadowMap.enabled=GFX.shadows>0;

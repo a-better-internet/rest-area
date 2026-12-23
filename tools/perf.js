@@ -9,15 +9,16 @@
    By default it measures both lists (round 67's budget holds both): the first eight (BASE, SET=base, to compare
    with the rounds before) and the places added since round 59 (EXTRA, SET=extra, the ones that went over).
    HOUR=22 measures at that hour (13 by default); PRESET=low is the menu's LOW (no shadows, the short draw distance,
-   six lights, SURFACE DETAIL off) at resolution 1, as GFX would be. TOP=40 also lists, for each place, the 40
+   six lights, SURFACE DETAIL off) at resolution 1, as GFX would be; PRESET=high is HIGH (SURFACE DETAIL FINE) at 1. TOP=40 also lists, for each place, the 40
    objects with the most draws in the view (by name, its parents' names and its material's type). */
 const path=require("path"), { chromium }=require("playwright"); const ROOT=path.resolve(__dirname, "..");
 const BASE="THE CAR LOT|LAKE STREET|HOLLOW ROAD CORPORATE PARK|FRENCH CREEK PINES|HOLLOW RIDGE TRAILHEAD|THE ARCADE|I-79 CROSSOVER|EDINBORO BEER";
 const EXTRA="LAKESHORE FUN PARK|THE COSMIC OWL, INSIDE|MAPLE COVE CABINS|THE VELVET ROOM|HOLLOW RIDGE OVERLOOK|ELK CREEK SUITES|THE LAKESIDE DIVE|THE AINSWORTH FREE LIBRARY";
 const SET=process.env.SET||"all";
 const SPOTS=(process.env.SPOTS||(SET==="extra" ? EXTRA : SET==="base" ? BASE : BASE+"|"+EXTRA)).split("|");
-const PRESETS={low:'{"res":1,"fps":60,"shadows":0,"draw":0,"lights":6,"aa":false,"fx":false}'};
-const GFXS=process.env.GFX||PRESETS[process.env.PRESET]||'{"res":1,"fps":60,"shadows":1,"draw":1,"lights":8,"aa":false,"fx":true}';
+const PRESETS={low:'{"res":1,"fps":60,"shadows":0,"draw":0,"lights":6,"aa":false,"fx":0}',
+               high:'{"res":1,"fps":60,"shadows":3,"draw":2,"lights":12,"aa":false,"fx":2}'};
+const GFXS=process.env.GFX||PRESETS[process.env.PRESET]||'{"res":1,"fps":60,"shadows":1,"draw":1,"lights":8,"aa":false,"fx":1}';
 const HOUR=process.env.HOUR!==undefined ? +process.env.HOUR : 13, TOP=+(process.env.TOP||0);
 console.log("spots: "+SET+" · hour "+HOUR+" · gfx "+GFXS);
 (async()=>{ const b=await chromium.launch({args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});

@@ -181,10 +181,10 @@ function cullFaded(){
 }
 
 const GFX_PRESETS=[
-  {name:"LOW",    res:-1,   shadows:0, draw:0, lights:6,  fx:false},
-  {name:"MEDIUM", res:-1,   shadows:1, draw:1, lights:8,  fx:true},
-  {name:"HIGH",   res:0,    shadows:3, draw:2, lights:12, fx:true},
-  {name:"ULTRA",  res:0,    shadows:4, draw:3, lights:16, fx:true}];
+  {name:"LOW",    res:-1,   shadows:0, draw:0, lights:6,  fx:0},
+  {name:"MEDIUM", res:-1,   shadows:1, draw:1, lights:8,  fx:1},
+  {name:"HIGH",   res:0,    shadows:3, draw:2, lights:12, fx:2},
+  {name:"ULTRA",  res:0,    shadows:4, draw:3, lights:16, fx:2}];
 const _RES=[-1, 0.5, 0.75, 1, 1.5, 2, 0];
 const _FPS=[30, 60, 0];
 const _LIGHTS=[4, 6, 8, 12, 16, 24];
@@ -238,10 +238,11 @@ const GFX_ROWS=[
    set:i=>{ GFX.lights=_LIGHTS[i]; },
    note:()=>"Real lights on the nearest lamps; the rest only glow. A pixel pays only for the lamps that reach it, so by day they cost next to nothing."},
   {k:"fx", label:"SURFACE DETAIL",
-   get:()=>GFX.fx?1:0, n:()=>2,
-   show:i=>i ? "FULL" : "PLAIN",
-   set:i=>{ GFX.fx=!!i; },
-   note:()=>"FULL works out, for every pixel, the crowns of the far woods' canopy and the lawn's second grain. PLAIN leaves them smooth, which a chip built into the processor draws faster. Takes effect at once."},
+   get:()=>GFX.fx, n:()=>3,
+   show:i=>["PLAIN", "FULL", "FINE"][i],
+   set:i=>{ GFX.fx=i; },
+   note:()=>GFX.fx===2 ? "FINE adds to FULL the finer touches a faster card can afford: crowns' edges smoothed (with antialiasing on), near crowns shaded more softly, worn lot paint. Takes effect at once."
+                       : "FULL works out, for every pixel, the crowns of the far woods' canopy and the lawn's second grain. PLAIN leaves them smooth, which a chip built into the processor draws faster. Takes effect at once."},
   {k:"aa", label:"ANTIALIASING",
    get:()=>GFX.aa?1:0, n:()=>2,
    show:i=>(i ? "ON" : "OFF")+(!!i!==GFX.aa0 ? " · ON RELOAD" : ""),
@@ -331,7 +332,8 @@ function applyGraphics(){
     A.shadows=GFX.shadows;
   }
   if(A.lights!==GFX.lights){ setLightCount(GFX.lights); A.lights=GFX.lights; }
-  FX_U.value=GFX.fx ? 1 : 0;
+  FX_U.value=GFX.fx;
+  CROWN_A2C.value=GFX.aa0 && GFX.fx===2 ? 1 : 0; for(const m of CROWN_A2C.mats) m.alphaToCoverage=CROWN_A2C.value>0.5;
   _fpsEl.style.display=GFX.meter ? "block" : "none";
   cullBaked(camera.position, 0, true);
   try{ localStorage.setItem("restarea.gfx", JSON.stringify({res:GFX.res, fps:GFX.fps, shadows:GFX.shadows,
