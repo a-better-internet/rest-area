@@ -10,7 +10,9 @@
         is sky seen through the ground: a candidate.
      2. the same, with the baked buildings and paving and every detail mesh: whatever stands over a hole on purpose
         (a basement under its house) covers its candidates.
-   A candidate still key in the second draw is a crack. It prints each view's count and the crack's box, and with an
+   A candidate still key in the second draw is a crack. So is a key pixel (every fourth each way) whose ray from the
+   eye goes under the ground's own heights (Terrain.groundAt) before the world's edge: a notch or a V open to the
+   sky that the column test cannot see. It prints each view's count and the crack's box, and with an
    outDir saves a picture of each view that has any, the cracks painted yellow. It fails if any view has more than
    MAXPX (default 0) crack pixels. Each draw is read straight back from the card (readPixels). */
 const fs=require("fs"), path=require("path"), { chromium }=require("playwright");
@@ -62,6 +64,18 @@ if(OUT) fs.mkdirSync(OUT, {recursive:true});
         for(let y=h-1;y>=0;y--){ const i=(y*w+x)*4;
           if(!key(A, i)){ seen=true; continue; }
           if(seen && key(B, i)){ n++; hit[y*w+x]=1; const sy=h-1-y; if(x<x0) x0=x; if(x>x1) x1=x; if(sy<y0) y0=sy; if(sy>y1) y1=sy; } } }
+      // (and a notch or a V open to the sky has no ground above it in its column: so every fourth key pixel each way
+      //  is tested against the ground's own heights. Its ray from the eye is walked out to the world's edge, and if it
+      //  goes under Terrain.groundAt anywhere, ground should have been drawn there: a crack. Each such pixel counts
+      //  for the sixteen it stands for)
+      const ro=camera.position, rd=new THREE.Vector3(), E=GROUND_EDGE, far=Math.min(camera.far, 6000);
+      for(let y=0;y<h;y+=4) for(let x=0;x<w;x+=4){ const i=(y*w+x)*4; if(!key(B, i) || hit[y*w+x]) continue;
+        rd.set((x+0.5)/w*2-1, (y+0.5)/h*2-1, 0.5).unproject(camera).sub(ro).normalize();
+        let t=1.5, under=false;
+        while(t<far){ const px=ro.x+rd.x*t, pz=ro.z+rd.z*t; if(px<E.x0 || px>E.x1 || pz<E.z0 || pz>E.z1) break;
+          if(ro.y+rd.y*t<Terrain.groundAt(px, pz)-0.5){ under=true; break; } t+=Math.max(0.5, t*0.01); }
+        if(under){ n+=16; for(let j=0;j<16;j++){ const xx=x+(j&3), yy=y+(j>>2); if(xx<w && yy<h) hit[yy*w+xx]=1; }
+          const sy=h-1-y; if(x<x0) x0=x; if(x>x1) x1=x; if(sy<y0) y0=sy; if(sy>y1) y1=sy; } }
       let url=null;
       if(save && n){ const c=document.createElement("canvas"); c.width=w; c.height=h; const x=c.getContext("2d"), img=x.createImageData(w, h);
         for(let j=0;j<h;j++) for(let i=0;i<w;i++){ const s=((h-1-j)*w+i)*4, d=(j*w+i)*4;

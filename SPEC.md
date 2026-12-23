@@ -941,3 +941,15 @@ tile of `detailMesh` is one lit opaque material, so merging them would mean a se
 draw each, more than the 160 m tiles cost. Instead they follow the draw distance as the detail tiles do: they fade
 out over the last 40% of, and are dropped past, the lesser of `POOL_FAR` (330 m) and `DRAW_LEVELS[GFX.draw].detail`
 (360 m on NEAR and up, so today 330 m on every level; a nearer `detail` would bring them in with it).
+
+**skykey, notches.** The column test could not see a notch or V open to the sky. Now every fourth key pixel each way
+is also tested against the ground's own heights: its ray from the eye is walked to the world's edge (steps of 1% of
+the distance, at least 0.5 m), and if it goes under `Terrain.groundAt` the ground should have been drawn there. Checked
+on a view with the ground's tiles emptied (34,362 px found), then run on a35, c25, c27, a10, a20, c23, b15, a36 and
+c24: 0 crack pixels. So the V at the I-79 corridor and the notches are real sky between real hills, or lit geometry,
+not holes.
+
+**The Dive's gravel step.** Found: the "step" was the ground itself. The gravel lot (14mf) lay 1.2 cm over `GY`, the
+ground sampled at the building's middle; across the lot the 4 m ground rises to 2 mm over the gravel, and where it
+does the ground drew through it, a tan patch with a stepped edge along the lattice's triangles. The lot is laid 4 cm
+over `GY` now (its flats, cars and wheel stops follow `LG`). Shot r10.
