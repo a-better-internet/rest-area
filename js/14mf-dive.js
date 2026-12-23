@@ -46,7 +46,8 @@ const DOCKZ=[-1906.2, -1903.8];                                   // (the Dive's
 
   /* ---- the ground: the gravel lot and the truck's pad, one surface ---- */
   { const lot=SD_rect(905.5, 928, -1893.5, -1874.5), pad=SD_rect(926, 934.5, -1888.5, -1876.5);
-    const LG=GY+0.012; push("gravelbed", sdPaveGeo(sdUnion([lot, pad], 1.5), 904, 936, -1895, -1873, 0.5, 2), 0, LG, 0, 0, "#8a8478");
+    const LG=GY+0.04;      // (round 67: 4 cm, over the ground's 4 m lattice where it rose 2 mm over the gravel and showed through it as a stepped tan patch)
+    push("gravelbed", sdPaveGeo(sdUnion([lot, pad], 1.5), 904, 936, -1895, -1873, 0.5, 2), 0, LG, 0, 0, "#8a8478");
     addFlat(905.5, 928, -1893.5, -1874.5, LG); addFlat(926, 934.5, -1888.5, -1876.5, LG); DIVE.LG=LG;
     if(typeof parked==="function"){ parked(2, "#5a3a2a", 908.6, -1887.5, 0, LG-PAVE_T); parked(0, "#2a3a5a", 912.2, -1886.8, 0.04, LG-PAVE_T); parked(1, "#4a4a44", 921.0, -1879.0, Math.PI-0.05, LG-PAVE_T); }
     for(const x of [906.6, 910.4, 914.2]){ B(1.8, 0.12, 0.14, x, LG+0.06, -1891.2, "#8a8680"); }     // (wheel stops: old railroad ties, by the look of them)
