@@ -12,19 +12,26 @@
 /* --- the baked tiles past the draw distance are not drawn ----------------
    Four times a second is plenty: the haze has already closed over a tile by
    the time it goes. The back woods' tiles also answer to updateDeep. */
-let _cullT=1e9, _cullSH=false;
+let _cullT=1e9, _cullSH=false, _cullIN=false;
 const BAKE_FAR=150, SHEET_FAR=200;
+/* (indoors, on every level, the far world is not drawn: baked tiles and loose things past INDOOR_FAR, a place's detail
+    tiles past INDOOR_DETAIL. Through a window they are a few pixels in the haze, and walls hide them from anywhere else;
+    on FAR and MAX, which draw everything to the horizon, a room drew the whole valley behind its walls: the library's
+    reading room made 1,792 draws on HIGH against 790 on MEDIUM. Round 67, phase 4. Coming in or going out is a cull
+    at once, on that frame, so nothing pops at the door) */
+const INDOOR_FAR=300, INDOOR_DETAIL=150;
 const _cullAt=new T.Vector3(1e9, 0, 0);
 function cullBaked(cam, dt, force){
   _cullT+=dt||0;
   if(_looseBuilt) cullFaded();
   // (at once after a jump, a warp or a seat in the drone: nothing near you waits a quarter second to be drawn)
-  if(force || _cullT>=0.25 || Math.abs(cam.x-_cullAt.x)+Math.abs(cam.z-_cullAt.z)>=30 || SURFACE_HIDDEN!==_cullSH) _cullBake(cam);
+  const inn=!SURFACE_HIDDEN && _indoorZone(cam.x, cam.z, cam.y)!==null;
+  if(force || _cullT>=0.25 || Math.abs(cam.x-_cullAt.x)+Math.abs(cam.z-_cullAt.z)>=30 || SURFACE_HIDDEN!==_cullSH || inn!==_cullIN){ _cullIN=inn; _cullBake(cam); }
   _bakeSupers();
 }
 function _cullBake(cam){
   _cullT=0; _cullAt.copy(cam); _cullSH=SURFACE_HIDDEN;
-  const lim=DRAW_LEVELS[GFX.draw].cull;
+  const lim=_cullIN ? Math.min(INDOOR_FAR, DRAW_LEVELS[GFX.draw].cull) : DRAW_LEVELS[GFX.draw].cull;
   for(const m of BAKED){
     const g=m.geometry;
     if(!g.boundingSphere) g.computeBoundingSphere();
@@ -34,7 +41,7 @@ function _cullBake(cam){
     const on=d<lim && (!m.userData.deep || _deepShown);
     m.userData.on=on; if(!m.userData.sup) m.visible=on;
   }
-  const dl=Math.min(lim, DRAW_LEVELS[GFX.draw].detail*(cam.y-Terrain.heightAt(cam.x, cam.z)>40 ? 1.4 : 1));
+  const dl=Math.min(lim, _cullIN ? INDOOR_DETAIL : DRAW_LEVELS[GFX.draw].detail*(cam.y-Terrain.heightAt(cam.x, cam.z)>40 ? 1.4 : 1));
   for(const m of DETAIL){
     const bs=m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere);
     m.visible = Math.hypot(bs.center.x-cam.x, bs.center.y-cam.y, bs.center.z-cam.z)-bs.radius<dl;
