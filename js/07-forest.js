@@ -1051,10 +1051,12 @@ vec4 canCrown(vec2 p, out float id){
       // own crowns on top), and a slot of sky showed along the seam across a hillside
       // (round 67: each skirt vertex is lit as the shell vertex at its lip is, its colour and, once the normals are
       //  worked out, its normal: the strip reads as the crown's mean beside it, not a pale wall. Its triangles go both
-      //  ways round, so its own normal summed to nothing, and seen from far off the strip lit as a bright blue-grey)
+      //  ways round, so its own normal summed to nothing, and seen from far off the strip lit as a bright blue-grey.
+      //  Phase 4: and its uv. It took its lip's uv and 0.3 more in v, so along a strip running in z the texture's
+      //  mottle ran down it in streaks; with the lip's own it is the lip's tone all the way down, as its light is)
       const LIP=[];
       { const rim=(k)=>{ const x=P[k*3], z=P[k*3+2];
-          P.push(x, Terrain.heightAt(x, z)-5, z); U.push(x/26, z/26+0.3);
+          P.push(x, Terrain.heightAt(x, z)-5, z); U.push(U[k*2], U[k*2+1]);
           CS.push(CS[k*3], CS[k*3+1], CS[k*3+2]); CA.push(CA[k*3], CA[k*3+1], CA[k*3+2]);
           LIP.push(P.length/3-1, k); return P.length/3-1; };
         // (and round every hole a finer shell is let into, where the finer one may be cleared to nothing at its edge)
