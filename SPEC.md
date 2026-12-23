@@ -930,3 +930,8 @@ edge inside a taper is cut into pieces of 40 cm or less, each point's width from
 
 **Doubled pools.** Every lamp with its own `lightpool` disc now carries `noPool`: 08's `lampPost`, 14g's garage
 lamps, 13c's wall pack, 12's substation flood and 13b's soffit cans (a grep for `push("lightpool"` finds no others).
+
+**Pools in fog.** The pools had `fog:false` and glowed through weather fog and zombie mode's gloom. Their vertex
+shader now takes each vertex's colour down by the scene's linear fog (`scene.fog.near` to `far`, which the weather
+shortens) and, in zombie mode, by the gloom as an exponential of `GLOOM_U.w`, through one `vec4` uniform
+(`POOL_FOG`) and one float set each frame by `updateLampPools`. Per vertex, so nothing more per pixel.

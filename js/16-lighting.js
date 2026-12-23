@@ -112,8 +112,14 @@ function buildLampPools(){
     m=new T.MeshBasicMaterial({vertexColors:true, transparent:true, opacity:0, blending:T.AdditiveBlending, depthWrite:false, fog:false,
       polygonOffset:true, polygonOffsetFactor:-5, polygonOffsetUnits:-10});
     // (faded out by the eye's distance, so a square is dropped only once there is nothing of it left)
-    m.onBeforeCompile=(sh)=>{ sh.vertexShader=sh.vertexShader.replace("#include <color_vertex>",
-      "#include <color_vertex>\n  vColor *= 1.0 - smoothstep( "+(POOL_FAR*0.55).toFixed(1)+", "+(POOL_FAR*0.95).toFixed(1)+", length( ( modelViewMatrix * vec4( position, 1.0 ) ).xyz ) );"); };
+    // (and taken down by the fog as the ground under it is, per vertex: the scene's linear fog from its near to its far,
+    //  and zombie mode's gloom, 03's GLOOM_U, as its exponential. Without it a pool glowed through a fog bank)
+    m.onBeforeCompile=(sh)=>{ sh.uniforms.uPoolFog=POOL_FOG;
+      sh.vertexShader=sh.vertexShader.replace("#include <common>", "#include <common>\nuniform vec4 uPoolFog;").replace("#include <color_vertex>",
+      "#include <color_vertex>\n  { float pd=length( ( modelViewMatrix * vec4( position, 1.0 ) ).xyz );\n"+
+      "    vColor *= ( 1.0 - smoothstep( 0.55*uPoolFog.w, 0.95*uPoolFog.w, pd ) ) * ( 1.0 - smoothstep( uPoolFog.x, uPoolFog.y, pd ) )\n"+
+      "      * mix( 1.0, exp( -pd/max( uGloomW, 1.0 )*1.4 ), uPoolFog.z ); }").replace("uniform vec4 uPoolFog;", "uniform vec4 uPoolFog;\nuniform float uGloomW;");
+      sh.uniforms.uGloomW=POOL_GW; };
     m.customProgramCacheKey=()=>"lamp-pool";
     LAMP_POOLS.mats.set(circ, m); return m; };
   for(const t of tiles.values()){
@@ -123,11 +129,15 @@ function buildLampPools(){
     m.userData.pool={cx:(t.x0+t.x1)/2, cz:(t.z0+t.z1)/2, r:Math.hypot(t.x1-t.x0, t.z1-t.z0)/2, circ:t.circ};
     scene.add(m); LAMP_POOLS.meshes.push(m); }
 }
+const POOL_FOG={value:new T.Vector4(60, 1500, 0, POOL_FAR)}, POOL_GW={value:200};
 function updateLampPools(dark, cam){
+  // (the fog's reach and the gloom's)
+  const far=POOL_FAR;
+  POOL_FOG.value.set(scene.fog.near, Math.max(scene.fog.near+1, scene.fog.far), GLOOM_U.x, far); POOL_GW.value=GLOOM_U.w;
   const k=LAMP_POOLS.K*Math.pow(clamp((dark-0.25)/0.7, 0, 1), 1.5);
   const hid=SURFACE_HIDDEN || (_buriedMix>0.98);
   for(const [circ, m] of LAMP_POOLS.mats) m.opacity=hid ? 0 : k*(circ ? GRID[circ] : 1);
   if(k<0.004) return;
-  for(const m of LAMP_POOLS.meshes){ const u=m.userData.pool, near=Math.hypot(u.cx-cam.x, u.cz-cam.z)-u.r<POOL_FAR;
+  for(const m of LAMP_POOLS.meshes){ const u=m.userData.pool, near=Math.hypot(u.cx-cam.x, u.cz-cam.z)-u.r<far;
     if(near!==m.visible) m.visible=near; }
 }
