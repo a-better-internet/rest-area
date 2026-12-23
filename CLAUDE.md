@@ -2299,7 +2299,7 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
 - `tools/skykey.js [views] [outDir]` draws the ground and canopy shells with the sky and the fog keyed and counts
   sky seen below ground in a column, and any sky pixel whose ray goes under the ground's own heights (a notch or a
   V open to the sky). Run it after changing a ring, a hole, a stitch or
-  a shell's skirt. Views from under the ground or the water are skipped.
+  a shell's skirt. Views from under the ground or the water, or from under or within 4 m over a canopy shell, are skipped.
 - An `InstancedMesh` whose `count` is 0 is still a draw: set `visible=false` with it (04b's wheels, 14y's litter).
   A flame card or anything else small is never `frustumCulled=false`; it goes through 18c's `cullLoose`.
 - `tools/perf.js` settles everything that is worked out a little each frame (the lamps behind hills, `cullLoose`'s

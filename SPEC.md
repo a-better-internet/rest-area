@@ -1188,8 +1188,32 @@ commit before round 67's work.
 There are fewer geometries and textures, from the merges and the one-draw far shells. There are 7 more programs,
 the round's new materials (pools, wires, verges, far shells and their depth), all compiled at load and none in play.
 
+**skykey after phase 3 (AC5).**
+- The full day set (the 34 views of p1.json from 9:00 to 17:00) has 0 crack pixels.
+- The default ring of 56 views had one view flagged, `ring_1700_-1230_0`:
+  - 7,220 px in the full run, and 113 or 81 px when run alone.
+  - 723af48 (round start) and b0dec46 gave the same 113 px alone, so it is not new.
+  - A raycast from its pixels meets the canopy shell over the tunnel ridge 1 m from the eye. The drone's camera stood
+    at the crowns' height, so a near piece of shell overhangs the eye and the sky beyond shows under it. It is not a
+    gap.
+- `tools/skykey.js` now skips such a view, as it skips one from under the ground: one whose eye is under a shell (a
+  ray straight up meets one within 80 m) or within 4 m over it, and only when it would otherwise report a crack.
+- Re-run over the ring: 0 crack px. The flagged view and the one after it (`ring_1700_-1230_1`) are skipped; in the
+  run before the "only when it would report" rule, six more were skipped, and all six were clean in the first run.
+
+**What c23's sliver and the c25 / c27 notches are.** I raycast from their pixels, with the views set as the draft
+shots had them. All three are the canopy shell's vertical strips (skirt or edge) on a cell boundary, lit as a flat
+wall beside the crowned top. They are the same thing as P2-2 / P2-3, not sky and not the ground.
+- c23's pale line on the left slope is a strip facing +x at x 192.0 (z about −1784, y 78).
+- c25's notches (240,476 and 845,465) are strips facing +x at x −448.0 (z −3117 and −3664, y 78 to 86). The one at
+  670,455 is the shell's crown at the same edge.
+- c27's white diagonal is a strip facing +z at z −2400.0 (x 770 to 784, y 116 to 127).
+
+They are left with P2-2 / P2-3 for the owner (decision 6). The reviewer's lip-normal option would light these the
+same way.
+
 **Open for the owner.**
-- P2-2 and P2-3, the canopy shell's lit skirt and edge strips: open, with the reviewer's option (each skirt and edge
+- P2-2 and P2-3, the canopy shell's lit skirt and edge strips (and c23 / c25 / c27, the same): open, with the reviewer's option (each skirt and edge
   vertex takes the normal of the shell vertex at its lip; no draws, triangles or per-pixel cost, hides nothing). See
   P2-2 / P2-3 above.
 - AC10's deviation, as told to the owner: two of the round's per-pixel terms do not read `uFx`. One is the wires'

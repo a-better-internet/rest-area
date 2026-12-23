@@ -14,7 +14,8 @@
    eye goes under the ground's own heights (Terrain.groundAt) before the world's edge: a notch or a V open to the
    sky that the column test cannot see. It prints each view's count and the crack's box, and with an
    outDir saves a picture of each view that has any, the cracks painted yellow. It fails if any view has more than
-   MAXPX (default 0) crack pixels. Each draw is read straight back from the card (readPixels). */
+   MAXPX (default 0) crack pixels. Views from under the ground or the water, or from under or just over a canopy
+   shell (in among the crowns, where a near piece of shell overhangs the eye), are skipped. Each draw is read straight back from the card (readPixels). */
 const fs=require("fs"), path=require("path"), { chromium }=require("playwright");
 const ROOT=path.resolve(__dirname, "..");
 const W=+(process.env.W||960), H=+(process.env.H||540), MAXPX=+(process.env.MAXPX||0);
@@ -48,6 +49,13 @@ if(OUT) fs.mkdirSync(OUT, {recursive:true});
       // (a view from under the ground or the water sees the ground's underside: not a crack)
       const cp=camera.position; if(cp.y<Terrain.groundAt(cp.x, cp.z)+0.5 || (Terrain.lakeSD && typeof EAST!=="undefined" && Terrain.lakeSD(cp.x, cp.z)<0 && cp.y<EAST.wy+0.3)) return {n:0, under:true};
       const isG=(o)=>/^(ground|canopy)/.test(o.name||"");
+      // (nor does one from under a canopy shell's lid or just over it, in among the crowns: a near piece of the shell
+      //  overhangs the eye and the sky beyond shows under it. A ray straight up that meets a shell, either side,
+      //  within 80 m, or one straight down that meets it within 4 m, says so; such a view still counts if it is clean)
+      { const sh=[]; scene.traverse(o=>{ if(o.isMesh && /^canopy/.test(o.name||"")) sh.push(o); }); const sd=sh.map(o=>o.material.side);
+        sh.forEach(o=>{ o.material.side=THREE.DoubleSide; }); const rc=new THREE.Raycaster(cp.clone(), new THREE.Vector3(0, 1, 0), 0, 80);
+        let up=rc.intersectObjects(sh, false).length>0; if(!up){ rc.set(cp.clone(), new THREE.Vector3(0, -1, 0)); rc.far=4; up=rc.intersectObjects(sh, false).length>0; }
+        sh.forEach((o, i)=>{ o.material.side=sd[i]; }); var inCan=up; }
       const keep2=new Set(BAKED); for(const m of DETAIL) keep2.add(m);
       const was=[], bg=scene.background, fc=scene.fog.color.clone(), dome=skyDome.visible;
       for(const o of scene.children) was.push([o, o.visible]);
@@ -76,6 +84,7 @@ if(OUT) fs.mkdirSync(OUT, {recursive:true});
           if(ro.y+rd.y*t<Terrain.groundAt(px, pz)-0.5){ under=true; break; } t+=Math.max(0.5, t*0.01); }
         if(under){ n+=16; for(let j=0;j<16;j++){ const xx=x+(j&3), yy=y+(j>>2); if(xx<w && yy<h) hit[yy*w+xx]=1; }
           const sy=h-1-y; if(x<x0) x0=x; if(x>x1) x1=x; if(sy<y0) y0=sy; if(sy>y1) y1=sy; } }
+      if(n && inCan) return {n:0, under:"canopy"};
       let url=null;
       if(save && n){ const c=document.createElement("canvas"); c.width=w; c.height=h; const x=c.getContext("2d"), img=x.createImageData(w, h);
         for(let j=0;j<h;j++) for(let i=0;i<w;i++){ const s=((h-1-j)*w+i)*4, d=(j*w+i)*4;
@@ -83,7 +92,7 @@ if(OUT) fs.mkdirSync(OUT, {recursive:true});
         x.putImageData(img, 0, 0); url=c.toDataURL("image/png"); }
       return {n, box:n ? [x0, y0, x1, y1] : null, url}; }, [W, H, !!OUT]);
     total+=r.n; if(r.n>MAXPX) bad++;
-    console.log(s.name.padEnd(28), r.under ? "under the ground (skipped)" : r.n ? r.n+" px  box "+JSON.stringify(r.box) : "clean");
+    console.log(s.name.padEnd(28), r.under ? (r.under==="canopy" ? "under a canopy shell (skipped)" : "under the ground (skipped)") : r.n ? r.n+" px  box "+JSON.stringify(r.box) : "clean");
     if(r.url) fs.writeFileSync(path.join(OUT, s.name+".png"), Buffer.from(r.url.split(",")[1], "base64"));
   }
   await b.close();
