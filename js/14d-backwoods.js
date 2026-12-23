@@ -182,7 +182,7 @@ const BACKWOODS={teens:[], flames:[], deep:[], left:new Set(), leftItems:[], pre
   const flameMat=fireFlameMat;
   for(const [w,h,dx,dz,sd] of [[1.05,1.55,0,0,1.3],[0.80,1.20,0.12,-0.08,4.1],[0.62,0.95,-0.14,0.10,7.7]]){
     const g=new T.PlaneGeometry(w,h); g.translate(0,h/2,0);
-    const m=new T.Mesh(g, flameMat(sd)); m.position.set(F.x+dx, fy+0.10, F.z+dz); m.renderOrder=4; m.frustumCulled=false;
+    const m=new T.Mesh(g, flameMat(sd)); m.position.set(F.x+dx, fy+0.10, F.z+dz); m.renderOrder=4;
     scene.add(m); BACKWOODS.flames.push(m);
   }
   const halo=new T.Sprite(new T.SpriteMaterial({map:GLOW_TEX, color:0xff7a2a, transparent:true, depthWrite:false,

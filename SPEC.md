@@ -991,3 +991,61 @@ over `GY` now (its flats, cars and wheel stops follow `LG`). Shot r10.
   `mix()` in a chunk every lit material already runs, and the edge colour is the fix for a fault, not taste.
 - Curated pairs refreshed in `r67-shots/` (13 to 23: gravel, pool, pretzel steps, playground, marina, brewery, fun
   park, Dive, office at night, Hollow Road, SURFACE DETAIL off), against 2647e64.
+
+## Build log, phase 3 (round 67: the night count, then the P2 items)
+
+Scratch and shots under the session scratchpad (`r67/p3/`). Before shots from b0dec46 (`p3/shots/before/`), the same
+shot list in the same order, `WEATHER=clear STILL=1`.
+
+### Item 0: the fun park at night, and a night count that holds still
+
+**Why the count moved.** Four things were worked out a little each frame and perf.js counted before they had
+settled: 04b's test of which vehicles' lamps are behind a hill (three vehicles a frame, round robin, so straight after
+a warp most far lamps were still drawn), 18c's `cullLoose` placing, `cullBaked`'s squares and the fade list. Alone at
+22:00 the fun park measured 1,537 to 1,552 against 1,186 to 1,213 in a full run, depending only on what had been
+tested before it.
+
+**The fix.** `WHEEL_POOL.settle(cam)` (04b) tests every vehicle at once, and perf.js calls it, places every loose mesh
+and runs `cullBaked` before counting. In play the test now goes stale-first: any vehicle never tested, or tested with
+the camera more than 50 m (Manhattan) from where it is now, is tested first, until 0.15 ms is spent (`LAMP_MS`), then
+three more in turn. Warping from the car lot to the fun park, 58 lit slots, the hidden ones settled to 51 in 13 frames;
+`WHEEL_POOL.update` took 0.0 to 0.5 ms a frame while it caught up (one frame 1.5), median 0.10 ms and p90 0.30 after.
+
+**Draws taken out at night, with nothing seen to change:**
+- The walk-in trailer's doors (a mesh with an array of materials, 12 draws from 2.3 km) now go with the vehicle's
+  shell when its lamps are behind a hill; an array material goes with the shell unless one of them is transparent.
+- An `InstancedMesh` with `count` 0 is still a draw: 04b's near and far wheels and 14y's litter are hidden while
+  empty (four to eight draws).
+- The flame cards of 14d, 14r and 14z were `frustumCulled=false`; now culled and on `cullLoose`'s list.
+- The radio tower's lamp balls are two merged meshes (`radio-lamps`: flashing, steady), not one mesh each.
+- 14's grill smoke fades out between 400 and 600 m; its sprites far off covered no pixel and cost a draw each.
+
+**Two runs agree** (tools/perf.js, MEDIUM, 22:00): the fun park alone 1,139 and 1,145; in two full runs 1,143 and
+1,144. Across the sixteen places the two full night runs differ by 0 to 6 draws.
+
+| place | view day before → after | shadow | Mtri | view 22:00 before → after (two runs) |
+|---|---|---|---|---|
+| THE CAR LOT | 945 → 924 | 238 → 238 | 1.99 → 2.00 | 1,181 → 1,046 / 1,048 |
+| LAKE STREET | 622 → 605 | 178 → 178 | 1.76 → 1.77 | 629 → 616 / 618 |
+| CORPORATE PARK | 682 → 680 | 153 → 153 | 2.77 → 2.78 | 687 → 680 / 682 |
+| FRENCH CREEK PINES | 413 → 404 | 151 → 151 | 1.15 → 1.16 | 449 → 425 / 431 |
+| TRAILHEAD | 497 → 485 | 183 → 183 | 1.40 → 1.42 | 503 → 479 / 484 |
+| THE ARCADE | 531 → 507 | 0 → 0 | 0.43 → 0.44 | 537 → 512 / 513 |
+| I-79 CROSSOVER | 722 → 701 | 163 → 162 | 1.50 → 1.51 | 805 → 881 / 883 |
+| EDINBORO BEER | 696 → 692 | 167 → 167 | 1.55 → 1.57 | 711 → 701 / 703 |
+| LAKESHORE FUN PARK | 1,172 → 1,132 | 118 → 117 | 4.63 → 4.64 | 1,193 → 1,143 / 1,144 |
+| COSMIC OWL, INSIDE | 1,081 → 1,048 | 176 → 176 | 3.94 → 3.95 | 1,082 → 1,052 / 1,057 |
+| MAPLE COVE CABINS | 829 → 794 | 89 → 89 | 4.20 → 4.22 | 831 → 800 / 805 |
+| THE VELVET ROOM | 813 → 790 | 0 → 0 | 0.54 → 0.55 | 816 → 796 / 798 |
+| HOLLOW RIDGE OVERLOOK | 902 → 893 | 138 → 138 | 4.08 → 4.09 | 912 → 896 / 901 |
+| ELK CREEK SUITES | 591 → 552 | 223 → 223 | 2.93 → 2.93 | 590 → 555 / 560 |
+| THE LAKESIDE DIVE | 479 → 462 | 154 → 154 | 1.72 → 1.72 | 490 → 473 / 475 |
+| THE AINSWORTH LIBRARY | 294 → 278 | 99 → 99 | 1.10 → 1.10 | 297 → 284 / 286 |
+
+The "before" column is phase 2's logged numbers. The crossover's night figure rises against the log because the log's
+794 was an unsettled count (2647e64 gave 891 in this session's runs); settled it is 881 to 883, under the cap. The car
+lot at night has 150 draws of margin now.
+
+**No visible change.** Eleven night and day views (`n01`..`n11`: the fun park three ways, the car lot two ways, the
+crossover, the camp, the radio station by night and day, the grill, the trailer) against b0dec46: the largest
+difference in any pixel is 2 of 255.

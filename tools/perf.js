@@ -48,6 +48,12 @@ console.log("spots: "+SET+" · hour "+HOUR+" · gfx "+GFXS);
     // (a room under the ground eases its light in over a second or two of frames, more than a slow headless card
     //  draws in two seconds: settle it where it would come to, as it does in play)
     await p.evaluate(()=>{ const c=camera.position; _buriedMix=buriedShare(buriedVolAt(c.x, c.z, c.y), c.y); });
+    // (and what the loop works out a little at a time is worked out whole, from here: which vehicles' lamps are behind
+    //  the hill (04b's WHEEL_POOL, a few a frame in play), what is loose and where (18c's cullLoose, placed again),
+    //  what has faded, and which squares of tiles are drawn whole (_bakeSupers, against the frustum just drawn). Round
+    //  67: without it a place's night count hung on how many frames the slow card had drawn since the warp, and on
+    //  what had been decided at the place measured before it)
+    await p.evaluate(()=>{ const c=camera.position; WHEEL_POOL.settle(c); for(const L of LOOSE) _place(L); cullBaked(c, 1, true); });
     // one real frame with both shadow maps drawn, counted (19 takes the wide map's turn from _keyFresh: setting the
     // key's needsUpdate here was overwritten by the loop, so the wide map was drawn or not by its turn, and a place's
     // shadow draws came out at either of two numbers from run to run)

@@ -2250,8 +2250,12 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   19's `gfxWarm` draws it once and its programs, the shadow's too, compile at load.
 - **A vehicle's lamps behind a hill are not drawn** (04b's `WHEEL_POOL`): past 300 m, while the
   ground as drawn (`Terrain.groundAt`) stands 1.5 m over the line from the eye to a point a metre
-  over its roof, and forty metres ahead and behind. Three vehicles a frame, only while lit. The
-  ground is opaque and drawn first, so those lamps drew nothing.
+  over its roof, and forty metres ahead and behind. Each frame it tests first the vehicles never
+  tested or tested from more than 50 m away (Manhattan), until 0.15 ms is spent (`LAMP_MS`), then
+  three more in turn, only while lit; `WHEEL_POOL.settle(cam)` tests them all at once (perf.js
+  calls it before counting, so two runs agree). The ground is opaque and drawn first, so those
+  lamps drew nothing. A mesh with an array of materials goes with the shell too, unless one of
+  them is transparent.
   Anything that hangs on a registered vehicle's group goes with its shell, and is looked at again
   when the group gains a child.
 - `addBuried`'s tenth argument, `sealed`, hides the surface from anywhere in the volume, whatever
@@ -2296,4 +2300,10 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   sky seen below ground in a column, and any sky pixel whose ray goes under the ground's own heights (a notch or a
   V open to the sky). Run it after changing a ring, a hole, a stitch or
   a shell's skirt. Views from under the ground or the water are skipped.
+- An `InstancedMesh` whose `count` is 0 is still a draw: set `visible=false` with it (04b's wheels, 14y's litter).
+  A flame card or anything else small is never `frustumCulled=false`; it goes through 18c's `cullLoose`.
+- `tools/perf.js` settles everything that is worked out a little each frame (the lamps behind hills, `cullLoose`'s
+  placing, `cullBaked`'s squares) before it counts, so a count at night is the same from run to run.
+- Smoke far off is faded out by distance (14's grill smoke: gone between 400 and 600 m), not drawn as a sprite that
+  covers no pixel. The radio tower's lamp balls are two merged meshes (`radio-lamps`, flashing and steady).
 

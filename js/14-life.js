@@ -542,13 +542,16 @@ const SMOKE=(function(){
   }
   return out;
 })();
+// (round 67: thinned out from 400 to 600 m off, so that past it the puffs are nothing and 18c's FADED does not draw them:
+//  seven draws a grill from anywhere, two kilometres off behind the ridge)
 function updateSmoke(dt){
+  const c=camera.position;
   for(const p of SMOKE){
     p.t+=dt; if(p.t>6) p.t-=6;
     const u=p.t/6;
     p.s.position.set(p.e.x+u*1.6+Wind.gust*u*2, p.e.y+0.2+u*3.2, p.e.z+u*0.8);
     const sc=0.4+u*2.0; p.s.scale.set(sc,sc,1);
-    p.s.material.opacity=0.30*Math.sin(u*Math.PI);
+    p.s.material.opacity=0.30*Math.sin(u*Math.PI)*(1-smoothstep(400, 600, Math.hypot(p.e.x-c.x, p.e.z-c.z)));
   }
 }
 

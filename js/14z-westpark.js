@@ -876,7 +876,7 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
     coals.rotation.x=-Math.PI/2; coals.position.set(fx, Y+0.045, fz); scene.add(coals);
     for(const [w,h,dx,dz,sd] of [[0.74,1.08,0,0,2.3+fx%3],[0.56,0.84,0.08,-0.05,5.1],[0.44,0.66,-0.09,0.07,8.7]]){
       const gg=new T.PlaneGeometry(w*sc, h*sc); gg.translate(0, h*sc/2, 0);
-      const m=new T.Mesh(gg, fireFlameMat(sd)); m.position.set(fx+dx*sc, fy+0.05, fz+dz*sc); m.renderOrder=4; m.frustumCulled=false; scene.add(m); flames.push(m); }
+      const m=new T.Mesh(gg, fireFlameMat(sd)); m.position.set(fx+dx*sc, fy+0.05, fz+dz*sc); m.renderOrder=4; scene.add(m); flames.push(m); }
     const halo=new T.Sprite(new T.SpriteMaterial({map:GLOW_TEX, color:0xff7a2a, transparent:true, depthWrite:false, blending:T.AdditiveBlending, opacity:0.4, toneMapped:false}));
     halo.scale.set(2.4*sc, 1.9*sc, 1); halo.position.set(fx, fy+0.55*sc, fz); scene.add(halo);
     const F={flames:flames, halo:halo, coals:coals, x:fx, y:fy, z:fz, sc:sc, always:always, on:true, sparkT:0, smokeT:0, pop:3+Math.random()*5,

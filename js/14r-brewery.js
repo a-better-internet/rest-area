@@ -255,7 +255,7 @@ const BREWERY={bulbs:null, fans:[], screens:null, scrT:0, fire:null};
       coals.rotation.x=-Math.PI/2; coals.position.set(fx, g0+0.075, fz); scene.add(coals); BREWERY.coals=coals; }
     for(const [w,h,dx,dz,sd] of [[0.78,1.15,0,0,2.3],[0.60,0.90,0.09,-0.06,5.1],[0.48,0.72,-0.10,0.08,8.7]]){
       const g=new T.PlaneGeometry(w,h); g.translate(0,h/2,0);
-      const m=new T.Mesh(g, fireFlameMat(sd)); m.position.set(fx+dx, fy+0.06, fz+dz); m.renderOrder=4; m.frustumCulled=false; scene.add(m); flames.push(m); }
+      const m=new T.Mesh(g, fireFlameMat(sd)); m.position.set(fx+dx, fy+0.06, fz+dz); m.renderOrder=4; scene.add(m); flames.push(m); }
     const halo=new T.Sprite(new T.SpriteMaterial({map:GLOW_TEX, color:0xff7a2a, transparent:true, depthWrite:false, blending:T.AdditiveBlending, opacity:0.4, toneMapped:false}));
     halo.scale.set(2.6, 2.0, 1); halo.position.set(fx, fy+0.6, fz); scene.add(halo);
     BREWERY.fire={flames:flames, halo:halo, x:fx, y:fy, z:fz, sparkT:0, smokeT:0, pop:3, l:{x:fx, y:g0+0.9, z:fz, color:0xff8a3c, intensity:0.0, dist:11, decay:1.5, fire:true}};

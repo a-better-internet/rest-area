@@ -970,31 +970,42 @@ const WHEEL_POOL=(function(){
       drawn (Terrain.groundAt: the rings' own triangles), stands a metre and a half over the line from the eye to a
       point a metre over its roof, and to the same point forty metres ahead of it and behind it, so it stays hidden
       for longer than it takes to be looked at again. The ground is opaque and drawn first: those lamps drew nothing.
-      A few vehicles a frame, only while a lamp is lit) */
-  const LAMP_LOS=300, LAMP_N=3; let _lq=0, _lf=0;
+      A few vehicles a frame, only while a lamp is lit. Round 67, phase 3: a vehicle looked at from more than 50 m away
+      from where the eye is now is stale, and while any is, up to LAMP_MS of a frame goes on them first, so after a
+      warp or a drive every lamp is settled within a few frames and not three vehicles a frame. settle() looks at
+      every one at once, for tools/perf.js) */
+  const LAMP_LOS=300, LAMP_N=3, LAMP_MS=0.15, LAMP_STALE=50; let _lc=0;
   function _losBlocked(cam, x, y, z){
     // (every 12 m for the first 240, then every 24: past that the ground is a lattice of 16 and 32 m anyway)
     const dx=x-cam.x, dz=z-cam.z, d=Math.hypot(dx, dz);
     for(let s=24; s<d-12; s+=(s<240 ? 12 : 24)){ const t=s/d; if(Terrain.groundAt(cam.x+dx*t, cam.z+dz*t)>cam.y+(y-cam.y)*t+1.5) return true; }
     return false;
   }
-  function _lampsHid(v, cam, d2){
+  function _lampSet(v, hid){ if(hid!==v._hid){ v._hid=hid; for(const m of v._lmp){ m._cd=hid; _setL(m); } } }
+  function _lampTest(v, cam){
+    v._lx=cam.x; v._lz=cam.z;
+    let lit=false; for(const m of v._lmp) if(m.material.opacity>=0.004){ lit=true; break; }
     let hid=false;
-    if(d2>LAMP_LOS*LAMP_LOS){
-      if(v._lq!==_lf) return;                                   // (not this vehicle's turn: keep what was decided)
-      let lit=false; for(const m of v._lmp) if(m.material.opacity>=0.004){ lit=true; break; }
-      if(lit){ const g=v.g, fx=Math.sin(g.rotation.y)*40, fz=Math.cos(g.rotation.y)*40, y=g.position.y+(v._ht||4)+1;
-        hid=_losBlocked(cam, g.position.x, y, g.position.z) && _losBlocked(cam, g.position.x+fx, y, g.position.z+fz) && _losBlocked(cam, g.position.x-fx, y, g.position.z-fz); }
-    }
-    if(hid!==v._hid){ v._hid=hid; for(const m of v._lmp){ m._cd=hid; _setL(m); } }
+    if(lit){ const g=v.g, fx=Math.sin(g.rotation.y)*40, fz=Math.cos(g.rotation.y)*40, y=g.position.y+(v._ht||4)+1;
+      hid=_losBlocked(cam, g.position.x, y, g.position.z) && _losBlocked(cam, g.position.x+fx, y, g.position.z+fz) && _losBlocked(cam, g.position.x-fx, y, g.position.z-fz); }
+    _lampSet(v, hid);
   }
+  const _far=(v, cam)=>{ const dx=v.g.position.x-cam.x, dz=v.g.position.z-cam.z; return dx*dx+dz*dz>LAMP_LOS*LAMP_LOS; };
+  const _stale=(v, cam)=>v._lx===undefined || Math.abs(v._lx-cam.x)+Math.abs(v._lz-cam.z)>LAMP_STALE;
+  // (the stale first, while the frame's share lasts; then the next few in turn)
+  function _lampPass(cam){
+    const N=slots.length; if(!N) return;
+    const t0=performance.now();
+    for(let i=0;i<N;i++){ const v=slots[i]; if(!v._lmp || !v._lmp.length || !_far(v, cam) || !_stale(v, cam)) continue;
+      _lampTest(v, cam); if(performance.now()-t0>LAMP_MS) break; }
+    for(let n=0, k=0; n<LAMP_N && k<N; k++){ _lc=(_lc+1)%N; const v=slots[_lc]; if(!v._lmp || !v._lmp.length || !_far(v, cam)) continue; _lampTest(v, cam); n++; }
+  }
+  function settle(cam){ for(const v of slots) if(v._lmp && v._lmp.length){ if(_far(v, cam)) _lampTest(v, cam); else _lampSet(v, false); } }
   // only the wheels that are drawn are written, packed from the front; the
   // instance count is cut to them, so hidden ones cost nothing
   function update(cam){
     if(!built) build();
     const nN={car:0, truck:0}, nF={car:0, truck:0};
-    _lf=(_lf+1)%Math.max(1, Math.ceil(slots.length/LAMP_N));
-    for(let i=0;i<slots.length;i++) slots[i]._lq=(i/LAMP_N)|0;
     for(const v of slots){
       const g=v.g;
       const dx=g.position.x-cam.x, dz=g.position.z-cam.z, d2=dx*dx+dz*dz;
@@ -1006,11 +1017,13 @@ const WHEEL_POOL=(function(){
       //  while it is out. By layer, as 18c's cullLoose does, so whoever else shows and hides them is undisturbed)
       // (looked at again if the group has gained a child since: 10b hangs the walk-in trailer's doors on it later)
       if(v._fd!==g.children.length){ v._fd=g.children.length; v._opq=[]; v._lmp=[]; v._gone=undefined; v._hid=false; for(const c of g.children){ if(v.lod && (c===v.lod.near || c===v.lod.far)) continue;
-          c.traverse(m=>{ if(!(m.isMesh || m.isSprite) || !m.material || Array.isArray(m.material)) return;
+          // (a mesh of several materials, one a face (the walk-in trailer's doors), goes with the shell if none of them is clear)
+          c.traverse(m=>{ if(!(m.isMesh || m.isSprite) || !m.material) return;
+            if(Array.isArray(m.material)){ if(!m.material.some(q=>q.transparent)) v._opq.push(m); return; }
             if(m.material.transparent){ if(!m.material.isShaderMaterial){ if(!m._fdd){ m._fdd=true; FADED.push(m); } v._lmp.push(m); } } else v._opq.push(m); }); } }
       const gone=d2>cull*cull;
       if(gone!==!!v._gone){ v._gone=gone; for(const m of v._opq){ m._cd=gone; _setL(m); } }
-      if(v._lmp.length) _lampsHid(v, cam, d2);
+      if(v._lmp.length && d2<=LAMP_LOS*LAMP_LOS) _lampSet(v, false);
       if(d2>cull*cull || !g.visible) continue;
       const near=d2<60*60;                 // (the far wheel is all a wheel is past sixty metres)
       g.updateMatrixWorld();
@@ -1022,9 +1035,10 @@ const WHEEL_POOL=(function(){
         if(near) t.near.setMatrixAt(nN[s.type]++, _m); else t.far.setMatrixAt(nF[s.type]++, _m);
       }
     }
+    _lampPass(cam);
     for(const k in types){ const t=types[k];
-      t.near.count=nN[k]; t.far.count=nF[k];
+      t.near.count=nN[k]; t.far.count=nF[k]; t.near.visible=nN[k]>0; t.far.visible=nF[k]>0;      // (none: no draw, not a draw of nothing)
       t.near.instanceMatrix.needsUpdate=true; t.far.instanceMatrix.needsUpdate=true; }
   }
-  return {register:register, update:update, slots:slots};
+  return {register:register, update:update, settle:settle, slots:slots};
 })();

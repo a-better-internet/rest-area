@@ -248,5 +248,5 @@ const WEAR={leaves:[], autumn:null};
 function updateWear(){
   const a=FOREST.isAutumn();
   if(a===WEAR.autumn) return; WEAR.autumn=a;
-  for(const L of WEAR.leaves) L.m.count = a ? L.n : L.litter ? 0 : Math.round(L.n*0.12);
+  for(const L of WEAR.leaves){ L.m.count = a ? L.n : L.litter ? 0 : Math.round(L.n*0.12); L.m.visible=L.m.count>0; }      // (none: not drawn at all, not drawn with no instances)
 }

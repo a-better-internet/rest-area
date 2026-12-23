@@ -447,8 +447,9 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
     const far=new T.Mesh(fg, fm); far.name="radio-tower-far"; far.userData.noCull=true; scene.add(far); }
   /* the lamps: each a red lens close to and a point of a few pixels far off. `flash`: a beacon; the rest burn steady */
   const bg=new T.SphereGeometry(1, 14, 10), mk=()=>new T.MeshBasicMaterial({color:0x3a0806, toneMapped:false});
-  const BM=mk(), SM=mk(), bp=[], sp=[];
-  const lampAt=(p, r, flash)=>{ const m=new T.Mesh(bg, flash ? BM : SM); m.position.copy(p); m.scale.set(r, r*(flash ? 1.5 : 1.1), r); m.userData.noCull=true; scene.add(m);
+  const BM=mk(), SM=mk(), bp=[], sp=[], BE=[], SE=[];
+  // (round 67: the lenses of each kind are one mesh, not a mesh each: nine draws from everywhere the tower is seen were two)
+  const lampAt=(p, r, flash)=>{ (flash ? BE : SE).push({geo:bg, matrix:new T.Matrix4().compose(p, new T.Quaternion(), V3(r, r*(flash ? 1.5 : 1.1), r)), color:new T.Color(0xffffff)});
     (flash ? bp : sp).push(p.x, p.y, p.z);
     ent(new T.CylinderGeometry(r*0.8, r*0.8, r*0.7, 10), p.x, p.y-r*(flash ? 1.75 : 1.3), p.z, "#2a2a2c"); };
   lampAt(V3(x, y0+yTop+1.15, z), 0.30, true);                                              // the top beacon, a 300 mm code beacon
@@ -458,6 +459,7 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
   const dots=(arr, size)=>{ const gg=new T.BufferGeometry(); gg.setAttribute("position", new T.Float32BufferAttribute(arr, 3));
     const pm=new T.PointsMaterial({color:0x000000, size:size, sizeAttenuation:false, toneMapped:false, depthWrite:false, transparent:true, opacity:0});
     const pts=new T.Points(gg, pm); pts.frustumCulled=false; pts.renderOrder=5; scene.add(pts); return pm; };
+  for(const [E, M] of [[BE, BM],[SE, SM]]){ const m=new T.Mesh(mergeEntries(E), M); m.name="radio-lamps"; m.userData.noCull=true; m.matrixAutoUpdate=false; scene.add(m); }
   RADIO_ST.pmat=dots(bp, 6); RADIO_ST.smat2=dots(sp, 3.5);
   RADIO_ST.bmat=BM; RADIO_ST.smat=SM;
   // the guys: four to a side, from the leg at 27, 52, 76 and 97 per cent of the height down to the side's anchor; each broken by
