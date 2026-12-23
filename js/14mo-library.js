@@ -471,7 +471,7 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
   { const fx=IN.x0+0.02, fz=ZST; B(0.5, 1.4, 2.2, fx+0.25, FL+0.7, fz, "#7a7064"); B(0.62, 0.12, 2.5, fx+0.3, FL+1.46, fz, WAL);
     B(0.06, 0.8, 1.0, fx+0.52, FL+0.52, fz, "#1a1410"); push("den_fire", planeGeo(0.9, 0.5, 0), fx+0.555, FL+0.4, fz, Math.PI/2, "#ffffff");
     for(let k=0;k<3;k++) C(0.05, 0.6, fx+0.62, FL+0.17+(k%2)*0.06, fz-0.22+k*0.22, "#3a2414", 8, Math.PI/2, 0, 0);
-    B(0.1, 1.3, 1.8, fx+0.05, FL+2.2, fz, WAL); B(0.03, 1.0, 1.4, fx+0.115, FL+2.2, fz, "#5a6870"); B(0.14, 0.14, 2.0, fx+0.07, FL+2.92, fz, WAL);
+    B(0.1, 1.3, 1.8, fx+0.05, FL+2.2, fz, WAL); B(0.14, 0.14, 2.0, fx+0.07, FL+2.92, fz, WAL);
     // (round 66: the pilasters stand on the surround's face either side of the firebox, up into the mantel. They were inside
     //  the stone, only their ends showing, in the plane of its ends)
     for(const s of [-1, 1]) B(0.085, 1.41, 0.16, fx+0.5375, FL+0.705, fz+s*0.76, "#6a6054");
@@ -737,6 +737,9 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
         for(let r=0;r<3;r++) LB(f, ry, 0.13, 0.2, 0.003, s*0.3+(r-1)*0.15, y-0.24, lz-0.0235, "#8a8478"); } }
     addCol(cx-0.18, cx+0.18, cz-0.66, cz+0.66, FL-0.5, FL+1.46); }
   pic(UV.valley, 1.45, 1.0, RE, FL+2.45, -1229.3, -Math.PI/2, GILT, 0.08);
+  // (over the fire, on the walnut overmantel's face: the farm in the snow, in gilt. Round 67, phase 4: it was a blank
+  //  slate panel. The backing board stands 14 mm off the walnut's face)
+  pic(UV.snow, 1.2, 0.88, IN.x0+0.12, FL+2.2, ZST, Math.PI/2, GILT, 0.07);
   pic(UV.clara, 0.8, 1.03, RE, FL+5.6, -1225.4, -Math.PI/2, GILT, 0.08); pic(UV.lake, 1.5, 1.0, RE, FL+5.6, -1229.3, -Math.PI/2, GILT, 0.08); pic(UV.trustee, 0.8, 1.03, RE, FL+5.6, -1233.2, -Math.PI/2, GILT, 0.08);
   for(const z of [-1230.6, -1227.35, -1223.9]) sconce(RE, FL+2.25, z, -Math.PI/2);
   // the rolling ladder on its rail along the north wall's cases
