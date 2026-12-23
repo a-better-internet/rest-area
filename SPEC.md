@@ -1273,7 +1273,43 @@ c25 / c27 strips are closed.
 
 ## Phase 4 (round 67): refinement
 
-Status: DRAFT for critique and the owner's approval. Nothing is built.
+Status: approved by the owner (2026-12-23), with the critique folded in; built (see "Build log, phase 4" at the end).
+
+### Phase 4: owner's decisions (2026-12-23)
+
+These override the draft below wherever they disagree.
+
+1. **Free fixes reach every level, MEDIUM included.** Anything that costs no frame time (build-time data, a colour, one
+   vertex-shader line, a branch only bark takes) goes to all levels: the dusk mist, the limbs, the overlook's gravel,
+   the library's overmantel, the shell skirt's uv, the paint's colour and the crowd's hands.
+2. **FINE is a third SURFACE DETAIL setting** (PLAIN / FULL / FINE, `GFX.fx` 0 / 1 / 2), set only by HIGH and ULTRA.
+   `GFX.fx` becomes a number: the menu row's `!!i`, the preset match (`p.fx===GFX.fx`) and the saved settings migrate
+   (a saved `true` is 1, `false` 0). MEDIUM stays exactly as it is (1).
+3. **The softer crown edge (P3-1) runs only with antialiasing on.** Alpha to coverage needs the canvas's multisampling,
+   and `GFX.aa` is fixed when the renderer is made (03). It is measured with AA on.
+4. **Far tiles are left out indoors on every level**, with a cull at once whenever the indoor state changes, so
+   nothing pops at a door.
+5. **The skirt keeps its lip's lit inputs exactly** (decision 6's amendment). No darker foot; only its uv is fixed.
+
+### Critique (second agent) and what it changes
+
+- **R1-1:** the fault is the single anchor `MIST_U.z`. The anchor is per fragment, `min(uMist.z, vFogWorld.y)`, so the
+  overlook and the summit on foot are fixed, not only the drone; the anchor snaps on any camera jump over about 30 m
+  (the drone on or off, `REST.go`, warps). Measure with it settled, and include overlook-dusk and summit-dusk on foot.
+- **R1-2:** broadleaf limbs already bend at `mid` (07). A bigger shadow share alone barely helps, since from below the
+  undersides have N·L of about 0: bark needs a cheap fill or wrap term. A varying flag is tested against 0.4, not 0.5.
+- **R1-3:** diagnose first, by toggling the normal lean and the cut-off's fall with distance. Free → all levels; not
+  free → FINE.
+- **R1-4:** leave the drone before the warp, and nudge the eye along the view (not x/z or y).
+- **R2-1:** widen the shelf's grading to about 10 m, or drape the disc on `groundAt`; no V notches, no chalk.
+- **R2-2:** a real painting at least 1 cm clear of the face as drawn; zfight at the hearth.
+- **R2-3:** on FAR both the baked tiles and the loose meshes are unbounded (cull 1e9): bound both indoors.
+- **P3-2:** HIGH and ULTRA only; 18c resets the shadow type on every menu change; count the fetches in the cascade's
+  band, where both maps are read; say why it avoids round 30's blobs.
+- **P3-3:** the head's vertices are 1.5 to 2.5 cm apart, so nothing that smears in vertex colour. Under 3,400
+  vertices. A fine hand must be placed for the crowd's arm frame. If it does not read as better, drop it.
+- **P3-4:** `#eceae2` is laid by hand in 13b, 14n and 14r as well as `WHITE_LINE`: change them all.
+- **Skirt uv:** each skirt vertex takes its lip's uv.
 
 The sweep is in `r67-shots/p5-sweep/` (git-ignored; paths below are relative to it). `medium/` and `high/` hold the
 same 77 views (`p5.json`) at resolution 1, `WEATHER=clear STILL=1`: eighteen outdoors at 13:00, 19:30 and 22:00, seven
