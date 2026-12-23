@@ -707,8 +707,8 @@ function _upOpen(e){ const g=e.geo; if(!g) return false; if(!g.boundingBox) g.co
    off, so drawn plainly it broke up into dashes and dots all down a street. Every thin long tube a place puts in its
    detail (a dark CylinderGeometry, brightest channel 0.3 or less, of radius 2 cm or less, at least thirty times as
    long as it is wide, more than 3 m over the ground and not in an indoor zone) is taken out of
-   that place's mesh into WIRES instead, and buildWires (19, before the warm-up) makes them in 128 m tiles on one
-   material, WIRE_MAT: its vertex shader holds each tube at least WIRE_PX (1.2) of a pixel across, so that with no
+   that place's mesh into WIRES instead, and buildWires (19, before the warm-up) makes them in tiles on one
+   material, WIRE_MAT (256 m tiles since the review: 128 m put nine wire draws in the fun park's view): its vertex shader holds each tube at least WIRE_PX (1.2) of a pixel across, so that with no
    antialiasing it always covers a pixel's centre somewhere along its run, (pushing its sides out
    along their normals by what it lacks, from WIRE_U, a pixel's width a metre out, which 19 sets from the camera) and
    lets it be that much fainter (its alpha the share of that width the real wire fills), so far off a wire is a fine,
@@ -737,7 +737,7 @@ WIRE_MAT.onBeforeCompile=(sh)=>{ sh.uniforms.uWirePx=WIRE_U;
 WIRE_MAT.customProgramCacheKey=()=>"wire";
 function buildWires(){
   _wiresBuilt=true; const tiles=new Map(), _c=new T.Vector3();
-  for(const e of WIRES){ _c.setFromMatrixPosition(e.matrix); const k=Math.floor(_c.x/128)+":"+Math.floor(_c.z/128);
+  for(const e of WIRES){ _c.setFromMatrixPosition(e.matrix); const k=Math.floor(_c.x/256)+":"+Math.floor(_c.z/256);
     let L=tiles.get(k); if(!L) tiles.set(k, L=[]); L.push(e); }
   for(const [k, L] of tiles){ const g=mergeEntries(L), n=g.attributes.position.count, R=new Float32Array(n);
     let o=0; for(const e of L){ const c=e.geo.attributes.position.count, r=e.geo.parameters.radiusTop; R.fill(r, o, o+c); o+=c; }

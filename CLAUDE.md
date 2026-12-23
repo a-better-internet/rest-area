@@ -2271,22 +2271,29 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   derivatives vanish the normal went NaN and lit as flat grey.
 - A walker's eased speed is `p.wspd` (14b). `p.v` is something else on a person; never use it for
   speed.
-- An outdoor face that looks up (01's `detailMesh`, out of doors and not BURIED) has its vertex colour held at or
-  under `UP_CAP` (0.40) in its brightest channel, eased in by how far it faces up: the noon sky and sun put about
-  2.4 times the albedo on it, and anything paler drew white whatever it was painted.
+- A pale, nearly grey face that looks up out of doors (01's `detailMesh`: channels within 0.16, past `UP_CAP`
+  0.42) keeps a third of its excess, eased in by how far it faces up: the noon sky and sun put about 2.4 times the
+  albedo on it. A saturated colour is never touched. Indoors, BURIED and under an `addRoof` are judged at the
+  middle of the piece's own geometry (`_upOpen`), not its matrix; an entry with `upCap:false` keeps out.
 - The lamps' pools at night are 16's `LAMP_POOLS`: a soft additive disc under each outdoor lamp, merged by 160 m
-  tile and circuit, opacity from `dark` and the circuit (`updateLampPools`). A lamp with its own disc (08's
-  `lampPost`) or that should have none carries `noPool`. They add no lights.
+  tile and circuit, opacity from `dark` and the circuit (`updateLampPools`), faded per vertex by the fog and the
+  gloom (`POOL_FOG`) and dropped past the lesser of 330 m and the draw distance's `detail`. Any lamp that has its
+  own `lightpool` disc (08's `lampPost`, 14g, 13c, 12, 13b) or should have none carries `noPool`. They add no
+  lights.
 - The world's edge fades into the sky's colour level with the eye (03's `SKY_EDGE`, set by 19 from 05's gradient),
   not the fog's horizon colour: that was much paler than the dome just over a far ridge and drew snow on it.
 - Pole-line wires are not in a place's detail mesh: 01's `detailMesh` hands any thin long tube up in the air out of
-  doors (radius 2 cm or less, 30 times as long as wide, 3 m over the ground) to `WIRES`, and `buildWires` (19) lays
-  them on `WIRE_MAT`, which holds a wire at least 0.75 px wide and fades it by the share it fills (`WIRE_U`). A
+  doors (dark, brightest channel 0.3 or less, radius 2 cm or less, 30 times as long as wide, 3 m over the ground)
+  to `WIRES`, and `buildWires` (19) lays them on `WIRE_MAT`, which holds a wire at least 1.2 px wide (`WIRE_PX`:
+  less misses pixel centres with no antialiasing) and fades it by the share it fills (`WIRE_U`). A pale rod or
+  rail is not taken and keeps its shadow. A
   new power line built from `tubeE`-style cylinders goes there on its own.
 - Road and lot paint (08's `paint`) eases toward the asphalt as a pixel covers more ground, opaque; `road`,
   `asphalt` and `lotpave` take 08's `paveWear` (two broad world-space patches). Both only with SURFACE DETAIL on.
-- 15's verge strips narrow to nothing over the last 2.5 m of a run, so a run that stops never stops square.
+- 15's verge strips narrow to nothing over the last 2.5 m of a run (a third of a shorter run), the edges in a taper
+  cut into 40 cm pieces, so a run that stops never stops square.
 - `tools/skykey.js [views] [outDir]` draws the ground and canopy shells with the sky and the fog keyed and counts
-  sky seen below ground in a column (a crack through the ground). Run it after changing a ring, a hole, a stitch or
+  sky seen below ground in a column, and any sky pixel whose ray goes under the ground's own heights (a notch or a
+  V open to the sky). Run it after changing a ring, a hole, a stitch or
   a shell's skirt. Views from under the ground or the water are skipped.
 

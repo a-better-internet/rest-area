@@ -80,7 +80,7 @@ function updateLights(dark, camPos){
    a volume of its own, and one less than 2.2 m over what is under it (a porch light, a lamp on a post).
    ---------------------------------------------------------------------- */
 const LAMP_POOLS={meshes:[], mats:new Map(), K:0.16};
-const POOL_FAR=330, POOL_TILE=160;
+const POOL_FAR=330, POOL_TILE=320;
 function buildLampPools(){
   const tiles=new Map(), done=[];
   for(const l of LAMPS){
