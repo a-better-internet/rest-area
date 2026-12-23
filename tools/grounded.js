@@ -1,0 +1,411 @@
+/* REST AREA · tools/grounded.js
+   Things floating, sunk or missing (round 67, phase 5). Four passes in one
+   load of the world (with ?zdebug, so every baked and detail piece is known
+   one by one), each a sweep of the whole world by kind of fault:
+
+     people   every person shown (14q's crowds and 14b's people, at noon and
+              at 22:00, each posed by the game's own updateLife with the camera
+              brought to them): the lowest point of each foot as drawn (the
+              skinned mesh, bone by bone) against the highest surface drawn
+              under it, and for anyone seated the bottom of the seat of their
+              trousers against the seat under it (five columns 4 cm apart).
+              Fails a foot more than 4 cm over what is under it or sunk more
+              than 4.5 cm into it, a seat with nothing under it from 6 cm
+              below, or sunk more than 10 cm into the seat's top (everyone
+              sinks a few centimetres: the median is printed).
+     props    every hand-built piece (ZDBG's entries, after the bake's growth)
+              and every loose mesh, joined into clusters of pieces whose boxes
+              come within 3 cm (a table's top, seats and legs; a sign and its
+              posts). Big flat pieces (floors, paving, roofs, ceilings), glass,
+              water and paint are what things stand on, not part of any
+              cluster; decals and glows that write no depth are left out. A
+              cluster stands if one of its lowest pieces rests, within 5 cm, on
+              anything that is not itself (the ground as drawn, a floor,
+              another thing), hangs if something is over its top or a wire runs
+              through it, and is held if its box, 4 cm wider, meets something
+              upright (a wall, a post). Fails a cluster that does none of these
+              and stands 5 cm to 1.2 m over what is under it, and lists one
+              sunk more than 10 cm into the ground on one side while it stands
+              on another. It cannot see a thing hung on a pale line or held by
+              a piece more than 3 cm off: read its list by place, with shots.
+     floors   every walkable surface (SURF's flats and ramps, VOIDS' floors
+              where a surface is laid too, the warp list's places), less any
+              point inside a collider or under another surface at head
+              height: from a camera standing on it, with the game's own
+              culling run from there (18c's cullBaked: the baked and detail
+              tiles, the loose things, the ground's tiles, SURFACE_HIDDEN, the
+              indoor cull, 14d's deep woods), is anything drawn, facing up,
+              within 10 cm (20 cm on a ramp, for a stair's treads) at any of
+              five columns 7 cm apart (a deck's boards have gaps)? In a room
+              under the ground (BURIED, not graded) it also looks up, to 12 m,
+              for a ceiling. Fails a floor or a ceiling with nothing drawn.
+     bounds   every mesh three culls by its bounding sphere: the sphere must
+              hold, within 3 cm, every vertex the mesh draws (not one parked
+              under the world), or it vanishes as you turn.
+
+   Run:  NODE_PATH=/opt/node22/lib/node_modules node tools/grounded.js
+   ONLY=people|props|floors|bounds   one pass (or a regex over the four)
+   BOX='{"x0":..,"x1":..,"z0":..,"z1":..}'   only what is in this box
+   SHOTS=file.json            also writes a tools/shot.js list, one view of each
+                              flagged spot (people and props first)
+   ALL=1                      prints every flagged item, not the first 60 a pass
+   Surfaces are found by a vertical ray through every triangle drawn (each
+   mesh's drawRange; the squares of tiles drawn as one far off are skipped,
+   since their tiles are there), not three's raycaster, so one pass over the
+   world's triangles answers every point at once.                           */
+const fs=require("fs"), path=require("path"), { chromium } = require("playwright");
+const ROOT=path.resolve(__dirname, "..");
+const ONLY=new RegExp(process.env.ONLY||"people|props|floors|bounds"), BOX=process.env.BOX ? JSON.parse(process.env.BOX) : null;
+const LIM=process.env.ALL ? 1e9 : 60;
+
+/* ---- in the page ---------------------------------------------------------------------------------------------- */
+function pageKit(){
+  const T=THREE, G={};
+  const inBox=(x, z, B)=>!B || (x>=B.x0 && x<=B.x1 && z>=B.z0 && z<=B.z1);
+  G.inBox=inBox;
+  /* the column pass. Q: {x, z, lo, hi} each. S: sources {geo, m (world matrix or null), id, side}.
+     Returns, for each query, a flat list [y, id, ny, ...] of every triangle crossing its column between lo and hi
+     (ny: the triangle's normal's y as drawn: + faces up). */
+  G.columns=function(Q, S, cell){
+    cell=cell||1; const H=new Map(), key=(i, j)=>i*100003+j;
+    let ylo=1e9, yhi=-1e9;
+    Q.forEach((q, k)=>{ const h=key(Math.floor(q.x/cell), Math.floor(q.z/cell)); let L=H.get(h); if(!L) H.set(h, L=[]); L.push(k);
+      if(q.lo<ylo) ylo=q.lo; if(q.hi>yhi) yhi=q.hi; });
+    const out=Q.map(()=>[]), bb=new T.Box3(), a=new T.Vector3(), b=new T.Vector3(), c=new T.Vector3(); let W=new Float32Array(3*65536);
+    const anyIn=(x0, x1, z0, z1)=>{ const i0=Math.floor(x0/cell), i1=Math.floor(x1/cell), j0=Math.floor(z0/cell), j1=Math.floor(z1/cell);
+      if((i1-i0+1)*(j1-j0+1)>H.size){ for(const q of Q) if(q.x>=x0 && q.x<=x1 && q.z>=z0 && q.z<=z1) return true; return false; }
+      for(let i=i0;i<=i1;i++) for(let j=j0;j<=j1;j++) if(H.has(key(i, j))) return true; return false; };
+    for(const s of S){
+      const g=s.geo, P=g.attributes.position; if(!P) continue;
+      if(!g.boundingBox) g.computeBoundingBox(); bb.copy(g.boundingBox); if(s.m) bb.applyMatrix4(s.m);
+      if(bb.max.y<ylo || bb.min.y>yhi || !anyIn(bb.min.x, bb.max.x, bb.min.z, bb.max.z)) continue;
+      const I=g.index, dr=g.drawRange, n=I ? I.count : P.count, k0=dr.start, k1=Math.min(n, k0+dr.count);
+      // (world positions of the vertices the run uses; a shared buffer under an identity matrix is read as it is)
+      const ident=!s.m || s.m.elements.every((v, i)=>v===(i%5===0 ? 1 : 0));
+      let V=P.array, st=P.itemSize, off=0; if(P.isInterleavedBufferAttribute){ V=P.data.array; st=P.data.stride; off=P.offset; }
+      let WV=null;
+      if(!ident){ if(W.length<P.count*3) W=new Float32Array(P.count*3*1.5|0); WV=W;
+        for(let v=0;v<P.count;v++){ a.set(V[v*st+off], V[v*st+off+1], V[v*st+off+2]).applyMatrix4(s.m); WV[v*3]=a.x; WV[v*3+1]=a.y; WV[v*3+2]=a.z; } }
+      const X=(v)=>WV ? WV[v*3] : V[v*st+off], Y=(v)=>WV ? WV[v*3+1] : V[v*st+off+1], Z=(v)=>WV ? WV[v*3+2] : V[v*st+off+2];
+      const IA=I ? I.array : null;
+      for(let k=k0;k+2<k1;k+=3){
+        const i0=IA ? IA[k] : k, i1=IA ? IA[k+1] : k+1, i2=IA ? IA[k+2] : k+2;
+        const ax=X(i0), az=Z(i0), bx=X(i1), bz=Z(i1), cx=X(i2), cz=Z(i2);
+        const x0=Math.min(ax, bx, cx), x1=Math.max(ax, bx, cx), z0=Math.min(az, bz, cz), z1=Math.max(az, bz, cz);
+        const ay=Y(i0), by=Y(i1), cy=Y(i2);
+        if(Math.max(ay, by, cy)<ylo || Math.min(ay, by, cy)>yhi) continue;
+        const d=(bx-ax)*(cz-az)-(bz-az)*(cx-ax); if(Math.abs(d)<1e-9) continue;          // (on edge: a wall has no column)
+        const ci0=Math.floor(x0/cell), ci1=Math.floor(x1/cell), cj0=Math.floor(z0/cell), cj1=Math.floor(z1/cell);
+        for(let i=ci0;i<=ci1;i++) for(let j=cj0;j<=cj1;j++){ const L=H.get(key(i, j)); if(!L) continue;
+          for(const qk of L){ const q=Q[qk]; if(q.x<x0 || q.x>x1 || q.z<z0 || q.z>z1) continue;
+            const u=((q.x-ax)*(cz-az)-(q.z-az)*(cx-ax))/d, w=((bx-ax)*(q.z-az)-(bz-az)*(q.x-ax))/d;
+            if(u<-1e-6 || w<-1e-6 || u+w>1+1e-6) continue;
+            const y=ay+u*(by-ay)+w*(cy-ay); if(y<q.lo || y>q.hi) continue;
+            // normal's y, as wound in the world: (b-a)x(c-a), y = dz1*dx2 - dx1*dz2 = -d
+            const e1x=bx-ax, e1y=by-ay, e1z=bz-az, e2x=cx-ax, e2y=cy-ay, e2z=cz-az;
+            const nx=e1y*e2z-e1z*e2y, ny=e1z*e2x-e1x*e2z, nz=e1x*e2y-e1y*e2x, nl=Math.hypot(nx, ny, nz)||1;
+            let fy=ny/nl; if(s.side===T.BackSide) fy=-fy;
+            out[qk].push(y, s.id, s.side===T.DoubleSide ? 2 : fy); } } } }
+    return out; };
+  // is a mesh drawn, from where the camera is now (after the game's culling has run)?
+  G.drawn=function(o){ if(!o.layers.test(camera.layers)) return false; const mt=o.material;
+    if(mt && (Array.isArray(mt) ? !mt.some(x=>x.visible) : !mt.visible)) return false;
+    for(let q=o; q; q=q.parent) if(!q.visible) return false; return true; };
+  G.skip=function(o){ return o.isSkinnedMesh || o.isInstancedMesh || (o.geometry && o.geometry.isInstancedBufferGeometry) || o.isPoints || o.isLine || o.isSprite
+    || o.userData.bakeSuper || o.userData.sheetSuper || /^canopy|^wires:|sky/i.test(o.name||"") || o===skyDome; };
+  G.decal=(mt)=>{ const one=x=>x.transparent && (x.depthWrite===false || x.opacity<0.05 || x.blending===THREE.AdditiveBlending); return Array.isArray(mt) ? mt.every(one) : !!(mt && one(mt)); };
+  G.onBone=(o)=>{ for(let q=o.parent; q; q=q.parent) if(q.isBone) return true; return false; };
+  G.transparent=(mt)=>Array.isArray(mt) ? mt.every(x=>x.transparent && x.opacity<0.9) : !!(mt && mt.transparent && (mt.opacity<0.9 || mt.alphaTest>0 || mt.map));
+  G.personRoot=function(o){ for(let q=o; q && q!==scene; q=q.parent){ if(q.userData.__person) return q; } return null; };
+  G.markPeople=function(){ scene.traverse(o=>{ if(o.isSkinnedMesh){ let r=o; while(r.parent && r.parent!==scene) r=r.parent; r.userData.__person=true; } }); };
+  G.place=function(x, z, y){
+    const zn=zoneAt(x, z, y); if(zn) return typeof zn==="string" ? zn : (zn.name||"");
+    let best="", bd=1e9; for(const p of WARP.places){ if(typeof p[1]!=="number") continue; const d=Math.hypot(p[1]-x, p[2]-z); if(d<bd){ bd=d; best=p[0]; } }
+    return best+" ("+Math.round(bd)+" m)"; };
+  // the game's own culling, from a camera standing at (x, y, z)
+  G.cullFrom=function(x, y, z){
+    camera.position.set(x, y, z); camera.updateMatrixWorld(true);
+    const bv=buriedVolAt(x, z, y); SURFACE_HIDDEN=!!bv && surfaceHiddenAt(x, z, y);
+    if(typeof updateDeep==="function") updateDeep(camera.position);           // (19 runs it every frame: the back woods' tiles)
+    cullBaked(camera.position, 0, true); };
+  window.__G=G;
+}
+
+/* ---- people ---------------------------------------------------------------------------------------------------- */
+function peoplePass(B){
+  const T=THREE, G=window.__G, now=performance.now()/1000, out=[];
+  G.markPeople();
+  const spots=[]; for(const g of CROWD.groups){ for(const p of g.people) if(p.x!==undefined && G.inBox(p.x, p.z, B)) spots.push([p.x, p.z, p.y||0]); }
+  for(const p of PEOPLE) if(p.x!==undefined && G.inBox(p.x, p.z, B)) spots.push([p.x, p.z, p.y||0]);
+  // (a spot for each 25 m cell that has anyone in it)
+  const cells=new Map(); for(const s of spots){ const k=Math.floor(s[0]/25)+":"+Math.floor(s[1]/25)+":"+Math.floor(s[2]/6); if(!cells.has(k)) cells.set(k, s); }
+  const seen=new Map(), v=new T.Vector3(), rp=new T.Vector3();
+  const you=(typeof YOU!=="undefined" && YOU.body) ? YOU.body : null;
+  const owner=new Map(); for(const g of CROWD.groups) for(const p of g.people) owner.set(p.P.g, [g.name, p]); for(const p of PEOPLE) owner.set(p.P.g, [p.kind||"14b", p]);
+  for(const [hour] of [[12], [22]]){
+    REST.hour(hour); const dn=DayNight.tick(0);
+    for(const s of cells.values()){
+      camera.position.set(s[0], s[2]+1.6, s[1]+3); camera.updateMatrixWorld(true);
+      for(let k=0;k<2;k++){ try{ updateLife(0.02, now+k*0.02, dn.dark, dn); }catch(e){} }
+      for(const [g, info] of owner){ const p=info[1];
+        if(Math.hypot(p.x-s[0], p.z-s[1])>40 || !g.visible || g===you) continue;
+        let ok=true; for(let q=g.parent; q; q=q.parent) if(!q.visible) ok=false; if(!ok) continue;
+        const key=g.uuid+":"+hour; if(seen.has(key)) continue;
+        g.updateMatrixWorld(true);
+        let sk=null; g.traverse(o=>{ if(o.isSkinnedMesh && !sk) sk=o; }); if(!sk) continue;
+        sk.skeleton.update();
+        const P=sk.geometry.attributes.position, n=P.count, W=new Float32Array(n*3);
+        let y0=1e9, iy=-1;
+        for(let i=0;i<n;i++){ sk.boneTransform(i, v); v.applyMatrix4(sk.matrixWorld); W[i*3]=v.x; W[i*3+1]=v.y; W[i*3+2]=v.z; if(v.y<y0){ y0=v.y; iy=i; } }
+        // two feet: the lowest vertex, and the lowest one at least 12 cm from it across
+        let iy2=-1, y2=1e9; for(let i=0;i<n;i++){ const dx=W[i*3]-W[iy*3], dz=W[i*3+2]-W[iy*3+2]; if(dx*dx+dz*dz>0.0144 && W[i*3+1]<y2){ y2=W[i*3+1]; iy2=i; } }
+        const PP=info[1].P, root=PP.B[PP.j.root]; root.getWorldPosition(rp);
+        const mode=p.mode||p.kind||"", sitting=/sit|recline|lounge|lie/.test(mode) || p.job==="recline" || p.job==="lounge";
+        const rec={who:info[0], mode:mode, job:p.job||"", h:PP.h, x:+p.x.toFixed(2), z:+p.z.toFixed(2), py:p.y, hour:hour, sit:sitting, inside:!!p.inside,
+          feet:[[W[iy*3], W[iy*3+1], W[iy*3+2]]]};
+        if(iy2>=0 && y2<y0+0.25) rec.feet.push([W[iy2*3], W[iy2*3+1], W[iy2*3+2]]);
+        if(sitting){ let yb=1e9, ib=-1; for(let i=0;i<n;i++){ const dx=W[i*3]-rp.x, dz=W[i*3+2]-rp.z, y=W[i*3+1];
+            if(dx*dx+dz*dz<0.16*0.16 && y<rp.y+0.05 && y>rp.y-0.35 && y<yb){ yb=y; ib=i; } }
+          if(ib>=0) rec.seat=[W[ib*3], yb, W[ib*3+2]]; }
+        seen.set(key, 1); out.push(rec); } } }
+  REST.hour(12);
+  return out;
+}
+/* the surfaces under each person's feet and seat (pass A: the meshes as drawn, people left out) */
+function sourcesA(B){
+  const G=window.__G, S=[], objs=[]; G.markPeople();
+  scene.traverse(o=>{ if(!o.isMesh || G.skip(o) || !o.geometry || !o.geometry.attributes.position) return;
+    if(G.onBone(o) || G.decal(o.material)) return;                                 // (a person's own body and what is in their hands; decals and glows)
+    if(B){ if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const sp=o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld);
+      if(sp.center.x+sp.radius<B.x0-2 || sp.center.x-sp.radius>B.x1+2 || sp.center.z+sp.radius<B.z0-2 || sp.center.z-sp.radius>B.z1+2) return; }
+    o.updateMatrixWorld(true); S.push({geo:o.geometry, m:o.matrixWorld, id:objs.length, side:Array.isArray(o.material) ? o.material[0].side : o.material.side}); objs.push(o); });
+  window.__A=objs; return S;
+}
+function judgePeople(recs, B){
+  const G=window.__G, S=sourcesA(B), Q=[], back=[], A=window.__A;
+  const J=[[0, 0],[0.04, 0],[-0.04, 0],[0, 0.04],[0, -0.04]];
+  recs.forEach((r, i)=>{ r.feet.forEach(f=>{ Q.push({x:f[0], z:f[2], lo:f[1]-1.2, hi:f[1]+0.3}); back.push([i, "foot", f[1], f[0], f[2]]); });
+    if(r.seat) for(const [dx, dz] of J){ Q.push({x:r.seat[0]+dx, z:r.seat[2]+dz, lo:r.seat[1]-1.0, hi:r.seat[1]+0.25}); back.push([i, "seat", r.seat[1], r.seat[0], r.seat[2]]); } });
+  const H=G.columns(Q, S, 1), bad=[], sinks=[];
+  // (a seat's five columns are read together)
+  const seat=new Map();
+  let nf=0, ns=0;
+  const row=(r, what, x, z, y, o)=>Object.assign({who:r.who, mode:r.mode, job:r.job, h:+r.h.toFixed(2), hour:r.hour, what:what, x:+x.toFixed(2), z:+z.toFixed(2), y:+y.toFixed(3),
+    place:G.place(x, z, y+0.5), inside:r.inside}, o);
+  Q.forEach((q, k)=>{ const [i, what, y, x0, z0]=back[k], r=recs[i], L=H[k];
+    if(what==="seat"){ let e=seat.get(i); if(!e) seat.set(i, e={top:-1e9, tid:-1, below:-1e9, bid:-1, y:y, x:x0, z:z0});
+      for(let t=0;t<L.length;t+=3){ const hy=L[t], fy=L[t+2]; if(fy<0.3) continue;
+        if(hy>=y-0.06){ if(hy>e.top){ e.top=hy; e.tid=L[t+1]; } } else if(hy>e.below){ e.below=hy; e.bid=L[t+1]; } }
+      return; }
+    let below=-1e9, over=-1e9, bid=-1, oid=-1;
+    for(let t=0;t<L.length;t+=3){ const hy=L[t], fy=L[t+2]; if(fy<0.3) continue;                  // (up-facing only, or double-sided)
+      if(hy<=y+0.04){ if(hy>below){ below=hy; bid=L[t+1]; } } else if(hy>over){ over=hy; oid=L[t+1]; } }
+    const gap=y-below, sunk=over>-1e9 ? over-y : 0; nf++;
+    if(gap>0.04 || (sunk>0.045 && sunk<0.3)) bad.push(row(r, "foot", q.x, q.z, y, {gap:below>-1e9 ? +gap.toFixed(3) : null, sunk:+sunk.toFixed(3),
+      under:bid>=0 ? (A[bid].name||A[bid].type) : "nothing", over:oid>=0 && sunk>0.045 ? (A[oid].name||"") : ""})); });
+  // a seat: the top of what is under the seat of their trousers, from 6 cm below it to 25 cm above (into it). Everyone sinks
+  // a few centimetres into a seat (sitY is the seat's top and 5.5 cm, and the body's underside is lower than its hip bone);
+  // more than 10 cm is sitting in it, and nothing at all is sitting on air
+  for(const [i, e] of seat){ const r=recs[i]; ns++;
+    if(e.top>-1e9){ const sink=e.top-e.y; sinks.push(sink); if(sink>0.10) bad.push(row(r, "seat", e.x, e.z, e.y, {gap:null, sunk:+sink.toFixed(3), under:A[e.tid].name||A[e.tid].type, over:"into the seat"})); }
+    else bad.push(row(r, "seat", e.x, e.z, e.y, {gap:e.below>-1e9 ? +(e.y-e.below).toFixed(3) : null, sunk:0, under:e.bid>=0 ? (A[e.bid].name||A[e.bid].type) : "nothing", over:""})); }
+  sinks.sort((a, b)=>a-b);
+  return {people:recs.length, feet:nf, seats:ns, sinkMed:sinks.length ? +sinks[sinks.length>>1].toFixed(3) : 0, bad:bad};
+}
+
+/* ---- props ----------------------------------------------------------------------------------------------------- */
+function propsPass(B){
+  const T=THREE, G=window.__G; G.markPeople();
+  const IT=[], v=new T.Vector3(), mats=new Map();
+  const DS=new Set(DETAIL);
+  for(const o of scene.children){ if(/^bucket:/.test(o.name||"")) mats.set(o.name.split(":")[1], o.material); else if(DS.has(o)) mats.set("detail:"+o.name.replace(/:-?\d+:-?\d+$/, ""), o.material); }
+  const add=(geo, m, label, src)=>{ const P=geo.attributes.position; if(!P || !P.count) return;
+    let x0=1e9, x1=-1e9, y0=1e9, y1=-1e9, z0=1e9, z1=-1e9; const W=new Float32Array(P.count*3);
+    for(let i=0;i<P.count;i++){ v.fromBufferAttribute(P, i); if(m) v.applyMatrix4(m); W[i*3]=v.x; W[i*3+1]=v.y; W[i*3+2]=v.z;
+      if(v.x<x0) x0=v.x; if(v.x>x1) x1=v.x; if(v.y<y0) y0=v.y; if(v.y>y1) y1=v.y; if(v.z<z0) z0=v.z; if(v.z>z1) z1=v.z; }
+    if(B && (x1<B.x0 || x0>B.x1 || z1<B.z0 || z0>B.z1)) return;
+    const big=(y1-y0<0.25 && Math.max(x1-x0, z1-z0)>2.5) || Math.max(x1-x0, z1-z0)>40;
+    // (its lowest points: the lowest vertex, and the furthest out each way among those within a centimetre of it)
+    let feet=null, tops=null;
+    if(!big){ const lo=[]; let ex=[null, null, null, null];
+      for(let i=0;i<P.count;i++) if(W[i*3+1]<y0+0.01){ const p=[W[i*3], W[i*3+1], W[i*3+2]];
+        if(!ex[0] || p[0]<ex[0][0]) ex[0]=p; if(!ex[1] || p[0]>ex[1][0]) ex[1]=p; if(!ex[2] || p[2]<ex[2][2]) ex[2]=p; if(!ex[3] || p[2]>ex[3][2]) ex[3]=p; }
+      feet=[]; for(const p of ex) if(p && !feet.some(q=>Math.hypot(q[0]-p[0], q[2]-p[2])<0.02)) feet.push(p);
+      // and its highest: whatever hangs from a ceiling
+      let hi=null; for(let i=0;i<P.count;i++) if(!hi || W[i*3+1]>hi[1]) hi=[W[i*3], W[i*3+1], W[i*3+2]]; tops=[hi]; }
+    const it={geo:geo, m:m, label:label, src:src, x0, x1, y0, y1, z0, z1, big, feet, tops}; IT.push(it); return it; };
+  // (what is see-through is stood on, never part of anything: water, glass)
+  for(const e of (window.ZDBG||[])){ const mt=mats.get(e.bucket); if(mt && G.decal(mt)) continue; if(mt && G.transparent(mt)){ const it=add(e.geo, e.matrix, e.bucket, "z"); if(it) it.big=true; continue; } if(/^(paint|verge|smudge|oilspot|puddle|lightpool|glass|tint)$/.test(e.bucket)){ const it=add(e.geo, e.matrix, e.bucket, "z"); if(it) it.big=true; continue; }
+    add(e.geo, e.matrix, e.bucket, "z"); }
+  // loose meshes: not baked, not detail, not people, not the ground or the canopy
+  const skipSet=new Set(BAKED); for(const m of DETAIL) skipSet.add(m);
+  scene.traverse(o=>{ if(!o.isMesh || G.skip(o) || skipSet.has(o) || !o.geometry) return; if(G.onBone(o) || G.decal(o.material)) return;
+    if(/^ground-/.test(o.name||"")) return;
+    for(let q=o; q; q=q.parent) if(!q.visible) return;
+    o.updateMatrixWorld(true); const it=add(o.geometry, o.matrixWorld.clone(), "mesh:"+(o.name||(o.parent&&o.parent.name)||o.material.type), "m");
+    if(it && G.transparent(o.material)) it.big=true; });
+  // (and the wires 01's detailMesh took out of the places' own meshes: what hangs on a cord hangs from them)
+  if(typeof WIRES!=="undefined") for(const e of WIRES) add(e.geo, e.matrix, "wire:"+(e.from||""), "w");
+  const ground=[]; for(const o of scene.children) if(/^ground-/.test(o.name||"") && !o.userData.sheetSuper) ground.push(o);
+  // clusters: small pieces whose boxes touch (3 cm: a sign stands a centimetre or two off its post), by a 2 m grid
+  const N=IT.length, par=new Int32Array(N); for(let i=0;i<N;i++) par[i]=i;
+  const find=i=>{ while(par[i]!==i){ par[i]=par[par[i]]; i=par[i]; } return i; };
+  const grid=new Map(), C=2, e=0.03;
+  IT.forEach((t, i)=>{ if(t.big) return; for(let a=Math.floor((t.x0-e)/C); a<=Math.floor((t.x1+e)/C); a++) for(let b=Math.floor((t.z0-e)/C); b<=Math.floor((t.z1+e)/C); b++){
+    const k=a*100003+b; let L=grid.get(k); if(!L) grid.set(k, L=[]);
+    for(const j of L){ const u=IT[j]; if(u.x0<=t.x1+e && u.x1>=t.x0-e && u.z0<=t.z1+e && u.z1>=t.z0-e && u.y0<=t.y1+e && u.y1>=t.y0-e){ const ra=find(i), rb=find(j); if(ra!==rb) par[ra]=rb; } }
+    L.push(i); } });
+  const CL=new Map(); IT.forEach((t, i)=>{ if(t.big) return; const r=find(i); let c=CL.get(r); if(!c) CL.set(r, c={m:[], y0:1e9, y1:-1e9, x0:1e9, x1:-1e9, z0:1e9, z1:-1e9}); c.m.push(i);
+    c.y0=Math.min(c.y0, t.y0); c.y1=Math.max(c.y1, t.y1); c.x0=Math.min(c.x0, t.x0); c.x1=Math.max(c.x1, t.x1); c.z0=Math.min(c.z0, t.z0); c.z1=Math.max(c.z1, t.z1); });
+  // the queries: the feet of each cluster's lowest pieces, the tops of its highest
+  const Q=[], back=[]; let ci=0; const clusters=[];
+  for(const c of CL.values()){ c.id=ci++; clusters.push(c);
+    const low=c.m.filter(i=>IT[i].y0<c.y0+0.3).slice(0, 30), high=c.m.filter(i=>IT[i].y1>c.y1-0.05).slice(0, 8);
+    for(const i of low) for(const f of IT[i].feet){ Q.push({x:f[0], z:f[2], lo:f[1]-1.2, hi:f[1]+0.5}); back.push([c.id, 0, f[1], i]); }
+    for(const i of high) for(const f of IT[i].tops){ Q.push({x:f[0], z:f[2], lo:f[1]-0.03, hi:f[1]+0.08}); back.push([c.id, 1, f[1], i]); } }
+  const cid=new Int32Array(N+ground.length).fill(-1); IT.forEach((t, i)=>{ if(!t.big) cid[i]=CL.get(find(i)).id; });
+  const S=IT.map((t, i)=>({geo:t.geo, m:t.m, id:i, side:THREE.DoubleSide}));
+  ground.forEach((o, k)=>S.push({geo:o.geometry, m:null, id:N+k, side:o.material.side}));
+  const H=G.columns(Q, S, 1);
+  for(const c of clusters){ c.gap=1e9; c.sunk=0; c.stand=false; c.hang=false; c.under=""; }
+  Q.forEach((q, k)=>{ const [id, kind, y, i]=back[k], c=clusters[id], L=H[k];
+    if(kind===1){ for(let t=0;t<L.length;t+=3) if(cid[L[t+1]]!==id) c.hang=true; return; }
+    let below=-1e9, over=-1e9, bid=-1;
+    for(let t=0;t<L.length;t+=3){ const sid=L[t+1]; if(sid<N && cid[sid]===id) continue; const hy=L[t];
+      if(hy<=y+0.02){ if(hy>below){ below=hy; bid=sid; } }
+      else if(L[t+2]>0.3 && (sid>=N || IT[sid].big) && hy>over) over=hy; }
+    const gap=y-below; if(gap<c.gap){ c.gap=gap; c.under=bid<0 ? "nothing" : bid>=N ? "ground" : IT[bid].label; }
+    if(gap<0.05) c.stand=true;
+    if(over>-1e9 && over-y>c.sunk) c.sunk=over-y; });
+  // (what is fixed to a wall: a floating cluster whose box, 4 cm wider, meets the box of something upright that is
+  //  not its own, a wall, a liner, a post, a case's side, is held by it: a picture, a sconce, a shelf on its brackets)
+  { const SG=new Map(), C2=2, w=0.04;
+    IT.forEach((t, i)=>{ if(Math.max(t.x1-t.x0, t.z1-t.z0)>40 || t.y1-t.y0<0.3) return;
+      for(let a=Math.floor(t.x0/C2); a<=Math.floor(t.x1/C2); a++) for(let b=Math.floor(t.z0/C2); b<=Math.floor(t.z1/C2); b++){ const k=a*100003+b; let L=SG.get(k); if(!L) SG.set(k, L=[]); L.push(i); } });
+    for(const c of clusters){ if(c.stand || c.hang || !(c.gap>0.05 && c.gap<=1.2)) continue;
+      out: for(let a=Math.floor((c.x0-w)/C2); a<=Math.floor((c.x1+w)/C2); a++) for(let b=Math.floor((c.z0-w)/C2); b<=Math.floor((c.z1+w)/C2); b++){
+        const L=SG.get(a*100003+b); if(!L) continue;
+        for(const j of L){ if(cid[j]===c.id) continue; const u=IT[j];
+          if(u.x0<=c.x1+w && u.x1>=c.x0-w && u.z0<=c.z1+w && u.z1>=c.z0-w && u.y0<=c.y1 && u.y1>=c.y0){ c.hang=true; c.wall=u.label; break out; } } } } }
+  const lab=c=>{ const m=new Map(); for(const i of c.m){ const l=IT[i].label; m.set(l, (m.get(l)||0)+1); } return [...m].sort((a, b)=>b[1]-a[1]).slice(0, 3).map(a=>a[0]+(a[1]>1?"×"+a[1]:"")).join(", "); };
+  const flo=[], snk=[];
+  for(const c of clusters){ const cx=(c.x0+c.x1)/2, cz=(c.z0+c.z1)/2;
+    const row={x:+cx.toFixed(2), z:+cz.toFixed(2), y0:+c.y0.toFixed(3), h:+(c.y1-c.y0).toFixed(2), w:+Math.max(c.x1-c.x0, c.z1-c.z0).toFixed(2), n:c.m.length, what:lab(c)};
+    if(!c.stand && !c.hang && c.gap>0.05 && c.gap<=1.2) flo.push(Object.assign(row, {gap:+c.gap.toFixed(3), under:c.under, place:G.place(cx, cz, c.y0+0.5)}));
+    else if(c.stand && c.sunk>0.10 && c.h<2.5 && Math.max(c.x1-c.x0, c.z1-c.z0)>0.35) snk.push(Object.assign(row, {sunk:+c.sunk.toFixed(3), place:G.place(cx, cz, c.y0+0.5)})); }
+  return {items:N, clusters:clusters.length, floating:flo, sunk:snk};
+}
+
+/* ---- floors ---------------------------------------------------------------------------------------------------- */
+function floorsPass(B){
+  const T=THREE, G=window.__G; G.markPeople();
+  const P=[];   // probes: {x, z, y, src}
+  const surfAt=(x, z)=>{ const r=[]; for(const s of SURF){ if(x<=s.x0||x>=s.x1||z<=s.z0||z>=s.z1) continue; if(s.ob && !obIn(s.ob, x, z)) continue;
+      r.push(s.flat ? s.y : lerp(s.y0, s.y1, clamp(((s.axis==="x"?x:z)-s.a0)/(s.a1-s.a0), 0, 1))); } return r; };
+  const pts=(x0, x1, z0, z1)=>{ const w=x1-x0, d=z1-z0, out=[[(x0+x1)/2, (z0+z1)/2]];
+    if(w>0.8 && d>0.8) for(const [u, v] of [[0.2,0.2],[0.8,0.2],[0.2,0.8],[0.8,0.8]]) out.push([x0+w*u, z0+d*v]);
+    const nx=Math.min(5, Math.floor(w/6)), nz=Math.min(5, Math.floor(d/6));
+    for(let i=1;i<nx;i++) for(let j=1;j<nz;j++) out.push([x0+w*i/nx, z0+d*j/nz]); return out; };
+  SURF.forEach((s, si)=>{ if(s.x1-s.x0<0.05 || s.z1-s.z0<0.05) return;
+    for(const [x, z] of pts(s.x0, s.x1, s.z0, s.z1)){ if(!G.inBox(x, z, B) || (s.ob && !obIn(s.ob, x, z))) continue;
+      const y=s.flat ? s.y : lerp(s.y0, s.y1, clamp(((s.axis==="x"?x:z)-s.a0)/(s.a1-s.a0), 0, 1));
+      P.push({x, z, y, src:"surf "+si+(s.flat ? "" : " ramp")}); } });
+  // (a VOID's floor only where a surface is laid at it too: a void runs on through the rock round the rooms it is dug for)
+  VOIDS.forEach((v, vi)=>{ if(v.floor===undefined || v.floor===null) return;
+    for(const [x, z] of pts(v.x0, v.x1, v.z0, v.z1)) if(G.inBox(x, z, B) && surfAt(x, z).some(y=>Math.abs(y-v.floor)<0.05)) P.push({x, z, y:v.floor, src:"void "+vi}); });
+  for(const w of WARP.places){ if(typeof w[1]!=="number" || !w[4]) continue; let y; try{ y=w[4](w); }catch(e){ continue; } if(typeof y!=="number" || !isFinite(y)) continue;
+    if(G.inBox(w[1], w[2], B)) P.push({x:w[1], z:w[2], y:surfaceY(w[1], w[2], y+0.3), src:"warp "+w[0]}); }
+  // (a point you would not stand on: a higher surface over it within head height, or the ground over it)
+  const inCol=(x, z, y)=>{ for(const c of COL){ if(c.y1-c.y0>200) continue; if(x>c.x0 && x<c.x1 && z>c.z0 && z<c.z1 && y+1.5>c.y0 && y+0.3<c.y1 && (!c.ob || obIn(c.ob, x, z))) return true; } return false; };
+  const keep=P.filter(p=>{ const s=surfAt(p.x, p.z); if(s.some(y=>y>p.y+0.05 && y<p.y+2.2)) return false;
+    if(inCol(p.x, p.z, p.y)) return false;                                          // (inside something solid: nobody stands there)
+    const vd=voidAt(p.x, p.z, p.y+0.3); if(vd && vd.floor!==undefined && Math.abs(vd.floor-p.y)>0.05 && vd.floor>p.y) return false;
+    if(Math.abs(surfaceY(p.x, p.z, p.y+0.3)-p.y)>0.05) return false;               // (the game would put you somewhere else)
+    return true; });
+  // (five columns a point, 7 cm apart: a deck of boards has its gaps, and one point between two boards sees the water)
+  const J=[[0, 0],[0.07, 0],[-0.07, 0],[0, 0.07],[0, -0.07]];
+  const S=sourcesA(null), A=window.__A, Q=[]; keep.forEach(p=>{ const tol=/ramp/.test(p.src) ? 0.22 : 0.12; p.tol=tol;
+    for(const [dx, dz] of J) Q.push({x:p.x+dx, z:p.z+dz, lo:p.y-tol, hi:p.y+12}); });
+  const H0=G.columns(Q, S, 1), H=keep.map((p, k)=>[].concat(...J.map((j, i)=>H0[k*J.length+i])));
+  // the game's culling, once per 8 m cell and state, from a camera standing at the first probe in it
+  const groups=new Map();
+  keep.forEach((p, k)=>{ const bv=buriedVolAt(p.x, p.z, p.y+1.6), sh=!!bv && surfaceHiddenAt(p.x, p.z, p.y+1.6), iz=sh ? null : _indoorZone(p.x, p.z, p.y+1.6);
+    const key=Math.floor(p.x/8)+":"+Math.floor(p.z/8)+":"+Math.floor(p.y/2)+":"+(bv ? BURIED.indexOf(bv) : -1)+":"+sh+":"+(iz ? ZONES.indexOf(iz) : -1);
+    let g=groups.get(key); if(!g) groups.set(key, g={p:p, ks:[]}); g.ks.push(k); p.bv=bv; p.sh=sh; });
+  const bad=[]; let nf=0, nc=0;
+  for(const g of groups.values()){ G.cullFrom(g.p.x, g.p.y+1.6, g.p.z);
+    for(const k of g.ks){ const p=keep[k], L=H[k]; let floor=false, floorAny=false, ceil=false, ceilAny=false, fl="";
+      for(let t=0;t<L.length;t+=3){ const hy=L[t], o=A[L[t+1]], fy=L[t+2];
+        if(hy<=p.y+p.tol-0.02){ if(fy>0.3){ floorAny=true; if(G.drawn(o)){ floor=true; } else fl=o.name||o.type; } }
+        else if(hy>p.y+1.9 && fy<-0.3 || fy===2 && hy>p.y+1.9){ ceilAny=true; if(G.drawn(o)) ceil=true; } }
+      nf++;
+      if(!floor) bad.push({what:"floor", x:+p.x.toFixed(2), z:+p.z.toFixed(2), y:+p.y.toFixed(3), src:p.src, why:floorAny ? "culled ("+fl+")" : "nothing there", place:G.place(p.x, p.z, p.y+0.5), sh:p.sh});
+      if(p.bv && !p.bv.grad){ nc++; if(!ceil) bad.push({what:"ceiling", x:+p.x.toFixed(2), z:+p.z.toFixed(2), y:+p.y.toFixed(3), src:p.src, why:ceilAny ? "culled" : "nothing there", place:G.place(p.x, p.z, p.y+0.5), sh:p.sh}); } } }
+  return {probes:P.length, kept:keep.length, groups:groups.size, floors:nf, ceilings:nc, bad:bad};
+}
+
+/* ---- bounds: what three culls by ---------------------------------------------------------------------------------
+   three leaves a mesh out of the view when its geometry's bounding sphere is out of the frustum. A sphere set by hand
+   (01's baked tiles and tileSheet's, which draw a run of a shared buffer, 14b's people) that does not hold what the
+   mesh draws makes it vanish in some views and not others: a floor gone as you turn. Every frustum-culled mesh's
+   sphere is checked against every vertex its drawRange uses. */
+function boundsPass(B){
+  const T=THREE, G=window.__G, bad=[], v=new T.Vector3(); let n=0;
+  scene.traverse(o=>{ if(!(o.isMesh || o.isPoints || o.isLine) || !o.frustumCulled || o.isSkinnedMesh || o.isInstancedMesh || !o.geometry || !o.geometry.attributes.position) return;
+    const g=o.geometry; if(g.isInstancedBufferGeometry) return; if(!g.boundingSphere) return;            // (none yet: three makes it from the whole buffer)
+    const S=g.boundingSphere, P=g.attributes.position, I=g.index, dr=g.drawRange, cnt=I ? I.count : P.count, k0=dr.start, k1=Math.min(cnt, k0+dr.count);
+    if(B){ v.copy(S.center).applyMatrix4(o.matrixWorld); if(!G.inBox(v.x, v.z, B)) return; }
+    n++; let worst=0, wv=null;
+    // (a vertex parked far under the world, a drop or a spark not in use, is never seen: left out)
+    for(let k=k0;k<k1;k++){ const i=I ? I.getX(k) : k; v.fromBufferAttribute(P, i); if(v.y<-500) continue; const d=v.distanceTo(S.center)-S.radius; if(d>worst){ worst=d; wv=v.clone(); } }
+    if(worst>0.03){ const c=S.center.clone().applyMatrix4(o.matrixWorld), w=wv.applyMatrix4(o.matrixWorld);
+      bad.push({name:o.name||o.type, out:+worst.toFixed(3), r:+S.radius.toFixed(2), at:[+w.x.toFixed(1), +w.y.toFixed(2), +w.z.toFixed(1)], c:[+c.x.toFixed(1), +c.z.toFixed(1)], place:G.place(w.x, w.z, w.y+0.5)}); } });
+  return {meshes:n, bad:bad};
+}
+
+/* ---- the run --------------------------------------------------------------------------------------------------- */
+(async()=>{
+  const b=await chromium.launch({args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
+  const p=await b.newPage({viewport:{width:320, height:200}});
+  p.on("pageerror", e=>console.log("[pageerror]", e.message));
+  await p.route("**/three.min.js", r=>r.fulfill({path:path.join(ROOT, "tools", "three.min.js")})); await p.route(/fonts\./, r=>r.fulfill({status:200, body:""}));
+  await p.goto("file://"+path.join(ROOT, "index.html")+"?zdebug", {timeout:300000}); await p.waitForFunction(()=>window.REST, null, {timeout:300000});
+  await p.evaluate(()=>{ REST.start(); REST.pause(true); REST.hour(12); });
+  await p.waitForTimeout(1500);
+  await p.evaluate(`(${pageKit.toString()})()`);
+  for(const f of [peoplePass, sourcesA, judgePeople, propsPass, floorsPass, boundsPass]) await p.evaluate(`window.${f.name}=${f.toString()}`);
+  let fail=0; const shots=[];
+  const show=(rows, fmt)=>{ rows.slice(0, LIM).forEach(r=>console.log("  "+fmt(r))); if(rows.length>LIM) console.log("  ... and "+(rows.length-LIM)+" more (ALL=1)"); };
+  const byPlace=(rows)=>{ const m=new Map(); for(const r of rows){ const k=r.place.replace(/ \(\d+ m\)$/, ""); m.set(k, (m.get(k)||0)+1); } return [...m].sort((a, b)=>b[1]-a[1]).map(a=>a[0]+" "+a[1]).join(" · "); };
+  if(ONLY.test("people")){ const t0=Date.now();
+    const r=await p.evaluate((B)=>judgePeople(peoplePass(B), B), BOX);
+    r.bad.sort((a, b)=>(b.gap||b.sunk)-(a.gap||a.sunk));
+    { const s=new Set(); r.bad=r.bad.filter(x=>{ const k=x.what+x.x+","+x.z; if(s.has(k)) return false; s.add(k); return true; }); }     // (the same at noon and at night: once)
+    console.log("\n== PEOPLE: "+r.people+" posed (noon and 22:00) · "+r.feet+" feet · "+r.seats+" seats (sunk into the seat "+r.sinkMed+" m at the median) · "+r.bad.length+" off what is under them · "+((Date.now()-t0)/1000|0)+" s");
+    if(r.bad.length) console.log("  by place: "+byPlace(r.bad));
+    show(r.bad, x=>(x.gap!==null && x.gap>0.04 ? "OVER  "+x.gap.toFixed(3) : x.gap===null && x.sunk===0 ? "ON AIR" : "SUNK  "+x.sunk.toFixed(3))+"  "+x.what+"  "+x.who+" · "+x.mode+(x.job?" · "+x.job:"")+" h"+x.h+" "+x.hour+"h  at "+x.x+", "+x.z+" y "+x.y+"  over "+x.under+(x.over?"  under "+x.over:"")+"  · "+x.place);
+    fail+=r.bad.length; for(const x of r.bad.slice(0, 40)) shots.push({name:"pp_"+shots.length, at:[x.x, x.z, x.y], hour:x.hour}); }
+  if(ONLY.test("props")){ const t0=Date.now();
+    const r=await p.evaluate((B)=>propsPass(B), BOX);
+    r.floating.sort((a, b)=>b.gap-a.gap); r.sunk.sort((a, b)=>b.sunk-a.sunk);
+    console.log("\n== PROPS: "+r.items+" pieces · "+r.clusters+" clusters · "+r.floating.length+" floating · "+r.sunk.length+" sunk on one side · "+((Date.now()-t0)/1000|0)+" s");
+    if(r.floating.length) console.log("  floating by place: "+byPlace(r.floating));
+    show(r.floating, x=>"OVER  "+x.gap.toFixed(3)+"  "+x.what+"  ("+x.n+" pieces, "+x.w+" m across, "+x.h+" m high)  at "+x.x+", "+x.z+" y "+x.y0+"  over "+x.under+"  · "+x.place);
+    if(r.sunk.length) console.log("  sunk by place: "+byPlace(r.sunk));
+    show(r.sunk, x=>"SUNK  "+x.sunk.toFixed(3)+"  "+x.what+"  ("+x.n+" pieces, "+x.w+" m across)  at "+x.x+", "+x.z+" y "+x.y0+"  · "+x.place);
+    fail+=r.floating.length; for(const x of r.floating.slice(0, 40)) shots.push({name:"pr_"+shots.length, at:[x.x, x.z, x.y0]}); }
+  if(ONLY.test("floors")){ const t0=Date.now();
+    const r=await p.evaluate((B)=>floorsPass(B), BOX);
+    console.log("\n== FLOORS: "+r.probes+" points ("+r.kept+" you stand on) · "+r.groups+" camera spots · "+r.floors+" floors, "+r.ceilings+" under the ground · "+r.bad.length+" with nothing drawn · "+((Date.now()-t0)/1000|0)+" s");
+    if(r.bad.length) console.log("  by place: "+byPlace(r.bad));
+    show(r.bad, x=>(x.what==="floor" ? "NO FLOOR  " : "NO CEILING")+"  "+x.why+"  at "+x.x+", "+x.z+" y "+x.y+"  ("+x.src+(x.sh?", surface hidden":"")+")  · "+x.place);
+    fail+=r.bad.length; for(const x of r.bad.slice(0, 40)) shots.push({name:"fl_"+shots.length, at:[x.x, x.z, x.y]}); }
+  if(ONLY.test("bounds")){ const t0=Date.now();
+    const r=await p.evaluate((B)=>boundsPass(B), BOX); r.bad.sort((a, b)=>b.out-a.out);
+    console.log("\n== BOUNDS: "+r.meshes+" meshes culled by their sphere · "+r.bad.length+" draw past it · "+((Date.now()-t0)/1000|0)+" s");
+    show(r.bad, x=>"OUT  "+x.out.toFixed(3)+" m  "+x.name+"  (r "+x.r+", centre "+x.c+")  vertex at "+x.at+"  · "+x.place);
+    fail+=r.bad.length; }
+  if(process.env.SHOTS){ fs.writeFileSync(process.env.SHOTS, JSON.stringify(shots.map(s=>({name:s.name, hour:s.hour||13,
+      eval:"REST.go("+(s.at[0]+2.2)+","+(s.at[1]+2.2)+","+(Math.PI/4)+","+(s.at[2]+0.3)+",-0.45)"})), null, 1)); console.log("\nshots: "+process.env.SHOTS); }
+  console.log(fail ? "\n"+fail+" flagged" : "\nall clear"); if(fail) process.exitCode=1;
+  await b.close(); })().catch(e=>{ console.error(e); process.exit(1); });

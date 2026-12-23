@@ -1661,3 +1661,114 @@ shared machine, in both directions, and is not a measurement of the FINE terms: 
   6.2 m).
 - **A HIGH saved before this change** (`fx:true`) loads as SURFACE DETAIL 1 (FULL), so the graphics menu shows CUSTOM
   until HIGH is picked again. This is left as it is: the migration keeps what was saved.
+
+## Phase 5 (round 67): things floating, sunk or missing
+
+The owner: "Ground is missing in the underground bunker sub-basement, everyone sitting on a picnic table near the go
+karts, bumper boats, etc is floating in mid air. We need to sweep the entire world for these visual inconsistencies."
+Drafted without changing `js/`.
+
+### The two faults
+
+**1. The bunker: sky through the floor at the foot of the shelter's stair (14s3).** The tuning house's shelter, under
+its cellar, is the bunker. The lower stair runs from `LA` 92.6 down to `LB` 89.0. The landing between the stair's foot
+and the shelter's steel door, x 87.86..89.0 and z −1515.25..−1514.05, is walkable (`addFlat(QX1-0.02, LB, L0, L1, SF)`)
+but has no floor built. The shelter's floor box stops at the partition (`QX1` 87.88), and the stair's last solid step
+starts at 89.0. Underground, `SURFACE_HIDDEN` hides the ground, so nothing is drawn under the landing. From the stair you
+look straight through to the clear colour, a pale sky-blue slab
+(`r67-shots/p7-sweep/f03_shelter_landing.png`). Not a regression: 14s3 is unchanged since 723af48.
+
+The generator house's sub-basement (12d) draws its floor in every view, old tree and new, LOW to ULTRA, day and
+night. But its puddles (12d's and 12e's `puddle` bucket) are hard-edged
+`CircleGeometry` ellipses in near-black (`0x0c0e10`, metalness 0.65, nothing to reflect), drawn as black holes in the
+floor (`f04_subbasement_puddles_low.png`), which CLAUDE.md warns of.
+
+**2. The picnic tables at the fun park (14ml).** `PICNICS` builds its five tables, their benches, their `addSeat`s and
+the diners at the park's level `Y` (`EDIN.y`, 1.015). They stand at z −2069.6..−2071, but the level ground
+(`EAST.north.fun.level`, 04) ends at z −2074. South of that the lawn falls toward the lake, 12 to 59 cm under `Y` at the
+tables. All of it floats (`f01`, `f02`): seats up to 0.77 m over the grass, feet 0.2 to 0.67 m. Not a regression: 04 and
+14ml have only colour changes since 723af48; it dates from rounds 61 and 62.
+
+### The sweep's tool: `tools/grounded.js`
+
+One load with `?zdebug`, four passes (`ONLY=`, `BOX=`, `ALL=1`, `SHOTS=` for a `tools/shot.js` list of flagged
+spots), each one pass of vertical columns through every triangle drawn (`drawRange`; tile squares skipped). About ten
+minutes here.
+
+- **people.** Everyone shown, noon and 22:00, posed by `updateLife` with the camera brought to them. Each foot's lowest
+  skinned vertex against the surface drawn under it (fails over 4 cm, or sunk over 4.5 cm); each seat, five columns
+  under the trousers (fails nothing within 6 cm, or sunk over 10 cm; the median sink is 6.5 cm).
+- **props.** Every ZDBG entry and loose mesh is joined into clusters of pieces that come within 3 cm of each other.
+  A cluster is left alone if it stands within 5 cm of anything not itself, hangs (something over its top, or a wire
+  through it), or touches something upright within 4 cm. It fails if it floats 5 cm to 1.2 m.
+- **floors.** It tests every SURF flat and ramp, every VOID floor where a surface is laid, and every warp. It skips
+  points inside a collider or under another surface at head height. It stands a camera there and runs 18c's
+  `cullBaked`, `SURFACE_HIDDEN` and 14d's `updateDeep`. It asks whether anything drawn and facing up lies within
+  10 cm (20 cm on ramps) at any of five columns 7 cm apart. BURIED rooms are also checked for a ceiling within 12 m.
+- **bounds.** Every frustum-culled mesh's bounding sphere must hold every vertex it draws, within 3 cm.
+
+### What it finds (current tree)
+
+People: 634 posed, 1,268 feet, 409 seats. 165 are flagged, 0 seats on air. Props: 24,569 clusters, 1,736 floating, 0
+sunk. Floors: 4,158 points, 23 flagged. Bounds: 0. Ranked:
+
+**F1: seen by a player at a common place**
+
+- **F1-1 The shelter landing (14s3), sky through the floor.** Fix: a floor box across x 87.86..89.02 and z
+  −1515.25..−1514.05, top at `SF`+0.01 like the shelter's. It runs 2 cm under the first step.
+- **F1-2 Fun park picnic tables, people and seats floating (14ml).** Fix: grade the lawn under them. Run
+  `EAST.north.fun.level` (04) out to z −2064, eased into the falling bank past it, so the tables, `addSeat`s and the
+  diners' `sitY` stay at `Y`. Alternatives: put each
+  table at the ground under it, or move the row north onto the level ground (open question 1).
+- **F1-3 The sub-basement's puddles read as holes (12d, 12e).** Fix: soft-edged wet decals like 14f's `smudge`. Use
+  a transparent blotch, depthWrite off, its own polygon offset, the floor's own colour darkened about 35%, and a faint
+  sheen, not a near-black disc.
+**F2: elsewhere, or to confirm by eye first** (each with a shot in `r67-shots/p7-sweep/`, or the tool's list by place)
+
+- **F2-0 The old graveyard (14l), 183 stones with a base corner 10 to 26 cm over the ground.** Every stone is put down
+  at the chapel's `Y` on a yard that falls. The one shot from standing height (`f11`) does not show a gap; look close
+  before fixing. Fix: each stone at `Terrain.groundAt` under its lowest corner, sunk 4 cm.
+
+- **F2-1 The water tower's catwalk (14x).** Nothing opaque is drawn on its walkable ring, and from above you see
+  straight down (`f25`). Either the grating is too sparse or its alpha cut drops it far off. Fix: a solid grated deck
+  texture with alpha to coverage only on FINE, or an opaque deck.
+- **F2-2 French Creek Pines (14z), 12 trailer flats at y 1.735 with nothing drawn.** One per lot, at the same
+  place in each (`surf` 1411..1455, a rect between the trailer's interior and its deck). This is probably the
+  doorway's threshold across the wall. Fix: an `addFlat` threshold box. Confirm by shot first (`f17` missed it).
+- **F2-3 Elk Creek Suites (14w3), four SURF rects at y −13.785 with nothing drawn** (`surf` 1018–1020, 1397: the
+  lobby, pool and room 405 sides). To check whether the floor there sits more than 10 cm lower or there is none.
+- **F2-4 Seated feet off the floor at bars and on decks** (the Pine Knot's stools 0.31, Perky Loon 0.30, the
+  brewery's tables 0.33, the Dive's fire pit 0.38, Maple Cove's porches 0.42 to 0.63, the beer garden 0.37). Most are
+  high stools with no rail under the foot, or legs over a deck's edge (meant). Fix where it shows: a foot rail, or the
+  `sit` pose's feet on it (14q).
+- **F2-5 Feet sunk 4.5 to 22 cm**: the fuel stop's walkers 0.17 to 0.19 into the pad, Lake Street's kneeler 0.20,
+  the jon boat's angler 0.22 into the sole, the Pines' sitters up to 0.11 into sloping ground. Fix: `y` from the
+  surface under them.
+- **F2-6 Props: the long tail.** By place: Lake Street 181 (most at about 0.2 m; the one shot, a gas tank on its saddles,
+  `f12`, is the tool splitting one thing in two), the Corporate Park 103 (0.9 to 1.2 m over office floors, not yet
+  looked at), the substations 156 (gear on stands, false), the pretzel floor 51, the bait shop
+  38, the Cosmic Owl 37 (posters on MeshBasic, held more than 4 cm off), the fuel mart 27 (shelf price strips, false),
+  the kart track 21 (bulbs on pale cords, false), the Pines 28 (washing on a pale line, false), disc golf 13 (about
+  0.98 m up, unchecked). The builder works down the `ALL=1` list with a shot per place, fixes faults in place, and
+  teaches the tool each false class (pale lines as wires, wall-hung reach) so it ends clean.
+
+### Acceptance criteria
+
+1. `tools/grounded.js` passes world-wide (exit 0): no floor or ceiling with nothing drawn, no seat on air, no person
+   or cluster over its limits. Anything meant (a dock-edge sitter) is excepted by name in the tool with a reason,
+   never by loosening a limit.
+2. The shelter's landing shows its floor from the stair, and the fun park's diners sit on their benches with their feet
+   on the grass (a shot of each, `WEATHER=clear STILL=1`, before and after).
+3. The sub-basement's puddles read as wet floor on LOW, MEDIUM and ULTRA (shots).
+4. `tools/walk.js` (the shelter, the fun park, the graveyard), `sitters.js`, `standers.js`, `seats.js`, `zfight.js`
+   over each changed place, `lint.js` and `shadows.js` all pass.
+5. The performance budget as set out above holds. `tools/perf.js` on MEDIUM at the fun park, the car lot and Lake
+   Street, before and after, within its tolerances.
+
+### Open questions
+
+1. The fun park's picnic row: grade the lawn level under it (keeps the layout, changes the bank's line), or leave
+   the bank and stand each table on the slope with its own height (tables sit level but at different heights)?
+2. "The underground bunker sub-basement": the only missing ground confirmed by shot is the tuning house's shelter. If the
+   owner meant the sub-basement under the generator house (12d), the black puddles are the only thing there that
+   reads as missing floor. Is there a particular spot they saw?
