@@ -212,7 +212,14 @@ T.ShaderChunk.fog_pars_fragment += "\n#ifdef USE_FOG\n\tvarying vec3 vFogWorld;\
 T.ShaderChunk.fog_fragment = [
   "#ifdef USE_FOG",
   "if(uMistC.w>0.001){",
-  "  float mH=uMist.y, h0=max(cameraPosition.y-uMist.z,0.0), h1=max(vFogWorld.y-uMist.z,0.0);",
+  // (its level is the ground under you, or, for a point more than five metres lower than that, the point's own height
+  //  plus five: seen from a ridge or the drone, a valley's floor lies under the layer at its own foot, and the line of
+  //  sight to it comes down through the layer from above, not along its foot. Held at the ground under you alone, every
+  //  point lower than that was in the densest foot for the ray's whole length, and whole hillsides went white at dusk:
+  //  round 67, phase 4. The five metres keep a road or a lawn that only falls away gently, the mist's own ground on foot,
+  //  as misted as it was)
+  "  float mz=min(uMist.z, vFogWorld.y+5.0);",
+  "  float mH=uMist.y, h0=max(cameraPosition.y-mz,0.0), h1=max(vFogWorld.y-mz,0.0);",
   "  float ea=exp(-h0/mH), eb=exp(-h1/mH), dy=h1-h0;",
   "  float avg=abs(dy)>0.02 ? mH*(ea-eb)/dy : ea;",
   "  vec2 q=vFogWorld.xz*0.019+vec2(uMist.w*0.011, uMist.w*0.006);",

@@ -102,9 +102,12 @@ const SQ_TREES=[[-2,-40,1.15],[11,-45,1.05],[-15,-61,1.1],[6,-69,1.2],[25,-65,1.
 /* THE MIST is not a sheet: it is in the fog of every surface (03-scene),
    a layer thickest on the ground that thins out a metre or two up, so it
    has no edges at all. Here is only how much of it there is, its colour,
-   and where the ground is: it settles on the ground under you, slowly, so
-   from up in the woods the site below lies in it. */
+   and where the ground is: it settles on the ground under you, slowly (at
+   once after a jump). A point lower than that lies in the layer at its
+   own height (03), so from up on a ridge a valley's grass is misted and
+   the air between is not. */
 let MIST_K=0;
+const MIST_SNAP={x:undefined, y:0, z:0};          // (where the camera was last frame: 14c sets the mist's level at once on a jump)
 const _bm=new T.Matrix4(), _bq=new T.Quaternion(), _be=new T.Euler(), _bs=new T.Vector3(1,1,1), _bp=new T.Vector3();
 function updateCritters(dt, now, dark){
   // butterflies: summer days only
@@ -138,7 +141,10 @@ function updateCritters(dt, now, dark){
   // the mist: an hour after sunrise, and again from dusk into the night
   const h=DayNight.state.hour;
   const morning=smoothstep(4.8,6.4,h)*(1-smoothstep(7.4,9.6,h));
-  const evening=smoothstep(18.5,21.0,h)+ (h<4.8 ? 1 : 0);
+  // (the evening's from the sun's height, not the clock: it comes on as the sun goes down, from about its last fifth
+  //  above the horizon to just under it, in summer and in autumn alike. By the clock it began at half past six, when
+  //  the sun stood high and an autumn sun had all but set)
+  const evening=(h>12 ? 1-smoothstep(-0.12, 0.20, DayNight.state.sunHeight) : 0)+ (h<4.8 ? 1 : 0);
   const k=Math.max(morning*1.0, Math.min(1,evening)*0.55)*(FOREST.isAutumn()?1.3:1.0);
   MIST_K=k;
   const cam=camera.position;
@@ -146,7 +152,11 @@ function updateCritters(dt, now, dark){
   // lake would be under its densest foot and go one white sheet)
   let gnd=Terrain.groundAt(cam.x, cam.z);
   if(typeof EAST!=="undefined" && Terrain.lakeSD) gnd=lerp(gnd, Math.min(gnd, EAST.wy), 1-smoothstep(60, 260, Terrain.lakeSD(cam.x, cam.z)));
-  MIST_U.z += (gnd-0.3-MIST_U.z)*Math.min(1, dt*0.4);
+  // (eased as you walk, but set at once on any jump of 30 m and more: a warp, the drone going up or coming down, a
+  //  chase view. Eased from the last place's level, the whole new place stood in or over its foot for seconds)
+  const MS=MIST_SNAP, jump=MS.x===undefined || Math.abs(cam.x-MS.x)+Math.abs(cam.y-MS.y)+Math.abs(cam.z-MS.z)>30;
+  MIST_U.z = jump ? gnd-0.3 : MIST_U.z+(gnd-0.3-MIST_U.z)*Math.min(1, dt*0.4);
+  MS.x=cam.x; MS.y=cam.y; MS.z=cam.z;
   MIST_U.x = 0.030*Math.min(1.3,k);
   MIST_U.w = now;
   // lit by the sky it lies under: the haze's own colour, paler, and dark at night
