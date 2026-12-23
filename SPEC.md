@@ -1269,3 +1269,130 @@ They went with P2-2 / P2-3 to the owner (decision 6), who chose the lip-normal o
 
 Every place is within its tolerance of the P2 numbers and under 1,200 by day and at 22:00. P2-2, P2-3 and the c23 /
 c25 / c27 strips are closed.
+
+
+## Phase 4 (round 67): refinement
+
+Status: DRAFT for critique and the owner's approval. Nothing is built.
+
+The sweep is in `r67-shots/p5-sweep/` (git-ignored; paths below are relative to it). `medium/` and `high/` hold the
+same 77 views (`p5.json`) at resolution 1, `WEATHER=clear STILL=1`: eighteen outdoors at 13:00, 19:30 and 22:00, seven
+interiors by day and night, and nine close views for P3. `medium-x/` (`p5b.json`) re-takes the views the tool spoiled
+and pairs dusk views with the mist off. The shots were taken with `shotg.js`, a copy of `tools/shot.js` that sets the
+graphics (`GFXS`). `sheets/` has side-by-side sheets, and `perf_med.txt` / `perf_high.txt` the perf runs.
+
+Phases 1 to 3 hold: no sky through hills, no pale shell strips, no band where there was one. HIGH looks almost the
+same as MEDIUM. It adds shadow resolution and draw distance, but no detail of its own.
+
+### R1: shows widely
+
+**R1-1. The evening mist veils whole hillsides at dusk.** Seen in `medium-x/x09` against `x10` (mist off): the
+ridge from the drone at 19:30 is 21 levels paler. On Hollow Road from the eye (`x14` against `x13`) it is 10 levels
+paler. Also in `medium/o05`, `o17` and `o18` at dusk.
+- Cause: 14c's mist is a height fog over one level, `MIST_U.z`, the ground under the camera. In 03's `fog_fragment`,
+  `h1=max(y−z,0)`, so everything below that level sits in the densest foot, for the ray's whole length. Any valley
+  seen from above is below it.
+- The evening term also starts at 18:30, before sunset. `MIST_U.z` eases at 0.4 a second, so after a warp it is the
+  last place's level for a while.
+- Fix (14c): thin the density with the camera's height over its ground, gone by about 25 m. Start the evening term
+  from the sun's height. Set `MIST_U.z` at once on a warp.
+- Cost: none. All levels: it is P1-6's fault, not taste.
+
+**R1-2. Bare limbs read as black spokes in the crowns** (`medium/p1_crowns_near`, `o05`, `high/o06_summit_day`).
+- Cause: 07's lights patch gives a puff only a third of the sun's cast shadow (`mix(shK, 1, 0.66*vPuff.z)`). Bark has
+  `vPuff.z` 0, so a limb (code 2) takes all of it and none of the light through the leaves, and it comes out
+  near-black. Each limb is also straight from the trunk to its clump's middle, bare on its inner half.
+- Fix: limbs get `vPuff.z` 0.5 in the vertex shader. That is half the puffs' share, with no puff normal and no
+  dissolve, since both of those test `> 0.5`. Each limb also gets a slight bend at its middle at build.
+- Cost: one vertex-shader line, nothing per fragment. All levels (Q1).
+
+**R1-3. A dark, speckled rim on crowns at 20 to 60 m** (`sheets/m_lk_crown.png`, from `medium/o02_lakest_day`;
+`o10`, `o15`). This is P3-1's first half.
+
+**R1-4. The shot tool still spoils views**, and every before/after pair rests on it.
+- The first shot after a drone shot is taken from the drone (`medium/o01_lot_dusk`, `o01_lot_night`, `i1_lobby_day`).
+  `shot.js` runs the warp before `REST.drone(false)`. `setDrone(false)` then turns you to the drone's yaw, and 19's
+  `_handT` eases the camera down over half a second, longer than the shot's frames.
+- P0-4's band is back at French Creek Pines (`medium/o09_pines_day`, the bottom 60 px), and goes when pitched down
+  (`medium-x/x08`).
+- Fix: leave the drone before the `eval` and end the ease. Nudge the eye 3 mm up as well. Add `GFX` to `shot.js`, as
+  `perf.js` has.
+
+### R2: one place
+
+- **R2-1. The overlook's shelf is chalky, with a sawtooth edge** (`medium/o05_overlook_day`, `p1_crowns_mid`). It is a
+  level 10 cm cylinder on a slope (14mj, `#7e7668`). An albedo of 0.49 at noon renders at about (224, 214, 187), and
+  the ground's 4 m lattice comes up through its edge in V notches. Fix: a `gravelbed` disc laid on the ground
+  (`sdPaveGeo`, `SD_ellipse`, about `#66604f`), so 15's verges soften it. It costs one paving entry.
+- **R2-2. The library's overmantel is a blank slate box** (`medium/i3_library_night`, 14mo `#5a6870`). Fix: a painting
+  from an existing atlas, 1 cm proud of it. Free.
+- **R2-3. Interiors draw the far world on HIGH.** The reading room makes 1,792 draws on HIGH against 790 on MEDIUM;
+  the car lot 1,639 against 954 and the fun park 1,901 against 1,137 (`perf_high.txt`).
+  - Cause: most of the room's gain is top-level standard meshes, which is what the baked and detail tiles are.
+    `cullBaked` draws every tile within `DRAW_LEVELS[2].detail` (800 m), indoors too.
+  - Fix: inside an indoor zone, hold detail tiles to about 150 m on every level. The builder first lists them by
+    `userData` to confirm.
+  - Cost: fewer draws (Q3).
+
+### P3, and the shell skirt's two leftovers
+
+"FINE" means a new third SURFACE DETAIL setting: `FX_U` 2, set by HIGH and ULTRA. Today's shaders test `uFx < 0.5`,
+so 1 and 2 draw the same until a term reads `uFx > 1.5`. MEDIUM keeps 1 and is untouched (Q2).
+
+- **P3-1. Crowns.**
+  - Mid distance: the cut-off is a hard `discard` on mipmapped alpha, so a puff's edge dithers. On FINE, sharpen the
+    alpha by its own screen rate (`(a − cut)/fwidth(a) + 0.5`) before the test. With antialiasing on, also set
+    `alphaToCoverage` (three r128 has it) on `NEAR_MAT`.
+  - Near: a puff's normal leans `vPuff.xy*0.62` at every distance. On FINE, ease that to about 0.35 within 10 m.
+  - Cost: about six ALU and one `fwidth` per tree fragment, FINE only. There is no vertex or shadow-pass change. The
+    trees are most of the card's time (round 52), so read the FRAME METER on HIGH at the trailhead before and after.
+- **P3-2. Shadow steps** (`sheets/sh_both.png`: the overlook sign's shadow). MEDIUM shows banded copies from 17 point
+  taps at radius 1.3, and HIGH a stair-stepped edge.
+  - Fix: on shadow levels 3 and 4 only, set `renderer.shadowMap.type` to `PCFSoftShadowMap`, with three's
+    `SHADOWMAP_TYPE_PCF_SOFT` body replaced by a 4 × 4 grid of bilinear-weighted compares. The menu's shadow change is
+    the one time a recompile is allowed.
+  - Cost: 25 fetches against 17 per sun-lit fragment and map, HIGH and ULTRA only. MEDIUM's code is unchanged.
+- **P3-3. Faces and hands** (`medium/p3_faces`, `p3_faces_bar`).
+  - A crowd hand is one 8 × 6 sphere (14b's `!o.fine` arms). Give it the fine body's palm, curled fingers and thumb.
+  - In `_headGeo`, add a lid crease, a lower lid, nostril and philtrum shade and lip shape, in vertex colour on the
+    vertices it already has.
+  - Cost: about +90 vertices a person, with no draws and no per-pixel work. Log the largest person, which must stay
+    under 3,400. All levels (Q1).
+- **P3-4. Bright paint** (`medium/p4_crosswalk`, `medium-x/x02_lot_night`, `medium/o12_hotel_night`). `WHITE_LINE`
+  is `#e6e4dc`, past round 38's cap. `paint` is no detail mesh, so `capWhite` never sees it, and at night it is the
+  brightest thing in a lot.
+  - Fix: `WHITE_LINE` about `#d2cec4`, which is free on all levels (Q1). On FINE, add worn spots from 08's
+    `paveWear` patches in `paint`'s shader.
+  - Cost of the wear: about ten ALU per paint fragment.
+- **Skirt uv** (07's `shell`, `rim()`). A foot vertex takes its lip's uv plus 0.3 in v, so on a strip along z the u is
+  the same all the way down and the mottle streaks. Fix: unfold the strip: the foot takes the lip's uv plus
+  drop/26 on the strip's outward axis, one foot vertex per edge direction. Free, all levels.
+- **Skirt foot.** Since phase 3 the strip takes its lip's colour all the way down. Fix: scale the foot's colour so the
+  strip is about 0.72 of the lip's at the ground line, keeping the lip's normal. Free, all levels.
+- The shell itself still reads as lime scales from a height (`medium/p5_skirt_drone`). Decision 6 keeps it.
+
+### Acceptance criteria (phase 4)
+
+1. Every item has a before/after pair from one list in one order (`WEATHER=clear STILL=1`), on MEDIUM and on HIGH. On
+   MEDIUM, a FINE-only or HIGH-only item changes no pixel by more than 2 of 255.
+2. `tools/perf.js`, both sets, MEDIUM by day and at 22:00, and LOW: every place is within tolerance and under 1,200.
+   HIGH at `perf_high.txt`'s four spots does not go up, and after R2-3 the reading room on HIGH is under 1,000.
+3. R1-1: at `x09` the mist moves the picture by under 4 levels on average, and it still lies on a valley's grass on
+   foot at 21:00.
+4. R1-4: `shot.js` over `p5.json` takes no view from the wrong place and draws no band. Check by a raycast from each
+   view's middle and bottom rows.
+5. P3-3: the largest person is under 3,400 vertices, and `sitters`, `standers` and `seats` pass.
+6. lint, `ALL=1 shadows`, `skykey` (0 crack px), `signaudit`, and `zfight` round the overlook, the library's fire and
+   a lot's paint are all clean. No program compiles in play except on a menu change.
+
+### Open questions for the owner
+
+1. **Do free fixes reach MEDIUM?** R1-2, P3-3, P3-4's colour and the two skirt fixes cost no frame time. They are
+   build-time data or one vertex-shader line. *Recommended:* yes. Decision 9 protects the Intel Mac's frame time,
+   and these spend none of it.
+2. **How is FINE reached?** *Recommended:* as a third SURFACE DETAIL setting (OFF / ON / FINE) that HIGH and ULTRA
+   set, so it can be changed apart from the shadows.
+3. **R2-3:** leave detail tiles past about 150 m out while you are indoors, on every level? *Recommended:* yes. Through
+   a window they are a few pixels in the haze.
+4. **P3-1:** spend per-pixel cost on the crowns on FINE? *Recommended:* yes, FINE only, with one FRAME METER reading
+   on HIGH if the owner is willing.
