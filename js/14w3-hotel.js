@@ -696,7 +696,11 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
       C(0.2, BT-g-0.94, x, (g+0.91+BT)/2, z, "#cfc6b0", 16); B(0.5, 0.12, 0.5, x, BT-0.06, z, "#cfc6b0"); addCol(x-0.4, x+0.4, z-0.4, z+0.4, g-0.5, BT); }
     for(const [xa, xb, za, zb, d] of [[px0+0.3, px1-0.3, pz0+0.3, pz0+0.9, 0.002],[px0+0.3, px1-0.3, pz1-0.9, pz1-0.3, 0.002],[px0+0.3, px0+0.9, pz0+0.3, pz1-0.3, 0],[px1-0.9, px1-0.3, pz0+0.3, pz1-0.3, 0]])
       bx("paintm", xb-xa, 0.5+d, zb-za, (xa+xb)/2, BT+0.25, (za+zb)/2, 0.5, 0, "#cfc6b0");
-    lay("plaster", [[px0+0.9, px1-0.9, pz0+0.9, pz1-0.9]], BT+0.3, "#c8bea6", 0.5, true);
+    /* (round 67) the ceiling under it: by day it was lit only from below, by the hemisphere's green off the grass, a flat olive.
+       Its own plaster with a warm glow of its own, as the cans and the pale walk light a real one, gone by dark, when the
+       lamps under it light it as they did (updateHotel); and the cans are lit day and night, the indoor kind */
+    bucketOf("pc_soffit", ()=>new T.MeshStandardMaterial({map:TEX.drywall, roughness:0.88, emissive:0x40342a, emissiveIntensity:1}));
+    lay("pc_soffit", [[px0+0.9, px1-0.9, pz0+0.9, pz1-0.9]], BT+0.3, "#d4c4b0", 0.5, true);
     bx("concrete", px1-px0-1.8, 0.2, pz1-pz0-1.8, (px0+px1)/2, BT+0.42, (pz0+pz1)/2, 0.5, 0, "#8a867e");
     const OH=0.3, EX0=px0-OH, EX1=px1+OH, EZ0=pz0-OH, EZ1=pz1+OH, hw=(EX1-EX0)/2, RS=hw*4/12, YE=EV+0.05, YR=YE+RS, XC=(px0+px1)/2;
     const face=(pts)=>push("shingle", new FaceGeo().slab(pts.map(p=>V3(p[0], p[1], p[2])), 0.16, 0.5).geo(), 0, 0, 0, 0, "#6a6e70");
@@ -706,7 +710,7 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
       bx("paintm", xb-xa, 0.24+d, zb-za, (xa+xb)/2, YE+0.0, (za+zb)/2, 0.5, 0, TRIMC);
     bx("paintm", EX1-EX0-0.1, 0.05, EZ1-EZ0-0.1, XC, EV-0.03, (EZ0+EZ1)/2, 0.5, 0, "#c8bea6");
     addRoof(px0, px1, pz0, pz1, BT);
-    for(const [lx, lz] of [[-48.4, -3704.4],[-44.6, -3704.4],[-48.4, -3698.8],[-44.6, -3698.8]]){ push("lamplens", new T.CylinderGeometry(0.12, 0.12, 0.03, 14), lx, BT+0.28, lz, 0, "#ffffff");
+    for(const [lx, lz] of [[-48.4, -3704.4],[-44.6, -3704.4],[-48.4, -3698.8],[-44.6, -3698.8]]){ push("ec_glow", new T.CylinderGeometry(0.12, 0.12, 0.03, 14), lx, BT+0.28, lz, 0, "#ffffff");
       LAMPS.push({x:lx, y:BT, z:lz, color:0xffe4bc, intensity:0.9, dist:10, decay:1.4}); }
     for(const [zf, ry] of [[pz0+0.29, Math.PI],[pz1-0.29, 0]]) sign(2.6, 0.32, (c, Wd, Hh)=>{ c.fillStyle="#1d2a3a"; c.fillRect(0, 0, Wd, Hh); c.fillStyle="#d8d0c0"; fitText(c, "CLEARANCE 12 FT 6 IN", Wd*0.8, Hh*0.55, Wd/2, Hh/2, "800"); },
       (px0+px1)/2, BT+0.18, zf+(ry ? -0.02 : 0.02), ry, false);
@@ -751,15 +755,15 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
     for(const [x0, x1, z0, z1, d] of [[PL.x0-0.3, PL.x0+0.02, PL.z0-0.3, PL.z1+0.3, 0],[PL.x1-0.02, PL.x1+0.3, PL.z0-0.3, PL.z1+0.3, 0],[PL.x0+0.02, PL.x1-0.02, PL.z0-0.3, PL.z0+0.02, 0.004],[PL.x0+0.02, PL.x1-0.02, PL.z1-0.02, PL.z1+0.3, 0.004]])
       BB(x0, x1, y-0.08, y+0.03+d, z0, z1, "#c4baa4");
     for(const [x0, x1, z0, z1] of [[PL.x0, PL.x0+0.2, PL.z0, PL.z1],[PL.x1-0.2, PL.x1, PL.z0, PL.z1],[PL.x0+0.2, PL.x1-0.2, PL.z0, PL.z0+0.2],[PL.x0+0.2, PL.x1-0.2, PL.z1-0.2, PL.z1]]){
-      BB(x0, x1, PF-0.2, y-0.085, z0, z1, "#7ab4c0"); }
-    BB(PL.x0+0.2, PL.x1-0.2, PF-0.2, PF, PL.z0+0.2, PL.z1-0.2, "#78b0bc");
+      BB(x0, x1, PF-0.2, y-0.085, z0, z1, "#54767c"); }
+    BB(PL.x0+0.2, PL.x1-0.2, PF-0.2, PF, PL.z0+0.2, PL.z1-0.2, "#50727a");          // (round 67: a deeper, greyer blue than the cyan it was)
     for(const [x0, x1, z0, z1] of [[PL.x0+0.2, PL.x0+0.21, PL.z0+0.2, PL.z1-0.2],[PL.x1-0.21, PL.x1-0.2, PL.z0+0.2, PL.z1-0.2],[PL.x0+0.21, PL.x1-0.21, PL.z0+0.2, PL.z0+0.21],[PL.x0+0.21, PL.x1-0.21, PL.z1-0.21, PL.z1-0.2]])
       BB(x0, x1, WY-0.18, WY+0.06, z0, z1, "#2a4a7a");
     for(let i=0;i<3;i++) BB(-0.08, 0.08, PF-0.001, PF+0.008, PL.z0+2+i*4.5, PL.z0+5.5+i*4.5, "#2a4a7a");
     for(const x of [PL.x1-0.5, PL.x1-1.1]){ tubeE(V3(x, y-0.6, PL.z0+0.22), V3(x, y+0.8, PL.z0+0.22), 0.022, "#b8bcbc"); tubeE(V3(x, y+0.8, PL.z0+0.22), V3(x, y+0.8, PL.z0-0.2), 0.022, "#b8bcbc"); tubeE(V3(x, y+0.8, PL.z0-0.2), V3(x, y+0.03, PL.z0-0.2), 0.022, "#b8bcbc"); }
     const lakeN=(typeof LAKESIDE!=="undefined" && LAKESIDE.water) ? LAKESIDE.water.material.normalMap : null;
     let nrm=null; if(lakeN){ nrm=lakeN.clone(); nrm.needsUpdate=true; nrm.wrapS=nrm.wrapT=T.RepeatWrapping; nrm.repeat.set(2.0, 3.4); }
-    const wm=envOut(new T.MeshStandardMaterial({color:0x2a9cc0, roughness:0.04, metalness:0.2, transparent:true, opacity:0.6, depthWrite:false, normalMap:nrm, normalScale:new T.Vector2(0.24, 0.24)}), 1.25);
+    const wm=envOut(new T.MeshStandardMaterial({color:0x2e6e7e, roughness:0.10, metalness:0.2, transparent:true, opacity:0.70, depthWrite:false, normalMap:nrm, normalScale:new T.Vector2(0.11, 0.11)}), 1.25);
     if(nrm) wm.onBeforeCompile=(sh)=>{ sh.uniforms.uFlow={value:HOTELB.flow};
       sh.fragmentShader=sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec4 uFlow;")
         .replace("#include <normal_fragment_maps>", `{ vec3 nA=texture2D(normalMap, vUv+uFlow.xy).xyz*2.0-1.0, nB=texture2D(normalMap, vUv*0.47+uFlow.zw).xyz*2.0-1.0;
@@ -1524,8 +1528,10 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
 })();
 
 /* the doors' instances follow their swings; the fire flickers; the pool's water drifts */
-function updateHotel(){
+function updateHotel(dt, dark){
   if(!HOTELB.inst) return;
+  if(!HOTELB.soffit){ const b=BUCKETS.get("pc_soffit"); if(b && b.mat) HOTELB.soffit=b.mat; }
+  if(HOTELB.soffit) HOTELB.soffit.emissiveIntensity=1-(dark||0);
   const c=camera.position, far=Math.hypot(c.x-HOTELB.centre[0], c.z-HOTELB.centre[1])>190;
   HOTELB.inst.visible=!far; if(far) return;
   const im=HOTELB.inst, D=HOTELB.doors, m=_HTL.m, q=_HTL.q, s=_HTL.s; let moved=false;

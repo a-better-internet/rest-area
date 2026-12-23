@@ -750,7 +750,7 @@ const YARD_HOOPS=[];
     const m=envOut(new T.MeshStandardMaterial({color:0x34505c, roughness:0.10, metalness:0.55, normalMap:nrm, normalScale:new T.Vector2(0.20, 0.20)}), 1.0);
     const W=LAKESIDE.wake;
     m.onBeforeCompile=(sh)=>{
-      sh.uniforms.uWake={value:W.pts}; sh.uniforms.uWakeT={value:W.T}; sh.uniforms.uFlow={value:W.flow};
+      sh.uniforms.uWake={value:W.pts}; sh.uniforms.uWakeT={value:W.T}; sh.uniforms.uFlow={value:W.flow}; sh.uniforms.uFx=FX_U;
       sh.vertexShader=sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos=(modelMatrix*vec4(transformed, 1.0)).xyz;");
       sh.fragmentShader=sh.fragmentShader.replace("#include <common>", `#include <common>
@@ -758,6 +758,7 @@ varying vec3 vWPos;
 uniform vec4 uWake[${WAKE_N}];
 uniform vec3 uWakeT;
 uniform vec4 uFlow;
+uniform float uFx;
 // the wake where p is: xy the slope of the surface (its height's gradient), z how churned it is
 vec3 wakeField(vec2 p){
   vec3 o=vec3(0.0);
@@ -785,6 +786,8 @@ diffuseColor.rgb=mix(diffuseColor.rgb, vec3(0.62, 0.70, 0.72), wk.z*0.45);`)
         .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor, 0.05, wk.z);")
         .replace("#include <normal_fragment_maps>", `{ vec3 nA=texture2D(normalMap, vUv+uFlow.xy).xyz*2.0-1.0, nB=texture2D(normalMap, vUv*0.29+uFlow.zw).xyz*2.0-1.0;
   vec3 mapN=normalize(vec3(nA.xy+nB.xy, nA.z*nB.z)); mapN.xy*=normalScale;
+  // (round 67: the ripples at your feet are eased to a little over half, so the sky's light on them is not pale blotches; with SURFACE DETAIL only)
+  if( uFx > 0.5 ) mapN.xy*=mix(0.55, 1.0, smoothstep(3.0, 20.0, length(vViewPosition)));
   normal=perturbNormal2Arb(-vViewPosition, normal, mapN, faceDirection); }
 normal=normalize(normal+(viewMatrix*vec4(-wk.x, 0.0, -wk.y, 0.0)).xyz);`); };
     const mesh=new T.Mesh(g, m); mesh.rotation.x=-Math.PI/2; mesh.position.set((L.x0+L.x1)/2, WY, (L.z0+L.z1)/2-10); mesh.receiveShadow=true; mesh.name="lake";
