@@ -953,3 +953,41 @@ not holes.
 ground sampled at the building's middle; across the lot the 4 m ground rises to 2 mm over the gravel, and where it
 does the ground drew through it, a tan patch with a stepped edge along the lattice's triangles. The lot is laid 4 cm
 over `GY` now (its flats, cars and wheel stops follow `LG`). Shot r10.
+
+**The review's numbers (tools/perf.js, this machine; draws / shadow / Mtri / msUpdate).**
+
+| place | MEDIUM day | MEDIUM 22:00 | LOW | SURFACE DETAIL off |
+|---|---|---|---|---|
+| CAR LOT | 945 / 238 / 2.00 / 7.1 | 1,177 | 815 | 941 |
+| LAKE STREET | 620 / 178 / 1.77 / 2.3 | 625 | 369 | 618 |
+| CORPORATE PARK | 692 / 153 / 2.78 / 3.3 | 688 | 541 | 689 |
+| PINES | 407 / 151 / 1.16 / 2.6 | 448 | 401 | 411 |
+| TRAILHEAD | 491 / 183 / 1.42 / 1.9 | 502 | 304 | 495 |
+| ARCADE | 528 / 0 / 0.44 / 2.8 | 526 | 282 | 525 |
+| CROSSOVER | 720 / 162 / 1.52 / 3.0 | 871 | 464 | 717 |
+| EDINBORO BEER | 702 / 167 / 1.57 / 2.0 | 709 | 581 | 699 |
+| FUN PARK | 1,172 / 117 / 4.64 / 2.4 | 1,213 | 844 | 1,175 |
+| COSMIC OWL IN | 1,078 / 176 / 3.96 / 1.9 | 1,084 | 743 | 1,081 |
+| MAPLE COVE | 825 / 89 / 4.22 / 2.3 | 833 | 487 | 829 |
+| VELVET ROOM | 811 / 0 / 0.55 / 2.0 | 818 | 577 | 808 |
+| OVERLOOK | 903 / 138 / 4.09 / 1.9 | 902 | 682 | 901 |
+| ELK CREEK | 588 / 223 / 2.93 / 1.5 | 594 | 492 | 591 |
+| DIVE | 476 / 154 / 1.72 / 1.8 | 482 | 444 | 474 |
+| LIBRARY | 293 / 99 / 1.10 / 3.1 | 293 | 236 | 289 |
+
+- Built in 61 to 74 s across the runs (the logged 2647e64 figure is in the same range). Programs at load 98, and 98
+  after warping round: every new material is warmed.
+- The night figures move from run to run. 2647e64 itself, run in this session, gave the crossover 891 (logged 794)
+  and the fun park 1,186 (logged 1,192). In a run of the fun park alone at 22:00, back to back, 2647e64 gave 1,537,
+  phase 2's first tip 1,552 and this code 1,546, so what phase 2 adds there is about +9 draws. Still, the fun park
+  at night measures 1,210 to 1,213 in full runs, over the 1,200 cap that 2647e64 already sits a few draws under.
+  Wires (now 256 m tiles) and pools (320 m tiles) are 2 to 4 of those draws. It is not fixed here: getting it under
+  the cap means taking draws out of the fun park itself.
+- `tools/zfight.js` over the Dive's lot, the office lot and the hotel's lot: no overlap involves a pool, a wire, a
+  verge or the gravel. What it lists is inside the Dive's and the office park's own detail meshes, and was there
+  before. `tools/signaudit.js`: nine cabinet-screen lines (18p, 18z6), not touched in this round.
+- SURFACE DETAIL off: shot r15 (the lot with `FX_U` 0: the paint is not eased and the asphalt has no wear patches).
+  The wires' coverage alpha and `SKY_EDGE`'s mix are not gated. Off, the wires would dash again. The mix is one
+  `mix()` in a chunk every lit material already runs, and the edge colour is the fix for a fault, not taste.
+- Curated pairs refreshed in `r67-shots/` (13 to 23: gravel, pool, pretzel steps, playground, marina, brewery, fun
+  park, Dive, office at night, Hollow Road, SURFACE DETAIL off), against 2647e64.
