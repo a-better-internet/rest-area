@@ -450,6 +450,7 @@ function mergeEntries(entries, bevelUV){
       else if(uv){ U[(vo+i)*2]=uv.getX(i); U[(vo+i)*2+1]=uv.getY(i); }
       if(vc){ C[(vo+i)*3]=vc.getX(i)*col.r; C[(vo+i)*3+1]=vc.getY(i)*col.g; C[(vo+i)*3+2]=vc.getZ(i)*col.b; }
       else  { C[(vo+i)*3]=col.r; C[(vo+i)*3+1]=col.g; C[(vo+i)*3+2]=col.b; }
+      if(typeof e.contact==="number"){ const k=CONTACT_K+(1-CONTACT_K)*smoothstep(0, CONTACT_H, v.y-e.contact), o=(vo+i)*3; C[o]*=k; C[o+1]*=k; C[o+2]*=k; }
       if(e.upCap && n.y>0.35){ const o=(vo+i)*3, mx=Math.max(C[o], C[o+1], C[o+2]), mn=Math.min(C[o], C[o+1], C[o+2]);
         if(mx>e.upCap && mx-mn<0.16){ const k=1+((e.upCap+(mx-e.upCap)/3)/mx-1)*smoothstep(0.35, 0.8, n.y); C[o]*=k; C[o+1]*=k; C[o+2]*=k; } }
     }
@@ -697,6 +698,19 @@ function capWhite(c){ if(!c) return c; const C=c.isColor ? c : new T.Color(c), m
     an addRoof or underground, judged at the middle of the piece's own geometry. An entry may set upCap itself: false
     to keep out, or its own knee) */
 const UP_CAP=0.42, _upB=new T.Box3(), _upV=new T.Vector3();
+/* CONTACT SHADE (round 67, P2-10). Indoors a piece of furniture stood on the floor under an even light, and nothing said
+   where it met the floor. A detail entry wholly in an indoor zone whose foot is on the floor there (within 3 cm of what
+   surfaceY gives under its middle), between 8 cm and 2.3 m tall and under 4 m across, has its colour darkened toward its
+   foot, per vertex: CONTACT_K at the floor, easing to nothing CONTACT_H up (mergeEntries). It is baked into the vertex
+   colour, so it costs nothing at run time; rugs, mats and anything on a table or a shelf are left alone. */
+const CONTACT_K=0.58, CONTACT_H=0.30, _ctB=new T.Box3(), _ctV=new T.Vector3();
+function _contactOf(e){ const g=e.geo; if(!g || !g.attributes || !g.attributes.position) return;
+  if(!g.boundingBox) g.computeBoundingBox(); _ctB.copy(g.boundingBox).applyMatrix4(e.matrix);
+  const h=_ctB.max.y-_ctB.min.y, w=Math.max(_ctB.max.x-_ctB.min.x, _ctB.max.z-_ctB.min.z); if(h<0.08 || h>2.3 || w>4) return;
+  _ctB.getCenter(_ctV); const y0=_ctB.min.y;
+  if(typeof indoorsAt!=="function" || !indoorsAt(_ctV.x, _ctV.z, y0+0.05) || !indoorsAt(_ctV.x, _ctV.z, _ctB.max.y-0.01)) return;
+  if(typeof surfaceY!=="function") return; const f=surfaceY(_ctV.x, _ctV.z, y0+0.04);
+  if(Math.abs(f-y0)<0.03 || (y0<f && y0>f-0.06)) e.contact=f; }
 function _upOpen(e){ const g=e.geo; if(!g) return false; if(!g.boundingBox) g.computeBoundingBox();
   _upB.copy(g.boundingBox).applyMatrix4(e.matrix); _upB.getCenter(_upV); const x=_upV.x, y=_upV.y, z=_upV.z;
   if(typeof indoorsAt==="function" && indoorsAt(x, z, y)) return false;
@@ -751,7 +765,8 @@ function detailMesh(ents, mat, name, cast){
     const keep=[]; for(const e of ents){ if(_isWire(e)){ e.from=name; WIRES.push(e); } else keep.push(e); } ents=keep; }
   if(!mat.map && mat.toneMapped!==false && !(mat.emissive && mat.emissive.getHex()) && !mat.transparent)
     for(const e of ents){ if(e.color) e.color=capWhite(e.color);
-      if(e.upCap===undefined && _upOpen(e)) e.upCap=UP_CAP; }
+      if(e.upCap===undefined && _upOpen(e)) e.upCap=UP_CAP;
+      if(e.contact===undefined && !e.upCap) _contactOf(e); }
   if(typeof location!=="undefined" && /zdebug/.test(location.search))                 // (the checks see a place's own pieces too)
     (window.ZDBG=window.ZDBG||[]).push(...ents.map(e=>({bucket:"detail:"+(name||"detail"), geo:e.geo, matrix:e.matrix, color:e.color})));
   for(const e of ents){ _c.setFromMatrixPosition(e.matrix); const k=Math.floor(_c.x/64)+":"+Math.floor(_c.z/64);

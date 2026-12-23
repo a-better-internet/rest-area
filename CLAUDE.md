@@ -2306,4 +2306,13 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   placing, `cullBaked`'s squares) before it counts, so a count at night is the same from run to run.
 - Smoke far off is faded out by distance (14's grill smoke: gone between 400 and 600 m), not drawn as a sprite that
   covers no pixel. The radio tower's lamp balls are two merged meshes (`radio-lamps`, flashing and steady).
-
+- A detail entry standing on an indoor floor is darkened toward its foot in its vertex colour (01's contact shade,
+  `CONTACT_K` / `CONTACT_H`, from `detailMesh`): free at run time. An entry can set `contact:false` to keep out.
+- The office plaza's pavers are 14md's bucket `plazapave`: a 3 m quad a square of the paver texture (four by four
+  75 cm pavers, the joints in the picture), each turned by a seeded draw, the tone in the vertex colour.
+- A columnar evergreen is 07's species `arbor` (`columnar()`), planted with `FOREST.plant` like any tree (14mn's
+  `arbor()`); never a lathe cone.
+- A ceiling out of doors under a canopy (14w3's porte-cochère, `pc_soffit`) takes a little warm glow of its own by day,
+  gone by dark: lit only by the hemisphere from below it reads as flat olive.
+- 14n's lake eases its ripples to 0.55 within 3 m of the eye (with SURFACE DETAIL), so the sky's light on them near
+  the eye is not pale blotches.

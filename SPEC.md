@@ -1049,3 +1049,74 @@ lot at night has 150 draws of margin now.
 **No visible change.** Eleven night and day views (`n01`..`n11`: the fun park three ways, the car lot two ways, the
 crossover, the camp, the radio station by night and day, the grill, the trailer) against b0dec46: the largest
 difference in any pixel is 2 of 255.
+
+### P2: the faults in one place or two
+
+Shots: the 32-view list (`p3.json`) from b0dec46 and from this code, and two short lists run on both (`p3d.json`:
+the Dive, the cabin's window, the porte-cochère looking up, room 405 and the lobby looking down, the plaza looking
+back, the lake by the dock; `p3e.json` for the cabin and the rooms after the last changes).
+
+- **P2-1, Maple Cove's cabin.** The pinkish-brown plane over the window's lower half was the front room's print:
+  `furnish()` hung it at `ZP+2.4`, square over the side window, 15 cm inside the glass. It now hangs 0.4 m behind the
+  window's casing toward the partition, clear of the curtain. The ceiling's boards (`boxGeo` at 0.35 and the gable's
+  extrusion at 1) now take the walls' 0.6, so they are drawn at the walls' size.
+- **P2-2, the pale sliver by the crossover.** It is the canopy shell's skirt: a vertical strip at z −328 about 2.5 m
+  out of the ground (normal level, `ny` 0), where `canCrown` is off on steep faces and the strip lights flat. The
+  owner keeps the shell as it is (decision 6), so it is left. To change: 07's skirt shading.
+- **P2-3, the far white blocks.** Also the canopy shell: vertical faces of its edge at z 336, 12 m tall, facing north,
+  seen from the drone 1.85 km off. They are fogged (the material takes the haze); they read pale because a lit flat
+  face at that distance comes out lighter than the crowned top beside it. Left, for the same reason.
+- **P2-4, the Dive's band.** Not the board texture: with the siding's map taken off the band stays, and at 9:00 it
+  is gone. It is the edge of the eave's shadow (the 45 cm overhang, the gutter 55 cm out) across the south wall at
+  midday, softened by the shadow filter; above it the wall is in the eave's shade, as a real one is. Not a fault.
+- **P2-5, the plaza.** Its own bucket `plazapave` at paint's step: each 3 m square is one quad of a paver texture,
+  four by four pavers of 75 cm, most buff and about one in five a muted terra cotta, each square turned and flipped by
+  a seeded draw so no pattern lines up; the ring round the fountain darker and warmer in its vertex colour. The joints
+  are in the texture, so they average out far off.
+- **P2-6, the benches.** 14mj's `bench()`: three `rboxGeo` seat slats, two raked back slats with the gap across
+  0.72 m left open, iron ends (front leg, raked upright, arm rail, foot bar). The trailhead's, the overlook's and the
+  summit's use it; colliders and seats as they were. `tools/sitters.js`: 0 with a table behind, 0 backs in front;
+  `tools/standers.js`: 0 in a seat, 0 in anything solid. walk.js over the ridge's routes: all ok.
+- **P2-7, the arborvitae.** 07's species `arbor` (`columnar()`): eighteen tiers of four to six puffs close round the
+  trunk, round at the shoulder and pointed at the top, the hemlock's deep greens. 14mn's `arbor()` plants it through
+  `FOREST.plant` (scale `h/6`, no trunk collider of the forest's, its own collider as before), so it is the forest's
+  one model at every distance. 25 planted; Maple Cove's view draws 794 → 789.
+- **P2-8, the pool and the lake.** The pool's water is a deeper, greyer teal (`0x2e6e7e`, opacity 0.70, roughness
+  0.10, normal strength 0.24 → 0.11) over a greyer basin (`#54767c`, `#50727a`). The lake's ripples are eased to 0.55 of
+  their strength within 3 m of the eye, back to full by 20 m, only with SURFACE DETAIL on (14n, `uFx`).
+- **P2-9, the porte-cochère.** Its ceiling is its own plaster (`pc_soffit`) with a warm glow of its own by day
+  (`emissive` `0x40342a`), gone by dark (`updateHotel` takes it down with `dark`), when the lamps under it light it as
+  before; the cans are the indoor glow (`ec_glow`), lit day and night. Night shot `p09_hotel_night` changes by 92
+  pixels.
+- **P2-10, contact shade.** 01's `_contactOf` (from `detailMesh`): an untextured detail entry wholly in an indoor zone,
+  its foot within 3 cm of the floor under its middle, 8 cm to 2.3 m tall and under 4 m across, is darkened toward its
+  foot in its vertex colour (`CONTACT_K` 0.58 at the floor, none `CONTACT_H` 0.30 m up). Free at run time. It reads
+  on legs and low cabinets; it cannot shade the floor under a piece, since floors are big planes with no vertices
+  there (that would mean cutting every floor), so the effect is modest.
+
+Numbers after P2 (MEDIUM; day view / shadow / Mtri, then view at 22:00), against item 0's:
+
+| place | day | 22:00 |
+|---|---|---|
+| THE CAR LOT | 924 → 954 / 238 / 2.00 (alone: 919 → 928, 927) | 1,046 → 1,046 |
+| LAKE STREET | 605 → 613 / 178 / 1.77 | 616 → 619 |
+| CORPORATE PARK | 680 → 674 / 153 / 2.75 | 680 → 685 |
+| FRENCH CREEK PINES | 404 → 405 / 151 / 1.16 | 425 → 425 |
+| TRAILHEAD | 485 → 487 / 183 / 1.42 | 479 → 480 |
+| THE ARCADE | 507 → 514 / 0 / 0.44 | 512 → 519 |
+| I-79 CROSSOVER | 701 → 703 / 163 / 1.51 | 881 → 869 |
+| EDINBORO BEER | 692 → 684 / 167 / 1.57 | 701 → 707 |
+| LAKESHORE FUN PARK | 1,132 → 1,133 / 117 / 4.64 | 1,143 → 1,138 |
+| COSMIC OWL, INSIDE | 1,048 → 1,042 / 176 / 3.96 | 1,052 → 1,054 |
+| MAPLE COVE CABINS | 794 → 789 / 92 / 4.22 | 800 → 803 |
+| THE VELVET ROOM | 790 → 794 / 0 / 0.55 | 796 → 794 |
+| HOLLOW RIDGE OVERLOOK | 893 → 887 / 138 / 4.09 | 896 → 904 |
+| ELK CREEK SUITES | 552 → 546 / 223 / 2.93 | 555 → 557 |
+| THE LAKESIDE DIVE | 462 → 469 / 154 / 1.72 | 473 → 475 |
+| THE AINSWORTH LIBRARY | 278 → 284 / 99 / 1.10 | 284 → 286 |
+
+The car lot's 954 in the full run is traffic and order: run alone, item 0's code gives 919 and this code 928 and
+927. Every place is inside the budget and under 1,200 by day and at 22:00. Programs at load: 98, as before (the new
+buckets share programs already built). `tools/zfight.js` over the summit, the overlook, the trailhead, the plaza, a
+cabin and the porte-cochère: nothing new (the cabin's partitions and siding, and a verge on the overlook, were
+listed before). `tools/lint.js` and `ALL=1 tools/shadows.js` clean.
