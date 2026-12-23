@@ -209,7 +209,8 @@ const YARD_HOOPS=[];
     const hx=Math.abs(Math.cos(ry))*w/2+Math.abs(Math.sin(ry))*d/2, hz=Math.abs(Math.sin(ry))*w/2+Math.abs(Math.cos(ry))*d/2;
     addCol(x-hx, x+hx, z-hz, z+hz, g-0.5, g+2.6); };
   const ac=(x, z)=>{ RB(0.72, 0.70, 0.72, x, Y+0.40, z, "#b8bab6", 0, 0.04); C(0.28, 0.02, x, Y+0.76, z, "#2a2a2a", 20); addCol(x-0.38, x+0.38, z-0.38, z+0.38, Y-0.5, Y+0.8); };
-  const propane=(x, z)=>{ C(0.38, 1.35, x, Y+0.80, z, "#e8e8e4", 20, 0, 0, Math.PI/2); for(const sd of [-1,1]) B(0.12, 0.12, 0.5, x+sd*0.45, Y+0.06+0.06, z, "#8a8a84"); C(0.05, 0.12, x, Y+1.22, z, "#7a7a74", 10);
+  // (round 67: the saddles stand up to the tank's belly; it was 24 cm over them)
+  const propane=(x, z)=>{ C(0.38, 1.35, x, Y+0.80, z, "#e8e8e4", 20, 0, 0, Math.PI/2); for(const sd of [-1,1]) B(0.12, 0.44, 0.5, x+sd*0.45, Y+0.22, z, "#8a8a84"); C(0.05, 0.12, x, Y+1.22, z, "#7a7a74", 10);
     addCol(x-0.72, x+0.72, z-0.42, z+0.42, Y-0.5, Y+1.2); };
   const cans=(x, z)=>{ for(const [dx,col] of [[0,"#2a3a2a"],[0.62,"#2a4a8a"]]){ RB(0.56, 1.0, 0.62, x+dx, Y+0.5, z, col, 0, 0.05); B(0.60, 0.05, 0.66, x+dx, Y+1.02, z, col); }
     addCol(x-0.32, x+0.94, z-0.34, z+0.34, Y-0.5, Y+1.1); };

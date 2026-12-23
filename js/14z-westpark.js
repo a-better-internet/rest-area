@@ -263,7 +263,9 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
       B(sx1-sx0, FY-(k+1)*rise-Y+0.02, 0.04, (sx0+sx1)/2, (FY-(k+1)*rise+Y)/2, zz-dir*0.12, "#6a4a32"); }
     const sz0=Math.min(stepEnd, stepEnd-dir*nS*0.28), sz1=Math.max(stepEnd, stepEnd-dir*nS*0.28);
     addRamp(sx0, sx1, sz0, sz1, "z", stepEnd-dir*nS*0.28, stepEnd, Y+0.02, FY);
-    addFlat(inX0, dk.x1, inZ0, inZ1, FY); addFlat(dk.x0-0.05, dk.x1, dk.z0, dk.z1, FY);
+    // (the floor out to the wall's face, the deck beyond it: round 67, the floor's flat ran on out past the wall the length
+    //  of the trailer, and beside the deck you could stand on the air there)
+    addFlat(inX0, x1+0.01, inZ0, inZ1, FY); addFlat(dk.x0-0.05, dk.x1, dk.z0, dk.z1, FY);
     // the awning, striped canvas on two poles over the deck
     { const ac=["#2a6a9a","#c84a2a","#3a7a3a","#c8a030"][no%4], ax0=x1+0.02, ax1=x1+2.0, ay0=FY+2.1, ay1=FY+1.85;
       for(let k=0;k<8;k++){ const z0a=dk.z0+(dk.z1-dk.z0)*k/8, z1a=dk.z0+(dk.z1-dk.z0)*(k+1)/8;
@@ -345,17 +347,17 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
     gravel(px0, px1, Math.min(pza, pzb), Math.max(pza, pzb));
     if(opt.car) parked(opt.car[0], opt.car[1], (px0+px1)/2, sd(4.2), dir>0 ? 0 : Math.PI, Y);
     // fire ring and chairs out by the lane end
-    { const fx=x0-2.4; const frz=sd(3.0);
-      for(let k=0;k<10;k++){ const a=k/10*6.283; push("rock", rockGeo(0.13, 400+no*10+k), fx+Math.cos(a)*0.55, Y+0.06, frz+Math.sin(a)*0.55, a, "#8d887e"); }
-      C(0.42, 0.03, fx, Y+0.02, frz, "#2a2624", 18); addCol(fx-0.65, fx+0.65, frz-0.65, frz+0.65, Y-0.5, Y+0.3);
-      for(const [a, ch] of [[0.6, "#2a6a9a"],[2.4, "#c84a2a"],[4.2, "#3a7a3a"]]){ const sx=fx+Math.cos(a)*1.5, sz=frz+Math.sin(a)*1.5, ry=Math.atan2(fx-sx, frz-sz);
-        const f=XF(sx, sz, ry), qq=(w,h,d,lx,ly,lz,c,rd)=>RB(w,h,d, f.x(lx,lz), Y+ly, f.z(lx,lz), c, ry, rd||0.012);
+    { const fx=x0-2.4; const frz=sd(3.0), FG=Terrain.groundAt(fx, frz);   // (round 67: on the ground there, which is not quite Y)
+      for(let k=0;k<10;k++){ const a=k/10*6.283; push("rock", rockGeo(0.13, 400+no*10+k), fx+Math.cos(a)*0.55, FG+0.06, frz+Math.sin(a)*0.55, a, "#8d887e"); }
+      C(0.42, 0.03, fx, FG+0.02, frz, "#2a2624", 18); addCol(fx-0.65, fx+0.65, frz-0.65, frz+0.65, FG-0.5, FG+0.3);
+      for(const [a, ch] of [[0.6, "#2a6a9a"],[2.4, "#c84a2a"],[4.2, "#3a7a3a"]]){ const sx=fx+Math.cos(a)*1.5, sz=frz+Math.sin(a)*1.5, ry=Math.atan2(fx-sx, frz-sz), CG=Terrain.groundAt(sx, sz)-0.01;
+        const f=XF(sx, sz, ry), qq=(w,h,d,lx,ly,lz,c,rd)=>RB(w,h,d, f.x(lx,lz), CG+ly, f.z(lx,lz), c, ry, rd||0.012);
         // a folding camp chair: the canvas seat sagging between its arms, the back leaning, a cup holder in one arm, the X of its legs
         qq(0.48, 0.05, 0.44, 0, 0.35, 0, ch, 0.02); qq(0.48, 0.55, 0.05, 0, 0.68, -0.25, ch, 0.02);
-        for(const s2 of [-1,1]){ qq(0.06, 0.03, 0.46, s2*0.27, 0.58, -0.01, "#2a2a2c"); tubeE(V3(f.x(s2*0.26, 0.22), Y, f.z(s2*0.26, 0.22)), V3(f.x(s2*0.26, -0.24), Y+0.58, f.z(s2*0.26, -0.24)), 0.011, "#5a5e60");
-          tubeE(V3(f.x(s2*0.26, -0.24), Y, f.z(s2*0.26, -0.24)), V3(f.x(s2*0.26, 0.22), Y+0.58, f.z(s2*0.26, 0.22)), 0.011, "#5a5e60"); }
-        C(0.04, 0.06, f.x(0.27, 0.16), Y+0.57, f.z(0.27, 0.16), "#2a2a2c", 10);
-        addCol(sx-0.3, sx+0.3, sz-0.3, sz+0.3, Y-0.5, Y+0.5); addSeat(sx, sz, Y, ry+Math.PI, "A CAMP CHAIR BY THE FIRE"); } }
+        for(const s2 of [-1,1]){ qq(0.06, 0.03, 0.46, s2*0.27, 0.58, -0.01, "#2a2a2c"); tubeE(V3(f.x(s2*0.26, 0.22), CG, f.z(s2*0.26, 0.22)), V3(f.x(s2*0.26, -0.24), CG+0.58, f.z(s2*0.26, -0.24)), 0.011, "#5a5e60");
+          tubeE(V3(f.x(s2*0.26, -0.24), CG, f.z(s2*0.26, -0.24)), V3(f.x(s2*0.26, 0.22), CG+0.58, f.z(s2*0.26, 0.22)), 0.011, "#5a5e60"); }
+        C(0.04, 0.06, f.x(0.27, 0.16), CG+0.57, f.z(0.27, 0.16), "#2a2a2c", 10);
+        addCol(sx-0.3, sx+0.3, sz-0.3, sz+0.3, CG-0.5, CG+0.5); addSeat(sx, sz, CG, ry+Math.PI, "A CAMP CHAIR BY THE FIRE"); } }
     // the picnic table behind the fire, toward the back
     { const tx2=x0-2.2, tz=sd(7.2);
       for(let k=0;k<5;k++) RB(0.152, 0.05, 1.8, tx2-0.32+k*0.16, Y+0.74, tz, ["#8a6a4a","#84644a","#8e6e4c"][k%3], 0, 0.015);
@@ -1154,7 +1156,7 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
     crowdAdd(G2, {look:guest({female:true}), x:-1000+3.0*Math.cos(0.3+2.513), z:-1100+3.0*Math.sin(0.3+2.513), yaw:Math.atan2(-Math.cos(2.813), -Math.sin(2.813)), mode:"sit", sitY:0.45});
     for(const t of WESTPARK.trailers){ if(t.no%3!==1) continue; const fx=t.x0-2.4, frz=t.sd(3.0);
       [0.6, 2.4].forEach((a, k)=>{ const sx=fx+Math.cos(a)*1.5, sz=frz+Math.sin(a)*1.5, ry=Math.atan2(fx-sx, frz-sz);
-        crowdAdd(G2, {look:guest({female:(t.no+k)%2===0}), x:sx, z:sz, y:Y, yaw:ry, mode:"sit", sitY:0.44, held:(t.no+k)%3 ? "can" : null, drink:(t.no+k)%3!==0, when:()=>WESTPARK.nightCrowd}); }); }
+        crowdAdd(G2, {look:guest({female:(t.no+k)%2===0}), x:sx, z:sz, y:Terrain.groundAt(sx, sz)-0.01, yaw:ry, mode:"sit", sitY:0.44, held:(t.no+k)%3 ? "can" : null, drink:(t.no+k)%3!==0, when:()=>WESTPARK.nightCrowd}); }); }
     { const t=WESTPARK.trailers[1]; crowdAdd(G2, {look:guest({cap:"#1f3b6e"}), x:t.dk.x1+0.75-0.62, z:t.sd(6.1), y:Y, yaw:Math.PI/2, mode:"stand", held:"can", drink:true, dayOnly:true}); }
     { const t=WESTPARK.trailers[5], chx=t.dk.x1-0.45, chz=t.rz-t.dir*0.42; crowdAdd(G2, {look:guest({female:true}), x:chx, z:chz, y:t.FY, yaw:Math.PI/2+t.dir*0.35, mode:"sit", sitY:0.50, held:"cup", drink:true, dayOnly:true}); }
     crowdAdd(G2, {look:guest({}), path:crowdRound ? crowdRound([[-1210, LZ-1.2],[-990, LZ-1.2],[-990, LZ+1.2],[-1210, LZ+1.2],[-1210, LZ-1.2]], 2) : [[-1210, LZ-1.2],[-990, LZ-1.2]], mode:"walk", loop:true, speed:1.0, dog:"#c9a066"});

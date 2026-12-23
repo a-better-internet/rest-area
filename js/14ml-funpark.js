@@ -78,7 +78,9 @@ function funParkBuild(K){
     }
     // the pit gate: a chain on two posts across the apron's mouth (solid on foot; the karts go round it)
     for(const x of [AP.x0+1, AP.x1-1]){ C(0.05, 1.0, x, TY+0.5, -2101.0, "#d8a82a", 12); C(0.065, 0.04, x, TY+1.02, -2101.0, "#d8a82a", 12); }
-    for(let k=0;k<22;k++){ const t=k/21, x=AP.x0+1+(AP.x1-AP.x0-2)*t, y=TY+0.8-Math.sin(t*Math.PI)*0.18; S(0.022, x, y, -2101.0, k%2 ? "#c8a42a" : "#2a2a2a"); }
+    // (round 67: a run of links end to end, yellow and black; it was beads a quarter of a metre apart, dots in the air)
+    { const n=36, P=k=>{ const t=k/n; return V3(AP.x0+1+(AP.x1-AP.x0-2)*t, TY+0.8-Math.sin(t*Math.PI)*0.18, -2101.0); };
+      for(let k=0;k<n;k++) tubeE(P(k), P(k+1), 0.014, k%2 ? "#c8a42a" : "#2a2a2a"); }
     addCol(AP.x0+1, AP.x1-1, -2101.1, -2100.9, TY-0.5, TY+1.0); }
   // the pit: the starter's stand, a rack of helmets, a flag on a pole, the board of rules
   { const sx=AP.x1-2.2, sz=-2093.2;
@@ -230,7 +232,8 @@ function funParkBuild(K){
     for(const x of [FX0, FX1]) for(const z of [FZ0, FZ1]) C(0.04, 1.25, x, DK+0.6, z, "#8a9094", 10);
     for(const x of GA) C(0.045, 1.3, x, DK+0.62, FZ1, "#8a9094", 10);
     // the gate's chain, and the booth by it
-    for(let k=0;k<10;k++){ const t=k/9; S(0.02, GA[0]+(GA[1]-GA[0])*t, DK+0.9-Math.sin(t*Math.PI)*0.12, FZ1, k%2 ? "#c8a42a" : "#2a2a2a"); }
+    { const n=12, P=k=>{ const t=k/n; return V3(GA[0]+(GA[1]-GA[0])*t, DK+0.9-Math.sin(t*Math.PI)*0.12, FZ1); };
+      for(let k=0;k<n;k++) tubeE(P(k), P(k+1), 0.013, k%2 ? "#c8a42a" : "#2a2a2a"); }
     addCol(GA[0], GA[1], FZ1-0.05, FZ1+0.05, DK-0.5, DK+1.2);
     { const bx2=1016.3, bz=-2076.4; B(1.4, 1.1, 1.0, bx2, Y+0.55, bz, "#2a6a8a"); B(1.5, 0.05, 1.1, bx2, Y+1.12, bz, "#d8c890"); C(0.03, 1.2, bx2+0.6, Y+1.7, bz, "#8a8a8a", 8);
       B(1.6, 0.05, 1.2, bx2, Y+2.3, bz, "#b8281e"); for(const x of [bx2-0.7, bx2+0.7]) C(0.03, 1.15, x, Y+1.72, bz-0.5, "#8a8a8a", 8); addCol(bx2-0.7, bx2+0.7, bz-0.5, bz+0.5, Y-0.5, Y+1.15); }
@@ -461,7 +464,8 @@ function funParkBuild(K){
       for(let i=0;i<pts.length-1;i++){ const [ax, az]=pts[i], [bx2, bz]=pts[i+1];
         for(let k=0;k<=16;k++){ const t=k/16, x=ax+(bx2-ax)*t, z=az+(bz-az)*t, y=Y+2.95-Math.sin(t*Math.PI)*0.45;
           if(k<16){ const t2=(k+1)/16; tubeE(V3(x, y, z), V3(ax+(bx2-ax)*t2, Y+2.95-Math.sin(t2*Math.PI)*0.45, az+(bz-az)*t2), 0.004, "#1a1a1a"); }
-          if(k%2) S(0.035, x, y-0.05, z, ["#f0c878","#f0a868","#e8d8a0"][k%3], GLW); } } }
+          // (each bulb on a socket that hangs from the line: round 67, it was 1.5 cm clear of it)
+          if(k%2){ C(0.011, 0.03, x, y-0.016, z, "#1a1a1a", 6); S(0.035, x, y-0.05, z, ["#f0c878","#f0a868","#e8d8a0"][k%3], GLW); } } } }
   }
 
   /* ================================================================ the signs ================================================================ */
@@ -553,6 +557,8 @@ function funParkBuild(K){
       C(0.03, 0.11, s.x+0.18, Y+0.825, pz, ["#b8281e","#2a5ab8","#d8a82a"][j%3], 10);
       crowdAdd(G, {look:L({shirt:["#b8281e","#2a6a8a","#d8a82a","#5a8a3a","#8a3a6a","#3a3a5a"][j], shorts:true, h:kid ? 0.74 : 1.0, female:j%2===1, long:j%2===1}),
         x:s.x, z:s.z, y:Y, yaw:s.yaw+Math.PI, mode:"sit", sitY:0.505, held:"fork", job:"eat", plate:{x:s.x, y:Y+0.78, z:pz}, sway:0.12}); });
+    // (round 67: whoever stands about the park stands on the paving laid there, not at the park's level under it)
+    for(const pp of G.people) if(pp.mode==="stand" && !pp.inside && Math.abs(pp.y-Y)<1e-6){ const sy=surfaceY(pp.x, pp.z, Y+0.3); if(sy>Y && sy<Y+0.3){ pp.y=sy; pp.P.g.position.y=sy; } }
     // (round 62) the Dipper: the girl at the window, two waiting, one on the bench with a cup of it
     { const D=FP.dipper; crowdAdd(G, {look:L({shirt:"#8a3e4a", cap:"#d8c0c8", female:true, long:true, hairStyle:"pony"}), x:D.x+1.2, z:D.z, y:Y+0.05, yaw:-Math.PI/2, mode:"stand", sway:0.4, inside:true});
       crowdAdd(G, {look:L({shirt:"#2a6a8a", shorts:true}), x:D.x-0.25, z:D.z+0.3, y:Y, yaw:Math.PI/2, mode:"stand", sway:0.4});

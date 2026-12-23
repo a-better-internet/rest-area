@@ -98,7 +98,7 @@ const HOTEL_SUB={};
     B(3.2, TT-TB+0.02, 2.2, TXc, (TB-0.02+TT)/2, ZC, GRY); B(3.32, 0.08, 2.32, TXc, TT+0.04, ZC, GRY);
     for(const sd of [-1, 1]){ const zf=ZC+sd*1.1;
       for(let k=0;k<4;k++){ const rx=TXc-1.2+k*0.8; for(let j=0;j<9;j++) B(0.018, 1.9, 0.7, rx-0.3+j*0.075, TB+1.25, zf+sd*0.55, "#8a9496");
-        for(const y of [TB+0.25, TB+2.25]) C(0.06, 0.7, rx, y, zf+sd*0.55, "#7e8888", 8, Math.PI/2); }
+        for(const y of [TB+0.25, TB+2.25]){ C(0.06, 0.66, rx, y, zf+sd*0.55, "#7e8888", 8, 0, 0, Math.PI/2); C(0.05, 0.24, rx, y, zf+sd*0.11, "#7e8888", 8, Math.PI/2); } }   // (headers across the fins, and a stub to the tank: round 67)
       C(0.38, 0.18, TXc, TB+0.05, zf+sd*0.55, DK, 18); }
     C(0.36, 2.2, TXc-0.2, TT+0.85, ZC+0.4, GRY, 18, 0, 0, Math.PI/2); for(const x of [TXc-1.0, TXc+0.6]) B(0.08, 0.55, 0.08, x, TT+0.33, ZC+0.4, GRY);
     for(const pz of PH){ const z=ZC+(pz-ZC)*0.35; C(0.13, 0.22, TXc+1.2, TT+0.16, z, GRY, 12); post(TXc+1.2, TT+0.22, z, 1.4, 0.12);

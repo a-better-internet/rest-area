@@ -191,7 +191,7 @@ const PRETZEL={};
   // Rich, behind the cart
   if(typeof crowdGroup==="function"){ const G=crowdGroup("the pretzel cart", x, z, 140);
     crowdAdd(G, {look:{h:1.0, skin:SKINS[2], hair:HAIRS[0], shirt:"#c8241a", pants:"#2c3446", shoes:"#1d1d1f", cap:"#f4f2ec", beard:"#2a1a10", belly:true},
-      x:x, z:z+0.82, y:g, yaw:Math.PI, mode:"stand", dayOnly:true, sway:0.45}); }
+      x:x, z:z+0.82, y:Terrain.groundAt(x, z+0.82), yaw:Math.PI, mode:"stand", dayOnly:true, sway:0.45}); }   // (on the bank where he stands, not the cart's middle: round 67)
 })();
 // each frame (14n's updateLakeside, by way of 19): the cover at night, a wisp off the warm case by day
 function updatePretzel(dt, dark){

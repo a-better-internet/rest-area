@@ -103,8 +103,11 @@ function crowdAdd(G, o){
   const P=o.look ? buildPerson(o.look) : randomPerson(_trng(o.seed||((Math.random()*1e6)|0)));
   P.seed=o.seed ? (o.seed%97)/97*6.28 : Math.random()*6.28;
   const p=Object.assign({P:P, ph:Math.random(), i:0, dir:1, wait:0, yawS:o.yaw||0, t:Math.random()*10}, o);
-  if(p.path){ const q=p.path[0]; p.x=q[0]; p.z=q[1]; p.y=p.yAt ? p.yAt(p.x, p.z) : q[2]!==undefined ? q[2] : Terrain.groundAt(q[0], q[1]); }
-  if(p.y===undefined) p.y=p.yAt ? p.yAt(p.x, p.z) : Terrain.groundAt(p.x, p.z);
+  // (round 67: on the walkable surface laid over the ground there, a pad, a walk or a step, when there is one within 40 cm
+  //  of it; on the ground alone the fuel stop's people stood 18 cm down in its concrete)
+  const onGround=(x, z)=>{ const g=Terrain.groundAt(x, z), s=surfaceY(x, z, g+0.4); return s>g && s<=g+0.4 ? s : g; };
+  if(p.path){ const q=p.path[0]; p.x=q[0]; p.z=q[1]; p.y=p.yAt ? p.yAt(p.x, p.z) : q[2]!==undefined ? q[2] : onGround(q[0], q[1]); }
+  if(p.y===undefined) p.y=p.yAt ? p.yAt(p.x, p.z) : onGround(p.x, p.z);
   if(p.held) p.heldG=crowdHold(P, p.held, p.heldL ? false : true);
   if(p.dog){ p.D=buildDog(p.dog); p.dx=p.x; p.dz=p.z; }
   if(p.prop){ p.prop.position.set(0,0,0); P.g.add(p.prop); }
@@ -203,11 +206,14 @@ function _crowdPose(p, now, moving){
   if(k==="recline"){ B[J.spine].rotation.x=-0.30; B[J.head].rotation.x+=0.24; B[J.hpL].rotation.x=B[J.hpR].rotation.x=-1.40; B[J.knL].rotation.x=B[J.knR].rotation.x=0.30; }
   if(k==="wash"){ const a=t*2.6; B[J.shR].rotation.set(-1.15+Math.sin(a)*0.25, 0, 0.25+Math.cos(a)*0.25); B[J.elR].rotation.x=-0.5; B[J.spine].rotation.x=0.28; B[J.head].rotation.x=0.2; }
   else if(k==="water"){ B[J.shR].rotation.set(-0.85, 0.2, 0); B[J.elR].rotation.x=-0.25+Math.sin(t*0.7)*0.08; B[J.head].rotation.x=0.35; B[J.spine].rotation.y=Math.sin(t*0.4)*0.25; }
-  else if(k==="kneel"){ B[J.root].position.y=0.34; B[J.hpL].rotation.x=B[J.hpR].rotation.x=-0.25; B[J.knL].rotation.x=B[J.knR].rotation.x=2.0;
+  // (kneel: round 67 raised the root from 0.34, which put her shins 20 cm into the lawn; at 0.54 her knees just touch it)
+  else if(k==="kneel"){ B[J.root].position.y=0.54; B[J.hpL].rotation.x=B[J.hpR].rotation.x=-0.25; B[J.knL].rotation.x=B[J.knR].rotation.x=2.0;
     B[J.spine].rotation.x=0.55; B[J.shL].rotation.x=-0.9+Math.sin(t*2.1)*0.2; B[J.shR].rotation.x=-0.8+Math.sin(t*1.7+1)*0.25; B[J.elL].rotation.x=B[J.elR].rotation.x=-0.3; B[J.head].rotation.x=0.3; }
   else if(k==="fish"){ const jig=p.jig||0;                                // (the rod hand at his belt, the other resting on the grip by it)
     B[J.shR].rotation.set(-0.42-jig*0.9, 0, 0.10); B[J.elR].rotation.set(-0.95-jig*0.5, 0, 0);
-    B[J.shL].rotation.set(-0.48-jig*0.6, 0.35, -0.05); B[J.elL].rotation.set(-1.25-jig*0.4, 0, 0); B[J.head].rotation.y*=0.25; B[J.head].rotation.x=0.18; }
+    B[J.shL].rotation.set(-0.48-jig*0.6, 0.35, -0.05); B[J.elL].rotation.set(-1.25-jig*0.4, 0, 0); B[J.head].rotation.y*=0.25; B[J.head].rotation.x=0.18;
+    // (on a low seat, a boat's thwart: the knees up and the feet out on the sole, not down through it: round 67)
+    if(p.low){ B[J.hpL].rotation.x=B[J.hpR].rotation.x=-1.70; B[J.knL].rotation.x=B[J.knR].rotation.x=0.85; } }
   else if(k==="pour"){ const c=(t*0.12+P.seed)%1, up=smoothstep(0.0,0.1,c)*(1-smoothstep(0.35,0.45,c)); B[J.shR].rotation.set(-0.35-up*0.7, 0, 0.1); B[J.elR].rotation.x=-0.6-up*0.4; B[J.head].rotation.x=0.18*up; B[J.head].rotation.y*=1-up; }
   else if(k==="eat") _eatPose(p, P, B, J, t);
   else if(k==="carry"){ B[J.shR].rotation.set(-0.32, 0, 0.12); B[J.elR].rotation.set(-1.3, 0.2, 0); B[J.head].rotation.x=0.28; }

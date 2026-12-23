@@ -162,7 +162,9 @@ const HUM_POS=[];                                   // transformers that hum and
     for(const sd of [-1,1]){ const zf=sd<0 ? TZ0 : TZ1;
       for(let k=0;k<5;k++){ const rx=TX0+0.45+k*0.775, zc=zf+sd*0.62;
         for(let j=0;j<10;j++) B(0.018, 2.30, 0.80, rx-0.34+j*0.075, TB+1.45, zc, "#8a9496");
-        for(const y of [TB+0.25, TB+2.65]){ C(0.07, 0.80, rx, y, zc, "#7e8888", 8, Math.PI/2); C(0.06, 0.26, rx, y, zf+sd*0.12, "#7e8888", 8, Math.PI/2); } }
+        // (round 67: each header runs across its fins, every one of them let into it, and a stub back to the tank; along the
+        //  fins' depth it met only the middle two, and the rest hung 30 cm over the pad on nothing)
+        for(const y of [TB+0.25, TB+2.65]){ C(0.07, 0.76, rx, y, zc, "#7e8888", 8, 0, 0, Math.PI/2); C(0.06, 0.30, rx, y, zf+sd*0.14, "#7e8888", 8, Math.PI/2); } }
       for(let k=0;k<2;k++){ const fx=TX0+1.2+k*1.6, fz=zf+sd*0.62; C(0.42, 0.20, fx, TB+0.05, fz, DK, 18); C(0.40, 0.21, fx, TB+0.05, fz, "#4a4c4e", 6); }
       tubeE(V3(TX0+0.2, TB+0.05, zf+sd*0.62), V3(TX1-0.2, TB+0.05, zf+sd*0.62), 0.03, "#7e8888"); }
     // the conservator on its legs, the bushings, the arresters, the control cabinet, the nameplate

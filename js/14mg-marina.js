@@ -217,7 +217,7 @@ const MARINA={routes:{}, lamps:[], radios:[]};
     // and the man fishing out of the jon boat off Lake Street (14n's LAKESIDE.jon), sat on its middle thwart facing the bow, a rod out over the side
     if(LAKESIDE.jon){ const J=LAKESIDE.jon, Gj=crowdGroup("the jon boat", J.x, J.z, 170);
       crowdAdd(Gj, {look:L({shirt:"#c45a1a", pants:"#4a4a3a", cap:"#2a4a2a", beard:"#7a6a5a", long:true}), x:J.x+Math.sin(J.ry)*0.0, z:J.z+Math.cos(J.ry)*0.0, y:LAKESIDE.WY,
-        yaw:J.ry, mode:"sit", sitY:LAKESIDE.SKIFF.ST+0.055, job:"fish", held:"rod", sway:0.1}); } }
+        yaw:J.ry, mode:"sit", sitY:LAKESIDE.SKIFF.ST+0.055, job:"fish", held:"rod", sway:0.1, low:true}); } }
 
   /* ---- what is built ---- */
   detailMesh(ME, new T.MeshStandardMaterial({vertexColors:true, roughness:0.75, metalness:0.05}), "hollow-run-marina", true);

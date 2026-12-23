@@ -598,7 +598,11 @@
   bucketOf("stoneface", ()=>new T.MeshStandardMaterial(Object.assign({map:faceTex, roughness:0.75, metalness:0.08}, _po(-2))));
   const GREYS=["#8e8c86","#a09e98","#7a7872","#b8b6ae","#6e6c66","#9a8e86","#c4c0b6","#5e605e"];
   const stone=(x, z, ry, kind, age)=>{
-    const tx=(r()-0.5)*0.12*age, tz=(r()-0.5)*0.10*age, M=new T.Matrix4().compose(V3(x, Y, z), new T.Quaternion().setFromEuler(new T.Euler(tx, ry, tz, "YXZ")), V3(1,1,1));
+    // (round 67: each stone on the ground drawn under it, a few centimetres into it at its lowest corner; at the chapel's
+    //  own level, on a yard that falls, a base stood up to a quarter of a metre over the grass)
+    let sgy=1e9; for(const [dx, dz] of [[-0.42, -0.25],[0.42, -0.25],[-0.42, 0.25],[0.42, 0.25],[0, 0]]) sgy=Math.min(sgy, Terrain.groundAt(x+dx, z+dz));
+    const SY=sgy-(kind>=0.86 && kind<0.94 ? 0.02 : 0.04);
+    const tx=(r()-0.5)*0.12*age, tz=(r()-0.5)*0.10*age, M=new T.Matrix4().compose(V3(x, SY, z), new T.Quaternion().setFromEuler(new T.Euler(tx, ry, tz, "YXZ")), V3(1,1,1));
     const col=age>0.7 ? ["#6e6c66","#5e605e","#7a7872"][(r()*3)|0] : GREYS[(r()*GREYS.length)|0];
     const P=(geo, lx, ly, lz, rx, rz, c)=>ME.push({geo:geo, matrix:M.clone().multiply(new T.Matrix4().compose(V3(lx,ly,lz), new T.Quaternion().setFromEuler(new T.Euler(rx||0,0,rz||0)), V3(1,1,1))), color:new T.Color(c||col)});
     const face=(w, h, ly, d)=>{ const g=cellGeo(w, h, 2, 2, ((x*13+z*7)|0)+1); bucketOf("stoneface").entries.push({geo:g, matrix:M.clone().multiply(new T.Matrix4().makeTranslation(0, ly, d/2+0.006)), color:new T.Color(col)}); };
@@ -614,7 +618,7 @@
       hx=0.32; hz=0.32; top=2.2; }
     else if(kind<0.94){ P(boxGeo(0.62, 0.10, 0.36), 0, 0.0, 0); hx=0; top=0; }
     else { P(boxGeo(0.32, 0.36, 0.12), 0, 0.16, 0); P(new T.SphereGeometry(0.13, 12, 8).scale(1.3, 0.8, 0.9), 0, 0.40, 0, 0, 0, "#d8d6ce"); hx=0.17; hz=0.07; top=0.5; }
-    if(hx) addCol(x-hx-0.03, x+hx+0.03, z-hz-0.03, z+hz+0.03, Y-0.5, Y+Math.min(top, 1.2)); };
+    if(hx) addCol(x-hx-0.03, x+hx+0.03, z-hz-0.03, z+hz+0.03, SY-0.5, SY+Math.min(top, 1.2)); };
   // the rows, east-west across the yard, the stones facing the road; the oldest at the back and leaning
   const TREES=[[103.5,Z-48.0,1.35],[120.5,Z-31.0,1.15],[110.5,Z-74.0,1.25]];
   const clear=(x,z)=>TREES.every(t=>Math.hypot(t[0]-x, t[1]-z)>2.4) && !(x>99.6 && x<102.2 && z>Z-30) && Math.hypot(x-105.4, z-(Z-46.2))>2.2;

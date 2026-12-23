@@ -177,7 +177,10 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
     runX(bk, Z0+WT/2, WT, X0, X1, y0, y1, N, col, uv); runX(bk, Z1-WT/2, WT, X0, X1, y0, y1, S, col, uv);
     // (runZ / runX make the walls' colliders; the doorways want a floor across the wall)
     if(f===0) addFlat(X0-0.01, X0+WT+0.01, LINK.o0, LINK.o1, FF);
-    if(f===0){ addFlat(X1-WT-0.01, X1+0.01, -3696.30, -3694.30, FF); addFlat(-20.92, -19.88, Z0-0.01, Z0+WT+0.01, FF); addFlat(-20.92, -19.88, Z1-WT-0.01, Z1+0.01, FF); } }
+    if(f===0){ addFlat(X1-WT-0.01, X1+0.01, -3696.30, -3694.30, FF); addFlat(-20.92, -19.88, Z0-0.01, Z0+WT+0.01, FF); addFlat(-20.92, -19.88, Z1-WT-0.01, Z1+0.01, FF);
+      // (round 67: a stone sill across each of those doorways, its top 4 mm under the floor; the walls start under the floor,
+      //  so nothing was drawn across their thickness there)
+      for(const [a, b2, c, d] of [[X1-WT, X1, -3696.30, -3694.30],[-20.92, -19.88, Z0, Z0+WT],[-20.92, -19.88, Z1-WT, Z1]]) bx("concrete", b2-a, 0.296, d-c, (a+b2)/2, FF-0.152, (c+d)/2, 0.5, 0, "#a8a49a"); } }
   // the soldier courses at each floor; the cream storey's piers and its cornice; the water table at the foot
   for(let f=1;f<4;f++){ const y0=LV[f]-0.32, y1=LV[f]-0.12, cc=f===3 ? TRIMC : SOLD, bk=f===3 ? "paintm" : "brick";
     const skipW=f===1 ? [[LINK.z0-0.4, LINK.z1+0.4]] : [];
@@ -391,6 +394,7 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
       push("chrome", boxGeo(0.012, 0.86, vu-va-0.08), X(2.437), y+1.5, Z(vm), 0, "#a8b0b4");
       push("tube", boxGeo(0.05, 0.06, vu-va-0.3), X(2.42), y+2.06, Z(vm), 0, "#ffffff");
       rb(0.5, 0.025, 0.025, BU+0.45, 1.2, 0.08, "#a8aaa8"); rb(0.42, 0.6, 0.03, BU+0.45, 0.92, 0.1, "#cfc8b8");
+      for(const du of [-0.235, 0.235]) rb(0.022, 0.035, 0.068, BU+0.45+du, 1.2, 0.04, "#a8aaa8");          // (the towel bar's brackets to the wall: round 67)
       col(va, vu, v0, 2.45, 0.9); }
     // the kitchenette along the other party wall: the fridge, the base cabinets, the counter, sink and cooktop, the uppers, the microwave
     { const KV=0.36;
@@ -583,6 +587,7 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
     for(const o of NW) if(o.sill<y+1) addCol(o.a, o.b, z0+WT/2-0.03, z0+WT/2+0.03, o.sill, o.head);
     for(const o of SW) if(o.sill<y+1) addCol(o.a, o.b, z1-WT/2-0.03, z1-WT/2+0.03, o.sill, o.head);
     addFlat(x0-0.01, x0+WT+0.01, ENT.a, ENT.b, y); addFlat(x1-WT-0.01, X0+0.01, LINK.z0, LINK.z1, y);
+    bx("concrete", WT, 0.296, ENT.b-ENT.a, x0+WT/2, y-0.152, (ENT.a+ENT.b)/2, 0.5, 0, "#a8a49a");                 // (and the front door's sill: round 67)
     // the trim of its windows, as the bar's
     for(const o of FW) winOps.push(Object.assign({ax:"z", wc:x0+WT/2, out:-1}, o)); for(const o of EW.slice(1)) winOps.push(Object.assign({ax:"z", wc:x1-WT/2, out:1}, o));
     for(const o of NW) winOps.push(Object.assign({ax:"x", wc:z0+WT/2, out:-1}, o)); for(const o of SW) winOps.push(Object.assign({ax:"x", wc:z1-WT/2, out:1}, o));
