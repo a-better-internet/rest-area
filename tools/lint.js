@@ -34,7 +34,8 @@ const RULES={"no-undef":"error", "no-dupe-keys":"error", "no-unreachable":"error
 if(process.env.UNUSED) RULES["no-unused-vars"]=["warn", {vars:"local", args:"none", caughtErrors:"none"}];
 // a line comment that holds code: a call with a colour, a mesh, a collider, one statement after another, or a builder's call
 const CODE=[/new T\./, /\b[A-Za-z_]\w*\([^)]*"#[0-9a-fA-F]{3,6}"/, /\baddCol\(/, /\)\s*;\s*[A-Za-z_$][\w$.]*\s*\(/, /\b(const|let)\s+\w+\s*=.*;/, /\bfor\s*\(.*\)\s*\{/,
-  /\b[A-Z][A-Za-z]{0,2}\([^()]*(\([^()]*\)[^()]*)*\)\s*;\s*$/];   // (a short builder call to the end of the line: B(...); C(...); LB(...);)
+  /\b[A-Z][A-Za-z]{0,2}\([^()]*(\([^()]*\)[^()]*)*\)\s*;\s*$/,   // (a short builder call to the end of the line: B(...); C(...); LB(...);)
+  /[\w\]]\.[\w.]+\s*=[^=;]+;/];   // (an assignment to a member, a bone's turn: round 67 lost one, B[J.hpL].rotation.x=...;)
 const want=process.argv.slice(2).map(f=>path.normalize(f));
 const L=new Linter({configType:"flat"});
 let errs=0, warns=0;

@@ -1,5 +1,5 @@
 /* REST AREA · tools/grounded.js
-   Things floating, sunk or missing (round 67, phase 5). Four passes in one
+   Things floating, sunk or missing (round 67, phase 5). Five passes in one
    load of the world (with ?zdebug, so every baked and detail piece is known
    one by one), each a sweep of the whole world by kind of fault:
 
@@ -12,7 +12,12 @@
               Fails a foot more than 4 cm over what is under it or sunk more
               than 4.5 cm into it, a seat with nothing under it from 6 cm
               below, or sunk more than 10 cm into the seat's top (everyone
-              sinks a few centimetres: the median is printed).
+              sinks a few centimetres: the median is printed). Moving people
+              (a walk, a path, any speed) are judged by the planted foot only.
+              Excused, and counted: a foot at a machine's pedals (job drive) or
+              on a recliner's footrest; a sitter's foot off the floor when the
+              seat is 0.62 h or more over it (a bar stool, a deck's edge), or a
+              child's hanging under 20 cm from an adult's seat.
      props    every hand-built piece (ZDBG's entries, after the bake's growth)
               and every loose mesh, joined into clusters of pieces whose boxes
               come within 3 cm (a table's top, seats and legs; a sign and its
@@ -26,8 +31,13 @@
               upright (a wall, a post). Fails a cluster that does none of these
               and stands 5 cm to 1.2 m over what is under it, and lists one
               sunk more than 10 cm into the ground on one side while it stands
-              on another. It cannot see a thing hung on a pale line or held by
-              a piece more than 3 cm off: read its list by place, with shots.
+              on another. A piece's foot set into the ground or a floor under
+              30 cm deep rests on it. Instances (each of an InstancedMesh or an
+              instanced geometry, the woods and crops left out) are stood on and
+              hold things; a THREE.Line or a WIRES tube is a wire; a box within
+              3 cm of a big thin piece is held by it; a sign's face alone is
+              left to round 36's check. It cannot see a thing held by a piece
+              more than 3 cm off: read its list by place, with shots.
      floors   every walkable surface (SURF's flats and ramps, VOIDS' floors
               where a surface is laid too, the warp list's places), less any
               point inside a collider or under another surface at head
@@ -39,12 +49,17 @@
               five columns 7 cm apart (a deck's boards have gaps)? In a room
               under the ground (BURIED, not graded) it also looks up, to 12 m,
               for a ceiling. Fails a floor or a ceiling with nothing drawn.
+              Run at the draw distances of LOW and MEDIUM. Inside the water
+              tower's drum (its catwalk's flat is a square) is left out.
+     dark     every flat, opaque piece lying within 3 cm of a floor whose colour
+              draws nearly black (luminance under 0.05, metal with nothing to
+              reflect counted as dark): it reads as a hole, not a puddle or a mat.
      bounds   every mesh three culls by its bounding sphere: the sphere must
               hold, within 3 cm, every vertex the mesh draws (not one parked
               under the world), or it vanishes as you turn.
 
    Run:  NODE_PATH=/opt/node22/lib/node_modules node tools/grounded.js
-   ONLY=people|props|floors|bounds   one pass (or a regex over the four)
+   ONLY=people|props|floors|dark|bounds   one pass (or a regex over the five)
    BOX='{"x0":..,"x1":..,"z0":..,"z1":..}'   only what is in this box
    SHOTS=file.json            also writes a tools/shot.js list, one view of each
                               flagged spot (people and props first)
@@ -55,7 +70,7 @@
    world's triangles answers every point at once.                           */
 const fs=require("fs"), path=require("path"), { chromium } = require("playwright");
 const ROOT=path.resolve(__dirname, "..");
-const ONLY=new RegExp(process.env.ONLY||"people|props|floors|bounds"), BOX=process.env.BOX ? JSON.parse(process.env.BOX) : null;
+const ONLY=new RegExp(process.env.ONLY||"people|props|floors|dark|bounds"), BOX=process.env.BOX ? JSON.parse(process.env.BOX) : null;
 const LIM=process.env.ALL ? 1e9 : 60;
 
 /* ---- in the page ---------------------------------------------------------------------------------------------- */
@@ -161,9 +176,11 @@ function peoplePass(B){
         let iy2=-1, y2=1e9; for(let i=0;i<n;i++){ const dx=W[i*3]-W[iy*3], dz=W[i*3+2]-W[iy*3+2]; if(dx*dx+dz*dz>0.0144 && W[i*3+1]<y2){ y2=W[i*3+1]; iy2=i; } }
         const PP=info[1].P, root=PP.B[PP.j.root]; root.getWorldPosition(rp);
         const mode=p.mode||p.kind||"", sitting=/sit|recline|lounge|lie/.test(mode) || p.job==="recline" || p.job==="lounge";
-        const rec={who:info[0], mode:mode, job:p.job||"", h:PP.h, x:+p.x.toFixed(2), z:+p.z.toFixed(2), py:p.y, hour:hour, sit:sitting, inside:!!p.inside,
+        // (someone on the move has one foot in the air half the time: only the planted one, the lowest, is tested)
+        const moving=!sitting && (mode==="walk" || !!p.path || (p.wspd||0)>0.05);
+        const rec={who:info[0], mode:mode, job:p.job||"", h:PP.h, x:+p.x.toFixed(2), z:+p.z.toFixed(2), py:p.y, hour:hour, sit:sitting, inside:!!p.inside, moving:moving,
           feet:[[W[iy*3], W[iy*3+1], W[iy*3+2]]]};
-        if(iy2>=0 && y2<y0+0.25) rec.feet.push([W[iy2*3], W[iy2*3+1], W[iy2*3+2]]);
+        if(iy2>=0 && y2<y0+0.25 && !moving) rec.feet.push([W[iy2*3], W[iy2*3+1], W[iy2*3+2]]);
         if(sitting){ let yb=1e9, ib=-1; for(let i=0;i<n;i++){ const dx=W[i*3]-rp.x, dz=W[i*3+2]-rp.z, y=W[i*3+1];
             if(dx*dx+dz*dz<0.16*0.16 && y<rp.y+0.05 && y>rp.y-0.35 && y<yb){ yb=y; ib=i; } }
           if(ib>=0) rec.seat=[W[ib*3], yb, W[ib*3+2]]; }
@@ -186,7 +203,7 @@ function judgePeople(recs, B){
   const J=[[0, 0],[0.04, 0],[-0.04, 0],[0, 0.04],[0, -0.04]];
   recs.forEach((r, i)=>{ r.feet.forEach(f=>{ Q.push({x:f[0], z:f[2], lo:f[1]-1.2, hi:f[1]+0.3}); back.push([i, "foot", f[1], f[0], f[2]]); });
     if(r.seat) for(const [dx, dz] of J){ Q.push({x:r.seat[0]+dx, z:r.seat[2]+dz, lo:r.seat[1]-1.0, hi:r.seat[1]+0.25}); back.push([i, "seat", r.seat[1], r.seat[0], r.seat[2]]); } });
-  const H=G.columns(Q, S, 1), bad=[], sinks=[];
+  const H=G.columns(Q, S, 1), bad=[], sinks=[], hang=[], excused={drive:0, high:0};
   // (a seat's five columns are read together)
   const seat=new Map();
   let nf=0, ns=0;
@@ -201,16 +218,27 @@ function judgePeople(recs, B){
     for(let t=0;t<L.length;t+=3){ const hy=L[t], fy=L[t+2]; if(fy<0.3) continue;                  // (up-facing only, or double-sided)
       if(hy<=y+0.04){ if(hy>below){ below=hy; bid=L[t+1]; } } else if(hy>over){ over=hy; oid=L[t+1]; } }
     const gap=y-below, sunk=over>-1e9 ? over-y : 0; nf++;
-    if(gap>0.04 || (sunk>0.045 && sunk<0.3)) bad.push(row(r, "foot", q.x, q.z, y, {gap:below>-1e9 ? +gap.toFixed(3) : null, sunk:+sunk.toFixed(3),
-      under:bid>=0 ? (A[bid].name||A[bid].type) : "nothing", over:oid>=0 && sunk>0.045 ? (A[oid].name||"") : ""})); });
+    if(gap>0.04 || (sunk>0.045 && sunk<0.3)){
+      // (excused, by kind, with the reason: at the wheel of a machine, the feet are on its pedals, which ride with the driver)
+      if(r.job==="drive"){ excused.drive++; return; }
+      // (in a recliner the feet are on its footrest, which is part of the chair)
+      if(r.job==="recline"){ excused.drive++; return; }
+      const b=row(r, "foot", q.x, q.z, y, {gap:below>-1e9 ? +gap.toFixed(3) : null, sunk:+sunk.toFixed(3),
+        under:bid>=0 ? (A[bid].name||A[bid].type) : "nothing", over:oid>=0 && sunk>0.045 ? (A[oid].name||"") : ""});
+      if(r.sit && gap>0.04){ b._i=i; b._fl=below; hang.push(b); } else bad.push(b); } });
   // a seat: the top of what is under the seat of their trousers, from 6 cm below it to 25 cm above (into it). Everyone sinks
   // a few centimetres into a seat (sitY is the seat's top and 5.5 cm, and the body's underside is lower than its hip bone);
   // more than 10 cm is sitting in it, and nothing at all is sitting on air
   for(const [i, e] of seat){ const r=recs[i]; ns++;
     if(e.top>-1e9){ const sink=e.top-e.y; sinks.push(sink); if(sink>0.10) bad.push(row(r, "seat", e.x, e.z, e.y, {gap:null, sunk:+sink.toFixed(3), under:A[e.tid].name||A[e.tid].type, over:"into the seat"})); }
     else bad.push(row(r, "seat", e.x, e.z, e.y, {gap:e.below>-1e9 ? +(e.y-e.below).toFixed(3) : null, sunk:0, under:e.bid>=0 ? (A[e.bid].name||A[e.bid].type) : "nothing", over:""})); }
+  // (a sitter's foot off what is under it is excused when the seat is 62 cm or more over that (a child's, by its height:
+  //  0.62 times h, or a child's feet hanging under 20 cm from an
+  //  adult's seat): a bar stool, a high bench,
+  //  the edge of a deck or a dock with the legs over it. Nobody's feet reach the floor from there)
+  for(const b of hang){ const e=seat.get(b._i); if(e && e.top>-1e9 && b._fl>-1e9 && (e.top-b._fl>=0.62*b.h || b.h<0.85 && b.gap<0.2)){ excused.high++; continue; } delete b._i; delete b._fl; bad.push(b); }
   sinks.sort((a, b)=>a-b);
-  return {people:recs.length, feet:nf, seats:ns, sinkMed:sinks.length ? +sinks[sinks.length>>1].toFixed(3) : 0, bad:bad};
+  return {people:recs.length, feet:nf, seats:ns, sinkMed:sinks.length ? +sinks[sinks.length>>1].toFixed(3) : 0, bad:bad, excused:excused};
 }
 
 /* ---- props ----------------------------------------------------------------------------------------------------- */
@@ -239,13 +267,32 @@ function propsPass(B){
     add(e.geo, e.matrix, e.bucket, "z"); }
   // loose meshes: not baked, not detail, not people, not the ground or the canopy
   const skipSet=new Set(BAKED); for(const m of DETAIL) skipSet.add(m);
+  const SF=new Set((typeof SIGN_FACES!=="undefined" ? SIGN_FACES : []).map(f=>f.m));
   scene.traverse(o=>{ if(!o.isMesh || G.skip(o) || skipSet.has(o) || !o.geometry) return; if(G.onBone(o) || G.decal(o.material)) return;
     if(/^ground-/.test(o.name||"")) return;
     for(let q=o; q; q=q.parent) if(!q.visible) return;
     o.updateMatrixWorld(true); const it=add(o.geometry, o.matrixWorld.clone(), "mesh:"+(o.name||(o.parent&&o.parent.name)||o.material.type), "m");
-    if(it && G.transparent(o.material)) it.big=true; });
+    if(it && G.transparent(o.material)) it.big=true; if(it && SF.has(o)) it.sign=true; });
   // (and the wires 01's detailMesh took out of the places' own meshes: what hangs on a cord hangs from them)
   if(typeof WIRES!=="undefined") for(const e of WIRES) add(e.geo, e.matrix, "wire:"+(e.from||""), "w");
+  // (a THREE.Line is a wire too: a leash, a cord)
+  scene.traverse(o=>{ if(!o.isLine || !o.geometry || !o.geometry.attributes.position) return; for(let q=o; q; q=q.parent) if(!q.visible) return;
+    o.updateMatrixWorld(true); add(o.geometry, o.matrixWorld.clone(), "line:"+(o.name||(o.parent&&o.parent.name)||""), "w"); });
+  // (instanced things, each instance a piece of its own, are stood on and held by, never a cluster of their own: a stack of
+  //  crates, the hotel's doors, the pretzels on a belt. The woods and the crops are left out: nothing is set on a crown)
+  const instSkip=[]; let instN=0;
+  scene.traverse(o=>{ const g=o.geometry; if(!o.isMesh || o.isSkinnedMesh || !g || !g.attributes.position || !(o.isInstancedMesh || g.isInstancedBufferGeometry)) return;
+    if(G.onBone(o) || G.decal(o.material)) return; for(let q=o; q; q=q.parent) if(!q.visible) return;
+    const c=[0, 1, 2, 3].map(j=>g.attributes["iM"+j]);
+    const n=o.isInstancedMesh ? o.count : (c[0] ? Math.min(c[0].count, g.instanceCount===undefined || g.instanceCount===Infinity ? 1e9 : g.instanceCount) : 0);
+    if(!n) return;
+    if(n*g.attributes.position.count>2e6 || /tree|forest|crop|leaf|puff|grass|canop|woods|chunk/i.test(o.name||"")){ instSkip.push((o.name||"?")+"×"+n); return; }
+    o.updateMatrixWorld(true); const I=new T.Matrix4(), M=new T.Matrix4();
+    for(let k=0;k<n;k++){
+      if(o.isInstancedMesh) o.getMatrixAt(k, I);
+      else I.fromArray([].concat(...c.map(a=>[a.getX(k), a.getY(k), a.getZ(k), a.getW(k)])));
+      if(Math.abs(I.elements[13])>5000) continue;                                          // (an instance parked out of the way)
+      M.multiplyMatrices(o.matrixWorld, I); const it=add(g, M.clone(), "inst:"+(o.name||o.material.type), "i"); if(it){ it.big=true; it.inst=true; instN++; } } });
   const ground=[]; for(const o of scene.children) if(/^ground-/.test(o.name||"") && !o.userData.sheetSuper) ground.push(o);
   // clusters: small pieces whose boxes touch (3 cm: a sign stands a centimetre or two off its post), by a 2 m grid
   const N=IT.length, par=new Int32Array(N); for(let i=0;i<N;i++) par[i]=i;
@@ -273,9 +320,12 @@ function propsPass(B){
     let below=-1e9, over=-1e9, bid=-1;
     for(let t=0;t<L.length;t+=3){ const sid=L[t+1]; if(sid<N && cid[sid]===id) continue; const hy=L[t];
       if(hy<=y+0.02){ if(hy>below){ below=hy; bid=sid; } }
-      else if(L[t+2]>0.3 && (sid>=N || IT[sid].big) && hy>over) over=hy; }
+      else if(L[t+2]>0.3 && (sid>=N || (IT[sid].big && !IT[sid].inst)) && hy>over) over=hy; }
     const gap=y-below; if(gap<c.gap){ c.gap=gap; c.under=bid<0 ? "nothing" : bid>=N ? "ground" : IT[bid].label; }
     if(gap<0.05) c.stand=true;
+    // (a foot set into the ground or a floor, under 30 cm deep, rests on it: a stone's base sunk in the grass is not
+    //  floating over whatever lies under the ground)
+    if(over>-1e9 && over-y<0.3) c.stand=true;
     if(over>-1e9 && over-y>c.sunk) c.sunk=over-y; });
   // (what is fixed to a wall: a floating cluster whose box, 4 cm wider, meets the box of something upright that is
   //  not its own, a wall, a liner, a post, a case's side, is held by it: a picture, a sconce, a shelf on its brackets)
@@ -286,14 +336,24 @@ function propsPass(B){
       out: for(let a=Math.floor((c.x0-w)/C2); a<=Math.floor((c.x1+w)/C2); a++) for(let b=Math.floor((c.z0-w)/C2); b<=Math.floor((c.z1+w)/C2); b++){
         const L=SG.get(a*100003+b); if(!L) continue;
         for(const j of L){ if(cid[j]===c.id) continue; const u=IT[j];
-          if(u.x0<=c.x1+w && u.x1>=c.x0-w && u.z0<=c.z1+w && u.z1>=c.z0-w && u.y0<=c.y1 && u.y1>=c.y0){ c.hang=true; c.wall=u.label; break out; } } } } }
+          if(u.x0<=c.x1+w && u.x1>=c.x0-w && u.z0<=c.z1+w && u.z1>=c.z0-w && u.y0<=c.y1 && u.y1>=c.y0){ c.hang=true; c.wall=u.label; break out; } } } }
+    // (a wire among its pieces: it hangs from it. And a box within 3 cm of a big piece, thin one way (a slab, a long board,
+    //  a ceiling, a soffit), is held by it: a strip along a shelf's edge, a fixture on the underside of a canopy)
+    const BG=IT.filter(t=>t.big && Math.min(t.x1-t.x0, t.y1-t.y0, t.z1-t.z0)<0.5), e3=0.03;
+    for(const c of clusters){ if(c.stand || c.hang || !(c.gap>0.05 && c.gap<=1.2)) continue;
+      if(c.m.some(i=>IT[i].src==="w")){ c.hang=true; c.wall="a wire"; continue; }
+      // (a sign's face alone, signPanel's: what holds it up is round 36's check of SIGN_FACES, a board on a fence's wire or a
+      //  post a few centimetres behind it)
+      if(c.m.every(i=>IT[i].sign)){ c.hang=true; c.wall="a sign"; continue; }
+      for(const u of BG) if(u.x0<=c.x1+e3 && u.x1>=c.x0-e3 && u.z0<=c.z1+e3 && u.z1>=c.z0-e3 && u.y0<=c.y1+e3 && u.y1>=c.y0-e3){ c.hang=true; c.wall=u.label; break; } } }
   const lab=c=>{ const m=new Map(); for(const i of c.m){ const l=IT[i].label; m.set(l, (m.get(l)||0)+1); } return [...m].sort((a, b)=>b[1]-a[1]).slice(0, 3).map(a=>a[0]+(a[1]>1?"×"+a[1]:"")).join(", "); };
   const flo=[], snk=[];
   for(const c of clusters){ const cx=(c.x0+c.x1)/2, cz=(c.z0+c.z1)/2;
     const row={x:+cx.toFixed(2), z:+cz.toFixed(2), y0:+c.y0.toFixed(3), h:+(c.y1-c.y0).toFixed(2), w:+Math.max(c.x1-c.x0, c.z1-c.z0).toFixed(2), n:c.m.length, what:lab(c)};
     if(!c.stand && !c.hang && c.gap>0.05 && c.gap<=1.2) flo.push(Object.assign(row, {gap:+c.gap.toFixed(3), under:c.under, place:G.place(cx, cz, c.y0+0.5)}));
     else if(c.stand && c.sunk>0.10 && c.h<2.5 && Math.max(c.x1-c.x0, c.z1-c.z0)>0.35) snk.push(Object.assign(row, {sunk:+c.sunk.toFixed(3), place:G.place(cx, cz, c.y0+0.5)})); }
-  return {items:N, clusters:clusters.length, floating:flo, sunk:snk};
+  const dropped=clusters.filter(c=>!c.stand && !c.hang && c.gap>1.2).length;
+  return {items:N, clusters:clusters.length, floating:flo, sunk:snk, dropped:dropped, inst:instN, instSkip:instSkip};
 }
 
 /* ---- floors ---------------------------------------------------------------------------------------------------- */
@@ -317,7 +377,9 @@ function floorsPass(B){
     if(G.inBox(w[1], w[2], B)) P.push({x:w[1], z:w[2], y:surfaceY(w[1], w[2], y+0.3), src:"warp "+w[0]}); }
   // (a point you would not stand on: a higher surface over it within head height, or the ground over it)
   const inCol=(x, z, y)=>{ for(const c of COL){ if(c.y1-c.y0>200) continue; if(x>c.x0 && x<c.x1 && z>c.z0 && z<c.z1 && y+1.5>c.y0 && y+0.3<c.y1 && (!c.ob || obIn(c.ob, x, z))) return true; } return false; };
-  const keep=P.filter(p=>{ const s=surfAt(p.x, p.z); if(s.some(y=>y>p.y+0.05 && y<p.y+2.2)) return false;
+  // (the water tower's catwalk is a ring, its walkable flat a square round it: inside the tank's drum nobody can stand)
+  const inTank=(x, z)=>typeof WATERTOWER!=="undefined" && WATERTOWER.x!==undefined && Math.hypot(x-WATERTOWER.x, z-WATERTOWER.z)<WATERTOWER.r-1.6;
+  const keep=P.filter(p=>{ if(inTank(p.x, p.z)) return false; const s=surfAt(p.x, p.z); if(s.some(y=>y>p.y+0.05 && y<p.y+2.2)) return false;
     if(inCol(p.x, p.z, p.y)) return false;                                          // (inside something solid: nobody stands there)
     const vd=voidAt(p.x, p.z, p.y+0.3); if(vd && vd.floor!==undefined && Math.abs(vd.floor-p.y)>0.05 && vd.floor>p.y) return false;
     if(Math.abs(surfaceY(p.x, p.z, p.y+0.3)-p.y)>0.05) return false;               // (the game would put you somewhere else)
@@ -332,16 +394,47 @@ function floorsPass(B){
   keep.forEach((p, k)=>{ const bv=buriedVolAt(p.x, p.z, p.y+1.6), sh=!!bv && surfaceHiddenAt(p.x, p.z, p.y+1.6), iz=sh ? null : _indoorZone(p.x, p.z, p.y+1.6);
     const key=Math.floor(p.x/8)+":"+Math.floor(p.z/8)+":"+Math.floor(p.y/2)+":"+(bv ? BURIED.indexOf(bv) : -1)+":"+sh+":"+(iz ? ZONES.indexOf(iz) : -1);
     let g=groups.get(key); if(!g) groups.set(key, g={p:p, ks:[]}); g.ks.push(k); p.bv=bv; p.sh=sh; });
-  const bad=[]; let nf=0, nc=0;
+  const bad=[]; let nf=0, nc=0; const d0=GFX.draw, seenBad=new Set();
+  // (at the menu's LOW draw distance as well as MEDIUM's: what LOW culls nearer must still leave the floor under you)
+  for(const lv of [0, 1]){ GFX.draw=lv;
   for(const g of groups.values()){ G.cullFrom(g.p.x, g.p.y+1.6, g.p.z);
     for(const k of g.ks){ const p=keep[k], L=H[k]; let floor=false, floorAny=false, ceil=false, ceilAny=false, fl="";
       for(let t=0;t<L.length;t+=3){ const hy=L[t], o=A[L[t+1]], fy=L[t+2];
         if(hy<=p.y+p.tol-0.02){ if(fy>0.3){ floorAny=true; if(G.drawn(o)){ floor=true; } else fl=o.name||o.type; } }
         else if(hy>p.y+1.9 && fy<-0.3 || fy===2 && hy>p.y+1.9){ ceilAny=true; if(G.drawn(o)) ceil=true; } }
-      nf++;
-      if(!floor) bad.push({what:"floor", x:+p.x.toFixed(2), z:+p.z.toFixed(2), y:+p.y.toFixed(3), src:p.src, why:floorAny ? "culled ("+fl+")" : "nothing there", place:G.place(p.x, p.z, p.y+0.5), sh:p.sh});
-      if(p.bv && !p.bv.grad){ nc++; if(!ceil) bad.push({what:"ceiling", x:+p.x.toFixed(2), z:+p.z.toFixed(2), y:+p.y.toFixed(3), src:p.src, why:ceilAny ? "culled" : "nothing there", place:G.place(p.x, p.z, p.y+0.5), sh:p.sh}); } } }
+      if(lv) nf++; const lvn=lv ? "MEDIUM" : "LOW";
+      if(!floor && !seenBad.has("f"+k)){ seenBad.add("f"+k); bad.push({what:"floor", x:+p.x.toFixed(2), z:+p.z.toFixed(2), y:+p.y.toFixed(3), src:p.src+" "+lvn, why:floorAny ? "culled ("+fl+")" : "nothing there", place:G.place(p.x, p.z, p.y+0.5), sh:p.sh}); }
+      if(p.bv && !p.bv.grad){ if(lv) nc++; if(!ceil && !seenBad.has("c"+k)){ seenBad.add("c"+k); bad.push({what:"ceiling", x:+p.x.toFixed(2), z:+p.z.toFixed(2), y:+p.y.toFixed(3), src:p.src+" "+lvn, why:ceilAny ? "culled" : "nothing there", place:G.place(p.x, p.z, p.y+0.5), sh:p.sh}); } } } } }
+  GFX.draw=d0;
   return {probes:P.length, kept:keep.length, groups:groups.size, floors:nf, ceilings:nc, bad:bad};
+}
+
+/* ---- dark: the puddle class -------------------------------------------------------------------------------------
+   A flat, opaque piece lying within 3 cm of a floor in a colour that draws nearly black (its colour times its vertex
+   colour, times what metal with nothing to reflect leaves of it: luminance under 0.05) reads as a hole in the floor,
+   not as something on it: 12d's old puddles. A stain, damp or water is a soft-edged transparent decal (CLAUDE.md). */
+function darkPass(B){
+  const T=THREE, G=window.__G; G.markPeople();
+  const mats=new Map(), DS=new Set(DETAIL);
+  for(const o of scene.children){ if(/^bucket:/.test(o.name||"")) mats.set(o.name.split(":")[1], o.material); else if(DS.has(o)) mats.set("detail:"+o.name.replace(/:-?\d+:-?\d+$/, ""), o.material); }
+  const lum=(c)=>0.2126*c.r+0.7152*c.g+0.0722*c.b, cand=[], col=new T.Color(), bb=new T.Box3();
+  const look=(geo, m, mt, vc, label)=>{
+    if(!mt || Array.isArray(mt) || !mt.color || G.decal(mt) || G.transparent(mt)) return;
+    if(mt.emissive && lum(mt.emissive)>0.02) return;                                          // (a glow is lit, never dark)
+    col.copy(mt.color); if(vc) col.multiply(vc);
+    const L=lum(col)*(1-(mt.metalness||0)*(mt.envMap ? 0.3 : 1)); if(L>=0.05) return;
+    if(!geo.attributes.position) return; if(!geo.boundingBox) geo.computeBoundingBox(); bb.copy(geo.boundingBox); if(m) bb.applyMatrix4(m);
+    if(bb.max.y-bb.min.y>0.012 || Math.min(bb.max.x-bb.min.x, bb.max.z-bb.min.z)<0.08) return;
+    const cx=(bb.min.x+bb.max.x)/2, cz=(bb.min.z+bb.max.z)/2; if(!G.inBox(cx, cz, B)) return;
+    cand.push({x:cx, z:cz, y0:bb.min.y, y1:bb.max.y, w:+Math.max(bb.max.x-bb.min.x, bb.max.z-bb.min.z).toFixed(2), label:label, L:+L.toFixed(3)}); };
+  for(const e of (window.ZDBG||[])) look(e.geo, e.matrix, mats.get(e.bucket), e.color, e.bucket);
+  const skipSet=new Set(BAKED); for(const m of DETAIL) skipSet.add(m);
+  scene.traverse(o=>{ if(!o.isMesh || G.skip(o) || skipSet.has(o) || !o.geometry || G.onBone(o)) return; for(let q=o; q; q=q.parent) if(!q.visible) return;
+    if(/^ground-/.test(o.name||"")) return; o.updateMatrixWorld(true); look(o.geometry, o.matrixWorld, o.material, null, "mesh:"+(o.name||(o.parent&&o.parent.name)||o.material.type)); });
+  const S=sourcesA(B), A=window.__A, Q=cand.map(c=>({x:c.x, z:c.z, lo:c.y0-0.2, hi:c.y0-0.001})), H=G.columns(Q, S, 1), bad=[];
+  cand.forEach((c, k)=>{ const L=H[k]; let below=-1e9, bid=-1; for(let t=0;t<L.length;t+=3){ if(L[t+2]<0.3) continue; if(L[t]>below){ below=L[t]; bid=L[t+1]; } }
+    const gap=c.y0-below; if(gap>=-0.002 && gap<=0.03) bad.push({x:+c.x.toFixed(2), z:+c.z.toFixed(2), y:+c.y0.toFixed(3), gap:+gap.toFixed(3), w:c.w, L:c.L, what:c.label, on:A[bid].name||A[bid].type, place:G.place(c.x, c.z, c.y0+0.5)}); });
+  return {flats:cand.length, bad:bad};
 }
 
 /* ---- bounds: what three culls by ---------------------------------------------------------------------------------
@@ -373,7 +466,7 @@ function boundsPass(B){
   await p.evaluate(()=>{ REST.start(); REST.pause(true); REST.hour(12); });
   await p.waitForTimeout(1500);
   await p.evaluate(`(${pageKit.toString()})()`);
-  for(const f of [peoplePass, sourcesA, judgePeople, propsPass, floorsPass, boundsPass]) await p.evaluate(`window.${f.name}=${f.toString()}`);
+  for(const f of [peoplePass, sourcesA, judgePeople, propsPass, floorsPass, darkPass, boundsPass]) await p.evaluate(`window.${f.name}=${f.toString()}`);
   let fail=0; const shots=[];
   const show=(rows, fmt)=>{ rows.slice(0, LIM).forEach(r=>console.log("  "+fmt(r))); if(rows.length>LIM) console.log("  ... and "+(rows.length-LIM)+" more (ALL=1)"); };
   const byPlace=(rows)=>{ const m=new Map(); for(const r of rows){ const k=r.place.replace(/ \(\d+ m\)$/, ""); m.set(k, (m.get(k)||0)+1); } return [...m].sort((a, b)=>b[1]-a[1]).map(a=>a[0]+" "+a[1]).join(" · "); };
@@ -382,13 +475,15 @@ function boundsPass(B){
     r.bad.sort((a, b)=>(b.gap||b.sunk)-(a.gap||a.sunk));
     { const s=new Set(); r.bad=r.bad.filter(x=>{ const k=x.what+x.x+","+x.z; if(s.has(k)) return false; s.add(k); return true; }); }     // (the same at noon and at night: once)
     console.log("\n== PEOPLE: "+r.people+" posed (noon and 22:00) · "+r.feet+" feet · "+r.seats+" seats (sunk into the seat "+r.sinkMed+" m at the median) · "+r.bad.length+" off what is under them · "+((Date.now()-t0)/1000|0)+" s");
+    console.log("  excused: "+r.excused.drive+" feet on a machine's pedals or a recliner's footrest (job drive, recline), "+r.excused.high+" feet of sitters whose seat is 62 cm (times their height) or more over what is under them");
     if(r.bad.length) console.log("  by place: "+byPlace(r.bad));
     show(r.bad, x=>(x.gap!==null && x.gap>0.04 ? "OVER  "+x.gap.toFixed(3) : x.gap===null && x.sunk===0 ? "ON AIR" : "SUNK  "+x.sunk.toFixed(3))+"  "+x.what+"  "+x.who+" · "+x.mode+(x.job?" · "+x.job:"")+" h"+x.h+" "+x.hour+"h  at "+x.x+", "+x.z+" y "+x.y+"  over "+x.under+(x.over?"  under "+x.over:"")+"  · "+x.place);
     fail+=r.bad.length; for(const x of r.bad.slice(0, 40)) shots.push({name:"pp_"+shots.length, at:[x.x, x.z, x.y], hour:x.hour}); }
   if(ONLY.test("props")){ const t0=Date.now();
     const r=await p.evaluate((B)=>propsPass(B), BOX);
     r.floating.sort((a, b)=>b.gap-a.gap); r.sunk.sort((a, b)=>b.sunk-a.sunk);
-    console.log("\n== PROPS: "+r.items+" pieces · "+r.clusters+" clusters · "+r.floating.length+" floating · "+r.sunk.length+" sunk on one side · "+((Date.now()-t0)/1000|0)+" s");
+    console.log("\n== PROPS: "+r.items+" pieces ("+r.inst+" of them instances) · "+r.clusters+" clusters · "+r.floating.length+" floating · "+r.sunk.length+" sunk on one side · "+r.dropped+" left out, over 1.2 m up with nothing to rest on (hung in the air on purpose, or nothing under at all) · "+((Date.now()-t0)/1000|0)+" s");
+    if(r.instSkip.length) console.log("  instanced, not read: "+r.instSkip.slice(0, 12).join(", ")+(r.instSkip.length>12 ? " ..." : ""));
     if(r.floating.length) console.log("  floating by place: "+byPlace(r.floating));
     show(r.floating, x=>"OVER  "+x.gap.toFixed(3)+"  "+x.what+"  ("+x.n+" pieces, "+x.w+" m across, "+x.h+" m high)  at "+x.x+", "+x.z+" y "+x.y0+"  over "+x.under+"  · "+x.place);
     if(r.sunk.length) console.log("  sunk by place: "+byPlace(r.sunk));
@@ -400,6 +495,12 @@ function boundsPass(B){
     if(r.bad.length) console.log("  by place: "+byPlace(r.bad));
     show(r.bad, x=>(x.what==="floor" ? "NO FLOOR  " : "NO CEILING")+"  "+x.why+"  at "+x.x+", "+x.z+" y "+x.y+"  ("+x.src+(x.sh?", surface hidden":"")+")  · "+x.place);
     fail+=r.bad.length; for(const x of r.bad.slice(0, 40)) shots.push({name:"fl_"+shots.length, at:[x.x, x.z, x.y]}); }
+  if(ONLY.test("dark")){ const t0=Date.now();
+    const r=await p.evaluate((B)=>darkPass(B), BOX);
+    console.log("\n== DARK: "+r.flats+" flat pieces drawn nearly black · "+r.bad.length+" of them lying on a floor (they read as holes) · "+((Date.now()-t0)/1000|0)+" s");
+    if(r.bad.length) console.log("  by place: "+byPlace(r.bad));
+    show(r.bad, x=>"DARK  "+x.L.toFixed(3)+"  "+x.what+"  ("+x.w+" m across)  at "+x.x+", "+x.z+" y "+x.y+"  "+x.gap.toFixed(3)+" over "+x.on+"  · "+x.place);
+    fail+=r.bad.length; for(const x of r.bad.slice(0, 40)) shots.push({name:"dk_"+shots.length, at:[x.x, x.z, x.y]}); }
   if(ONLY.test("bounds")){ const t0=Date.now();
     const r=await p.evaluate((B)=>boundsPass(B), BOX); r.bad.sort((a, b)=>b.out-a.out);
     console.log("\n== BOUNDS: "+r.meshes+" meshes culled by their sphere · "+r.bad.length+" draw past it · "+((Date.now()-t0)/1000|0)+" s");

@@ -13,7 +13,7 @@
    objects with the most draws in the view (by name, its parents' names and its material's type). */
 const path=require("path"), { chromium }=require("playwright"); const ROOT=path.resolve(__dirname, "..");
 const BASE="THE CAR LOT|LAKE STREET|HOLLOW ROAD CORPORATE PARK|FRENCH CREEK PINES|HOLLOW RIDGE TRAILHEAD|THE ARCADE|I-79 CROSSOVER|EDINBORO BEER";
-const EXTRA="LAKESHORE FUN PARK|THE COSMIC OWL, INSIDE|MAPLE COVE CABINS|THE VELVET ROOM|HOLLOW RIDGE OVERLOOK|ELK CREEK SUITES|THE LAKESIDE DIVE|THE AINSWORTH FREE LIBRARY";
+const EXTRA="LAKESHORE FUN PARK|THE COSMIC OWL, INSIDE|MAPLE COVE CABINS|THE VELVET ROOM|HOLLOW RIDGE OVERLOOK|ELK CREEK SUITES|THE LAKESIDE DIVE|THE AINSWORTH FREE LIBRARY|THE SUB-BASEMENT|THE SHELTER";
 const SET=process.env.SET||"all";
 const SPOTS=(process.env.SPOTS||(SET==="extra" ? EXTRA : SET==="base" ? BASE : BASE+"|"+EXTRA)).split("|");
 const PRESETS={low:'{"res":1,"fps":60,"shadows":0,"draw":0,"lights":6,"aa":false,"fx":0}',
