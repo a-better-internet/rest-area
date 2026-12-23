@@ -922,3 +922,8 @@ rods it also took before (the Pine Knot trailers' `#a8acb0` rods, galvanized `#8
 substations, the radio's `#6a6d70`, Birch Hollow's rail) now stay solid tubes that cast shadows. The wire's
 coverage alpha is not gated by SURFACE DETAIL: off, the wires would dash again, and it is a multiply in a shader
 that only wires use.
+
+**Verge taper.** An edge with both ends free went to nothing at both, and a long edge with one free end tapered its
+whole length. Now each run is walked from each free end to a fork or its other end, its taper is 2.5 m or a third of
+the run if that is less (so a short run keeps its middle), each point keeps the share of its taper (`d / T`), and an
+edge inside a taper is cut into pieces of 40 cm or less, each point's width from its own place along the run.
