@@ -64,7 +64,7 @@ const RIDGE={routes:{}, lamps:[], look:null};
       // (round 67: across the overlook's shelf the bark goes under the gravel, so the shelf's round edge is the line
       //  between them. Laid a centimetre under the shelf's top, it fought it in a sawtooth where they crossed)
       for(const o of [-HW, 0, HW]){ const x=p.x+nx*o, z=p.z+nz*o, rl=Math.hypot(x-LK.x, z-LK.z);
-        P.push(x, gy(x, z)+lerp(-0.06, 0.04, smoothstep(5.9, 6.25, rl)), z); U.push(o*0.8, p.s*0.8); } });
+        P.push(x, gy(x, z)+lerp(-0.06, 0.04, smoothstep(6.1, 6.35, rl)), z); U.push(o*0.8, p.s*0.8); } });
     for(let i=0;i<PTS.length-1;i++) for(let j=0;j<2;j++){ const a=i*3+j, b=a+1, c=a+3, d=a+4; I.push(a, c, b, b, c, d); }
     const g=new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
     if(g.attributes.normal.getY(0)<0){ for(let i=0;i<I.length;i+=3){ const t=I[i]; I[i]=I[i+1]; I[i+1]=t; } g.setIndex(I); g.computeVertexNormals(); }
@@ -140,7 +140,12 @@ const RIDGE={routes:{}, lamps:[], look:null};
   /* ---- Hollow Ridge Overlook: a gravel shelf, a split-rail fence along its downhill edge, two benches looking east,
      a viewer on a post, the sign; the view cut open east down over the valley to the lake ---- */
   { const x=LK.x, z=LK.z, g=LK.y;
-    C(6.2, 0.1, x, g+0.0, z, "#7e7668", 40);      // (round 67: a shade darker, crushed stone, not chalk) (the shelf's gravel: a slab in the detail mesh, not a paving bucket, so no verge is laid round it)
+    // (the shelf's gravel: a disc of crushed stone laid on the ground as drawn, 3 cm over it, in the gravelbed bucket so
+    //  15's verges wear its edge into the grass. Round 67, phase 4: it was a level 10 cm slab, chalky at noon, and where
+    //  the 4 m ground's triangles leave the level shelf they came up through its edge in V notches)
+    { const gg=sdPaveGeo(SD_ellipse(x, z, 6.2, 6.2), x-6.5, x+6.5, z-6.5, z+6.5, 0.25, 3), P=gg.attributes.position;
+      for(let k=0;k<P.count;k++) P.setY(k, gy(P.getX(k), P.getZ(k))-g+0.03);
+      push("gravelbed", gg, 0, g, 0, 0, "#66604f"); }
     // the fence: posts round the east half, two rails between each pair
     const R=6.6, posts=[]; for(let k=0;k<=8;k++){ const a=-Math.PI/2+k*Math.PI/8, px=x+Math.cos(a)*R, pz=z+Math.sin(a)*R; posts.push(V3(px, gy(px, pz), pz)); }
     // (open where the trail comes in: no rail, and no post, within a couple of metres of it)
