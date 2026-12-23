@@ -336,12 +336,14 @@ const FOREST=(function(){
     vertexColors:true, roughness:0.82, metalness:0});
   /* Far off the leaf's own holes close up: the cut-off falls with distance, so a crown a hundred metres away is soft
      round masses and not a sparkle of single leaves coming and going from one frame to the next. */
-  NEAR_MAT.onBeforeCompile=(sh)=>{ patchColour(sh); patchWind(sh);
+  NEAR_MAT.onBeforeCompile=(sh)=>{ patchColour(sh); patchWind(sh); sh.uniforms.uFx=FX_U; sh.uniforms.uA2C=CROWN_A2C;
     if(sh.fragmentShader.indexOf("#include <alphatest_fragment>")<0) console.warn("trees: alpha test chunk not found");
     // (a puff is lit as a ball: its normal leans out from its own middle too, toward you in the middle and away at its
     //  rim; and it is a little darker underneath than on top, the shade a mass of leaves keeps under itself)
-    sh.fragmentShader="uniform vec4 uLod;\nvarying vec3 vPuff;\nvarying float vFade;\n"+FADE_GLSL+"\n"+sh.fragmentShader.replace("#include <normal_fragment_begin>",
-        NOFLIP+"\n  if( vPuff.z > 0.5 ) normal = normalize( normal * 0.72 + vec3( vPuff.xy * 0.62, 0.36 ) );")
+    sh.fragmentShader="uniform vec4 uLod;\nuniform float uFx;\nuniform float uA2C;\nvarying vec3 vPuff;\nvarying float vFade;\n"+FADE_GLSL+"\n"+sh.fragmentShader.replace("#include <normal_fragment_begin>",
+        /* (on FINE the lean eases off close to, to about half within ten metres: a puff a few metres away is a big
+           disc, and leaned as hard as a far one its rim went dark in a ring round every one. Round 67, phase 4) */
+        NOFLIP+"\n  if( vPuff.z > 0.5 ){ float lk = uFx > 1.5 ? mix( 0.35, 0.62, smoothstep( 6.0, 14.0, length( vViewPosition ) ) ) : 0.62;\n    normal = normalize( normal * 0.72 + vec3( vPuff.xy * lk, 0.36 ) ); }")
       .replace("#include <color_fragment>", "#include <color_fragment>\n  if( vPuff.z > 0.5 ) diffuseColor.rgb *= 0.80 + 0.20 * smoothstep( -0.9, 0.6, vPuff.y );")
       /* (and a puff takes only a part of the shade the sun's map says falls on it. Looked up whole, nearly every puff
          of a crown is in the shadow of the puffs sunward of it, and a tree within the map's reach went dark all over
@@ -352,13 +354,19 @@ const FOREST=(function(){
         /* (and leaves let the light through. The side of a puff turned from the sun, and the whole underside of a crown
            seen from the lawn beneath it, is not black: it is lit from behind, yellower, the green of a leaf held up
            to the light: most of all when you look up through it toward the sun, a little from any side.) */
-        +"\n#if NUM_DIR_LIGHTS > 0\n  if( vPuff.z > 0.5 ) reflectedLight.directDiffuse += 0.95 * ( 0.22 + 0.78 * max( 0.0, -dot( geometry.viewDir, directionalLights[ 0 ].direction ) ) ) * max( 0.0, -dot( geometry.normal, directionalLights[ 0 ].direction ) ) * directionalLights[ 0 ].color * material.diffuseColor * vec3( 1.10, 1.14, 0.60 );\n#endif\n")
-      .replace("#include <alphatest_fragment>", "if ( diffuseColor.a < ALPHATEST * mix( 1.0, 0.30, smoothstep( uLod.x*0.8, uLod.y, length( vViewPosition ) ) ) ) discard;\n  if( fadeOut() ) discard;"); };
         /* (a limb is a thin round of bark under the crown: seen from below, nearly all of it is turned from the sun and
            in the shade of the puffs over it, and it came out black, spokes drawn in ink across every crown. Leaves
            round it throw light back onto it, so a limb takes a soft fill from all round, more on its sunward side,
            and only half the map's shade: bark in the shade of a tree, not a line of ink. Round 67, phase 4.) */
         +"\n#if NUM_DIR_LIGHTS > 0\n  if( vPuff.z > 0.15 && vPuff.z < 0.4 ) reflectedLight.directDiffuse += 0.42 * ( 0.45 + 0.55 * max( 0.0, dot( geometry.normal, directionalLights[ 0 ].direction ) ) ) * directionalLights[ 0 ].color * material.diffuseColor;\n#endif\n"
+        +"\n#if NUM_DIR_LIGHTS > 0\n  if( vPuff.z > 0.5 ) reflectedLight.directDiffuse += 0.95 * ( 0.22 + 0.78 * max( 0.0, -dot( geometry.viewDir, directionalLights[ 0 ].direction ) ) ) * max( 0.0, -dot( geometry.normal, directionalLights[ 0 ].direction ) ) * directionalLights[ 0 ].color * material.diffuseColor * vec3( 1.10, 1.14, 0.60 );\n#endif\n")
+      /* (on FINE with antialiasing on, 03's CROWN_A2C, the cut-off is not a hard discard: the leaf's alpha is sharpened by
+         its own rate across the screen, a ramp one pixel wide at the cut-off, and the card's multisampling takes it as
+         coverage, so a crown's edge is smooth where it was a dither of whole pixels in and out. Round 67, phase 4) */
+      .replace("#include <alphatest_fragment>", "float cutA = ALPHATEST * mix( 1.0, 0.30, smoothstep( uLod.x*0.8, uLod.y, length( vViewPosition ) ) );\n"+
+        "  if( uA2C > 0.5 ){ diffuseColor.a = clamp( ( diffuseColor.a - cutA ) / max( fwidth( diffuseColor.a ), 1e-4 ) + 0.5, 0.0, 1.0 ); if( diffuseColor.a < 0.004 ) discard; }\n"+
+        "  else if ( diffuseColor.a < cutA ) discard;\n  if( fadeOut() ) discard;"); };
+  NEAR_MAT.extensions={derivatives:true}; NEAR_MAT.alphaToCoverage=CROWN_A2C.value>0.5; CROWN_A2C.mats.push(NEAR_MAT);
   const DEPTH_MAT=new T.MeshDepthMaterial({map:ATLAS, alphaTest:0.42, depthPacking:T.RGBADepthPacking,
     side:T.DoubleSide});
   DEPTH_MAT.defines={PUFF_DEPTH:1};
