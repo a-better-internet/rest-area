@@ -927,3 +927,6 @@ that only wires use.
 whole length. Now each run is walked from each free end to a fork or its other end, its taper is 2.5 m or a third of
 the run if that is less (so a short run keeps its middle), each point keeps the share of its taper (`d / T`), and an
 edge inside a taper is cut into pieces of 40 cm or less, each point's width from its own place along the run.
+
+**Doubled pools.** Every lamp with its own `lightpool` disc now carries `noPool`: 08's `lampPost`, 14g's garage
+lamps, 13c's wall pack, 12's substation flood and 13b's soffit cans (a grep for `push("lightpool"` finds no others).

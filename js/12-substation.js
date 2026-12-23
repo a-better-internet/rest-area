@@ -351,7 +351,7 @@ let GATE_SIGN=null;          // where the drive gate's sign stands (set with the
   cyl("metal", 0.08,0.10,6.0,10, 62.0, SUB_G+3.0, -182.0, "#9aa0a2");
   push("paintm", boxGeo(0.5,0.3,0.4,0), 62.3, SUB_G+5.9, -181.7, -0.8, "#3a3a38", 0.4, 0);
   push("lamplens", boxGeo(0.4,0.02,0.3,0), 62.4, SUB_G+5.74, -181.6, -0.8, "#ffffff", 0.4, 0);
-  LAMPS.push({x:63.5, y:SUB_G+5.6, z:-180.5, color:0xffb466, intensity:1.25, dist:30, decay:1.4, mothy:true, circ:"site"});
+  LAMPS.push({x:63.5, y:SUB_G+5.6, z:-180.5, color:0xffb466, intensity:1.25, dist:30, decay:1.4, mothy:true, circ:"site", noPool:true});
   push("lightpool", discGeo(11, 24, 0), 70, SUB_G+0.06, -172, 0, "#ffb466");
   addCol(61.9,62.1,-182.1,-181.9,SUB_G-0.5,SUB_G+6);
 })();

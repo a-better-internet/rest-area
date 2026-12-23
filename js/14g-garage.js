@@ -271,7 +271,7 @@ function blowerParts(){
   for(const [z,y] of [[28.55, GF+3.62],[33.68, GF+2.55]]){
     bx("paintm", 0.20, 0.24, 0.30, X0-0.10, y, z, 0, 0, "#3e332b");
     push("lamplens", boxGeo(0.02, 0.14, 0.22, 0), X0-0.205, y-0.02, z, 0, "#ffffff");
-    LAMPS.push({x:X0-0.6, y:y-0.2, z:z, color:0xffd9a8, intensity:z<30?1.15:0.8, dist:z<30?17:10, decay:1.5, circ:"site"});
+    LAMPS.push({x:X0-0.6, y:y-0.2, z:z, color:0xffd9a8, intensity:z<30?1.15:0.8, dist:z<30?17:10, decay:1.5, circ:"site", noPool:true});
     push("lightpool", discGeo(z<30?6.5:3.5, 24, 0), X0-(z<30?3.2:1.6), z<30?0.03:0.034, z, 0, "#ffe2b8"); }
 
   /* ---- signs -------------------------------------------------------------- */

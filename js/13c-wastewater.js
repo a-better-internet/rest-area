@@ -313,7 +313,7 @@ const PLANT_RT={arm:null, foamTex:null, creekTex:null, trickleTex:null, beacon:n
   // the wall pack over the door, for the yard at night
   bx("paintm", 0.30, 0.24, 0.20, (DR.a+DR.b)/2, DR.head+0.45, CB.z0-0.10, 0, 0, "#3e332b");
   push("lamplens", boxGeo(0.22, 0.14, 0.02, 0), (DR.a+DR.b)/2, DR.head+0.43, CB.z0-0.205, 0, "#ffffff");
-  LAMPS.push({x:(DR.a+DR.b)/2, y:DR.head+0.2, z:CB.z0-0.8, color:0xffd9a8, intensity:1.0, dist:16, decay:1.5, circ:"site"});
+  LAMPS.push({x:(DR.a+DR.b)/2, y:DR.head+0.2, z:CB.z0-0.8, color:0xffd9a8, intensity:1.0, dist:16, decay:1.5, circ:"site", noPool:true});
   push("lightpool", discGeo(5.5, 24, 0), (DR.a+DR.b)/2, G+0.004, CB.z0-3.0, 0, "#ffe2b8");
 
   // the blowers, on the east wall: a skid, the blower, its motor and belt guard, the inlet silencer, the discharge up to the main

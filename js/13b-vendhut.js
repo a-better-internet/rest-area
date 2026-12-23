@@ -79,7 +79,7 @@ const VENDHUT_RT={brew:0, pour:0, mugUnder:false, board:null, flick:null, lamp:n
   for(const z of [SZ0+0.15, SZ1-0.15]){ cyl("paintm", 0.05,0.05, ROOF-0.15, 10, SX0+0.15, 0.15+(ROOF-0.15)/2, z, BRZ); addCol(SX0+0.09, SX0+0.21, z-0.06, z+0.06, -0.5, ROOF); }
   for(const z of [-1.4, 2.4]){                                               // two cans in the soffit, on with the dark
     cyl("lamplens", 0.10,0.10,0.02,14, RX0+0.6, ROOF-0.012, z, "#ffffff");
-    LAMPS.push({x:RX0+0.6, y:ROOF-0.15, z:z, color:0xe8f0ff, intensity:0.70, dist:10, decay:1.5, mothy:true, circ:"site"});
+    LAMPS.push({x:RX0+0.6, y:ROOF-0.15, z:z, color:0xe8f0ff, intensity:0.70, dist:10, decay:1.5, mothy:true, circ:"site", noPool:true});
     push("lightpool", discGeo(1.6, 24, 0), V.x0-1.4, 0.168, z, 0, "#e8f0ff"); }
   // a wall pack over the back door, to the cars
   bx("paintm", 0.18, 0.22, 0.14, V.x1+0.07, FLV+2.55, 0.5, 0, 0, BRZ);
