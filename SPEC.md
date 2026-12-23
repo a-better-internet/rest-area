@@ -1151,3 +1151,39 @@ Both inside the 0.3 ms tolerance, so nothing is cut. The car lot's 7.1 ms in the
 before, was noise: it was one run, and single runs here jump the same way (the fun park's 6.6 above, between 2.5 and
 2.8 on the same code). This machine is shared and the measurement is twelve frames five times. The lamp test in play
 is bounded by `LAMP_MS` (0.15 ms a frame) and measured at a median 0.10 ms (item 0).
+
+**LOW and SURFACE DETAIL off after phase 3 (AC2).** View draws, against the phase 2 review's numbers above:
+
+| place | LOW | SURFACE DETAIL off (Mtri) |
+|---|---|---|
+| THE CAR LOT | 815 → 800 | 941 → 954 (2.00) |
+| LAKE STREET | 369 → 358 | 618 → 613 (1.77) |
+| CORPORATE PARK | 541 → 536 | 689 → 684 (2.76) |
+| FRENCH CREEK PINES | 401 → 383 | 411 → 399 (1.16) |
+| TRAILHEAD | 304 → 282 | 495 → 480 (1.42) |
+| THE ARCADE | 282 → 266 | 525 → 513 (0.44) |
+| I-79 CROSSOVER | 464 → 449 | 717 → 705 (1.51) |
+| EDINBORO BEER | 581 → 571 | 699 → 694 (1.57) |
+| LAKESHORE FUN PARK | 844 → 809 | 1,175 → 1,129 (4.65) |
+| COSMIC OWL, INSIDE | 743 → 709 | 1,081 → 1,051 (3.97) |
+| MAPLE COVE CABINS | 487 → 451 | 829 → 798 (4.24) |
+| THE VELVET ROOM | 577 → 559 | 808 → 795 (0.55) |
+| HOLLOW RIDGE OVERLOOK | 682 → 676 | 901 → 898 (4.11) |
+| ELK CREEK SUITES | 492 → 450 | 591 → 554 (2.94) |
+| THE LAKESIDE DIVE | 444 → 432 | 474 → 468 (1.72) |
+| THE AINSWORTH LIBRARY | 236 → 225 | 289 → 284 (1.10) |
+
+Every place falls on LOW. With SURFACE DETAIL off every place is level or lower except the car lot (+13), which is
+the traffic and run order seen by day (its day count runs 919 to 954 on the same code).
+
+**renderer.info.memory (AC2).** A scratch script loads the page on MEDIUM, reads `renderer.info` at noon, warps
+round the 16 perf places by day and the first nine at 22:00, and reads it again. Round start is 723af48, the last
+commit before round 67's work.
+
+| | geometries at load | after the round | textures | programs |
+|---|---|---|---|---|
+| 723af48 (round start) | 7,895 | 9,938 | 1,976 | 91 |
+| phase 3 (46dacd7) | 7,518 | 9,360 | 1,900 | 98 |
+
+There are fewer geometries and textures, from the merges and the one-draw far shells. There are 7 more programs,
+the round's new materials (pools, wires, verges, far shells and their depth), all compiled at load and none in play.
