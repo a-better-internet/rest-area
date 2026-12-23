@@ -327,8 +327,9 @@ function applyGraphics(){
     const was=A.shadows===null ? null : SHADOW_LEVELS[A.shadows], now=SHADOW_LEVELS[GFX.shadows];
     renderer.shadowMap.enabled=!!now;
     key.castShadow=!!now; keyNear.castShadow=!!now;
-    if(now){ setShadowLevel(GFX.shadows); renderer.shadowMap.type=T.PCFShadowMap; }
-    if(A.shadows!==null && !was!==!now) _rebuildMaterials();                                    // (only on or off changes the shaders: every level is two maps, PCF)
+    if(now){ setShadowLevel(GFX.shadows); renderer.shadowMap.type=GFX.shadows>=3 ? T.PCFSoftShadowMap : T.PCFShadowMap; }      // (03: HIGH and ULTRA filter with the box)
+    // (on or off changes the shaders, and so does crossing into HIGH or out of it, where the filter is 03's box)
+    if(A.shadows!==null && (!was!==!now || (A.shadows>=3)!==(GFX.shadows>=3))) _rebuildMaterials();
     A.shadows=GFX.shadows;
   }
   if(A.lights!==GFX.lights){ setLightCount(GFX.lights); A.lights=GFX.lights; }

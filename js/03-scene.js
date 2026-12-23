@@ -25,8 +25,9 @@ const GFX=(function(){
 })();
 // shadow levels: 0 is none at all; the map covers a square the player stands
 // in the middle of, and a smaller map is spread over a smaller square
-// (all filtered the same way, 03's plain PCF: a fixed 4x4 of taps over `radius` texels, each tap the card's own
-//  hardware compare. three's "soft" PCF blurred the map's texel steps into wavy blobs along every shadow edge)
+// (LOW and MEDIUM filter with plain PCF: seventeen taps over `radius` texels. HIGH and ULTRA with a box four texels
+//  wide on the map's own grid, weighted by cover (SOFTER STEPS, below; round 67, phase 4). three's own "soft" PCF
+//  blurred the map's texel steps into wavy blobs along every shadow edge)
 // Two maps, a cascade: a wide one for the trees and the buildings round about, and a near one, a quarter of its width
 // or less, for what is close to you (a ledge, a car, a railing), its texels a centimetre or so; the near one is used
 // inside the middle of its square and gives way to the wide one before its own edge (03's lights_fragment_begin)
@@ -87,7 +88,7 @@ const CROWN_A2C={value:GFX.aa0 && GFX.fx===2 ? 1 : 0, mats:[]};
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(gfxPixelRatio());
 renderer.shadowMap.enabled=GFX.shadows>0;
-renderer.shadowMap.type=T.PCFShadowMap;
+renderer.shadowMap.type=GFX.shadows>=3 ? T.PCFSoftShadowMap : T.PCFShadowMap;      // (HIGH and ULTRA: the box below)
 try{ renderer.outputColorSpace=T.SRGBColorSpace; }catch(e){ renderer.outputEncoding=T.sRGBEncoding; }
 /* A SHOULDER, NOT A CURVE. Below 0.76 the output is the input to the last
    bit, so every painted hex arrives as painted; above it each channel rolls
@@ -120,6 +121,26 @@ T.ShaderChunk.lights_physical_fragment=
   T.ShaderChunk.shadowmap_pars_fragment=_sc.replace(_from,
     "\t\t}\n\t\tfloat shEdge = min( min( shadowCoord.x, 1.0 - shadowCoord.x ), min( shadowCoord.y, 1.0 - shadowCoord.y ) );\n"+
     "\t\treturn mix( 1.0, shadow, smoothstep( 0.0, 0.13, shEdge ) );\n\t}\n\tvec2 cubeToUV"); }
+/* SOFTER STEPS ON HIGH AND ULTRA (round 67, phase 4). Plain PCF takes seventeen taps, each the nearest texel, at fixed
+   offsets of up to `radius` texels: an edge across the map's texels comes out as a few banded copies of the texel steps
+   (MEDIUM) or a stair-stepped line (HIGH). On HIGH and ULTRA the shadow map's type is PCF_SOFT, and its body here is a
+   box four texels wide laid over the map's own texel grid: the 5 × 5 texels it touches, each weighted by how much of it
+   the box covers (1-f, 1, 1, 1, f along each axis), so as the point moves the shade changes smoothly and in proportion,
+   with no tap ever landing between two texels. Three's own PCF_SOFT mixed lerped pairs of taps over a 3 × 3 texel
+   patch, a tent that rounds each texel step into a bulge (round 30's wavy blobs); a box this wide averages a whole step
+   and the next together, so a slanting edge is an even ramp. 25 fetches a lookup against plain PCF's 17, and 50 in the
+   cascade's band where both maps are read (34 with plain PCF). LOW and MEDIUM keep plain PCF, unchanged. */
+{ const _sc=T.ShaderChunk.shadowmap_pars_fragment, i0=_sc.indexOf("#elif defined( SHADOWMAP_TYPE_PCF_SOFT )"), i1=_sc.indexOf("#elif defined( SHADOWMAP_TYPE_VSM )");
+  if(i0<0 || i1<i0) console.warn("shadow box: chunk not found");
+  else T.ShaderChunk.shadowmap_pars_fragment=_sc.slice(0, i0)+["#elif defined( SHADOWMAP_TYPE_PCF_SOFT )",
+    "			vec2 texelSize = vec2( 1.0 ) / shadowMapSize;",
+    "			vec2 bq = shadowCoord.xy * shadowMapSize - 2.0, bi = floor( bq ), bf = bq - bi;",
+    "			float bs = 0.0;",
+    "			for( int bj = 0; bj < 5; bj ++ ){ float wy = bj == 0 ? 1.0 - bf.y : ( bj == 4 ? bf.y : 1.0 );",
+    "				for( int bk = 0; bk < 5; bk ++ ){ float wx = bk == 0 ? 1.0 - bf.x : ( bk == 4 ? bf.x : 1.0 );",
+    "					bs += wx * wy * texture2DCompare( shadowMap, ( bi + vec2( float( bk ), float( bj ) ) + 0.5 ) * texelSize, shadowCoord.z ); } }",
+    "			shadow = bs * ( 1.0 / 16.0 );",
+    ""].join("\n")+_sc.slice(i1); }
 /* THE CASCADE. The sun is two directional lights: the key (index 0, every bit of the light, the wide map) and keyNear
    (index 1, no light of its own, the near map). Lit by the key, a fragment takes its shade from the near map wherever
    it is inside the middle of that map's square (past its own edge fade, 0.13), easing to the wide map's over the
