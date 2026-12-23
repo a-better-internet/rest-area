@@ -173,9 +173,11 @@ function addRamp(x0,x1,z0,z1,axis,a0,a1,y0,y1){
   SURF.push({flat:false,x0:x0,x1:x1,z0:z0,z1:z1,axis:axis,a0:a0,a1:a1,y0:y0,y1:y1});
 }
 // `indoor` marks a roof overhead: the fireflies and the falling leaves are
-// drawn round the camera and must not follow you inside
-function addZone(x0,x1,z0,z1,y0,y1,name,indoor){
-  ZONES.push({x0:x0,x1:x1,z0:z0,z1:z1,y0:y0,y1:y1,name:name,indoor:!!indoor});
+// drawn round the camera and must not follow you inside. `open` marks an indoor
+// zone you can see out of on a whole side (a shelter, a tunnel, a drive-through):
+// 18c's indoor cull leaves the far world drawn there (tools/enclosed.js finds them)
+function addZone(x0,x1,z0,z1,y0,y1,name,indoor,open){
+  ZONES.push({x0:x0,x1:x1,z0:z0,z1:z1,y0:y0,y1:y1,name:name,indoor:!!indoor,open:!!open});
 }
 // a roof with open sides (a canopy, a porch, a shed): it keeps the rain off what is under it (16b) without
 // being an indoor zone. top: the height of the roof's underside, near enough

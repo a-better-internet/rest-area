@@ -90,7 +90,7 @@ const EMBERS=[];
   const y=Terrain.groundAt(SX,SZ);
   bx("concrete", W+0.8, 0.30, D+0.8, SX, y+0.0, SZ, 0.6, 0, "#bcb8ae");
   addFlat(SX-W/2-0.45, SX+W/2+0.45, SZ-D/2-0.45, SZ+D/2+0.45, y+0.15);
-  addZone(SX-W/2, SX+W/2, SZ-D/2, SZ+D/2, y-1, y+5, "PICNIC SHELTER", true);
+  addZone(SX-W/2, SX+W/2, SZ-D/2, SZ+D/2, y-1, y+5, "PICNIC SHELTER", true, true);
   for(const px of [-W/2+0.2, 0, W/2-0.2]) for(const pz of [-D/2+0.2, D/2-0.2]){
     bx("beam", 0.20, H, 0.20, SX+px, y+0.15+H/2, SZ+pz, 0.6, 0, "#6e5038");
     addCol(SX+px-0.11, SX+px+0.11, SZ+pz-0.11, SZ+pz+0.11, y-0.5, y+H);

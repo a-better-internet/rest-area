@@ -287,7 +287,7 @@ const MARINA={routes:{}, lamps:[], radios:[]};
       C(0.29, 0.88, x1-WT-0.45, FL+0.44, z1-WT-0.4, "#2a5a3a", 16); addCol(x1-WT-0.75, x1-WT-0.15, z1-WT-0.7, z1-WT-0.1, FL-0.05, FL+0.9); }
     sign(2.4, 0.4, (c, W, H)=>{ c.fillStyle="#1e3a5a"; c.fillRect(0, 0, W, H); say(c, "OUTBOARD SERVICE · ALL MAKES", W/2, H/2, W*0.84, H*0.55, "#e8d8a8", "700", "Arial"); }, x0-0.08, FL+H-0.16, (z0+z1)/2, -Math.PI/2, false, 520);
     B(0.04, 0.44, 2.44, x0-0.04, FL+H-0.16, (z0+z1)/2, "#1e3a5a");
-    addZone(x0, x1, z0, z1, g-1, FL+H, "HOLLOW RUN MARINA · THE SERVICE SHED", true);
+    addZone(x0, x1, z0, z1, g-1, FL+H, "HOLLOW RUN MARINA · THE SERVICE SHED", true, true);
     if(typeof crowdGroup==="function"){ const G=crowdGroup("marina service shed", 911, -1438, 70);
       crowdAdd(G, {look:{h:1.02, skin:SKINS[1], hair:HAIRS[1], beard:"#4a3020", beardStyle:"short", shirt:"#3a4a5a", pants:"#2a3446", shoes:"#3a2a1a", long:true, cap:"#c8281a", boots:true},
         x:x0+1.6, z:-1436.85, y:FL, yaw:Math.PI, mode:"stand", job:"wash", sway:0.2, dayOnly:true}); }

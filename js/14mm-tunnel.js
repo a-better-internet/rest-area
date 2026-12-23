@@ -65,7 +65,7 @@ const TUNNEL={routes:{}, lamps:[]};
   // you stand on its floor, not on the hill: the VOID from portal face to portal face
   addVoid(X0-4, X1+4, Z-HW, Z+HW, Y-1, RT-0.2, Y+PAVE_T);
   addZone(BOX.x0, BOX.x1, BOX.z0, BOX.z1, Y-4, Y+60, "LAKE RIDGE");             // (the general one first: zoneAt names the last that holds you)
-  addZone(X0-4, X1+4, Z-HW, Z+HW, Y-1, RT, "THE LAKE RIDGE TUNNEL", true);
+  addZone(X0-4, X1+4, Z-HW, Z+HW, Y-1, RT, "THE LAKE RIDGE TUNNEL", true, true);
   // (round 63) it is open at both ends, so it is not BURIED: that turned the whole world's light down the moment you
   // crossed a line in it. The bore's own surfaces take less of the day the deeper in they are (03's TUN_U), all of it at
   // the portal's face and a twentieth of it fourteen metres in, so it reads dark from outside and stays dark as you go

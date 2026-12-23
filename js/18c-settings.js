@@ -18,14 +18,15 @@ const BAKE_FAR=150, SHEET_FAR=200;
     tiles past INDOOR_DETAIL. Through a window they are a few pixels in the haze, and walls hide them from anywhere else;
     on FAR and MAX, which draw everything to the horizon, a room drew the whole valley behind its walls: the library's
     reading room made 1,792 draws on HIGH against 790 on MEDIUM. Round 67, phase 4. Coming in or going out is a cull
-    at once, on that frame, so nothing pops at the door) */
+    at once, on that frame, so nothing pops at the door. A zone marked `open` (06's addZone: a shelter, the tunnel,
+    the drive-through) is not enclosed, and the cull leaves it alone; tools/enclosed.js lists any that should be) */
 const INDOOR_FAR=300, INDOOR_DETAIL=150;
 const _cullAt=new T.Vector3(1e9, 0, 0);
 function cullBaked(cam, dt, force){
   _cullT+=dt||0;
   if(_looseBuilt) cullFaded();
   // (at once after a jump, a warp or a seat in the drone: nothing near you waits a quarter second to be drawn)
-  const inn=!SURFACE_HIDDEN && _indoorZone(cam.x, cam.z, cam.y)!==null;
+  const iz=SURFACE_HIDDEN ? null : _indoorZone(cam.x, cam.z, cam.y), inn=!!iz && !iz.open;
   if(force || _cullT>=0.25 || Math.abs(cam.x-_cullAt.x)+Math.abs(cam.z-_cullAt.z)>=30 || SURFACE_HIDDEN!==_cullSH || inn!==_cullIN){ _cullIN=inn; _cullBake(cam); }
   _bakeSupers();
 }

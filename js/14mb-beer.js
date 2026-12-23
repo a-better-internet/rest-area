@@ -165,7 +165,7 @@ const BEER={routes:{}, served:false, aisle:null};
   addFlat(BX0, BX1, BZ0, BZ1, FLS);
   for(const z of [AZ0+0.15, AZ1-0.15]) stripe(BX0+0.4, z, BX1-0.4, z, 0.12, "#e2b31c", FLS-0.001);
   for(let x=BX0+3; x<BX1-2; x+=4) stripe(x, (AZ0+AZ1)/2-0.9, x+1.6, (AZ0+AZ1)/2-0.9, 0.06, WHITE_LINE, FLS-0.001);
-  addZone(BX0, BX1, BZ0, BZ1, FLS-0.5, CEILH, "EDINBORO BEER · THE DRIVE THRU", true);
+  addZone(BX0, BX1, BZ0, BZ1, FLS-0.5, CEILH, "EDINBORO BEER · THE DRIVE THRU", true, true);
   BEER.aisle={x0:BX0, x1:BX1, z0:AZ0, z1:AZ1};
 
   // the stock: cases stacked on pallets, a picture of the stacked cases on each block (an atlas of the house's brands)
