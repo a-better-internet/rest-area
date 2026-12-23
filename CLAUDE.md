@@ -2308,6 +2308,9 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   covers no pixel. The radio tower's lamp balls are two merged meshes (`radio-lamps`, flashing and steady).
 - A detail entry standing on an indoor floor is darkened toward its foot in its vertex colour (01's contact shade,
   `CONTACT_K` / `CONTACT_H`, from `detailMesh`): free at run time. An entry can set `contact:false` to keep out.
+  The shade is per vertex: over `CONTACT_TALL` (0.5 m) only a plain upright box is shaded, its sides cut by a ring of
+  vertices `CONTACT_H` up (`_ctSplitFaces`); a taller cylinder or rounded box is left alone, or the shade would run
+  its whole height.
 - The office plaza's pavers are 14md's bucket `plazapave`: a 3 m quad a square of the paver texture (four by four
   75 cm pavers, the joints in the picture), each turned by a seeded draw, the tone in the vertex colour.
 - A columnar evergreen is 07's species `arbor` (`columnar()`), planted with `FOREST.plant` like any tree (14mn's

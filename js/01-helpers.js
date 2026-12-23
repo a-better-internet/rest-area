@@ -426,6 +426,7 @@ function mergeEntries(entries, bevelUV){
   for(const e of entries){
     const p=e.geo.attributes.position;
     vtot+=p.count; itot += e.geo.index ? e.geo.index.count : p.count;
+    if(e.ctSplit){ vtot+=8; itot+=24; }
   }
   const P=new Float32Array(vtot*3), N=new Float32Array(vtot*3),
         U=new Float32Array(vtot*2), C=new Float32Array(vtot*3);
@@ -454,6 +455,7 @@ function mergeEntries(entries, bevelUV){
       if(e.upCap && n.y>0.35){ const o=(vo+i)*3, mx=Math.max(C[o], C[o+1], C[o+2]), mn=Math.min(C[o], C[o+1], C[o+2]);
         if(mx>e.upCap && mx-mn<0.16){ const k=1+((e.upCap+(mx-e.upCap)/3)/mx-1)*smoothstep(0.35, 0.8, n.y); C[o]*=k; C[o+1]*=k; C[o+2]*=k; } }
     }
+    if(e.ctSplit){ io=_ctSplitFaces(g, vo, io, P, N, U, C, IDX, e.contact+CONTACT_H); vo+=pos.count+8; continue; }
     if(g.index){ for(let k=0;k<g.index.count;k++) IDX[io++]=vo+g.index.getX(k); }
     else       { for(let k=0;k<pos.count;k++)    IDX[io++]=vo+k; }
     vo+=pos.count;
@@ -702,15 +704,45 @@ const UP_CAP=0.42, _upB=new T.Box3(), _upV=new T.Vector3();
    where it met the floor. A detail entry wholly in an indoor zone whose foot is on the floor there (within 3 cm of what
    surfaceY gives under its middle), between 8 cm and 2.3 m tall and under 4 m across, has its colour darkened toward its
    foot, per vertex: CONTACT_K at the floor, easing to nothing CONTACT_H up (mergeEntries). It is baked into the vertex
-   colour, so it costs nothing at run time; rugs, mats and anything on a table or a shelf are left alone. */
-const CONTACT_K=0.58, CONTACT_H=0.30, _ctB=new T.Box3(), _ctV=new T.Vector3();
+   colour, so it costs nothing at run time; rugs, mats and anything on a table or a shelf are left alone. The shade is
+   per vertex, so a piece over CONTACT_TALL (0.5 m) is shaded only if it is a plain box stood upright, its sides cut
+   by a ring of vertices at CONTACT_H (_ctSplitFaces); a taller cylinder or rounded box is left alone, since its
+   vertices are only at its ends or corners and the shade would run its whole height. */
+const CONTACT_K=0.58, CONTACT_H=0.30, CONTACT_TALL=0.5, _ctB=new T.Box3(), _ctV=new T.Vector3();
 function _contactOf(e){ const g=e.geo; if(!g || !g.attributes || !g.attributes.position) return;
   if(!g.boundingBox) g.computeBoundingBox(); _ctB.copy(g.boundingBox).applyMatrix4(e.matrix);
   const h=_ctB.max.y-_ctB.min.y, w=Math.max(_ctB.max.x-_ctB.min.x, _ctB.max.z-_ctB.min.z); if(h<0.08 || h>2.3 || w>4) return;
+  const box=g.type==="BoxGeometry" && g.index && g.attributes.position.count===24, el=e.matrix.elements,
+        up=el[5]/Math.hypot(el[4], el[5], el[6]);
+  if(h>CONTACT_TALL && !(box && up>0.999)) return;
   _ctB.getCenter(_ctV); const y0=_ctB.min.y;
   if(typeof indoorsAt!=="function" || !indoorsAt(_ctV.x, _ctV.z, y0+0.05) || !indoorsAt(_ctV.x, _ctV.z, _ctB.max.y-0.01)) return;
   if(typeof surfaceY!=="function") return; const f=surfaceY(_ctV.x, _ctV.z, y0+0.04);
-  if(Math.abs(f-y0)<0.03 || (y0<f && y0>f-0.06)) e.contact=f; }
+  if(Math.abs(f-y0)<0.03 || (y0<f && y0>f-0.06)){ e.contact=f; if(h>CONTACT_TALL) e.ctSplit=true; } }
+/* A plain box has vertices only at its top and its foot, so a shade worked out per vertex would run the whole height of
+   a tall one. A tall box stood upright (ctSplit) has each of its four sides cut by one ring of vertices CONTACT_H up:
+   the shade runs from its foot to the ring and the rest of the side keeps its own colour. The ring takes the top's
+   normal and colour, and its uv (the bevel's encoding: the face's size, then the place across it) is carried between
+   the foot's and the top's, so the rim still runs only round the face's own edges. Eight vertices and eight triangles
+   a box. Writes its 24 vertices' indices and the 8 more after them; returns the index count. */
+function _ctSplitFaces(g, vo, io, P, N, U, C, IDX, yr){
+  const ix=g.index, cp=(d, s)=>{ for(let k=0;k<3;k++){ P[d*3+k]=P[s*3+k]; N[d*3+k]=N[s*3+k]; C[d*3+k]=C[s*3+k]; } U[d*2]=U[s*2]; U[d*2+1]=U[s*2+1]; };
+  let xo=vo+24;
+  for(let f=0;f<6;f++){
+    if(f===2 || f===3){ for(let k=0;k<6;k++) IDX[io++]=vo+ix.getX(f*6+k); continue; }
+    const q=[0,1,2,3].map(k=>vo+f*4+k).sort((a, b)=>P[a*3+1]-P[b*3+1]), b0=q[0], b1=q[1];
+    const tp=[q[2], q[3]], near=(b)=>{ const d=(t)=>(P[t*3]-P[b*3])**2+(P[t*3+2]-P[b*3+2])**2; return d(tp[0])<=d(tp[1]) ? tp[0] : tp[1]; };
+    const t0=near(b0), t1=t0===tp[0] ? tp[1] : tp[0], m0=xo++, m1=xo++;
+    for(const [m, b, t] of [[m0, b0, t0], [m1, b1, t1]]){
+      const yb=P[b*3+1], yt=P[t*3+1], a=clamp((yr-yb)/Math.max(1e-6, yt-yb), 0, 1); cp(m, t);
+      for(let k=0;k<3;k+=2) P[m*3+k]=P[b*3+k]+(P[t*3+k]-P[b*3+k])*a; P[m*3+1]=yb+(yt-yb)*a;
+      U[m*2]=U[b*2]+(U[t*2]-U[b*2])*a; U[m*2+1]=U[b*2+1]+(U[t*2+1]-U[b*2+1])*a; }
+    const ax=P[b1*3]-P[b0*3], az=P[b1*3+2]-P[b0*3+2], ay=P[b1*3+1]-P[b0*3+1], bx=P[m0*3]-P[b0*3], by=P[m0*3+1]-P[b0*3+1], bz=P[m0*3+2]-P[b0*3+2];
+    const cx=ay*bz-az*by, cy=az*bx-ax*bz, cz=ax*by-ay*bx, fl=cx*N[b0*3]+cy*N[b0*3+1]+cz*N[b0*3+2] < 0;
+    const tri=(a, b, c)=>{ if(fl){ IDX[io++]=a; IDX[io++]=c; IDX[io++]=b; } else { IDX[io++]=a; IDX[io++]=b; IDX[io++]=c; } };
+    tri(b0, b1, m0); tri(b1, m1, m0); tri(m0, m1, t0); tri(m1, t1, t0);
+  }
+  return io; }
 function _upOpen(e){ const g=e.geo; if(!g) return false; if(!g.boundingBox) g.computeBoundingBox();
   _upB.copy(g.boundingBox).applyMatrix4(e.matrix); _upB.getCenter(_upV); const x=_upV.x, y=_upV.y, z=_upV.z;
   if(typeof indoorsAt==="function" && indoorsAt(x, z, y)) return false;

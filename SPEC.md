@@ -1093,6 +1093,15 @@ back, the lake by the dock; `p3e.json` for the cabin and the rooms after the las
   foot in its vertex colour (`CONTACT_K` 0.58 at the floor, none `CONTACT_H` 0.30 m up). Free at run time. It reads
   on legs and low cabinets; it cannot shade the floor under a piece, since floors are big planes with no vertices
   there (that would mean cutting every floor), so the effect is modest.
+  **Corrected after review:** the shade is per vertex, and a box or cylinder has vertices only at its ends (a rounded
+  box only at its corners), so as first built every piece taller than 0.30 m took a ramp over its whole height (a
+  2.2 m case about 0.79 dark on average, its doors and handles not). Now a piece over `CONTACT_TALL` (0.5 m) is shaded
+  only if it is a plain box stood upright, and then its four sides are cut by one ring of vertices `CONTACT_H` up
+  (`_ctSplitFaces`, 8 vertices and 8 triangles a box, its bevel uvs carried across), so the shade stops there; a
+  taller cylinder or rounded box is left alone. Shots `p3-10-*` against 4bdb58d (the commit before P2-10): the pretzel
+  works' lockers keep their colour (luma 59 where the first build gave 41) and darken only in their lowest 0.3 m
+  (62 → 48 at the foot); room 405's wall unit and bed frame are back to their own tone with a dark foot; the library's
+  stacks are textured and untouched. Triangles in those views +0.1 to +0.7%.
 
 Numbers after P2 (MEDIUM; day view / shadow / Mtri, then view at 22:00), against item 0's:
 
