@@ -78,10 +78,27 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
     for(const b of [[714, RX-RW, BM.z0, BM.z1],[700, 716, -1844, -1810],[699.3, 701, -1828.4, -1825.6],[714, RX-RW, AM.z0, AM.z1],[703, 717, -1879, -1853],[714, RX-RW, LN.mouth.z0, LN.mouth.z1],[650, 716, -1801.5, -1794.5],[650, 657, -1879, -1794.5],[LN.lot.x0, LN.lot.x1, LN.lot.z0, LN.lot.z1]]) addPaveRect(b[0], b[1], b[2], b[3], Y);
     for(const b of [[RX+RW-0.6, 752, M.z0, M.z1],[750, 806, -1848, -1702],[804, 822.05, -1800, -1750],[820, 856, -1804, -1798.5],[820, 856, -1751.5, -1746],[852, 936, -1812, -1738]])
       addPaveRect(b[0], b[1], b[2], b[3], Y); }
-  // the plaza laid in squares of buff concrete and terra cotta pavers, a joint round each (paint over the paving, 08's ladder), clear of the basin
-  for(let x=852.2; x<935.9; x+=3.0) for(let z=-1811.8; z<-1738.1; z+=3.0){ const cx=x+1.45, cz=z+1.45; if(Math.hypot(cx-893, cz+1775)<5.0) continue;
-    const ring=Math.abs(Math.hypot(cx-893, cz+1775)-9)<1.6;
-    stripe(cx, z, cx, Math.min(z+2.9, -1738.05), Math.min(2.9, 935.95-x), ring ? "#6a4630" : (((x-852.2)/3+(z+1811.8)/3)|0)%2 ? "#7a7062" : "#72685a", LY); }
+  /* the plaza laid in pavers clear of the basin. (Round 67: it was painted squares 2.9 m across, a saturated orange and cream.)
+     Each 3 m square is one quad of the paver texture: four by four pavers of 75 cm with their joints, most buff and some a
+     muted terra cotta, laid by a seeded draw so no two squares' patterns line up; the ring round the fountain a shade warmer
+     and darker. The joints are in the texture, so far off they average out in its mipmaps instead of crawling as lines. Its
+     own bucket at paint's step on the ladder, over the paving */
+  bucketOf("plazapave", ()=>{ const N=512, c=cvs(N, N), x=c.getContext("2d"), r=_trng(6767), P=N/4;
+    x.fillStyle="rgb(104,98,90)"; x.fillRect(0, 0, N, N);
+    for(let i=0;i<4;i++) for(let j=0;j<4;j++){ const t=0.94+r()*0.10, tc=r()<0.22;
+      const [R, G, Bc]=tc ? [196, 160, 136] : [226, 218, 200];
+      x.fillStyle="rgb("+(R*t|0)+","+(G*t|0)+","+(Bc*t|0)+")"; x.fillRect(i*P+2, j*P+2, P-4, P-4);
+      for(let k=0;k<70;k++){ x.fillStyle=r()<0.5 ? "rgba(255,250,240,0.10)" : "rgba(60,56,50,0.10)"; x.fillRect(i*P+3+r()*(P-8), j*P+3+r()*(P-8), 1+r()*2, 1+r()*2); }
+      x.fillStyle="rgba(255,250,240,0.10)"; x.fillRect(i*P+2, j*P+2, P-4, 1.5); x.fillStyle="rgba(40,36,30,0.16)"; x.fillRect(i*P+2, j*P+P-3.5, P-4, 1.5); }
+    const PV=_tex(c); PV.wrapS=PV.wrapT=T.RepeatWrapping;
+    return new T.MeshStandardMaterial(Object.assign({map:PV, roughness:0.86}, _po(-4))); });
+  { const pr=_trng(4141);
+    for(let x=852.2; x<935.9; x+=3.0) for(let z=-1811.8; z<-1738.1; z+=3.0){ const w=Math.min(3.0, 935.95-x), h=Math.min(3.0, -1738.05-z);
+      const turn=(pr()*4)|0, flip=pr()<0.5;
+      if(Math.hypot(x+1.45-893, z+1.45+1775)<5.0) continue;
+      const ring=Math.abs(Math.hypot(x+1.45-893, z+1.45+1775)-9)<1.6, g=planeGeo(w, h, 1/3), U=g.attributes.uv;
+      for(let i=0;i<U.count;i++){ let u=U.getX(i), v=U.getY(i); for(let k=0;k<turn;k++){ const t=u; u=-v; v=t; } if(flip) u=-u; U.setXY(i, u, v); }
+      push("plazapave", g, x+w/2, LY+0.002, z+h/2, 0, ring ? "#64584e" : "#686358", -Math.PI/2, 0); } }
   // the lot's stalls: rows back to back down its length, kept six metres clear of the way in
   for(const [xa, xb] of [[750.3, 755.8],[762.0, 767.5],[767.5, 773.0],[779.5, 785.0],[785.0, 790.5],[797.0, 802.5]])
     for(const [z0, z1] of [[-1846.0, -1789.0],[-1759.0, -1704.0]]) for(let z=z0; z<=z1+0.01; z+=2.7) stripe(xa, z, xb, z, 0.1, WHITE_LINE, LY);
