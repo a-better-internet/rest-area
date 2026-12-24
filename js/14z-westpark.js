@@ -161,7 +161,9 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
   gravel(LX0, LX1, LZ-2.8, LZ+2.8);                                              // the lane
   gravel(GX-2.6, GX+2.6, Z+HW-0.4, LZ-2.8);                                      // the drive in, from the road's edge
   for(const xe of [LX0, LX1]){ const g=new T.CircleGeometry(8, 28), U=g.attributes.uv; for(let i=0;i<U.count;i++) U.setXY(i, U.getX(i)*4, U.getY(i)*4);
-    push("wp_road", g, xe, Y+0.036, LZ, 0, "#ffffff", -Math.PI/2, 0); }           // the turnarounds at the ends
+    push("wp_road", g, xe, Y+0.036, LZ, 0, "#ffffff", -Math.PI/2, 0);              // the turnarounds at the ends
+    // (round 67: walkable as laid, in strips a metre deep inside the circle; you and the dog walkers sank to the ground under them)
+    for(let zz=-8; zz<8; zz+=1){ const hw=Math.sqrt(64-Math.max(zz*zz, (zz+1)*(zz+1)))*0.99; if(hw>0.3) addFlat(xe-hw, xe+hw, LZ+zz, LZ+zz+1, Y+0.02); } }
   gravel(-1140, -1104, Z+HW+0.2, -1186.2);                                       // the hall's lot, between it and the road
   addZone(P.x0, P.x1, P.z0-3, P.z1, Y-1, Y+12, "FRENCH CREEK PINES");
   // the sign at the way in: routed wood on two log posts, the pines cut out on it
@@ -354,8 +356,10 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
         const f=XF(sx, sz, ry), qq=(w,h,d,lx,ly,lz,c,rd)=>RB(w,h,d, f.x(lx,lz), CG+ly, f.z(lx,lz), c, ry, rd||0.012);
         // a folding camp chair: the canvas seat sagging between its arms, the back leaning, a cup holder in one arm, the X of its legs
         qq(0.48, 0.05, 0.44, 0, 0.35, 0, ch, 0.02); qq(0.48, 0.55, 0.05, 0, 0.68, -0.25, ch, 0.02);
-        for(const s2 of [-1,1]){ qq(0.06, 0.03, 0.46, s2*0.27, 0.58, -0.01, "#2a2a2c"); tubeE(V3(f.x(s2*0.26, 0.22), CG, f.z(s2*0.26, 0.22)), V3(f.x(s2*0.26, -0.24), CG+0.58, f.z(s2*0.26, -0.24)), 0.011, "#5a5e60");
-          tubeE(V3(f.x(s2*0.26, -0.24), CG, f.z(s2*0.26, -0.24)), V3(f.x(s2*0.26, 0.22), CG+0.58, f.z(s2*0.26, 0.22)), 0.011, "#5a5e60"); }
+        // (round 67: each leg of the X down to its own ground, 2 cm into it: the lot falls away from the lane)
+        const lg=(lx, lz)=>Math.min(CG, standY(f.x(lx, lz), f.z(lx, lz))-0.02);
+        for(const s2 of [-1,1]){ qq(0.06, 0.03, 0.46, s2*0.27, 0.58, -0.01, "#2a2a2c"); tubeE(V3(f.x(s2*0.26, 0.22), lg(s2*0.26, 0.22), f.z(s2*0.26, 0.22)), V3(f.x(s2*0.26, -0.24), CG+0.58, f.z(s2*0.26, -0.24)), 0.011, "#5a5e60");
+          tubeE(V3(f.x(s2*0.26, -0.24), lg(s2*0.26, -0.24), f.z(s2*0.26, -0.24)), V3(f.x(s2*0.26, 0.22), CG+0.58, f.z(s2*0.26, 0.22)), 0.011, "#5a5e60"); }
         C(0.04, 0.06, f.x(0.27, 0.16), CG+0.57, f.z(0.27, 0.16), "#2a2a2c", 10);
         addCol(sx-0.3, sx+0.3, sz-0.3, sz+0.3, CG-0.5, CG+0.5); addSeat(sx, sz, CG, ry+Math.PI, "A CAMP CHAIR BY THE FIRE"); } }
     // the picnic table behind the fire, toward the back
@@ -983,7 +987,9 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
     else if(kind===3){ for(const [bz, bc] of [[11.7, "#c82a1a"],[12.5, "#2a6ad8"]]){ const bx2=x0-0.3, z=sd(bz);
         for(const dz of [-0.52, 0.52]) ent(new T.TorusGeometry(0.31, 0.025, 6, 24), bx2, Y+0.33, z+dz, "#1a1a1a", 0, Math.PI/2, 0);
         tubeE(V3(bx2, Y+0.33, z-0.52), V3(bx2, Y+0.68, z+0.05), 0.018, bc); tubeE(V3(bx2, Y+0.68, z+0.05), V3(bx2, Y+0.33, z+0.52), 0.018, bc); tubeE(V3(bx2, Y+0.68, z+0.05), V3(bx2, Y+0.72, z-0.40), 0.018, bc);
-        RB(0.10, 0.04, 0.24, bx2, Y+0.80, z+0.05, "#1a1a1a", 0, 0.015); C(0.012, 0.5, bx2, Y+0.95, z-0.42, "#2a2a2c", 6, Math.PI/2); addCol(bx2-0.15, bx2+0.15, z-0.85, z+0.85, Y-0.5, Y+1.0); } }
+        RB(0.10, 0.04, 0.24, bx2, Y+0.80, z+0.05, "#1a1a1a", 0, 0.015); C(0.012, 0.5, bx2, Y+0.95, z-0.42, "#2a2a2c", 6, Math.PI/2);
+        // (round 67: the saddle on its post and the bars on their stem, which had nothing holding them)
+        tubeE(V3(bx2, Y+0.66, z+0.05), V3(bx2, Y+0.79, z+0.05), 0.012, "#5a5e60"); tubeE(V3(bx2, Y+0.70, z-0.40), V3(bx2, Y+0.955, z-0.42), 0.014, "#5a5e60"); addCol(bx2-0.15, bx2+0.15, z-0.85, z+0.85, Y-0.5, Y+1.0); } }
     else { for(const tz of [1.4, 4.6]){ const tx2=x0-4.3, z=sd(tz); C(0.025, 1.7, tx2, Y+0.85, z, "#8a6a3a", 6); CT(0.06, 0.04, 0.16, tx2, Y+1.75, z, "#5a4a2e", 10);
         push("cafe_string", new T.SphereGeometry(0.045, 8, 6), tx2, Y+1.86, z, 0, "#ffffff"); addCol(tx2-0.06, tx2+0.06, z-0.06, z+0.06, Y-0.5, Y+1.8); } }
     // the lot's fire, lit after dark at every third lot
@@ -1021,7 +1027,10 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
     // the beds: mulch, round shrubs and orange daylilies either side of the stoop
     for(const [a, b] of [[hx0+0.4, ND.a-1.7],[ND.b+1.7, hx1-0.4]]){ B(b-a, 0.08, 0.9, (a+b)/2, Y+0.04, hz0-0.5, "#4a3424");
       for(let x=a+0.5; x<b-0.3; x+=1.3) S(0.38, x, Y+0.34, hz0-0.48, "#3a5a2a");
-      for(let x=a+1.15; x<b-0.4; x+=1.3){ for(let k=0;k<5;k++) S(0.07, x+Math.cos(k*1.26)*0.18, Y+0.62+((k*7)%3)*0.04, hz0-0.62+Math.sin(k*1.26)*0.14, "#f07a1a"); S(0.2, x, Y+0.3, hz0-0.6, "#4a7a2a"); }
+      // (round 67: each blossom on its stem, down into its clump of leaves; they hung in the air beside it)
+      for(let x=a+1.15; x<b-0.4; x+=1.3){ for(let k=0;k<5;k++){ const bx=x+Math.cos(k*1.26)*0.18, by=Y+0.62+((k*7)%3)*0.04, bz=hz0-0.62+Math.sin(k*1.26)*0.14;
+          S(0.07, bx, by, bz, "#f07a1a"); tubeE(V3(bx, by-0.05, bz), V3(x+Math.cos(k*1.26)*0.06, Y+0.36, hz0-0.6+Math.sin(k*1.26)*0.05), 0.006, "#4a6a2a"); }
+        S(0.2, x, Y+0.3, hz0-0.6, "#4a7a2a"); }
       addCol(a, b, hz0-0.95, hz0, Y-0.5, Y+0.7); }
     for(const lx of [ND.a-0.4, ND.b+0.4]){ B(0.14, 0.30, 0.10, lx, HFY+1.95, hz0-0.06, "#1a1a1c"); push("cafe_string", new T.SphereGeometry(0.05, 10, 8), lx, HFY+1.93, hz0-0.12, 0, "#ffffff");
       LAMPS.push({x:lx, y:HFY+1.9, z:hz0-0.5, color:0xffd8a0, intensity:0.5, dist:8, decay:1.5}); }

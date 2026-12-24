@@ -311,7 +311,10 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
     // the porch's furniture: two rockers looking out at the road, a table between, a fern in a pot at each end
     for(const x of [1790.6, 1792.2]){ const z=ZF+1.4, f=L(x, z, Math.PI);
       LB(f, Math.PI, 0.5, 0.05, 0.48, 0, PF+0.42, 0, "#2a3a2a"); LB(f, Math.PI, 0.5, 0.62, 0.05, 0, PF+0.78, 0.23, "#2a3a2a");
-      for(const sx of [-0.23, 0.23]){ LB(f, Math.PI, 0.04, 0.05, 0.62, sx, PF+0.62, 0.0, "#2a3a2a"); const p=f(sx, 0); ent(boxGeo(0.04, 0.04, 0.7), p[0], PF+0.04, p[1], "#2a3a2a", 0.0, Math.PI, 0); }
+      for(const sx of [-0.23, 0.23]){ LB(f, Math.PI, 0.04, 0.05, 0.62, sx, PF+0.62, 0.0, "#2a3a2a"); const p=f(sx, 0); ent(boxGeo(0.04, 0.04, 0.7), p[0], PF+0.04, p[1], "#2a3a2a", 0.0, Math.PI, 0);
+        // (round 67: a post at each corner from the rocker up, 1.5 cm proud of the seat's side; the front ones to the arm's top,
+        //  a centimetre clear of the seat's front, the back ones through the back's ends: the sides stopped 25 cm over the rockers)
+        const px=sx*0.245/0.23; LB(f, Math.PI, 0.04, 0.605, 0.04, px, PF+0.3425, -0.27, "#2a3a2a"); LB(f, Math.PI, 0.04, 0.78, 0.04, px, PF+0.43, 0.21, "#2a3a2a"); }
       addCol(x-0.28, x+0.28, z-0.3, z+0.3, PF, PF+0.45); LIBRARY.seats.push(addSeat(x, z+0.02, PF, Math.PI, "A ROCKER ON THE PORCH")); }
     C(0.25, 0.04, 1791.4, PF+0.5, ZF+1.1, "#2a3a2a", 14); C(0.03, 0.48, 1791.4, PF+0.25, ZF+1.1, "#2a3a2a", 6); addCol(1791.2, 1791.6, ZF+0.9, ZF+1.3, PF, PF+0.5);
     for(const x of [PX0+0.6, PX1-0.6]){ CN(0.22, 0.16, 0.42, x, PF+0.21, ZF+0.5, "#7a4a3a", 12); S(0.36, x, PF+0.62, ZF+0.5, "#3a5a2a"); addCol(x-0.25, x+0.25, ZF+0.25, ZF+0.75, PF, PF+0.9); }
@@ -819,16 +822,18 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
   /* ================================================================ the people ================================================================ */
   if(typeof crowdGroup==="function"){ const G=crowdGroup("ainsworth library", 1800, -1228, 90), rr=_trng(6468);
     const Lk=(o)=>Object.assign({h:1.0, skin:SKINS[(rr()*5)|0], hair:HAIRS[(rr()*6)|0], shirt:"#5a5a5a", pants:"#2a2e3a", shoes:"#2a2a2a"}, o);
-    const sitAt=(label, i, o)=>{ const s=LIBRARY.seats.filter(e=>e.label===label)[i]; if(!s) return; crowdAdd(G, Object.assign({x:s.x, z:s.z, y:s.y, yaw:s.yaw+Math.PI, mode:"sit", sitY:0.515, sway:0.2}, o)); };
+    // (round 67: chairAt's chairs carry a cushion whose top is 0.51 over the floor, not the 0.46 of a bare seat: at 0.515 the
+    //  readers sat 10 cm down into it. 0.555 is 4.5 cm over the cushion, and their feet still reach the floor)
+    const sitAt=(label, i, o)=>{ const s=LIBRARY.seats.filter(e=>e.label===label)[i]; if(!s) return; crowdAdd(G, Object.assign({x:s.x, z:s.z, y:s.y, yaw:s.yaw+Math.PI, mode:"sit", sitY:0.555, sway:0.2}, o)); };
     // the librarian at the desk
     crowdAdd(G, {look:Lk({female:true, long:true, hairStyle:"bun", hair:HAIRS[3], shirt:"#4a3a5a", pants:"#2a2a32"}), x:1802.7, z:-1226.55, y:FL, yaw:-Math.PI/2, mode:"stand", inside:true});
     // readers at the long tables, a student at a carrel, the man by the fire with the paper, a woman upstairs in the bay
     sitAt("A CHAIR AT THE READING TABLE", 1, {look:Lk({shirt:"#6a3a2a"}), held:"book"});
     sitAt("A CHAIR AT THE READING TABLE", 6, {look:Lk({female:true, long:true, hairStyle:"pony", shirt:"#3a5a6a"}), held:"book"});
     sitAt("A CHAIR AT THE READING TABLE", 10, {look:Lk({shirt:"#8a7a5a", hairStyle:"recede", hair:HAIRS[4]}), held:"book"});
-    sitAt("A CHAIR AT THE READING TABLE", 13, {look:Lk({h:0.92, shirt:"#2a3a5a", cap:"#6a2a2a"}), held:"book"});
+    sitAt("A CHAIR AT THE READING TABLE", 13, {look:Lk({h:0.98, shirt:"#2a3a5a", cap:"#6a2a2a"}), held:"book"});   // (round 67: not as short: at 0.92 the feet hung 5 cm over the rug)
     sitAt("A WINGBACK BY THE FIRE", 0, {look:Lk({shirt:"#4a4a3a", beard:"#8a8a84", hair:"#9a9a94", hairStyle:"recede"}), held:"book", sitY:0.495});
-    sitAt("A CARREL IN THE QUIET ROOM", 1, {look:Lk({female:true, long:true, hairStyle:"long", shirt:"#7a2a3a"}), held:"book"});
+    sitAt("A CARREL IN THE QUIET ROOM", 1, {look:Lk({female:true, long:true, hairStyle:"long", shirt:"#7a2a3a"}), held:"book", sitY:0.54});   // (its chair has no cushion: 0.485)
     sitAt("AN ARMCHAIR IN THE QUIET ROOM", 0, {look:Lk({female:true, long:true, hairStyle:"bun", hair:"#c8c0b0", shirt:"#5a6a4a"}), held:"book", sitY:0.475});
     sitAt("THE CHESTERFIELD BY THE FIRE", 1, {look:Lk({shirt:"#3a3a4a"}), held:"book", sitY:0.475});
     // (round 66) two old men over the chess board, a student at the study table in the stacks

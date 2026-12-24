@@ -499,7 +499,8 @@ const WEIGH_RT={active:0, max:3, open:true, onScale:null, sig:"", sigT:0, t:0, f
       const plat=new T.Mesh(new T.CylinderGeometry(0.148, 0.148, 0.006, 32), new T.MeshStandardMaterial({color:0x0e0e0e, roughness:0.25, metalness:0.1}));
       const lab=new T.Mesh(new T.CylinderGeometry(0.045, 0.045, 0.002, 20), new T.MeshStandardMaterial({color:0xc8241a, roughness:0.6})); lab.position.y=0.007; plat.add(lab);
       const mk=new T.Mesh(new T.BoxGeometry(0.018, 0.0022, 0.004), new T.MeshStandardMaterial({color:0xe8d8b0})); mk.position.set(0.03, 0.0085, 0); plat.add(mk);
-      plat.position.set(cx, DF+0.778, cz-0.38); scene.add(plat); WEIGH_RT.platter=plat;
+      // (round 67: a black record on its platter is meant to be dark: tools/grounded.js's dark pass passes it by this flag)
+      plat.userData.gnd="dark"; plat.position.set(cx, DF+0.778, cz-0.38); scene.add(plat); WEIGH_RT.platter=plat;
       tubeE(V3(cx-0.13, DF+0.79, cz-0.16), V3(cx-0.04, DF+0.79, cz-0.40), 0.006, "#c8ccd0"); C(0.02, 0.04, cx-0.13, DF+0.77, cz-0.16, "#c8ccd0", 10);
       B(0.38, 0.10, 0.40, cx, DF+0.70, cz+0.30, "#2a2a2c"); signPanel(0.30, 0.05, signTex(240, 40, (c,Wd,Hh)=>{ c.fillStyle="#f2a640"; c.fillRect(0,0,Wd,Hh);
           c.fillStyle="#3a1a0a"; for(let k=0;k<12;k++) c.fillRect(10+k*19, Hh*0.3, 2, Hh*0.4); c.fillStyle="#c41a1a"; c.fillRect(Wd*0.62, 4, 3, Hh-8); }), cx-0.205, DF+0.72, cz+0.30, -Math.PI/2, true);

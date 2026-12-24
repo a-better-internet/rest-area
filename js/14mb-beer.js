@@ -287,10 +287,14 @@ const BEER={routes:{}, served:false, aisle:null};
   }
   for(const x of [754, 765, 776]) LAMPS.push({x:x, y:CEILH-0.4, z:(AZ0+AZ1)/2, color:0xf2f6ff, intensity:0.6, dist:8, decay:1.5, indoor:true});
   { const cols=["#c8282a","#f2c230","#2a5aa8","#f4f2ec","#2e7a3a"];
+    // (round 67: each string is a cord from wall to wall, the pennants hung along it; they were triangles in the air)
+    const cordY=(z)=>CEILH-0.25-0.25*Math.sin(Math.PI*(z-BZ0)/(BZ1-BZ0))+0.004;
     for(let x=BX0+3.0; x<BX1-0.8; x+=6.4){ let k=0;          // (a string every few metres, not a ceiling of them)
       for(let z=BZ0+WT+0.1; z<BZ1-WT-0.1; z+=0.36, k++){ const sag=0.25*Math.sin(Math.PI*(z-BZ0)/(BZ1-BZ0)), y=CEILH-0.25-sag;
         const g=new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute([0, 0, -0.15, 0, 0, 0.15, 0, -0.32, 0], 3)); g.computeVertexNormals();
-        ent(g, x, y, z+0.15, cols[(k+((x|0)%5))%5], 0, 0, 0, PN); } }
+        ent(g, x, y, z+0.15, cols[(k+((x|0)%5))%5], 0, 0, 0, PN); }
+      const za=BZ0+WT-0.01, zb=BZ1-WT+0.01, n=Math.ceil((zb-za)/0.36);
+      for(let i=0;i<n;i++){ const z0=za+(zb-za)*i/n, z1=za+(zb-za)*(i+1)/n; tubeE(V3(x, cordY(z0), z0-(i ? 0.004 : 0)), V3(x, cordY(z1), z1+(i<n-1 ? 0.004 : 0)), 0.006, "#2a2622"); } }
     const banner=(w, h, x, z, y, ry, draw)=>{ const m=new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({map:signTex(Math.round(w*200), Math.round(h*200), draw), roughness:0.85, side:T.DoubleSide}));
       m.position.set(x, y, z); m.rotation.y=ry; scene.add(m); };
     banner(2.6, 0.9, 755.0, AZ0-0.4, CEILH-0.75, 0, (c, W, H)=>{ c.fillStyle="#1a1a1a"; c.fillRect(0, 0, W, H); c.fillStyle=GOLD; c.fillRect(0, H*0.8, W, H*0.2); say(c, "GO BLACK & GOLD", W/2, H*0.42, W*0.8, H*0.4, GOLD); });

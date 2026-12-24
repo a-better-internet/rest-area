@@ -124,7 +124,7 @@ const PRETZ={routes:{}, lamps:[], bulbs:null, belt:null, lines:null};
       for(let k=1;k<5;k++) for(const s of [-1, 1]) B(2.9, 0.025, 0.012, c, FLS+k*0.6, zw+s*0.036, "#a8acb0"); }
     // the seal round it outside, the bumpers, the light on its arm, the guide lines on the court
     for(const s of [-1, 1]) B(0.25, 2.95, 0.28, c+s*1.68, FLS+1.475, BZ1+0.14, "#1a1a1a"); B(3.61, 0.4, 0.3, c, FLS+3.15, BZ1+0.15, "#1a1a1a");
-    for(const s of [-1, 1]) B(0.25, 0.42, 0.15, c+s*1.1, FLS-0.3, BZ1+0.125, "#1a1a1a");
+    for(const s of [-1, 1]) B(0.25, 0.42, 0.15, c+s*1.1, FLS-0.3, BZ1+0.07, "#1a1a1a");     // (round 67: the bumpers 5 mm into the plinth's face, BZ1+0.05; they stood 5 cm off it)
     C(0.03, 0.9, c+2.3, FLS+3.6, BZ1+0.45, "#3a3a3a", 6, Math.PI/2, 0, 0); RB(0.3, 0.2, 0.25, c+2.3, FLS+3.55, BZ1+0.95, "#3a3a3a", 0, 0.03);
     for(const s of [-1, 1]) stripe(c+s*1.45, BZ1+0.8, c+s*1.45, BZ1+16, 0.12, "#e2b31c", LY); }
 
@@ -225,8 +225,11 @@ const PRETZ={routes:{}, lamps:[], bulbs:null, belt:null, lines:null};
           say(c, "LYE BATH", W/2, H*0.6, W*0.8, H*0.24, "#1a1a1a"); }, xm, BH+0.12, L+0.68, 0, false, 120); }
     // the salter: a hopper on two legs over the belt
     { const x=800.6; RB(0.9, 0.55, 1.1, x, BH+1.05, L, STEEL, 0, 0.03); ent(new T.CylinderGeometry(0.42, 0.08, 0.35, 4, 1, false, Math.PI/4), x, BH+0.6, L, STEEL);
-      for(const s of [-1, 1]) B(0.06, 1.3, 0.06, x, FLS+(BH+0.8-FLS)/2+0.02, L+s*0.62, DKSTEEL);
-      for(let k=0;k<14;k++) B(0.006, 0.006, 0.006, x+(r()-0.5)*0.3, BH+0.12+r()*0.3, L+(r()-0.5)*0.6, "#f4f4f0"); }
+      // (round 67: the legs from the floor up into the hopper; they stopped 24.5 cm over the floor)
+      for(const s of [-1, 1]) B(0.06, 1.77, 0.06, x, FLS+0.885, L+s*0.62, DKSTEEL);
+      // (the salt falling: each grain on a lattice 4 cm and more from the next, so no two read as one piece; r() is still
+      //  drawn three times a grain, so the stream after it is as it was)
+      for(let k=0;k<14;k++){ r(); r(); r(); B(0.006, 0.006, 0.006, x+((k*3)%5-2)*0.06, BH+0.12+(k%4)*0.08, L+((k*5)%7-3)*0.09, "#f4f4f0"); } }
     // the tunnel oven: eighteen metres of it, its mouths glowing, a row of spy windows each side, the burners' pipes, three stacks through the roof
     { const x0=803.0, x1=821.0, xm=(x0+x1)/2;
       RB(x1-x0, 2.0, 2.4, xm, FLS+1.6, L, "#9aa0a4", 0, 0.06); RB(x1-x0+0.1, 0.12, 2.5, xm, FLS+2.66, L, "#7a8084", 0, 0.03);
@@ -578,8 +581,9 @@ const PRETZ={routes:{}, lamps:[], bulbs:null, belt:null, lines:null};
       { const x=810.8; RB(0.4, 0.34, 0.36, x, FLS+1.1, bz, "#c4b89c", 0, 0.03); push("lk_tvon", planeGeo(0.3, 0.22, 0), x, FLS+1.12, bz-0.183, Math.PI, "#ffffff"); }
       { const x=808.0, z=bz-0.95; C(0.18, 0.04, x, FLS+0.75, z, "#2a2a2a", 14); C(0.025, 0.72, x, FLS+0.37, z, "#8a8e92", 8); C(0.2, 0.012, x, FLS+0.3, z, "#8a8e92", 12); C(0.22, 0.03, x, FLS+0.015, z, "#3a3a3a", 12);
         addSeat(x, z, FLS, Math.PI, "THE STOOL AT THE QA BENCH", false, 0.34); PRETZ.qa={x:x, z:z}; } }
-    // the film for the baggers on its rack, the empty cases folded flat on a pallet
-    { for(let k=0;k<3;k++){ for(const dy of [0.45, 1.3]) C(0.28, 0.7, 796.2+k*1.0, FLS+dy, -1550.0, k%2 ? "#c8d8e0" : "#d8c8a8", 16, Math.PI/2, 0, 0); }
+    // the film for the baggers on its rack, the empty cases folded flat on a pallet (round 67: each roll across both rails, resting
+    // on them; they were 0.70 long between rails 0.90 apart)
+    { for(let k=0;k<3;k++){ for(const dy of [0.43, 1.29]) C(0.28, 0.96, 796.2+k*1.0, FLS+dy, -1550.0, k%2 ? "#c8d8e0" : "#d8c8a8", 16, Math.PI/2, 0, 0); }
       for(const x of [795.5, 799.1]) for(const z of [-1550.45, -1549.55]) B(0.06, 1.8, 0.06, x, FLS+0.9, z, "#2a4a8a"); for(const y of [0.12, 0.98]) for(const z of [-1550.45, -1549.55]) B(3.6, 0.06, 0.045, 797.3, FLS+y, z, "#e8962a");
       addCol(795.4, 799.2, -1550.6, -1549.4, FLS-0.05, FLS+1.8);
       B(1.2, 0.14, 1.0, 800.6, FLS+0.07, -1547.2, "#9a7a4a"); for(let k=0;k<10;k++) B(1.1, 0.012, 0.9, 800.6, FLS+0.15+k*0.014, -1547.2, k%2 ? "#a8845a" : "#9a7a52"); addCol(800.0, 801.2, -1547.7, -1546.7, FLS-0.05, FLS+0.3); }
@@ -623,7 +627,7 @@ const PRETZ={routes:{}, lamps:[], bulbs:null, belt:null, lines:null};
     const placeRig=(p)=>{ const s=Math.sin(p.yawS), c=Math.cos(p.yawS), cx=p.x+s*0.45, cz=p.z+c*0.45, o=_ob(cx, cz, p.yawS, 0.62, 1.75);
       rig.ob=o; rig.x0=cx-o.ex; rig.x1=cx+o.ex; rig.z0=cz-o.ez; rig.z1=cz+o.ez; };
     const loop=crowdRound([[838.0, -1559.6, FLS],[838.0, -1588.0, FLS, 4],[838.0, -1611.0, FLS],[867.75, -1611.0, FLS],[867.75, -1586.0, FLS, 4],[867.75, -1559.6, FLS]], 2.6, true);
-    crowdAdd(G, {look:{h:1.0, skin:SKINS[1], hair:HAIRS[0], shirt:"#f2c41c", pants:"#3b4a66", shoes:"#2a2a2a", cap:"#2a2a2a"}, mode:"sit", job:"drive", sitY:1.03,
+    crowdAdd(G, {look:{h:1.0, skin:SKINS[1], hair:HAIRS[0], shirt:"#f2c41c", pants:"#3b4a66", shoes:"#2a2a2a", cap:"#2a2a2a"}, mode:"sit", job:"drive", sitY:1.085,   /* (round 67: the seat's top is 1.03; 5.5 cm over it as everyone sits) */
       path:loop, loop:true, speed:1.9, prop:crowdProp(fork(true)), yAt:()=>FLS+0.005,
       yield:(p)=>{ const s=Math.sin(p.yawS), c=Math.cos(p.yawS); return Math.hypot(player.pos.x-(p.x+s*0.9), player.pos.z-(p.z+c*0.9))<4.2; },
       onShow:(p, on)=>{ rig.y1=on ? FLS+2.2 : -9999; },

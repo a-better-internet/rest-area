@@ -43,7 +43,7 @@ function picnicTable(x, z, ry, color, y0){
     const [px,qz]=P(lx,lz);
     addSeat(px, qz, y+0.48, ry+(face?Math.PI:0), "A PICNIC TABLE");
   }
-  PICNIC.push({x:x, z:z, ry:ry});
+  PICNIC.push({x:x, z:z, ry:ry, y:y});                               // (y: its feet; the benches' top is y+0.4725, a few mm more once baked)
 }
 // a charcoal grill on a pipe: firebox, grate, a fist of rust, and ash
 function grill(x, z, ry, lit){

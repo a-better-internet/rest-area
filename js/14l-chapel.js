@@ -583,8 +583,12 @@
   /* ---- the graveyard ---- */
   const G={x0:97.0, x1:124.0, z0:Z-86.0, z1:Z-20.0};
   // the wall along its front, laid dry, a gap at the gate; its two piers
-  for(const [a,b] of [[G.x0, 100.2],[101.6, G.x1]]) bx("fh_stone", b-a, 0.75, 0.55, (a+b)/2, Y+0.375-0.1, G.z1+0.3, 0.6, 0, "#ffffff");
-  for(const x of [100.2-0.16, 101.6+0.16]) bx("fh_stone", 0.44, 1.05, 0.66, x, Y+0.425, G.z1+0.3, 0.6, 0, "#ffffff");
+  // (round 67: the wall's foot is the lowest ground along it less 5 cm, the piers' 3 cm lower still, so where the ground
+  //  falls away at the road no underside shows and the two never share a plane; their tops are where they were)
+  const wallLo=(a, b)=>{ let m=1e9; for(let x=a; x<=b+1e-6; x+=0.25) for(const dz of [0.02, 0.3, 0.58]) m=Math.min(m, Terrain.groundAt(Math.min(x, b), G.z1+dz)); return m; };
+  const WB=Math.min(Y-0.1, wallLo(G.x0, 100.2)-0.05, wallLo(101.6, G.x1)-0.05), PB=Math.min(WB, wallLo(99.8, 102.0)-0.05)-0.03;
+  for(const [a,b] of [[G.x0, 100.2],[101.6, G.x1]]) bx("fh_stone", b-a, Y+0.65-WB, 0.55, (a+b)/2, (Y+0.65+WB)/2, G.z1+0.3, 0.6, 0, "#ffffff");
+  for(const x of [100.2-0.16, 101.6+0.16]) bx("fh_stone", 0.44, Y+0.95-PB, 0.66, x, (Y+0.95+PB)/2, G.z1+0.3, 0.6, 0, "#ffffff");
   addCol(G.x0, 100.06, G.z1+0.02, G.z1+0.58, Y-0.5, Y+0.65); addCol(101.74, G.x1, G.z1+0.02, G.z1+0.58, Y-0.5, Y+0.65);
   for(const x of [100.2-0.16, 101.6+0.16]) addCol(x-0.22, x+0.22, G.z1-0.03, G.z1+0.63, Y-0.5, Y+1.0);
   // a face for the stones: four inscriptions on one sheet, each stone a cell of it, the lettering cut in grey
@@ -629,15 +633,21 @@
       if(r()<0.30 || !clear(x, z)) continue;
       stone(x+(r()-0.5)*0.25, z+(r()-0.5)*0.2, (r()-0.5)*0.06, age>0.8 ? r()*0.5 : r(), age); nst++;
       // a flag by a veteran's stone
-      if(r()<0.05){ const fx=x+0.45, fz=z+0.25; tubeE(V3(fx, Y, fz), V3(fx, Y+0.62, fz), 0.006, "#c8c4b8");
-        B(0.005, 0.18, 0.28, fx, Y+0.53, fz+0.145, "#b22234"); B(0.006, 0.09, 0.12, fx, Y+0.575, fz+0.065, "#2a3a6a"); } } }
+      // (round 67: the pole, the flag and its canton on the ground where the pole stands, the pole 3 cm into it; the canton
+      //  4 mm proud of the flag each side, where it was a hair off it and flickered; its top and its edge at the pole stop 7 mm
+      //  short of the flag's, so no face of the one lies in a face of the other)
+      if(r()<0.05){ const fx=x+0.45, fz=z+0.25, fy=Terrain.groundAt(fx, fz); tubeE(V3(fx, fy-0.03, fz), V3(fx, fy+0.62, fz), 0.006, "#c8c4b8");
+        B(0.005, 0.18, 0.28, fx, fy+0.53, fz+0.145, "#b22234"); B(0.013, 0.085, 0.12, fx, fy+0.5705, fz+0.072, "#2a3a6a"); } } }
   for(const [x,z,s] of TREES) tree("lawn", x, z, s*1.05);          // (churchyard maples, grown in the open: broad and low, not the woods' bare poles)
   // a bench under the near maple, looking over them
+  // (round 67: on the lowest ground under its four legs less 2 cm, as the stones are; the back's posts stop 2 cm under the
+  //  back board's top, which they met flush)
   { const bx0=105.4, bz0=Z-46.2;
-    B(1.5, 0.05, 0.42, bx0, Y+0.45, bz0, "#6a5038"); B(1.5, 0.30, 0.04, bx0, Y+0.70, bz0+0.21, "#6a5038");
-    for(const dx of [-0.65,0.65]) for(const dz of [-0.17,0.17]) B(0.05, 0.43, 0.05, bx0+dx, Y+0.215, bz0+dz, "#2a2a2c");
-    for(const dx of [-0.65,0.65]) B(0.05, 0.42, 0.05, bx0+dx, Y+0.64, bz0+0.21, "#2a2a2c");
-    addCol(bx0-0.77, bx0+0.77, bz0-0.23, bz0+0.25, Y-0.5, Y+0.85); addSeat(bx0, bz0, Y, 0, "THE BENCH"); }
+    let BY=1e9; for(const dx of [-0.65,0.65]) for(const dz of [-0.17,0.17]) BY=Math.min(BY, Terrain.groundAt(bx0+dx, bz0+dz)); BY-=0.02;
+    B(1.5, 0.05, 0.42, bx0, BY+0.45, bz0, "#6a5038"); B(1.5, 0.30, 0.04, bx0, BY+0.70, bz0+0.21, "#6a5038");
+    for(const dx of [-0.65,0.65]) for(const dz of [-0.17,0.17]) B(0.05, 0.43, 0.05, bx0+dx, BY+0.215, bz0+dz, "#2a2a2c");
+    for(const dx of [-0.65,0.65]) B(0.05, 0.40, 0.05, bx0+dx, BY+0.63, bz0+0.21, "#2a2a2c");
+    addCol(bx0-0.77, bx0+0.77, bz0-0.23, bz0+0.25, BY-0.5, BY+0.85); addSeat(bx0, bz0, BY, 0, "THE BENCH"); }
   addUse(101.0, Z-24.0, Y, "READ THE STONES", ()=>toast(["ELIAS WEIR · 1838–1911 · HE BROKE THIS GROUND","INFANT SON · 1889 · BUDDED ON EARTH TO BLOOM IN HEAVEN","PVT. AMOS HUBBARD · 83RD PA INF. · 1841–1863",
     "MARTHA J., WIFE OF THOMAS · 1855–1902 · GONE HOME","DOROTHY & EARL KANTZ · 1921–2008 · 1919–2011 · TOGETHER","THE OLDEST ONES AT THE BACK HAVE WEATHERED SMOOTH. NOBODY KNOWS WHOSE THEY ARE"][(Math.random()*6)|0], "#d8d4c8"), 1.4);
   addZone(G.x0, G.x1, G.z0, G.z1+0.6, Y-2, Y+10, "THE OLD GRAVEYARD");

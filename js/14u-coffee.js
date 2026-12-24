@@ -92,8 +92,9 @@ const COFFEE={};
       for(const sd of [-1,1]){ const f=c+sd*(WT/2+0.009); B(0.024, 0.1, w+0.2, f, o.head+0.045, mid, TRIM); B(0.024, h+0.1, 0.1, f, y, o.a-0.045, TRIM); B(0.024, h+0.1, 0.1, f, y, o.b+0.045, TRIM); B(0.05, 0.05, w+0.16, f+sd*0.015, o.sill-0.02, mid, TRIM); } } };
   for(const o of front) if(o!==front[1]) pane("x", CZ0+WT/2, o);
   pane("z", CX0+WT/2, west[0]); pane("z", CX1-WT/2, east[0]);
-  for(const o of [front[0], front[2]]){ const mid=(o.a+o.b)/2, z=CZ0-0.2;
-    B(o.b-o.a, 0.22, 0.24, mid, o.sill-0.24, z, CORAL); for(const sd of [-1,1]) B(0.04, 0.16, 0.04, mid+sd*(o.b-o.a)*0.35, o.sill-0.38, z+0.08, TRIM);
+  // (round 67: the window boxes against the wall, their brackets let into it; they stood 8 cm out from it)
+  for(const o of [front[0], front[2]]){ const mid=(o.a+o.b)/2, z=CZ0-0.126;
+    B(o.b-o.a, 0.22, 0.24, mid, o.sill-0.24, z, CORAL); for(const sd of [-1,1]) B(0.04, 0.16, 0.04, mid+sd*(o.b-o.a)*0.35, o.sill-0.38, z+0.111, TRIM);
     for(let k=0;k<16;k++){ const x=o.a+0.12+k*(o.b-o.a-0.24)/15; ent(new T.DodecahedronGeometry(0.06, 0), x, o.sill-0.10+(k%3)*0.02, z+(k%2-0.5)*0.08, "#3a7a2a", k, k*2);
       if(k%2) ent(new T.SphereGeometry(0.035, 6, 5), x+0.03, o.sill-0.04, z-0.04, ["#f4c430","#e8483a","#f4f2ec","#c86ab8"][k%4]); } }
   // the door: coral, a narrow light in it, a white frame
@@ -168,7 +169,7 @@ const COFFEE={};
       for(let j=0;j<8;j++) for(let i=-1;i<5;i++){ const x=i*32+(j%2)*16+1, y=j*16+1, l=0.8+q()*0.3; c.fillStyle="rgb("+((170*l)|0)+","+((96*l)|0)+","+((72*l)|0)+")"; c.fillRect(x, y, 30, 14); } });
     t.wrapS=t.wrapT=T.RepeatWrapping; return new T.MeshStandardMaterial(Object.assign({map:t, roughness:0.9}, _po(-3))); });
   { const w=PX1-PX0, d=PZ-PZ0, g=new T.PlaneGeometry(w, d), U=g.attributes.uv; for(let i=0;i<U.count;i++) U.setXY(i, U.getX(i)*w*0.6, U.getY(i)*d*0.6);
-    push("cafe_brick", g, (PX0+PX1)/2, Y+0.04, (PZ0+PZ)/2, 0, "#ffffff", -Math.PI/2, 0); addPaveRect(PX0, PX1, PZ0, PZ, Y); }
+    push("cafe_brick", g, (PX0+PX1)/2, Y+0.04, (PZ0+PZ)/2, 0, "#ffffff", -Math.PI/2, 0); addPaveRect(PX0, PX1, PZ0, PZ, Y+0.04); }   // (round 67: you stand on the brick as laid, not 4 cm under it)
   // the pickets: posts with caps, two rails, a picket every eleven centimetres, a third of a metre clear of the brick's edge
   const picket=(ax, az, bx, bz)=>{ const L=Math.hypot(bx-ax, bz-az), along=Math.abs(bx-ax)>0.01, n=Math.max(1, Math.round(L/1.8));
     for(let k=0;k<=n;k++){ const t=k/n, x=ax+(bx-ax)*t, z=az+(bz-az)*t; B(0.09, 1.0, 0.09, x, Y+0.48, z, TRIM); B(0.12, 0.03, 0.12, x, Y+1.0, z, TRIM); }
@@ -220,7 +221,7 @@ const COFFEE={};
     const bz=rz+0.3, BL="#3a7ab8", wh=(x)=>{ ent(new T.TorusGeometry(0.33, 0.025, 8, 24), x, Y+0.34, bz, "#1d1d1e", 0, 0, 0); ent(new T.TorusGeometry(0.31, 0.006, 4, 24), x, Y+0.34, bz, "#c8ccd0"); C(0.03, 0.06, x, Y+0.34, bz, "#c8ccd0", 8, Math.PI/2); };
     wh(rx-0.55); wh(rx+0.55);
     tubeE(V3(rx-0.55, Y+0.34, bz), V3(rx-0.05, Y+0.36, bz), 0.02, BL); tubeE(V3(rx-0.05, Y+0.36, bz), V3(rx-0.12, Y+0.8, bz), 0.02, BL); tubeE(V3(rx-0.12, Y+0.8, bz), V3(rx+0.42, Y+0.76, bz), 0.02, BL);
-    tubeE(V3(rx-0.05, Y+0.36, bz), V3(rx+0.45, Y+0.74, bz), 0.02, BL); tubeE(V3(rx+0.55, Y+0.34, bz), V3(rx+0.45, Y+0.9, bz), 0.02, BL);
+    tubeE(V3(rx-0.05, Y+0.36, bz), V3(rx+0.45, Y+0.74, bz), 0.02, BL); tubeE(V3(rx+0.55, Y+0.34, bz), V3(rx+0.45, Y+0.96, bz), 0.02, BL); tubeE(V3(rx+0.45, Y+0.88, bz), V3(rx+0.56, Y+0.88, bz), 0.012, "#c8ccd0");   // (round 67: the fork up to the bars, and the basket's bracket)
     tubeE(V3(rx-0.55, Y+0.34, bz), V3(rx-0.12, Y+0.8, bz), 0.015, BL); RB(0.24, 0.06, 0.12, rx-0.14, Y+0.86, bz, "#6b4a2b", 0, 0.02);
     tubeE(V3(rx+0.45, Y+0.95, bz-0.28), V3(rx+0.45, Y+0.95, bz+0.28), 0.014, "#c8ccd0"); RB(0.30, 0.22, 0.34, rx+0.68, Y+0.92, bz, "#c8a878", 0, 0.03); }
 
@@ -410,6 +411,7 @@ const COFFEE={};
     tubeE(V3(1438.56, t+0.13, bz+0.02), V3(1438.6, t+0.06, bz+0.06), 0.012, "#2a2a2c");
     push("glass", new T.CylinderGeometry(0.11, 0.11, 0.40, 18), 1440.98, t+0.205, bz+0.02, 0, "#ffffff"); C(0.10, 0.30, 1440.98, t+0.16, bz+0.02, "#2a160a", 16);
     C(0.115, 0.03, 1440.98, t+0.42, bz+0.02, "#c8ccd0", 18); C(0.12, 0.012, 1440.98, t+0.006, bz+0.02, "#c8ccd0", 18);
+    for(const a of [0.6, 2.7, 4.8]) C(0.007, 0.425, 1440.98+Math.cos(a)*0.118, t+0.218, bz+0.02+Math.sin(a)*0.118, "#c8ccd0", 6);   // (round 67: the lid held on three rods from the base, not on the glass)
     B(0.03, 0.03, 0.07, 1440.98, t+0.06, bz-0.12, "#c8ccd0"); B(0.03, 0.05, 0.02, 1440.98, t+0.09, bz-0.15, "#1d1d1e"); }
   // the fan: a downrod, the motor, five blades (turned in updateCoffee)
   { const fx=1437.6, fz=-1184.3, fy=CEILH-0.42;
@@ -656,7 +658,7 @@ const COFFEE={};
     pants:pickOf(PANTS), shoes:pickOf(["#f2f0ea","#1d1d1f","#6b4a2b"]), long:q()<0.4}, o);
   crowdAdd(G, {look:{h:0.95, female:true, skin:SKINS[2], hair:HAIRS[0], shirt:"#2a4a44", pants:"#1d1f22", shoes:"#1d1d1f", beanie:"#e8705e"}, x:1438.4, z:-1180.85, y:FF, yaw:Math.PI, mode:"stand", job:"pour"});
   // in the armchair with a paperback; at the window bar looking out at the street
-  { const [ax, az, ry]=COFFEE.armchair; crowdAdd(G, {look:guest({long:true}), x:ax, z:az, y:FF, yaw:ry, mode:"sit", sitY:0.50, held:"paper", heldL:true}); }
+  { const [ax, az, ry]=COFFEE.armchair; crowdAdd(G, {look:guest({long:true}), x:ax, z:az, y:FF, yaw:ry, mode:"sit", sitY:0.57, held:"paper", heldL:true}); }   // (round 67: 0.50 sat her 14 cm into the cushion; at 0.57 her feet still reach the floor)
   { const [sx, sz]=COFFEE.stools[0]; crowdAdd(G, {look:guest({}), x:sx, z:sz, y:FF+0.30, yaw:Math.PI, mode:"sit", sitY:0.525, held:"cup", drink:true}); }
   for(const [sx, sz] of COFFEE.stools.slice(1)) addSeat(sx, sz, FF, 0, "A STOOL AT THE WINDOW", false, 0.36);
   // the tables inside, one taken

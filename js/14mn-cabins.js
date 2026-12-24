@@ -246,7 +246,7 @@ function cabinsBuild(K){
       addCol(dx-0.24, dx+0.24, dz-0.46, dz+0.46, FL, FL+0.92); }
     // the bath: the shower in the back corner (a curtain), the toilet under the window, the basin, a mirror
     { const x0=cx+1.0, x1=IN.x1, z0=IN.z0;
-      B(0.92, 0.06, 0.92, x0+0.52, FL+0.03, z0+0.48, "#b8b2a2"); C(0.01, 0.92, x0+0.52, FL+2.0, z0+0.95, "#8a8d90", 6, 0, 0, Math.PI/2); B(0.9, 1.8, 0.02, x0+0.52, FL+1.08, z0+0.95, "#6a8a8a");
+      B(0.92, 0.06, 0.92, x0+0.52, FL+0.03, z0+0.48, "#b8b2a2"); C(0.01, 1.0, x0+0.48, FL+2.0, z0+0.95, "#8a8d90", 6, 0, 0, Math.PI/2); C(0.01, 0.97, x0+0.98, FL+2.0, z0+0.475, "#8a8d90", 6, Math.PI/2, 0, 0); B(0.9, 1.8, 0.02, x0+0.52, FL+1.08, z0+0.95, "#6a8a8a");   // (round 67: an L of rod into the back wall; it hung in the air)
       addCol(x0, x0+0.98, z0, z0+0.96, FL, FL+2.0);
       RB(0.4, 0.42, 0.56, x1-0.5, FL+0.21, z0+0.3, "#c4beae", 0, 0.08); RB(0.38, 0.4, 0.18, x1-0.5, FL+0.6, z0+0.1, "#c4beae", 0, 0.04); addCol(x1-0.7, x1-0.3, z0, z0+0.58, FL, FL+0.6);
       RB(0.42, 0.14, 0.5, x1-0.26, FL+0.8, ZP-0.6, "#c4beae", 0, 0.05); C(0.05, 0.66, x1-0.26, FL+0.39, ZP-0.6, "#c4beae", 12);

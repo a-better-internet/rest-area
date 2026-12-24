@@ -70,11 +70,12 @@ const WATERTOWER=(function(){
     ent(new T.CylinderGeometry(RAIL_R+0.07, RAIL_R+0.07, 0.10, 64, 1, true), TX, CW-0.05, TZ, DKSTEEL);   // its toe plate round the edge
     for(let k=0;k<16;k++){ const a=k/16*Math.PI*2+Math.PI/16;
       tubeE(V3(TX+Math.cos(a)*(TANK_R-0.2), CW-1.6, TZ+Math.sin(a)*(TANK_R-0.2)), V3(TX+Math.cos(a)*(RAIL_R-0.05), CW-0.06, TZ+Math.sin(a)*(RAIL_R-0.05)), 0.05, DKSTEEL, 6); }
-    // the railing: posts all round but where the ladder comes up, a top rail and a mid rail between them
+    // the railing: posts all round, a top rail and a mid rail between them but across the ladder's gap, whose two posts
+    // (at ±π/24) end the rails there
     const N=24, gap=(a)=>Math.abs(Math.atan2(Math.sin(a), Math.cos(a)))<0.14;
     for(let k=0;k<N;k++){ const a=k/N*Math.PI*2+Math.PI/N, b=(k+1)/N*Math.PI*2+Math.PI/N;
       const pa=(r,y,t)=>V3(TX+Math.cos(t)*r, y, TZ+Math.sin(t)*r);
-      if(!gap(a)) tubeE(pa(RAIL_R, CW, a), pa(RAIL_R, CW+1.08, a), 0.03, STEEL, 6);
+      tubeE(pa(RAIL_R, CW, a), pa(RAIL_R, CW+1.08, a), 0.03, STEEL, 6);
       if(!gap((a+b)/2)) for(const y of [0.55, 1.06]) tubeE(pa(RAIL_R, CW+y, a), pa(RAIL_R, CW+y, b), 0.024, STEEL, 6);
       // and inside it: the drum's wall all round, and the rail all round but at the ladder's gap (the ladder takes you over)
       const m=(a+b)/2, s=(b-a)*RAIL_R;

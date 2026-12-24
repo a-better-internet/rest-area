@@ -905,7 +905,7 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
       tubeE(V3(tx, ER-0.06, tz), V3(tx, FR+2.32, tz), 0.004, "#2a2a2a"); CN(0.12, 0.18, 0.34, tx, FR+2.15, tz, "#8a2a3a", 8); C(0.11, 0.2, tx, FR+2.13, tz, "#ffa850", 8, 0, 0, 0, GLW); }
     // the booths: five down the west wall, the backs shared between them, deep red seats
     const BZ=[-2031.0, -2028.9, -2026.8, -2024.7, -2022.6], bx0=IC.x0+0.01, bx1=901.9;
-    for(const zb of BZ){ RB(bx1-bx0-0.15, 0.05, 0.76, (bx0+bx1)/2-0.07, FR+0.75, zb, "#6a3a22", 0, 0.02); C(0.05, 0.72, bx1-0.45, FR+0.36, zb, "#2a1a10", 10); C(0.25, 0.02, bx1-0.45, FR+0.012, zb, "#2a1a10", 14);
+    for(const zb of BZ){ RB(bx1-bx0-0.15, 0.05, 0.76, (bx0+bx1)/2-0.07, FR+0.75, zb, "#6a3a22", 0, 0.02); C(0.05, 0.72, bx1-0.45, FR+0.36, zb, "#2a1a10", 10); C(0.12, 0.02, bx1-0.45, FR+0.012, zb, "#2a1a10", 14);   /* (round 67: a smaller foot, clear of the diners' shoes under the table) */
       for(const sg of [-1, 1]){ RB(bx1-bx0, 0.14, 0.5, (bx0+bx1)/2, FR+0.39, zb+sg*0.71, "#7a1e2a", 0, 0.05); B(bx1-bx0-0.04, 0.32, 0.46, (bx0+bx1)/2, FR+0.16, zb+sg*0.71, "#3a1a12");
         for(const x of [900.62, 901.36]){ addSeat(x, zb+sg*0.71, FR, sg<0 ? Math.PI : 0, "THE SAFFRON LANTERN"); CSEATS.push([x, zb+sg*0.71, sg<0 ? Math.PI : 0, 0.45, FR+0.775]); } }
       addCol(bx0, bx1-0.15, zb-0.38, zb+0.38, FR-0.05, FR+0.77);

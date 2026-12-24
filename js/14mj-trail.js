@@ -72,7 +72,10 @@ const RIDGE={routes:{}, lamps:[], look:null};
   // log steps across it wherever it runs steeper than about one in six, a stake either end
   { let last=-9; PTS.forEach((p, i)=>{ if(i===0 || i===PTS.length-1 || p.s-last<0.7) return; const a=PTS[i-1], b=PTS[i+1], gr=Math.abs(b.y-a.y)/Math.max(0.1, b.s-a.s);
       if(gr<0.17) return; last=p.s; const ry=Math.atan2(b.x-a.x, b.z-a.z);
-      ent(new T.CylinderGeometry(0.075, 0.075, 1.35, 8), p.x, p.y+0.03, p.z, "#5e4a34", 0, ry, Math.PI/2);
+      // (round 67: from the ground at one end to the ground at the other, 3 cm into each: an end stood up to 24 cm over the
+      //  hillside falling away beside the bench)
+      const cx=Math.cos(ry)*0.675, sz=Math.sin(ry)*0.675, gA=gy(p.x+cx, p.z-sz), gB=gy(p.x-cx, p.z+sz);
+      ent(new T.CylinderGeometry(0.075, 0.075, 1.35, 8), p.x, (gA+gB)/2+0.045, p.z, "#5e4a34", 0, ry, Math.PI/2+Math.asin(clamp((gA-gB)/1.35, -0.6, 0.6)));
       for(const o of [-0.7, 0.7]){ const x=p.x+Math.cos(ry)*o, z=p.z-Math.sin(ry)*o; B(0.04, 0.24, 0.04, x, gy(x, z)+0.06, z, "#4a3828"); } }); }
 
   /* ---- the walls of the world: round the lane, the lot and the trail's woods ---- */

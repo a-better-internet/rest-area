@@ -32,7 +32,7 @@ function golfHill(HL, x, z){ if(x<HL.x0 || x>HL.x1 || z<HL.z0 || z>HL.z1) return
   const s=Math.sin(Math.PI*t); return HL.H*s*s; }
 function funParkBuild(K){
   if(typeof EAST==="undefined" || !EAST.north || !EAST.north.fun) return;
-  const F=EAST.north.fun, Y=EDIN.y, LY=K.LY, FP=FUNPARK, q=_trng(6161);
+  const F=EAST.north.fun, Y=EDIN.y, LY=K.LY, FP=FUNPARK, q=_trng(6161), WKY=Y+0.042;   // (WKY: the walks' top, as drawn)
   const {B, RB, C, CN, S, ent, tubeE, say, sign, gy, shed, floor, ME, CH, GL, GLW}=K;
   FP.Y=Y; FP.F=F;
 
@@ -305,9 +305,10 @@ function funParkBuild(K){
     // seat's front, not in its plane)
     for(const c of FP.cages){ const Lm={x:c.cx, y:TOP-0.3, z:c.plate.z-4, color:0xfff0d0, intensity:0, dist:16, decay:1.3}; LAMPS.push(Lm); FP.lamps.push(Lm);
       B(0.5, 0.12, 0.3, c.cx, TOP-0.1, c.plate.z-4, "#3a3a3e"); B(0.44, 0.015, 0.24, c.cx, TOP-0.165, c.plate.z-4, "#fff0c0", 0, GLW); }
-    { const bz=CG.z1+3.8; for(const bx3 of [999.0, 1006.0, 1013.0]){ B(2.4, 0.05, 0.36, bx3, Y+0.46, bz, "#3a6a8a"); B(2.4, 0.4, 0.05, bx3, Y+0.7, bz+0.2, "#3a6a8a");
-        for(const dx of [-1.0, 1.0]) B(0.06, 0.46, 0.39, bx3+dx, Y+0.23, bz+0.025, "#5a5a5e");
-        addCol(bx3-1.2, bx3+1.2, bz-0.18, bz+0.23, Y-0.5, Y+0.48); for(const dx of [-0.6, 0.6]){ addSeat(bx3+dx, bz, Y, 0, "A BENCH BY THE CAGES"); FP.seats.push([bx3+dx, bz, 0, Y]); } } }
+    // (round 67: the benches stand on the walk, drawn at WKY over the park's level; at Y their legs were 4 cm down in it)
+    { const bz=CG.z1+3.8, BY=WKY; for(const bx3 of [999.0, 1006.0, 1013.0]){ B(2.4, 0.05, 0.36, bx3, BY+0.46, bz, "#3a6a8a"); B(2.4, 0.4, 0.05, bx3, BY+0.7, bz+0.2, "#3a6a8a");
+        for(const dx of [-1.0, 1.0]) B(0.06, 0.46, 0.39, bx3+dx, BY+0.225, bz+0.025, "#5a5a5e");
+        addCol(bx3-1.2, bx3+1.2, bz-0.18, bz+0.23, BY-0.5, BY+0.48); for(const dx of [-0.6, 0.6]){ addSeat(bx3+dx, bz, BY, 0, "A BENCH BY THE CAGES"); FP.seats.push([bx3+dx, bz, 0, BY]); } } }
     FP.cagesBox={x0:CG.x0, x1:CG.x1, z0:CG.z0, z1:CG.z1}; }
 
   /* ================================================================ the lake lawn: picnic tables under the trees ================================================================ */
@@ -419,9 +420,9 @@ function funParkBuild(K){
       sign(1.0, 1.1, (c, W, H)=>{ c.fillStyle="#2a1e16"; c.fillRect(0, 0, W, H); say(c, "FLAVORS", W/2, H*0.12, W*0.7, H*0.12, "#e0c0c8");
         ["VANILLA","CHOCOLATE","STRAWBERRY","BLACK RASPBERRY","MOOSE TRACKS","BUTTER PECAN","TWIST · SOFT SERVE"].forEach((f, i)=>say(c, f, W/2, H*(0.27+i*0.105), W*0.8, H*0.07, "#e0d8c4", "700", "Arial")); }, X0-0.03, F0+1.55, Z0+0.45, -Math.PI/2);
       // a bench across the walk for eating them on, facing the stand
-      { const bx=1036.4, bz=-2106.0; B(0.42, 0.05, 1.6, bx, Y+0.46, bz, "#3a6a8a"); B(0.05, 0.4, 1.6, bx-0.23, Y+0.72, bz, "#3a6a8a");
-        for(const dz of [-0.65, 0.65]) B(0.38, 0.46, 0.06, bx, Y+0.23, bz+dz, "#5a5a5e"); addCol(bx-0.26, bx+0.21, bz-0.8, bz+0.8, Y-0.5, Y+0.48);
-        for(const dz of [-0.4, 0.4]){ addSeat(bx, bz+dz, Y, -Math.PI/2, "A BENCH BY THE DIPPER"); FP.seats.push([bx, bz+dz, -Math.PI/2, Y]); } }
+      { const bx=1036.4, bz=-2106.0, BY=WKY; B(0.42, 0.05, 1.6, bx, BY+0.46, bz, "#3a6a8a"); B(0.05, 0.4, 1.6, bx-0.23, BY+0.72, bz, "#3a6a8a");
+        for(const dz of [-0.65, 0.65]) B(0.38, 0.46, 0.06, bx, BY+0.225, bz+dz, "#5a5a5e"); addCol(bx-0.26, bx+0.21, bz-0.8, bz+0.8, BY-0.5, BY+0.48);
+        for(const dz of [-0.4, 0.4]){ addSeat(bx, bz+dz, BY, -Math.PI/2, "A BENCH BY THE DIPPER"); FP.seats.push([bx, bz+dz, -Math.PI/2, BY]); } }
       FP.dipper={x:X0-0.7, z:cz}; addZone(X0, X1, Z0, Z1, Y-1, EH, "LAKESHORE FUN PARK · THE DIPPER", true); }
 
     // ---- the playground south of the cages, on its bark: the swings, the slide off its deck, two spring riders, the sandbox, the parents' bench ----
@@ -446,15 +447,18 @@ function funParkBuild(K){
           for(const s of [-1, 1]) ent(new T.BoxGeometry(0.05, 0.16, Math.hypot(L, DH-Y-0.25)), dx+s*0.33, (DH+Y+0.25)/2+0.08, dz+0.8+L/2, "#c8281e", a, 0, 0); }
         addCol(dx-0.36, dx+0.36, dz+0.8, dz+0.8+L, Y-0.5, Y+0.6); }
       // two spring riders: a horse and a duck
-      for(const [x, z, c] of [[1003.0, -2141.4, "#b8281e"],[1011.0, -2141.4, "#d8a82a"]]){ for(let i=0;i<6;i++) ent(new T.TorusGeometry(0.1, 0.018, 6, 14), x, Y+0.08+i*0.06, z, "#8a8e92", Math.PI/2, 0, 0);
+      for(const [x, z, c] of [[1003.0, -2141.4, "#b8281e"],[1011.0, -2141.4, "#d8a82a"]]){ 
+        // (round 67: the coils close wound, coil on coil, from a plate on the bark up to a plate under the seat; six spaced out stood apart in the air)
+        C(0.13, 0.03, x, Y+0.03, z, "#6a6e72", 16); for(let i=0;i<11;i++) ent(new T.TorusGeometry(0.1, 0.018, 6, 14), x, Y+0.063+i*0.036, z, "#8a8e92", Math.PI/2, 0, 0);
+        C(0.12, 0.03, x, Y+0.44, z, "#6a6e72", 16);
         RB(0.26, 0.3, 0.7, x, Y+0.6, z, c, 0, 0.1); S(0.16, x, Y+0.86, z+0.32, c); B(0.3, 0.03, 0.03, x, Y+0.86, z+0.2, "#2a2a2e"); addCol(x-0.2, x+0.2, z-0.38, z+0.42, Y-0.5, Y+0.9); }
       // the sandbox, a pail and a spade in it
       { const x=996.8, z=-2141.2; for(const [w, d, ox, oz] of [[2.0, 0.12, 0, -0.94],[2.0, 0.12, 0, 0.94],[0.12, 1.76, -0.94, 0],[0.12, 1.76, 0.94, 0]]) B(w, 0.26+(d>1 ? 0.006 : 0), d, x+ox, Y+0.13, z+oz, "#8a5a3a");
         B(1.76, 0.02, 1.76, x, Y+0.12, z, "#c8b48a"); CN(0.08, 0.1, 0.14, x+0.3, Y+0.2, z-0.2, "#2a8ad8", 12); B(0.06, 0.012, 0.3, x-0.3, Y+0.136, z+0.2, "#d8a82a", 0.6); addFlat(x-1.0, x+1.0, z-1.0, z+1.0, Y+0.13); }
       // the parents' bench on the north edge, facing in
-      { const bx=1005.0, bz=-2138.2; B(1.8, 0.05, 0.42, bx, Y+0.46, bz, "#3a6a8a"); B(1.8, 0.4, 0.05, bx, Y+0.72, bz+0.23, "#3a6a8a");
-        for(const dx of [-0.75, 0.75]) B(0.06, 0.46, 0.38, bx+dx, Y+0.23, bz, "#5a5a5e"); addCol(bx-0.9, bx+0.9, bz-0.21, bz+0.26, Y-0.5, Y+0.48);
-        for(const dx of [-0.45, 0.45]){ addSeat(bx+dx, bz, Y, 0, "A BENCH BY THE PLAYGROUND"); FP.seats.push([bx+dx, bz, 0, Y]); } }
+      { const bx=1005.0, bz=-2138.2, BY=WKY; B(1.8, 0.05, 0.42, bx, BY+0.46, bz, "#3a6a8a"); B(1.8, 0.4, 0.05, bx, BY+0.72, bz+0.23, "#3a6a8a");
+        for(const dx of [-0.75, 0.75]) B(0.06, 0.46, 0.38, bx+dx, BY+0.225, bz, "#5a5a5e"); addCol(bx-0.9, bx+0.9, bz-0.21, bz+0.26, BY-0.5, BY+0.48);
+        for(const dx of [-0.45, 0.45]){ addSeat(bx+dx, bz, BY, 0, "A BENCH BY THE PLAYGROUND"); FP.seats.push([bx+dx, bz, 0, BY]); } }
       FP.play={x0:PX0, x1:PX1, z0:PZ0, z1:PZ1, swing:[999.0, -2146.0], slide:[1007.5, -2147.5]};
       addZone(PX0, PX1, PZ0, PZ1, Y-4, Y+20, "LAKESHORE FUN PARK · THE PLAYGROUND"); }
 
@@ -542,10 +546,10 @@ function funParkBuild(K){
     crowdAdd(G, {look:L({shirt:"#7a3a8a", shorts:true, h:0.78}), x:978.5, z:-2098.7, y:Y, yaw:Math.PI, mode:"stand", sway:0.5});
     crowdAdd(G, {look:L({shirt:"#5a6a3a", female:true, long:true}), x:979.2, z:-2099.2, y:Y, yaw:Math.PI+0.2, mode:"stand", sway:0.4, held:"cup", drink:true});
     // the boats' attendant at the gate, a mother at the fence
-    crowdAdd(G, {look:L({shirt:"#2a6a8a", cap:"#d8c890", female:true, hairStyle:"pony", long:true}), x:1015.4, z:-2077.4, y:Y, yaw:Math.PI, mode:"stand", sway:0.4});
+    crowdAdd(G, {look:L({shirt:"#2a6a8a", cap:"#d8c890", female:true, hairStyle:"pony", long:true}), x:1015.4, z:-2077.9, y:Y+0.08, yaw:Math.PI, mode:"stand", sway:0.4});   // (round 67: on the deck, not on its edge 10 cm down)
     crowdAdd(G, {look:L({shirt:"#c8784a", female:true, long:true, hairStyle:"bun"}), x:1000.0, z:-2077.0, y:Y, yaw:Math.PI, mode:"stand", sway:0.4, job:"phone"});
     // by the cages: one waiting on a bench, a dad watching through the net
-    crowdAdd(G, {look:L({shirt:"#2a4a8a", shorts:true, h:0.8, cap:"#2a4a8a"}), x:1006.6, z:-2106.2, y:Y, yaw:Math.PI, mode:"sit", sitY:0.515, sway:0.3});
+    crowdAdd(G, {look:L({shirt:"#2a4a8a", shorts:true, h:0.8, cap:"#2a4a8a"}), x:1006.6, z:-2106.2, y:WKY, yaw:Math.PI, mode:"sit", sitY:0.515, sway:0.3});
     crowdAdd(G, {look:L({shirt:"#6a6a62", cap:"#b8281e", beard:"#6b4a2b"}), x:1011.2, z:-2109.0, y:Y, yaw:Math.PI, mode:"stand", sway:0.4});
     // a family at the picnic tables, eating
     const eat=[0, 1, 5, 9, 12, 14];
@@ -557,15 +561,13 @@ function funParkBuild(K){
       C(0.03, 0.11, s.x+0.18, Y+0.825, pz, ["#b8281e","#2a5ab8","#d8a82a"][j%3], 10);
       crowdAdd(G, {look:L({shirt:["#b8281e","#2a6a8a","#d8a82a","#5a8a3a","#8a3a6a","#3a3a5a"][j], shorts:true, h:kid ? 0.74 : 1.0, female:j%2===1, long:j%2===1}),
         x:s.x, z:s.z, y:Y, yaw:s.yaw+Math.PI, mode:"sit", sitY:0.505, held:"fork", job:"eat", plate:{x:s.x, y:Y+0.78, z:pz}, sway:0.12}); });
-    // (round 67: whoever stands about the park stands on the paving laid there, not at the park's level under it)
-    for(const pp of G.people) if(pp.mode==="stand" && !pp.inside && Math.abs(pp.y-Y)<1e-6){ const sy=standY(pp.x, pp.z, 0.3); if(sy>Y && sy<Y+0.3){ pp.y=sy; pp.P.g.position.y=sy; } }
     // (round 62) the Dipper: the girl at the window, two waiting, one on the bench with a cup of it
-    { const D=FP.dipper; crowdAdd(G, {look:L({shirt:"#8a3e4a", cap:"#d8c0c8", female:true, long:true, hairStyle:"pony"}), x:D.x+1.2, z:D.z, y:Y+0.05, yaw:-Math.PI/2, mode:"stand", sway:0.4, inside:true});
+    { const D=FP.dipper; crowdAdd(G, {look:L({shirt:"#8a3e4a", cap:"#d8c0c8", female:true, long:true, hairStyle:"pony"}), x:D.x+1.2, z:D.z, y:Y, yaw:-Math.PI/2, mode:"stand", sway:0.4, inside:true});
       crowdAdd(G, {look:L({shirt:"#2a6a8a", shorts:true}), x:D.x-0.25, z:D.z+0.3, y:Y, yaw:Math.PI/2, mode:"stand", sway:0.4});
       crowdAdd(G, {look:L({shirt:"#d8a82a", shorts:true, h:0.72}), x:D.x-0.35, z:D.z-0.45, y:Y, yaw:Math.PI/2+0.3, mode:"stand", sway:0.6});
-      crowdAdd(G, {look:L({shirt:"#5a8a3a", female:true, long:true, hairStyle:"bun"}), x:1036.4, z:-2105.6, y:Y, yaw:Math.PI/2, mode:"sit", sitY:0.515, held:"cup", drink:true, sway:0.2}); }
+      crowdAdd(G, {look:L({shirt:"#5a8a3a", female:true, long:true, hairStyle:"bun"}), x:1036.4, z:-2105.6, y:WKY, yaw:Math.PI/2, mode:"sit", sitY:0.515, held:"cup", drink:true, sway:0.2}); }
     // the playground: a mother on the bench watching, a kid at the sandbox, two at the swings, one at the slide's ladder
-    { const PG=Y+0.035; crowdAdd(G, {look:L({shirt:"#c86a8a", female:true, long:true}), x:1005.45, z:-2138.2, y:Y, yaw:Math.PI, mode:"sit", sitY:0.515, sway:0.2, job:"phone"});
+    { const PG=Y+0.035; crowdAdd(G, {look:L({shirt:"#c86a8a", female:true, long:true}), x:1005.45, z:-2138.2, y:WKY, yaw:Math.PI, mode:"sit", sitY:0.515, sway:0.2, job:"phone"});
       crowdAdd(G, {look:L({shirt:"#2a8ad8", shorts:true, h:0.62}), x:996.8, z:-2142.75, y:PG, yaw:0, mode:"stand", sway:0.5});
       crowdAdd(G, {look:L({shirt:"#b8281e", shorts:true, h:0.7}), x:999.0, z:-2144.9, y:PG, yaw:Math.PI, mode:"stand", sway:0.7});
       crowdAdd(G, {look:L({shirt:"#7a3a8a", shorts:true, h:0.74, female:true, long:true, hairStyle:"pony"}), x:1000.6, z:-2144.9, y:PG, yaw:Math.PI+0.3, mode:"stand", sway:0.7});
@@ -576,6 +578,8 @@ function funParkBuild(K){
       crowdAdd(G, {look:L({shirt:"#d8a82a", shorts:true, h:0.72}), x:1043.55, z:H4.tee[1]-0.5, y:Y+0.02, yaw:-Math.PI/2-0.3, mode:"stand", sway:0.6});
       crowdAdd(G, {look:L({shirt:"#8a5a3a", female:true, long:true}), x:H1.cup[0]+1.95, z:H1.cup[1]-0.3, y:Y+0.02, yaw:-Math.PI/2+0.4, mode:"stand", sway:0.4});
       crowdAdd(G, {look:L({shirt:"#4a6a3a"}), x:H1.cup[0]+2.6, z:H1.cup[1]+0.3, y:Y+0.02, yaw:-Math.PI/2-0.3, mode:"stand", sway:0.4}); }
+    // (round 67: whoever stands about the park on the walks stands on them as drawn, not at the park's level under them)
+    for(const pp of G.people) if(pp.mode==="stand" && !pp.inside && pp.y>=Y-1e-6 && pp.y<Y+0.03){ const sy=standY(pp.x, pp.z, 0.3); if(sy>pp.y && sy<Y+0.3){ pp.y=sy; pp.P.g.position.y=sy; } }
     FP.crowd=G; }
 
   /* ================================================================ the ways round it, for tools/walk.js ================================================================ */

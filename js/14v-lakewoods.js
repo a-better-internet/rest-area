@@ -91,7 +91,8 @@ const LAKEWOODS={};
     // the anchor, a fluke in the ground, and its chain back to the bow
     { const [ax, , az]=f(1.6, 0, 2.6), ag=gy(ax, az); tubeE(V3(ax, ag-0.05, az), V3(ax+0.25, ag+0.55, az+0.1), 0.025, "#4a3a32"); ent(new T.TorusGeometry(0.06, 0.012, 6, 14), ax+0.27, ag+0.62, az+0.1, "#4a3a32", 0, 0, 0.4);
       B(0.40, 0.04, 0.10, ax-0.02, ag+0.02, az, "#4a3a32", 0, 0, 0.5); B(0.10, 0.04, 0.30, ax-0.12, ag+0.04, az, "#4a3a32", 0.3, 0, 0);
-      const [bwx, , bwz]=f(0.3, 0, 1.8); for(let k=0;k<12;k++){ const t=k/11, cx=lerp(ax+0.25, bwx, t), cz=lerp(az+0.1, bwz, t), cy=lerp(ag+0.55, g+0.25, t)-Math.sin(t*Math.PI)*0.45;
+      // (round 67: link after link end to end, as a chain is; twelve spaced along it read as dots in the air)
+      const [bwx, , bwz]=f(0.3, 0, 1.8), NL=Math.ceil(Math.hypot(bwx-ax-0.25, bwz-az-0.1, g+0.25-ag-0.55)*1.15/0.058); for(let k=0;k<NL;k++){ const t=k/(NL-1), cx=lerp(ax+0.25, bwx, t), cz=lerp(az+0.1, bwz, t), cy=lerp(ag+0.55, g+0.25, t)-Math.sin(t*Math.PI)*0.45;
         ent(new T.TorusGeometry(0.035, 0.009, 5, 10), cx, Math.max(gy(cx, cz)+0.02, cy), cz, "#4a3a32", k%2 ? Math.PI/2 : 0, ry, 0); } }
     addColOB(x, z, ry, 0.7, 1.9, g-0.5, g+0.4); }
   // round a big old oak: a rusted outboard on a stump, two oars against the trunk, floats hung from a branch, a life ring

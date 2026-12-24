@@ -69,7 +69,9 @@ bucketOf("wallpaper", ()=>{
   for(const [a,b,c,d] of [[x0,x1,z0,z0+0.3],[x0,x1,z1-0.3,z1],[x0,x0+0.3,z0+0.3,z1-0.3],[x1-0.3,x1,z0+0.3,z1-0.3]])   // (the ends between the sides, not over them)
     wallBox("rock", a, b, c, d, HY-0.6, FF, "#8d877b", 0.5, HY-0.6);
   // the ground floor, and the boards under it (seen through the holes)
-  floorAt("beam", x0+T2, x1-T2, z0+T2, z1-T2, FF+0.004, "#7a6a54", 0.9);
+  // (round 67: cut round the hole in the kitchen floor, which opens onto the joists and the crawlspace's dirt below)
+  const fh={x0:HX+3.0, x1:HX+3.7, z0:HZ+2.6, z1:HZ+3.4};
+  for(const q of minus({x0:x0+T2, x1:x1-T2, z0:z0+T2, z1:z1-T2}, [fh])) floorAt("beam", q.x0, q.x1, q.z0, q.z1, FF+0.004, "#7a6a54", 0.9);
   addFlat(x0+T2, x1-T2, z0+T2, z1-T2, FF);
   addZone(x0, x1, z0, z1, FF-0.6, FF+6, "THE OLD HOUSE", true);
 
@@ -339,8 +341,14 @@ bucketOf("wallpaper", ()=>{
     push("paintm", boxGeo(0.12+r()*0.3, 0.03, 0.10+r()*0.25, 0), x, FF+0.03+r()*0.04, z, r()*3, r()<0.5?"#cfc7b6":"#9a8a70", (r()-0.5)*0.3, (r()-0.5)*0.3); }
   for(let k=0;k<6;k++) tube("beam", V3(ch.x0+r()*1.4, FF+0.03, ch.z0+r()*1.5), V3(ch.x0+r()*1.4, FF+0.05+r()*0.4, ch.z0+r()*1.5), 0.012, 3, "#7a6a54");
   // a hole in the kitchen floor: the boards gone, dark under
-  const fh={x0:HX+3.0, x1:HX+3.7, z0:HZ+2.6, z1:HZ+3.4};
-  push("paintm", planeGeo(fh.x1-fh.x0, fh.z1-fh.z0, 0), (fh.x0+fh.x1)/2, FF+0.008, (fh.z0+fh.z1)/2, 0, "#0c0a08", -Math.PI/2, 0);
+  // (round 67: no longer a black plane laid on the boards: the boards are cut round it (above), and through it you see
+  //  the joists they were nailed to, the boards' broken ends, and the crawlspace's dirt, dim, half a metre and more down)
+  { const cx=(fh.x0+fh.x1)/2, cz=(fh.z0+fh.z1)/2;
+    // the joists, wall to wall across the house and 2 cm into the stone each end; their tops clear of the boards once grown
+    for(let x=fh.x0-0.55; x<fh.x1+0.6; x+=0.40) bx("beam", 0.05, 0.20, z1-z0-0.56, x, FF-0.106, (z0+z1)/2, 0.6, 0, "#5a4a38");
+    for(const x of [fh.x0+0.012, fh.x1-0.012]) bx("beam", 0.02, 0.018, fh.z1-fh.z0-0.02, x, FF-0.016, cz, 0.6, 0, "#6a5a44");        // the boards' cut sides
+    bx("rock", fh.x1-fh.x0+1.2, 0.06, fh.z1-fh.z0+1.2, cx, HY+0.02, cz, 0.6, 0, "#4e4234");                                           // the dirt below
+    for(const [dx, dz, a, t] of [[-0.12, 0.10, 0.4, 0.10], [0.15, -0.18, 2.1, -0.06]]) bx("beam", 0.10, 0.022, 0.62, cx+dx, HY+0.066, cz+dz, 0.6, a, "#5a4a38", t, 0); }
   for(const z of [fh.z0, fh.z1]) push("beam", boxGeo(fh.x1-fh.x0+0.1, 0.03, 0.06, 0.6), (fh.x0+fh.x1)/2, FF+0.012, z, 0, "#5a4a38", 0, z===fh.z0?0.1:-0.08);
   addCol(fh.x0, fh.x1, fh.z0, fh.z1, FF-0.6, FF+0.25);
   /* the stair: boxed in against the east wall, open for its first four steps

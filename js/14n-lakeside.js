@@ -190,7 +190,7 @@ const YARD_HOOPS=[];
     addCol(x-hx, x+hx, z-hz, z+hz, g-0.5, g+0.8); };
   const grill=(x, z)=>{ const g=gy(x,z); ent(new T.SphereGeometry(0.30, 16, 10, 0, Math.PI*2, Math.PI/2, Math.PI/2), x, g+0.78, z, "#1a1a1a");
     ent(new T.SphereGeometry(0.30, 16, 8, 0, Math.PI*2, 0, Math.PI/2), x, g+0.80, z, "#1e1e1e"); C(0.02, 0.06, x, g+1.12, z, "#8a8a84", 8);
-    for(let k=0;k<3;k++){ const a=k*2.094; tubeE(V3(x+Math.cos(a)*0.08, g+0.62, z+Math.sin(a)*0.08), V3(x+Math.cos(a)*0.28, g+0.0, z+Math.sin(a)*0.28), 0.012, "#2a2a2a"); }
+    for(let k=0;k<3;k++){ const a=k*2.094; const lx=x+Math.cos(a)*0.28, lz=z+Math.sin(a)*0.28; tubeE(V3(x+Math.cos(a)*0.08, g+0.62, z+Math.sin(a)*0.08), V3(lx, gy(lx, lz)-0.02, lz), 0.012, "#2a2a2a"); }   // (round 67: each leg to its own ground)
     addCol(x-0.32, x+0.32, z-0.32, z+0.32, g-0.5, g+1.1); };
   const adir=(x, z, ry, col)=>{ const f=XF(x, z, ry), g=gy(x,z), q=(w,h,d,lx,ly,lz,c,rx)=>{ ent(boxGeo(w,h,d), f.x(lx,lz), g+ly, f.z(lx,lz), c, rx||0, ry, 0); };
     q(0.62, 0.04, 0.62, 0, 0.36, 0.05, col, -0.18); q(0.62, 0.80, 0.04, 0, 0.72, -0.30, col, -0.45); for(const sd of [-1,1]){ q(0.07, 0.04, 0.74, sd*0.34, 0.60, 0.04, col); q(0.05, 0.60, 0.05, sd*0.32, 0.30, 0.36, col); q(0.05, 0.40, 0.05, sd*0.32, 0.20, -0.24, col); }
@@ -208,7 +208,9 @@ const YARD_HOOPS=[];
     ent(boxGeo(1.0, 1.7, 0.03), f.x(0, d/2+0.02), g+0.86, f.z(0, d/2+0.02), "#f4f2ec", 0, ry, 0);
     const hx=Math.abs(Math.cos(ry))*w/2+Math.abs(Math.sin(ry))*d/2, hz=Math.abs(Math.sin(ry))*w/2+Math.abs(Math.cos(ry))*d/2;
     addCol(x-hx, x+hx, z-hz, z+hz, g-0.5, g+2.6); };
-  const ac=(x, z)=>{ RB(0.72, 0.70, 0.72, x, Y+0.40, z, "#b8bab6", 0, 0.04); C(0.28, 0.02, x, Y+0.76, z, "#2a2a2a", 20); addCol(x-0.38, x+0.38, z-0.38, z+0.38, Y-0.5, Y+0.8); };
+  // (round 67: the condenser on the lowest ground under its corners less 2 cm; on the level it stood 5 cm over the slope)
+  const ac=(x, z)=>{ let gLo=1e9; for(const [a, b] of [[-1,-1],[1,-1],[-1,1],[1,1]]) gLo=Math.min(gLo, gy(x+a*0.36, z+b*0.36)); const yb=Math.min(Y+0.05, gLo-0.02);
+    RB(0.72, 0.70, 0.72, x, yb+0.35, z, "#b8bab6", 0, 0.04); C(0.28, 0.02, x, yb+0.71, z, "#2a2a2a", 20); addCol(x-0.38, x+0.38, z-0.38, z+0.38, yb-0.5, yb+0.75); };
   // (round 67: the saddles stand up to the tank's belly; it was 24 cm over them)
   const propane=(x, z)=>{ C(0.38, 1.35, x, Y+0.80, z, "#e8e8e4", 20, 0, 0, Math.PI/2); for(const sd of [-1,1]) B(0.12, 0.44, 0.5, x+sd*0.45, Y+0.22, z, "#8a8a84"); C(0.05, 0.12, x, Y+1.22, z, "#7a7a74", 10);
     addCol(x-0.72, x+0.72, z-0.42, z+0.42, Y-0.5, Y+1.2); };
@@ -365,7 +367,9 @@ const YARD_HOOPS=[];
     for(const face of ["L","R"]) for(const [u, y] of [[-1.6, 0.9],[1.6, 0.9],[-1.6, 3.45],[1.6, 3.45]]) h.win(face, h.zm+u, h.FF+y, 0.9, 1.25);
     for(const u of [x-2.4, x+2.4]){ h.win("K", u, h.FF+1.0, 0.9, 1.2); h.win("K", u, h.FF+3.5, 0.9, 1.2); }
     // a hood over the door on brackets, a concrete stoop
-    { const [px, pz, ry]=h.fp("F", x, 0.5); B(1.8, 0.10, 0.9, px, h.FF+2.55, pz, col.t, ry); for(const sd of [-0.75, 0.75]){ const [qx,qz]=[px+Math.cos(ry)*sd, pz-Math.sin(ry)*sd]; B(0.08, 0.40, 0.70, qx, h.FF+2.30, qz-f*0.05, col.t, ry); } }
+    // (round 67: the hood's back edge and the brackets' 1 cm into the wall; they stood 5 and 10 cm off it)
+    { const [px, pz, ry]=h.fp("F", x, 0.44); B(1.8, 0.10, 0.9, px, h.FF+2.55, pz, col.t, ry); const [bx2, bz2]=h.fp("F", x, 0.34);
+      for(const sd of [-0.75, 0.75]){ const [qx,qz]=[bx2+Math.cos(ry)*sd, bz2-Math.sin(ry)*sd]; B(0.08, 0.40, 0.70, qx, h.FF+2.30, qz, col.t, ry); } }
     bx("concrete", 2.0, h.FF-0.03-(Y-0.2), 1.3, x, (h.FF-0.03+Y-0.2)/2, zf+f*0.65, 0.5, 0, "#b8b4aa"); addFlat(x-1.0, x+1.0, Math.min(zf, zf+f*1.3), Math.max(zf, zf+f*1.3), h.FF-0.03);
     steps(x, zf+f*1.3, f, 1.4, h.FF-0.03, 3);
     // the kitchen's side door, out under the carport: a landing and three steps down along the wall, beside the car

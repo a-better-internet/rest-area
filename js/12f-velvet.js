@@ -182,13 +182,15 @@ const VELVET={open:false, typing:false, door:null, radios:[], el:null};
   const BZ0=ZP+WT, BZM=(BZ0+Z1)/2;
   // the beads hung across the opening: strands of garnet and gold, nothing solid
   for(let k=0;k<22;k++){ const x=BA+0.03+k*(BB-BA-0.06)/21, col=k%3 ? "#8a0a2a" : "#c8a050";
-    for(let j=0;j<16;j++) ent(new T.SphereGeometry(0.011, 6, 4), x, DH-0.06-j*0.125, ZP+WT/2, j%4===3 ? "#c8a050" : col);
-    C(0.002, DH-FB-0.12, x, (DH+FB+0.06)/2, ZP+WT/2, "#3a0a14", 3); }
+    // (round 67: beads 3 cm apart on a 4 mm thread, so a strand reads as a strand; 12.5 cm apart on 2 mm they were dots)
+    const nb=Math.floor((DH-FB-0.14)/0.03); for(let j=0;j<nb;j++) ent(new T.SphereGeometry(0.011, 6, 4), x, DH-0.06-j*0.03, ZP+WT/2, j%4===3 ? "#c8a050" : col);
+    C(0.004, DH-FB-0.12, x, (DH+FB+0.06)/2, ZP+WT/2, "#3a0a14", 4); }
   // the bed: round, red satin, a tufted headboard against the south wall, heart pillows; the mirror over it
   { const bx=78.75, bz=Z1-1.1, br=1.02;
     C(br, 0.36, bx, FB+0.18, bz, "#3a0a14", 32); C(br-0.02, 0.18, bx, FB+0.45, bz, "#b8142a", 32); C(br+0.01, 0.06, bx, FB+0.37, bz, "#c8a050", 32);
     ent(new T.CylinderGeometry(br+0.08, br+0.08, 0.9, 32, 1, false, -Math.PI/2-0.9, 1.8), bx, FB+0.65, bz, "#6a0a1e");
-    for(let k=0;k<7;k++){ const a=-0.75+k*0.25; ent(new T.SphereGeometry(0.018, 6, 4), bx+Math.sin(a)*(br+0.1), FB+0.8, bz+Math.cos(a)*(br+0.1), "#c8a050"); }
+    // (round 67: the tufting's buttons in the headboard's face, half sunk; they stood 2 cm out from it in the air)
+    for(let k=0;k<7;k++){ const a=-0.75+k*0.25; ent(new T.SphereGeometry(0.018, 6, 4), bx+Math.sin(a)*(br+0.087), FB+0.8, bz+Math.cos(a)*(br+0.087), "#c8a050"); }
     for(const [dx, col] of [[-0.32, "#e8a0b8"],[0.3, "#f2f0ea"]]){ const hx=bx+dx, hz=bz+0.6;
       for(const s of [-1, 1]) ent(new T.SphereGeometry(0.11, 10, 8), hx+s*0.07, FB+0.62, hz, col); ent(new T.ConeGeometry(0.15, 0.2, 10), hx, FB+0.52, hz, col, 0, 0, Math.PI); }
     addCol(bx-br, bx+br, bz-br, Math.min(Z1, bz+br), FB-0.5, FB+0.55); addSeat(bx+0.2, bz-0.5, FB, Math.PI, "THE ROUND BED", false, 0.5);

@@ -52,6 +52,11 @@ const MARINA={routes:{}, lamps:[], radios:[]};
   for(const [x, z, ry] of [[866.65, -1431.0, Math.PI],[874.75, -1431.0, Math.PI]]){ const g=LY;
     for(const s of [-1, 1]){ B(0.08, 0.1, 4.6, x+s*0.55, g+0.5, z+0.3, "#5a5e62"); C(0.3, 0.18, x+s*0.85, g+0.3, z+1.0, "#1a1a1a", 14, 0, 0, Math.PI/2); }
     B(0.08, 0.08, 1.4, x, g+0.5, z-2.6, "#5a5e62");
+    // (round 67: the frame joined up: a cross member the tongue meets, the axle under both rails on its hangers, a jack at
+    //  the tongue's end on the paving. The bars hung apart in the air over their wheels)
+    B(1.2, 0.07, 0.07, x, g+0.5, z-1.95, "#5a5e62"); B(1.66, 0.06, 0.06, x, g+0.3, z+1.0, "#4a4e52");
+    for(const s of [-1, 1]) B(0.05, 0.2, 0.05, x+s*0.55, g+0.37, z+1.0, "#4a4e52");
+    C(0.03, 0.47, x, g+0.225, z-3.2, "#3a3e42", 8); C(0.07, 0.02, x, g+0.01, z-3.2, "#3a3e42", 10);
     ent(new T.CylinderGeometry(0.75, 0.75, 4.4, 12, 1, false, Math.PI/2, Math.PI), x, g+0.95, z+0.3, x<870 ? "#2a5a7a" : "#8a2a1e", Math.PI/2, 0, 0);
     B(1.5, 0.05, 4.36, x, g+0.96, z+0.3, "#d4ccb8"); addCol(x-0.9, x+0.9, z-3.3, z+2.6, g-0.5, g+1.3); }
 

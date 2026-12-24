@@ -366,7 +366,14 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
       for(let k=0;k<8;k++){ const a=k*0.8, rr=(0.15+(k%3)*0.08)*s; S(0.2*s, x+Math.cos(a)*rr, y+(1.1+(k%3)*0.2)*s, z+Math.sin(a)*rr, k%2 ? "#3a5a2a" : "#2e4a22"); }
       addCol(x-0.3*s, x+0.3*s, z-0.3*s, z+0.3*s, y-0.05, y+0.6*s); };
     // a framed picture on a wall, facing d, its face 1.5 cm off its frame's
-    K.art=(u, v, y, d, w, h, k)=>{ const o=K.obj(u, v, d, y); o.b(w+0.08, h+0.08, 0.03, 0, 0, 0, "#2a2a2e");
+    // (round 67: never on glass. A picture whose wall is the storey's band of glass or a glass partition (within 25 cm behind
+    //  it: the glass stands out at the skin's face) hung in the air in front of it: it is left out. What is pushed into the glass buckets so far is looked at, the skins being built first)
+    const _glassBehind=(o, y, w, h)=>{ const bb=new T.Box3(), pts=[];
+      for(const fu of [-0.35, 0, 0.35]) for(const fy of [-0.3, 0, 0.3]) for(const dz of [-0.07, -0.14, -0.21]){ const [px, pz]=o.at(fu*w, dz); pts.push(new T.Vector3(px, y+fy*h, pz)); }
+      for(const nm of ["tint", "glass"]) for(const e of bucketOf(nm).entries){ if(!e.geo.boundingBox) e.geo.computeBoundingBox(); bb.copy(e.geo.boundingBox).applyMatrix4(e.matrix).expandByScalar(0.06);
+        if(pts.some(q=>bb.containsPoint(q))) return true; }
+      return false; };
+    K.art=(u, v, y, d, w, h, k)=>{ const o=K.obj(u, v, d, y); if(_glassBehind(o, y, w, h)) return; o.b(w+0.08, h+0.08, 0.03, 0, 0, 0, "#2a2a2e");
       const [ax, az]=o.at(0, 0.03); sign(w, h, ART(k), ax, y, az, o.ry, false, 240); };
     K.files=(u, v, y, d, n, col)=>{ for(let k=0;k<n;k++){ const o=K.obj(u+(d==="front" || d==="back" ? (k-(n-1)/2)*0.48 : 0), v+(d==="+u" || d==="-u" ? (k-(n-1)/2)*0.48 : 0), d, y);
         o.b(0.46, 1.32, 0.62, 0, 0.66, 0, col || "#7a7468"); for(let j=0;j<4;j++){ o.b(0.4, 0.28, 0.012, 0, 0.18+j*0.32, 0.316, "#8a8478"); o.b(0.12, 0.02, 0.03, 0, 0.27+j*0.32, 0.33, "#b8b4a8"); }
@@ -885,7 +892,8 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
         for(const s of [-1, 1]) K.guest(u+2.65+s*0.55, D-4.2, y, "back", "#9a5a2a", "A CHAIR AT THE LOAN DESK"); K.art(u+2.65, D-0.06, y+1.7, "front", 1.0, 0.7, (u|0)+3); }
       for(let k=0;k<4;k++) for(const v of [16, 19.5]) K.station(2.0+k*4.2, v, y, "front", 1.5, "#8a6a4a", {who:r()<0.4 ? look({female:true}) : null, label:"A SECRETARY'S CHAIR"});
       K.sofa(12, 2.4, y, "back", 2.4, "#9a5a2a", "A SOFA IN THE WAITING CORNER"); K.sofa(12, 5.8, y, "front", 2.4, "#9a5a2a", "A SOFA IN THE WAITING CORNER");
-      K.rbox(1.2, 0.04, 0.7, 12, y+0.42, 4.1, "#3a2014", 0.01); K.col(11.38, 12.62, 3.74, 4.46, y-0.05, y+0.44); K.plant(W/2-1, 0.9, y, true); K.plant(16.5, 4.1, y, false);
+      // (round 67: the low table on four legs; its top stood in the air)
+      K.rbox(1.2, 0.04, 0.7, 12, y+0.42, 4.1, "#3a2014", 0.01); for(const [a, b] of [[-1,-1],[1,-1],[-1,1],[1,1]]) K.box(0.05, 0.41, 0.05, 12+a*0.53, y+0.205, 4.1+b*0.28, "#2a1a14"); K.col(11.38, 12.62, 3.74, 4.46, y-0.05, y+0.44); K.plant(W/2-1, 0.9, y, true); K.plant(16.5, 4.1, y, false);
       K.copier(8.0, 11.0, y, "front"); K.cooler(1.2, 10.6, y);
       for(let u=DW; u<W/2-4.9; u+=5.3) K.credenza(u+2.65, D-0.32, y, "front", 1.6, "#4a2e1c");
       K.printer(-2.4, 12.6, y, "-u"); K.coatTree(-3.0, 3.0, y, 1); K.coatTree(2.6, 6.4, y, 2);
@@ -1213,10 +1221,11 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
     for(const Kd of [ONE, TWO, THREE]){ const [gx, gz]=Kd.F.P(0, Kd.D/2), G=crowdGroup(Kd.name.toLowerCase(), gx, gz, 70);
       for(const s of Kd.K.sitters) crowdAdd(G, {look:s.look, x:s.x, z:s.z, y:s.y, yaw:s.yaw, mode:"sit", sitY:0.515, dayOnly:true, sway:0.2}); }
     const G=crowdGroup("hollow road corporate park", 880, -1775, 150);
-    crowdAdd(G, {look:look({shirt:"#a8b8c8", pants:"#3a3a3a"}), x:880.4, z:-1790.0, y:LY+0.1, yaw:0, mode:"sit", sitY:0.515, dayOnly:true, sway:0.3});
-    crowdAdd(G, {look:look({female:true, shirt:"#c88a9a", hair:HAIRS[2], long:false}), x:906.4, z:-1760.0, y:LY+0.1, yaw:Math.PI, mode:"sit", sitY:0.515, dayOnly:true, sway:0.3, held:"cup", drink:true});
+    // (round 67: the benches' seats are 0.48 over the pavers; on the bench's floor at LY+0.1 their feet hung 9 cm over them)
+    crowdAdd(G, {look:look({shirt:"#a8b8c8", pants:"#3a3a3a"}), x:880.4, z:-1790.0, y:LY+0.005, yaw:0, mode:"sit", sitY:0.53, dayOnly:true, sway:0.3});
+    crowdAdd(G, {look:look({female:true, shirt:"#c88a9a", hair:HAIRS[2], long:false}), x:906.4, z:-1760.0, y:LY+0.005, yaw:Math.PI, mode:"sit", sitY:0.53, dayOnly:true, sway:0.3, held:"cup", drink:true});
     // (lunch at a café table: each facing the table from the chair it sits in, yaw = the chair's angle round the table, turned half round)
-    for(const a of [0.4, 0.4+Math.PI]) crowdAdd(G, {look:look({female:a>1, shirt:a>1 ? "#c8a8b8" : "#8a9aa8"}), x:864+Math.sin(a)*0.82, z:-1780+Math.cos(a)*0.82, y:LY+0.05, yaw:a+Math.PI, mode:"sit", sitY:0.515, dayOnly:true, sway:0.3, held:a>1 ? "cup" : undefined, drink:a>1});
+    for(const a of [0.4, 0.4+Math.PI]) crowdAdd(G, {look:look({female:a>1, shirt:a>1 ? "#c8a8b8" : "#8a9aa8"}), x:864+Math.sin(a)*0.82, z:-1780+Math.cos(a)*0.82, y:LY+0.03, yaw:a+Math.PI, mode:"sit", sitY:0.515, dayOnly:true, sway:0.3, held:a>1 ? "cup" : undefined, drink:a>1});
     crowdAdd(G, {look:look({shirt:"#3a4a6a"}), mode:"walk", path:[[812, -1801, LY],[935, -1801, LY, 3],[962, -1785, undefined],[962, -1765, undefined, 6],[935, -1749, LY],[812, -1749, LY, 4]], loop:true, dayOnly:true}); }
 
   /* ---- the zones; the walls of the world round the park; trees, lots of them, everywhere but toward the lake ---- */

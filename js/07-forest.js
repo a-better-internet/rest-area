@@ -785,7 +785,12 @@ const FOREST=(function(){
       const q=hash2(x*2.9,z*3.7), y=Terrain.groundAt(x,z);
       if(q<0.040){
         const L=3+q*120, r=0.16+hash2(x,z)*0.2, a=hash2(z,x)*6.28;
-        push("logbark", barkCyl(r*0.85, r, L, 8), x, y+r*0.55, z, a, "#8a8070", 0, Math.PI/2);
+        // (round 67: laid from the ground at one end to the ground at the other, each end 3 cm lower than it lay on the
+        //  level: an end stood up to 30 cm over falling ground. The log's axis runs (cos a, -sin a); a turn t more about its
+        //  own z drops the end at -that way by sin t times its length)
+        const ca=Math.cos(a)*L/2, sa=Math.sin(a)*L/2, gA=Terrain.groundAt(x+ca, z-sa), gB=Terrain.groundAt(x-ca, z+sa);
+        const tl=Math.asin(clamp((gA-gB)/L, -0.5, 0.5)), yl=(gA+gB)/2+r*0.55-0.03;
+        push("logbark", barkCyl(r*0.85, r, L, 8), x, yl, z, a, "#8a8070", 0, Math.PI/2+tl);
         if(r>0.24){ const hx=Math.abs(Math.cos(a))*L/2+r, hz=Math.abs(Math.sin(a))*L/2+r;
           if(L<5) addCol(x-hx, x+hx, z-hz, z+hz, y, y+r*1.1); }
       }else if(q<0.060){

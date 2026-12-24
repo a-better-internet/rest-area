@@ -185,7 +185,8 @@ const parked=(kind, paint, x, z, yaw, y)=>parkCar(x, z, yaw, kind, paint, y+PAVE
     m.position.set((x0+x1)/2, FLS+0.12+H/2, zf-0.12); scene.add(m);
     for(let k=0;k<nD;k++){ const xa=x0+(x1-x0)*k/nD, xb=x0+(x1-x0)*(k+1)/nD;
       push("glass", planeGeo(xb-xa-0.06, H-0.12, 0), (xa+xb)/2, FLS+0.12+H/2, zf+0.012, 0, "#ffffff");
-      B(0.022, 0.62, 0.035, xb-0.10, FLS+1.15, zf+0.04, "#c9cbcc"); }
+      // (round 67: the pull on two standoffs through to the door's glass; it stood a centimetre in front of the glass on nothing)
+      B(0.022, 0.62, 0.035, xb-0.10, FLS+1.15, zf+0.04, "#c9cbcc"); for(const dy of [-0.25, 0.25]) B(0.014, 0.014, 0.016, xb-0.10, FLS+1.15+dy, zf+0.017, "#c9cbcc"); }
     for(let k=0;k<=nD;k++) B(0.045, H, 0.05, x0+(x1-x0)*k/nD, FLS+0.12+H/2, zf+0.004, "#3a3c3e");
     for(const y of [FLS+0.10, FLS+0.12+H+0.01]) B(x1-x0+0.04, 0.05, 0.05, (x0+x1)/2, y, zf+0.004, "#3a3c3e");
     sign(8.0, 0.30, (c,W,Hh)=>{ c.fillStyle="#1f4fd8"; c.fillRect(0,0,W,Hh); say(c, "COLD DRINKS  ·  DAIRY  ·  WATER  ·  ICE", W/2, Hh/2, W*0.84, Hh*0.60, "#ffffff", "800", "Arial"); },

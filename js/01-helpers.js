@@ -618,7 +618,7 @@ function bakeBuckets(scene){
     }
     // ?zdebug keeps the entries, named, for tools that hunt coplanar faces
     if(typeof location!=="undefined" && /zdebug/.test(location.search))
-      (window.ZDBG=window.ZDBG||[]).push(...b.entries.map(e=>({bucket:name, geo:e.geo, matrix:e.matrix, color:e.color})));
+      (window.ZDBG=window.ZDBG||[]).push(...b.entries.map(e=>({bucket:name, geo:e.geo, matrix:e.matrix, color:e.color, gnd:e.gnd})));
     b.entries.length=0;
   }
   return out;
@@ -800,7 +800,7 @@ function detailMesh(ents, mat, name, cast){
       if(e.upCap===undefined && _upOpen(e)) e.upCap=UP_CAP;
       if(e.contact===undefined && !e.upCap) _contactOf(e); }
   if(typeof location!=="undefined" && /zdebug/.test(location.search))                 // (the checks see a place's own pieces too)
-    (window.ZDBG=window.ZDBG||[]).push(...ents.map(e=>({bucket:"detail:"+(name||"detail"), geo:e.geo, matrix:e.matrix, color:e.color})));
+    (window.ZDBG=window.ZDBG||[]).push(...ents.map(e=>({bucket:"detail:"+(name||"detail"), geo:e.geo, matrix:e.matrix, color:e.color, gnd:e.gnd})));
   for(const e of ents){ _c.setFromMatrixPosition(e.matrix); const k=Math.floor(_c.x/64)+":"+Math.floor(_c.z/64);
     let L=tiles.get(k); if(!L){ L=[]; tiles.set(k, L); } L.push(e); }
   surfaceGrain(mat);

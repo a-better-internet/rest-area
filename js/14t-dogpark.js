@@ -225,7 +225,7 @@ const DOGBALL={held:false, key:()=>false, keyup:()=>{}, frame:()=>{}};
   crowdAdd(G, {look:look({female:true, h:0.95, skin:SKINS[0], hair:HAIRS[3], shirt:"#c86a8a", pants:"#2c3446", long:true}), x:1091.4, z:-1276.2, yaw:Math.PI/2, mode:"stand", job:"talk", held:"cup", dayOnly:true});
   crowdAdd(G, {look:look({skin:SKINS[4], hair:HAIRS[0], shirt:"#e8c8a0", pants:"#3b4a66", beanie:"#c42a1a"}), x:1092.6, z:-1276.0, yaw:-Math.PI/2, mode:"stand", job:"talk", held:"cup", dayOnly:true});
   { const [bx, bz, bry, bg]=P.benches[0]; crowdAdd(G, {look:look({female:true, h:0.96, skin:SKINS[3], hair:HAIRS[0], shirt:"#7a4f8a", pants:"#1d1f22", long:true}),
-      x:bx+0.4, z:bz+0.02, y:bg, yaw:bry, mode:"sit", sitY:0.515, held:"cup", drink:true, dayOnly:true, sway:0.35});
+      x:bx+0.4, z:bz+0.02, y:bg, yaw:bry, mode:"sit", sitY:0.50, held:"cup", drink:true, dayOnly:true, sway:0.35});   // (round 67: she is short; 0.50 lets her feet reach the grass)
     addSeat(bx-0.4, bz, bg, bry+Math.PI, "A BENCH AT THE DOG PARK"); }
   { const [bx, bz, bry, bg]=P.benches[1]; for(const dx of [-0.4, 0.4]) addSeat(bx+dx, bz, bg, bry+Math.PI, "A BENCH AT THE DOG PARK"); }
 

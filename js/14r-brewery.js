@@ -178,8 +178,9 @@ const BREWERY={bulbs:null, fans:[], screens:null, scrT:0, fire:null};
   B(0.70, 0.94, 8.6, BL.x1-WT-0.40, FF+0.47, -1236.0, "#3a2a20"); bx("brw_marble", 0.74, 0.04, 8.64, BL.x1-WT-0.42, FF+0.96, -1236.0, 0.5, 0, "#ffffff");
   addCol(BL.x1-WT-0.78, BL.x1, -1240.4, -1231.6, FF-1, FF+1.0);
   B(0.06, 0.16, 3.2, BL.x1-WT-0.08, FF+1.35, -1236.0, "#8a8d90");
+  // (round 67: each handle stands on its spout, set into it, 7 mm clear of the tower's bar; it floated 4.8 cm over it)
   for(let k=0;k<12;k++){ const z=-1237.45+k*0.26; C(0.012, 0.10, BL.x1-WT-0.14, FF+1.33, z, "#c8ccd0", 6, 0, 0, Math.PI/2);
-    B(0.035, 0.16, 0.035, BL.x1-WT-0.19, FF+1.47, z, ["#c42a1a","#2a6a3a","#e6c21c","#1f3b6e","#d8d4c8","#6b4a2b"][k%6]); }
+    B(0.035, 0.16, 0.035, BL.x1-WT-0.135, FF+1.415, z, ["#c42a1a","#2a6a3a","#e6c21c","#1f3b6e","#d8d4c8","#6b4a2b"][k%6]); }
   B(0.20, 0.03, 3.2, BL.x1-WT-0.26, FF+1.0, -1236.0, "#2a2a2c");
   for(const y of [1.75, 2.15]){ B(0.26, 0.03, 2.2, BL.x1-WT-0.16, FF+y, -1239.0, "#2a2018"); B(0.26, 0.03, 2.2, BL.x1-WT-0.16, FF+y, -1233.0, "#2a2018");
     for(const zc of [-1239.0, -1233.0]) for(let k=0;k<11;k++){ const hh=0.24+(k%3)*0.04; C(0.032, hh, BL.x1-WT-0.16, FF+y+0.015+hh/2, zc-1.0+k*0.2, ["#2a5a2a","#6a3a1a","#c8c8b8","#1a1a2a","#8a6a2a"][(k+y*10|0)%5], 8); } }
@@ -557,8 +558,10 @@ const BREWERY={bulbs:null, fans:[], screens:null, scrT:0, fire:null};
         tubeE(a, b, 0.003, "#c8b890", 3);
         const n=26-s%2*4;
         for(let k=0;k<n;k++){ const t=Math.pow(k/n, 0.8)*(0.82+q()*0.12), p=a.clone().lerp(b, t), sp=0.07+0.06*(1-t);
-          ent(new T.DodecahedronGeometry(sp+q()*0.04, 0), p.x+(q()-0.5)*0.22, p.y+(q()-0.5)*0.1, p.z+(q()-0.5)*0.14, q()<0.5 ? "#3e7a2a" : "#2f6a24", q()*3, q()*3);
-          if(t>0.25 && q()<0.55) ent(new T.ConeGeometry(0.022, 0.055, 6), p.x+(q()-0.5)*0.26, p.y-0.06, p.z+(q()-0.5)*0.16, "#b8d07a", Math.PI); } } } }
+          const lr=sp+q()*0.04, lx=p.x+(q()-0.5)*0.22, ly=p.y+(q()-0.5)*0.1, lz=p.z+(q()-0.5)*0.14;
+          ent(new T.DodecahedronGeometry(lr, 0), lx, ly, lz, q()<0.5 ? "#3e7a2a" : "#2f6a24", q()*3, q()*3);
+          // (round 67: each cone hangs from the leaf it grows on, its top inside it; set loose about the bine some hung in the air)
+          if(t>0.25 && q()<0.55) ent(new T.ConeGeometry(0.022, 0.055, 6), lx+(q()-0.5)*lr*0.6, ly-lr*0.75, lz+(q()-0.5)*lr*0.6, "#b8d07a", Math.PI); } } } }
   // a sandwich board at the lot's mouth: what's on tonight
   { const sx=X1-4.2, sz=Z-HW-2.6, g=gy(sx, sz);
     for(const sd of [-1,1]){ ent(boxGeo(0.62, 0.92, 0.03), sx, g+0.44, sz+sd*0.12, "#3a2a1c", -sd*0.13);
@@ -625,7 +628,7 @@ const BREWERY={bulbs:null, fans:[], screens:null, scrT:0, fire:null};
   // (each sits on top of the seat: the hips five or six centimetres over it, the stools' tops at 0.79, the chairs' 0.46,
   // the sofas' cushions 0.52)
   // (the first, third and fourth; you can have the others: on a stool you sit a third of a metre higher than in a chair)
-  BREWERY.barStools.forEach(([x, z], k)=>{ if(k===0 || k===2 || k===3) crowdAdd(G, {look:guest({}), x:x, z:z, y:FF+0.30, yaw:Math.PI/2, mode:"sit", sitY:0.545, held:"pint", drink:true});
+  BREWERY.barStools.forEach(([x, z], k)=>{ if(k===0 || k===2 || k===3) crowdAdd(G, {look:guest({}), x:x, z:z, y:FF+0.30, yaw:Math.PI/2, mode:"sit", sitY:0.545, rest:-0.008, restZ:0.23, held:"pint", drink:true});   // (round 67: toes on the ring)
     else addSeat(x, z, FF, -Math.PI/2, "A STOOL AT THE BAR", false, 0.34); });
   // at the tables inside, and out on the deck, round the fire, at the rail
   const at=(x, z, ry, y, sy)=>crowdAdd(G, {look:guest({}), x:x, z:z, y:y, yaw:ry, mode:"sit", sitY:sy||0.515, held:q()<0.8 ? "pint" : "can", drink:true});
@@ -637,7 +640,7 @@ const BREWERY={bulbs:null, fans:[], screens:null, scrT:0, fire:null};
   for(const [x,z,ry] of BREWERY.sofas.slice(0,2)){ const f=XF(x, z, ry); at(f.x(0.45, 0.05), f.z(0.45, 0.05), ry, Terrain.groundAt(x,z), 0.575); }
   for(const [x,dz] of [[1437.6,0],[1438.4,0.1],[1451.0,0]]) crowdAdd(G, {look:guest({}), x:x, z:DK.z0+0.55+dz, y:D, yaw:Math.PI, mode:"stand", held:"pint", drink:true, sway:0.5});
   // two on the stools at the rail's high-tops, looking out at the lake
-  BREWERY.highTops.forEach(([sx, sz], k)=>{ if(k===0 || k===3) crowdAdd(G, {look:guest({}), x:sx, z:sz, y:D+0.30, yaw:Math.PI, mode:"sit", sitY:0.54, held:"pint", drink:true});
+  BREWERY.highTops.forEach(([sx, sz], k)=>{ if(k===0 || k===3) crowdAdd(G, {look:guest({}), x:sx, z:sz, y:D+0.30, yaw:Math.PI, mode:"sit", sitY:0.525, held:"pint", drink:true});
     else addSeat(sx, sz, D, 0, "A STOOL AT THE RAIL", false, 0.34); });
   // one at the deck bar's ledge, the other stool there yours (it stands taller than the taproom's: 0.85 to the seat)
   if(BREWERY.hutStools){ const [ax, az, ag]=BREWERY.hutStools[0], [sx, sz, sg]=BREWERY.hutStools[1];

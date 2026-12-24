@@ -662,7 +662,7 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
         for(const s of [-1, 1]){ const c2=Math.cos(yw), s2=Math.sin(yw); RB(0.12, 0.26, 0.7, x+s*0.33*c2, y+0.5, z-s*0.33*s2, "#8aaec4", yw, 0.04); }
         addCol(x-0.4, x+0.4, z-0.4, z+0.4, y-0.05, y+0.6); addSeat(x+fx*0.05, z+fz*0.05, y, yw, "A CHAIR BY THE FIRE"); };
       chair(-38.5, -3710.9, 0.25); chair(-35.5, -3710.9, -0.25);
-      for(let i=0;i<5;i++) B(1.1, 0.04, 0.12, -37.0, y+0.44, -3712.05+i*0.12+0.06-0.3, i%2 ? "#d0c4a8" : "#5a3e2a");
+      for(let i=0;i<5;i++) B(1.1, 0.04, 0.12, -37.0, y+0.44, -3712.05+i*0.12, i%2 ? "#d0c4a8" : "#5a3e2a");   // (round 67: the slats over the table, two had run off its back)
       B(1.12, 0.3, 0.62, -37.0, y+0.27, -3711.81, "#4a3626"); addCol(-37.56, -36.44, -3712.12, -3711.5, y-0.05, y+0.46);
       { const x=-37.0, z=-3708.7, yw=Math.PI*0.0; RB(2.1, 0.42, 0.86, x, y+0.21, z, "#5a6878", 0, 0.06); RB(2.1, 0.5, 0.2, x, y+0.66, z+0.33, "#5a6878", 0, 0.06);
         for(const s of [-1, 1]) RB(0.18, 0.24, 0.8, x+s*0.96, y+0.53, z, "#5a6878", 0, 0.05);
@@ -683,7 +683,8 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
       // the luggage cart by the doors
       { const lx=-39.75, lz=-3705.0; B(1.1, 0.05, 0.6, lx, y+0.25, lz, "#6a1a1a"); for(const s of [-1, 1]){ tubeE(V3(lx+s*0.5, y+0.27, lz), V3(lx+s*0.5, y+1.9, lz), 0.02, "#c8a048"); }
         tubeE(V3(lx-0.5, y+1.9, lz), V3(lx+0.5, y+1.9, lz), 0.02, "#c8a048"); tubeE(V3(lx-0.5, y+1.6, lz), V3(lx+0.5, y+1.6, lz), 0.012, "#c8a048");
-        for(const [a, b] of [[-1,-1],[1,-1],[-1,1],[1,1]]) C(0.05, 0.03, lx+a*0.48, y+0.05, lz+b*0.25, "#1d1d1e", 10, 0, 0, Math.PI/2);
+        for(const [a, b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ C(0.05, 0.03, lx+a*0.48, y+0.05, lz+b*0.25, "#1d1d1e", 10, 0, 0, Math.PI/2);
+          B(0.05, 0.15, 0.04, lx+a*0.48, y+0.155, lz+b*0.25, "#8a8e90"); }   // (round 67: each caster's fork up to the deck)
         addCol(lx-0.56, lx+0.56, lz-0.32, lz+0.32, y-0.05, y+1.9); } }
     addZone(xi0, xi1, zl0, zl1, y-0.3, LCE, NAME+" · THE LOBBY", true);
     addZone(x1-WT, X0, LINK.z0+WT, LINK.z1-WT, y-0.3, y+CH, NAME+" · THE LOBBY", true);
@@ -847,7 +848,9 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
       for(const [a, b] of [[-1,-1],[1,-1],[-1,1],[1,1]]) B(0.025, 0.44, 0.025, x+(a*c2+b*s2)*0.19, yy+0.22, z+(-a*s2+b*c2)*0.19, "#8a8e90");
       addCol(x-0.23, x+0.23, z-0.23, z+0.23, yy-0.05, yy+0.49); addSeat(x, z, yy, yw, label); };
     const plant=(x, z, s)=>{ C(0.22*s, 0.42*s, x, y+0.21*s, z, "#6a4a36", 14); C(0.2*s, 0.02, x, y+0.42*s+0.01, z, "#3a2a1e", 14);
-      for(let i=0;i<9;i++){ const a=i*2.4, r=0.08+0.1*hsh(i, x); ent(new T.SphereGeometry(0.16*s, 8, 6), x+Math.cos(a)*r*s, y+(0.62+0.5*hsh(z, i))*s, z+Math.sin(a)*r*s, i%2 ? "#3e5a2e" : "#4a6a34"); }
+      for(let i=0;i<9;i++){ const a=i*2.4, r=0.08+0.1*hsh(i, x), px=x+Math.cos(a)*r*s, py=y+(0.62+0.5*hsh(z, i))*s, pz=z+Math.sin(a)*r*s;
+        ent(new T.SphereGeometry(0.16*s, 8, 6), px, py, pz, i%2 ? "#3e5a2e" : "#4a6a34");
+        tubeE(V3(x+Math.cos(a)*0.03*s, y+0.42*s, z+Math.sin(a)*0.03*s), V3(px, py, pz), 0.008*s, "#3a5a2a"); }   // (round 67: each clump on its stem from the soil)
       addCol(x-0.24*s, x+0.24*s, z-0.24*s, z+0.24*s, y-0.05, y+1.1*s); };
 
     // ---- the lobby ----
@@ -1134,7 +1137,7 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
         const px=cx+Math.cos(a)*r, pz=cz+Math.sin(a)*r, py=y+1.22+up*1.4;
         if(i%4===0) tubeE(V3(cx+Math.cos(a)*0.04, y+1.12, cz+Math.sin(a)*0.04), V3(px, py, pz), 0.005, "#3e5a2e");
         ent(new T.SphereGeometry(i%3 ? 0.06 : 0.075, 8, 6), px, py, pz, FL[i%FL.length]); }
-      for(let i=0;i<10;i++){ const a=i*0.628+0.3; ent(new T.SphereGeometry(0.05, 7, 5), cx+Math.cos(a)*0.3, y+1.17, cz+Math.sin(a)*0.3, i%2 ? "#3e5a2e" : "#4a6a34"); }
+      for(let i=0;i<10;i++){ const a=i*0.628+0.3; ent(new T.SphereGeometry(0.05, 7, 5), cx+Math.cos(a)*0.15, y+1.17, cz+Math.sin(a)*0.15, i%2 ? "#3e5a2e" : "#4a6a34"); }   // (round 67: the leaves over the vase's lip, not in a ring in the air round it)
       for(let i=0;i<3;i++) RB(0.3-i*0.03, 0.04, 0.22-i*0.02, cx+0.32, y+0.825+i*0.04, cz+0.2, ["#5a2a22","#2a3a4a","#c8b890"][i], 0.3+i*0.2, 0.008); }
     // the desk, made again: walnut fluted down its front on a dark plinth lit along its toe, a stone top with waterfall ends, a brass plate
     { const dz=-3694.0, dcx=-37.3, DW=4.2;

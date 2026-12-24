@@ -274,8 +274,8 @@ const LAKE_HOUSES={routes:{}, stairs:[], fridges:[], clocks:[], radios:[], cats:
       o.g(new T.CylinderGeometry(0.015, 0.015, 0.26, 8), sx, 1.03, -0.20, "#c8ccd0"); o.g(new T.CylinderGeometry(0.012, 0.012, 0.20, 8), sx, 1.15, -0.10, "#c8ccd0", Math.PI/2); }
     if(opts.range!==undefined){ const rx=opts.range; o.p(0.76, 0.92, 0.60, rx, 0.464, 0.02, "#ece9e2", 0.01); o.b(0.70, 0.012, 0.56, rx, 0.926, 0.01, "#1a1a1c");
       for(const [dx,dz] of [[-0.18,-0.12],[0.18,-0.12],[-0.18,0.14],[0.18,0.14]]) o.g(new T.CylinderGeometry(0.09, 0.09, 0.012, 16), rx+dx, 0.938, dz, "#2a2a2c");
-      o.b(0.60, 0.40, 0.012, rx, 0.42, 0.322, "#1e1e20"); o.b(0.72, 0.16, 0.10, rx, 1.02, -0.27, "#ece9e2"); o.b(0.76, 0.30, 0.32, rx, 1.58, -0.10, "#ece9e2");
-      wallx(o, 0.76, rx, -0.10, 0.32, 0.94, 1.73); }
+      o.b(0.60, 0.40, 0.012, rx, 0.42, 0.322, "#1e1e20"); o.b(0.72, 0.16, 0.10, rx, 1.02, -0.27, "#ece9e2"); o.b(0.76, 0.30, 0.32, rx, 1.58, -0.138, "#ece9e2");   // (round 67: the hood back to the wall; it stood 4 cm off it)
+      wallx(o, 0.76, rx, -0.138, 0.32, 0.94, 1.73); }
     if(opts.radio!==undefined) radio(o, opts.radio);
     o.col(len, 0.63, 0, 0.01, 0.95); };
   const fridge=(o, col)=>{ o.p(0.80, 1.76, 0.72, 0, 0.88, 0, col||"#ece9e2", 0.03); o.b(0.76, 0.012, 0.012, 0, 1.18, 0.365, "#c8c4ba");
@@ -569,7 +569,8 @@ const LAKE_HOUSES={routes:{}, stairs:[], fridges:[], clocks:[], radios:[], cats:
   // the fireplace on a cape's end wall, under the chimney: a brick surround on a hearth, the firebox, the mantel
   const fireplace=(o)=>{ o.k("brick", 1.60, 1.30, 0.42, 0, 0.65, 0.21, "#8a4a36"); o.k("brick", 1.80, 0.06, 0.92, 0, 0.03, 0.46, "#7a4434");
     o.b(0.80, 0.70, 0.02, 0, 0.43, 0.425, "#141210"); o.w(1.90, 0.07, 0.30, 0, 1.335, 0.24, "#6a4a2e", 0.01);
-    for(let k=0;k<3;k++) o.g(new T.CylinderGeometry(0.05, 0.05, 0.50, 8), -0.12+k*0.12, 0.13+(k%2)*0.08, 0.26, "#5a3a22", 0, 0, Math.PI/2);
+    // (round 67: the logs laid across the firebox on its hearth, two and one on top: g takes rx, rz, and they stood on end)
+    for(const [lx, ly, lz] of [[-0.02, 0.105, 0.21],[0.02, 0.105, 0.31],[0, 0.19, 0.26]]) o.g(new T.CylinderGeometry(0.05, 0.05, 0.50, 8), lx, ly, lz, "#5a3a22", 0, Math.PI/2);
     o.b(0.24, 0.30, 0.03, -0.55, 1.52, 0.10, "#c9a34a"); o.g(new T.CylinderGeometry(0.06, 0.08, 0.26, 12), 0.6, 1.50, 0.22, "#2e5a3a");
     o.col(1.8, 0.92, 0, 0.46, 1.3); };
   const desk=(o, w, col)=>{ o.w(w, 0.04, 0.58, 0, 0.74, 0, col, 0.01); o.w(0.42, 0.70, 0.54, w/2-0.23, 0.36, 0, col, 0.015);
@@ -713,11 +714,13 @@ const LAKE_HOUSES={routes:{}, stairs:[], fridges:[], clocks:[], radios:[], cats:
       const fz=G(2.2+0.098+0.40, 2.6, 1, 0); fz.p(1.20, 0.86, 0.70, 0, 0.43, 0, "#ecebe6", 0.03); fz.col(1.2, 0.7, 0, 0, 0.9);
       const cn=G(7.8-0.40, 1.0, -1, 0); for(const [dx,col] of [[-0.34,"#2a3a2a"],[0.34,"#2a4a8a"]]) cn.p(0.56, 1.0, 0.62, dx, 0.5, 0, col, 0.05); cn.col(1.3, 0.7, 0, 0, 1.1);
       const mw=G(4.3, 7.7, 0, -1); mw.p(0.52, 0.30, 0.70, 0, 0.30, 0, "#2a6a3a", 0.04); mw.b(0.04, 0.04, 0.9, 0, 0.70, -0.70, "#2a2a2a");
-      for(const sx of [-1,1]) for(const sz of [-1,1]) mw.g(new T.CylinderGeometry(0.10, 0.10, 0.06, 12), sx*0.26, 0.10, sz*0.26, "#1a1a1a", 0, 0, Math.PI/2); mw.col(0.6, 0.8, 0, 0, 0.8);
+      for(const sx of [-1,1]) for(const sz of [-1,1]) mw.g(new T.CylinderGeometry(0.10, 0.10, 0.06, 12), sx*0.26, 0.10, sz*0.26, "#1a1a1a", 0, Math.PI/2);   /* (round 67: g takes rx, rz: the wheels lay flat, 7 cm up) */ mw.col(0.6, 0.8, 0, 0, 0.8);
       // (no car in it: the car lives on the drive. A bicycle against the wall, a stain where a car used to stand)
       // (its frame faces off the wall, so the bike's length runs along it: the wheels either side in its local x)
       const bk=G(7.8-0.30, 6.4, -1, 0); for(const dx of [-0.52, 0.52]) bk.g(new T.TorusGeometry(0.33, 0.025, 6, 20), dx, 0.36, 0, "#1a1a1a");
       bk.b(1.0, 0.04, 0.04, 0, 0.62, 0, "#2a6aa8"); bk.b(0.04, 0.50, 0.04, -0.18, 0.62, 0, "#2a6aa8"); bk.b(0.24, 0.05, 0.10, -0.22, 0.90, 0, "#1a1a1a"); bk.b(0.03, 0.03, 0.46, 0.42, 0.92, 0, "#8a8d90");
+      // (round 67: the bars on a stem down to the top tube, and the fork down to the front wheel's hub: they hung in the air)
+      bk.b(0.035, 0.31, 0.035, 0.42, 0.765, 0, "#2a6aa8"); bk.b(0.03, 0.27, 0.03, 0.505, 0.495, 0.03, "#5a5e60"); bk.b(0.03, 0.27, 0.03, 0.505, 0.495, -0.03, "#5a5e60");
       bk.col(1.4, 0.25, 0, 0, 1.0);
       { const [ox, oz]=G(5.0, 4.6, 0, -1).at(0, 0); push("oilspot", new T.CircleGeometry(0.55, 20), ox, GY+0.012, oz, 0, "#ffffff", -Math.PI/2, 0); } }
     // the walks: in at the door, to each room, through to the garage

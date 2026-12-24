@@ -126,7 +126,8 @@ const WEIGHYARD={routes:{}};
     B(GX1-GX0+0.30, 0.14, GZ1-GZ0+0.30, (GX0+GX1)/2, TOPW+0.07, (GZ0+GZ1)/2, "#5e6062");
     // a downspout at each corner, off the fascia to a splash block
     for(const [x,z,sx,sz] of [[GX0,GZ0,-1,-1],[GX1,GZ0,1,-1],[GX0,GZ1,-1,1],[GX1,GZ1,1,1]]){ const dx=x+sx*0.16, dz=z+sz*0.16;
-      B(0.09, TOPW-FF-0.2, 0.07, dx, (FF+0.15+TOPW-0.2)/2, dz, TRIM); B(0.30, 0.06, 0.5, dx, PV(dz+sz*0.3)+0.03, dz+sz*0.3, "#a4a096"); }
+      // (round 67: down to the lot, 3 cm into the paving by the splash block; it stopped at the floor's height, 31 cm over it)
+      const yb=Math.min(FF+0.15, PV(dz)-0.03); B(0.09, TOPW-0.2-yb, 0.07, dx, (yb+TOPW-0.2)/2, dz, TRIM); B(0.30, 0.06, 0.5, dx, PV(dz+sz*0.3)+0.03, dz+sz*0.3, "#a4a096"); }
     // inside the bays: the block painted a pale grey-green to head height, the deck overhead; the partition's bay face block too
     for(const [y0,y1,col] of [[FF, FF+2.4, "#a7ad9f"],[FF+2.4, TOPW, "#b9b8ae"]]){
       lineX("block", IZ1, -1, IX0, PXA-PT/2, y0, y1, SOUTH, col, 0.5); lineX("block", IZ0, 1, IX0, PXA-PT/2, y0, y1, NORTH, col, 0.5);
@@ -201,7 +202,7 @@ const WEIGHYARD={routes:{}};
     WEIGHYARD.rooms=ROOMS; }
   // the bays' lights: round high-bay fixtures on chains under the trusses
   for(const x of [-29, -21]) for(const z of [-2998, -2991.5, -2984.5, -2977.5]){
-    tubeE(V3(x, TOPW-0.3, z), V3(x, FF+4.95, z), 0.008, "#3a3c3e");
+    tubeE(V3(x, TOPW-0.01, z), V3(x, FF+4.95, z), 0.008, "#3a3c3e");   // (round 67: the chain up to the deck, between the trusses)
     ent(new T.CylinderGeometry(0.16, 0.30, 0.32, 18), x, FF+4.8, z, "#8e969c"); C(0.12, 0.14, x, FF+5.01, z, "#5a5e62", 14);
     push("tube", new T.CircleGeometry(0.27, 18), x, FF+4.634, z, 0, "#ffffff", Math.PI/2, 0); }
   for(const x of [-29, -21]) for(const z of [-2996, -2988, -2980]) LAMPS.push({x:x, y:FF+4.4, z:z, color:0xf4f2ea, intensity:0.85, dist:14, decay:1.3, indoor:true, vol:[IX0, PXA, IZ0, IZ1, PF-0.5, TOPW]});
@@ -227,7 +228,7 @@ const WEIGHYARD={routes:{}};
     addCol(X0, X0+0.72, -2987.12, -2985.08, FF-0.5, FF+0.9);
     RB(0.9, 1.0, 1.4, X0+0.52, FF+0.5, -2982.2, "#5a5e62", 0, 0.04); C(0.24, 1.2, X0+0.55, FF+1.1, -2982.6, "#5a5e62", 18, Math.PI/2, 0, 0);
     addCol(X0, X0+1.0, -2983.0, -2981.4, FF-0.5, FF+1.4);
-    C(0.38, 1.45, X0+0.48, FF+0.42, -2977.6, "#c42a1a", 20, Math.PI/2, 0, 0); B(0.5, 0.36, 0.42, X0+0.48, FF+0.98, -2977.9, "#3a3c3e"); C(0.12, 0.12, X0+0.48, FF+1.2, -2977.3, "#2a2c2e", 14);
+    C(0.38, 1.45, X0+0.48, FF+0.42, -2977.6, "#c42a1a", 20, Math.PI/2, 0, 0); B(0.5, 0.36, 0.42, X0+0.48, FF+0.98, -2977.9, "#3a3c3e"); C(0.12, 0.12, X0+0.48, FF+1.22, -2977.9, "#2a2c2e", 14);   /* (round 67: on the box, not past its end) */
     addCol(X0, X0+0.9, -2978.4, -2976.8, FF-0.5, FF+1.3);
     // the hose reels and an extinguisher on the wall; the eye wash and a first-aid box on the partition
     for(const z of [-2988.4, -2980.2]){ C(0.22, 0.12, X0+0.08, FF+1.9, z, "#d8b21c", 18, 0, 0, Math.PI/2); C(0.18, 0.13, X0+0.08, FF+1.9, z, "#1d1d1e", 18, 0, 0, Math.PI/2); }
@@ -240,6 +241,7 @@ const WEIGHYARD={routes:{}};
       for(let k=0;k<4;k++) for(const y of [FF+0.04, FF+0.66]) ent(new T.TorusGeometry(0.40, 0.13, 8, 20), (x0+x1)/2, y+0.40, z0+0.45+k*0.72, "#1d1d1e", 0, Math.PI/2, 0);
       addCol(x0-0.05, x1+0.05, z0-0.05, z1+0.05, FF-0.5, FF+1.9); }
     B(0.36, 0.14, 1.1, -23.4, FF+0.12, -2984.0, "#c42a1a"); tubeE(V3(-23.4, FF+0.2, -2983.5), V3(-23.4, FF+0.95, -2983.1), 0.02, "#c42a1a");
+    for(const dx of [-0.15, 0.15]) for(const dz of [-0.45, 0.4]) C(0.045, 0.03, -23.4+dx, FF+0.045, -2984.0+dz, "#2a2a2c", 12, 0, 0, Math.PI/2);   // (round 67: the jack on its wheels)
     B(0.46, 0.06, 1.0, -23.6, FF+0.1, -2993.5, "#2a2c2e"); for(const z of [-2993.9, -2993.1]) for(const x of [-23.8, -23.4]) C(0.035, 0.05, x, FF+0.035, z, "#1d1d1e", 8, 0, 0, Math.PI/2);
     for(const [x, z] of [[-19.4, -2998.6],[-19.4, -2978.0],[-22.6, -2978.0]]){ B(0.36, 0.03, 0.36, x, FF+0.016, z, "#1d1d1e"); ent(new T.ConeGeometry(0.15, 0.56, 12), x, FF+0.31, z, "#ff6a1a"); ent(new T.CylinderGeometry(0.105, 0.12, 0.09, 12), x, FF+0.36, z, "#d8d4c8"); }
     // the bays' lines on the floor: yellow, a lane each side of the trucks, sunk a little
@@ -427,7 +429,8 @@ const WEIGHYARD={routes:{}};
     { const O=WEIGHYARD.rooms[2]; crowdAdd(Gp, {look:look({skin:SKINS[1], hair:HAIRS[5], shirt:"#8a4a6a", pants:"#2a2c30", long:true}), x:-13.5, z:O.z0+1.42, y:FF+0.012, yaw:Math.PI, mode:"sit", sitY:0.515, sway:0.2}); }
     { const S=WEIGHYARD.shelter; crowdAdd(Gp, {look:look({skin:SKINS[3], hair:HAIRS[0], shirt:"#3a5a2a", pants:"#3b4a66", cap:"#7a1a1a", beard:"#2a1a10"}), x:S.x, z:S.z, y:S.y, yaw:Math.PI/2, mode:"sit", sitY:0.515, held:"cup", drink:true, sway:0.25}); }
     { const Cz=WEIGHYARD.cruiser; crowdAdd(Gp, {look:look({h:1.04, skin:SKINS[1], hair:HAIRS[0], shirt:"#6d7277", pants:"#24272c", long:true}), x:Cz.x-Cz.hw-0.75, z:Cz.z+0.4, y:Cz.y, yaw:-Math.PI/2, mode:"stand", held:"cup", sway:0.3}); }
-    crowdAdd(Gp, {look:look({skin:SKINS[2], hair:HAIRS[1], shirt:"#9a6a2a", pants:"#3b4a66", cap:"#2a5a3a"}), x:OOSR[1].x-OOSR[1].S.hw-1.1, z:OOSR[1].nz+4.0, y:OOSR[1].gy, yaw:Math.PI/2, mode:"stand", held:"phone", sway:0.4});
+    // (round 67: on the gravel as drawn, a centimetre over the pad's surface; at the truck's height he stood in it)
+    crowdAdd(Gp, {look:look({skin:SKINS[2], hair:HAIRS[1], shirt:"#9a6a2a", pants:"#3b4a66", cap:"#2a5a3a"}), x:OOSR[1].x-OOSR[1].S.hw-1.1, z:OOSR[1].nz+4.0, y:standY(OOSR[1].x-OOSR[1].S.hw-1.1, OOSR[1].nz+4.0)+0.01, yaw:Math.PI/2, mode:"stand", held:"phone", sway:0.4});
     Gp.bounds={x0:YD.x0, x1:YD.x1, z0:YD.z0, z1:OS.z1};
   }
 
