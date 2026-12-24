@@ -803,3 +803,148 @@ of a white one); nothing by day or at night. No draws, no shader change (a unifo
 - Nothing that grounded flags. The paths' flush ribbons (08) are drawn 3.5–4 cm over the ground with no surface
   under them, so you stand that far into them everywhere. That is world-wide and was not changed; the dog walker's loop
   now keeps off the walk's end disc.
+
+## Phase 7 (round 67): walkways people sink into
+
+Status: DRAFT for critique and owner approval. Nothing is built yet. The owner asked: "Fix the walkways".
+
+### Findings
+
+Measured on 070b39d with two scratch scripts (`r67/p7/walks.js` and `people.js` in the session scratchpad). Both load
+`?zdebug` and read every entry of the paving buckets from `ZDBG`. For each up-facing triangle they compare its drawn
+height with the height feet are put at there: `surfaceY(x, z, top+0.3)`, which is what the player (17), car wheels
+(11), crowd walkers (14q's `floor`), `standY` (crowd standers, fire rings, camp chairs) and `sitFeet` all use.
+
+**How the walks are laid.** Every walk is a flat plane lifted over the ground by a fixed amount, with polygon offset
+on top of that lift. Feet are only put at that height where the builder also added a SURF flat or a paved rect at
+the drawn height. Most builders did not.
+
+| Kind (bucket, offset) | Where, how drawn | Lift over the ground | Feet below the top |
+|---|---|---|---|
+| `walkflat` (−2), 08's `layRibbon` paths | the rest area's lawn paths and the pet area's disc, `p.y` + 0.035 | 3.5 cm | **3.5 cm** everywhere (car lot, lobby, garage, hoop, dug-out sides; 111 to 225 samples a place) |
+| `walkflat`, 14mn / 14mo `sdPaveGeo` laid on `gy`+0.042 | Maple Cove's walks and shore walk, the library's front walk | 4.2 cm | **4.2 cm** |
+| `walkflat`, 14ml `sdPaveGeo` | the fun park's walks, with `addPaveRect(…, Y+0.012)` under them | 4.2 cm | 0 (correct; a few −0.8 to −5.8 cm where a rect runs past the walk onto a lower apron) |
+| `trailbed` (−3), 14mj / 14mc / 14v | Hollow Ridge Trail, the pretzel works' lake trail, Lake Street's woods loop | 4.0 to 4.6 cm (spread 1.2 to 6.8 cm) | **4.0 to 4.6 cm** (98% of samples over 2 cm) |
+| `gravelbed` (−2) | the overlook's shelf, the marina, the dog park, the chapel, the radio station, the treatment plant, Weir farm | 3.0 to 4.5 cm | **3.0 to 4.5 cm** at those places, 0 where a paved rect was laid (Lake Street, the Dive) |
+| `rn_drive` | the stone house's drive (14z2) | 3.0 cm | **3.0 cm** (98% over 2 cm) |
+| `asphalt` ribbons | the brewery's walks 3.0 cm, the radio station's 4.3 cm, the fuel stop's roof 3.0 cm | 3 to 6 cm | 3.0 to 4.3 cm there, 0 elsewhere |
+| `lotpave`, `plazapave`, `wp_road` | lots drawn at `Y+0.045` over `addPaveRect(…, Y)` (+`PAVE_T` 0.03) | 4.5 / 4.7 / 3.6 cm | 1.5 / 1.7 / 1.6 cm (Laurel Court, Maple Cove's dock and the inspection garage 4.5 cm) |
+| `padflat` (13's pads) | `groundAt`+0.035 over a paved rect | 3.5 cm | 0.5 cm (fine) |
+
+By triangle count, 27% of `walkflat` and 98% of `trailbed` lie more than 2 cm over where feet are put. The fun park's
+walks are most of `walkflat`'s 108k triangles, and they are correct.
+
+**Who sinks.** Everything that stands on `surfaceY`, `standY` or `groundY` sinks, because nothing walkable lies at the
+walk's top:
+
+- **The player.** Eyes and 17b's body are 3.5 to 4.6 cm low on every rest-area path, trail and gravel shelf.
+- **Crowd walkers.** 14q's `floor` uses `surfaceY`.
+- **Standers and seated people's feet.** They use `standY` and `sitFeet`.
+- **Car wheels.** They use `surfaceY`.
+- **Things placed on the ground or `pavedY`.** 14q's and 14b's dogs (`groundAt`), the custodian (14h, `groundY`) and
+  14y's leaves and litter (`place()`: SURF flats and `pavedY` only) all sit at the ground. A leaf on a walk is drawn
+  under it.
+
+At the moment measured, few people stood on an affected walk: one reader on the substation's gravel was 3.4 cm in.
+The 11 standers and 3 sitters on `walkflat` were all at the fun park, at 0. So the fault is in the surface lookup,
+and it is felt mostly by the player and by walkers going past. `tools/grounded.js` does not flag any of it, because
+it only fails a foot sunk more than 4.5 cm.
+
+**Cost of a lookup** (in the page, 100k calls): `surfaceY` 0.79 µs. A naive triangle test over every paving bucket
+(lots included, 740k triangles in 2 m cells) took 8.4 µs, far too slow. Over the walk kinds alone (`walkflat`,
+`trailbed`, `gravelbed`, `wp_gravel`, `rn_drive`, about 150k triangles) the lists are a tenth as long.
+
+### Options weighed
+
+- **(a) Make the walks walkable at their drawn height (chosen).** Every up-facing triangle of the walk buckets goes
+  into a grid in 06, and `groundY` (so `surfaceY` and `standY`) takes the highest walk top at (x, z). This changes
+  no geometry, so there is nothing new to z-fight, verges and shots of empty scenes are unchanged, and `heightAt`,
+  SURF and the rect grids are untouched. It is exact on curves and slopes, where SURF rects and the 1 m pave raster
+  (which spills 0.5 m past each edge) are not. The cost is a Map lookup and a few barycentric tests a query, built
+  once at load.
+- **(b) Lower the ribbons to just over the ground and rely on polygon offset.** Rejected. The ribbons' vertices
+  follow `groundAt` only at their own points, and between them the ground's 2, 4 or 8 m lattice bulges above the
+  chord. Over the trails the lift already falls to 1.2 cm in places (Lake Street's loop) and 3.1 cm (the summit),
+  so a 5 mm lift would let the ground show through. Rule 1 also wants a real lift under the offset. Doing (b)
+  properly would mean cutting every ribbon on the terrain's lattice in six builders and re-laying 15's verges.
+- **(c) Lift the ground under the walks.** Rejected. A walk is 1.2 to 2.2 m wide, narrower than any ring's lattice,
+  and the ground is fixed once built ("never change what heightAt returns after load"). It would need new 0.5 m
+  rings under every path.
+
+### Items
+
+- **W1. `walkTopAt(x, z)` (06), fed from 01's `push`.** Each entry pushed into `walkflat`, `trailbed`, `gravelbed`,
+  `wp_gravel` or `rn_drive` is noted in a pending list (`WALK_SRC`, 01). The first query after new entries reads
+  their up-facing triangles (|n.y| > 0.7, in world space through the entry's matrix) into one `Float32Array` of
+  corners and a 2 m grid of `Int32Array` index runs, the same way `_rgSync` syncs. That way, anything laid before a
+  query is seen, whatever file it came from.
+  - The query returns the highest top at (x, z), or `null`.
+  - An entry whose vertices all already have a surface within 5 mm (the fun park's walks, which have their rects)
+    is skipped, which keeps the grid small.
+  - Report the triangle count and build time in the log. The build should be under 150 ms at load and the memory
+    a few MB.
+- **W2. `groundY` takes the walk.** `groundY(x, z) = max(pavedY ?? groundAt, walkTopAt)`, the walk counted only
+  within 0.25 m over the ground or paving there. That way a bed of gravel 40 cm up a planter's side is never a
+  floor. `pavedY` is not changed: fireflies and 14y's lot decals keep their meaning.
+  - `surfaceY`, `standY`, the custodian, the warp list, 21's ground ray and zombie spawns follow on their own.
+  - Car wheels then ride up onto a walk by 3.5 cm. Run `tools/drive.js`.
+- **W3. Settle people placed before their walk.** `crowdAdd` marks a person whose height it worked out itself
+  (`p.yAuto`, no `y` and no `yAt`). After 15's bake (19, before the warm-up), each such person's `y` and group
+  position is put through `standY` again.
+- **W4. Dogs and leaves.**
+  - 14q's `_crowdDog` and 14b's dogs stand at `standY`, not `groundAt`.
+  - 14y's `place()` takes `walkTopAt` with its flats and `pavedY`, so a leaf or litter on a walk lies on it, not
+    under it.
+  - Check that the seeded placement is not otherwise moved: the same count of each kind before and after.
+- **W5. The checker.** `tools/grounded.js` gains a pass, `walks`:
+  - It samples every up-facing triangle of the walk and paving buckets (one sample a square metre, capped per
+    entry) and fails where `surfaceY(x, z, top+0.3)` is more than 1.0 cm under or over the drawn top.
+  - It excuses a point under another surface, and it lists by place.
+  - In the people pass, a foot over a walk-bucket triangle is held to 1.5 cm sunk, not 4.5.
+  - The pass prints the median for each bucket.
+- **W6. The paving that is off by one constant**, fixed where it is laid by matching its rect to its drawn top:
+  - lots drawn at `Y+0.045` over `addPaveRect(…, Y)` (1.5 cm: 14md, 14mb, 14mk, 14mn, 14w3, 14m, 14k)
+  - the office plaza (1.7 cm)
+  - the Pines' road (1.6 cm)
+  - the 4.5 cm cases: Laurel Court out front, Maple Cove's dock, the inspection garage
+  - the brewery's and the radio station's asphalt walks (3.0 and 4.3 cm)
+
+  Anything here that cannot be matched by one constant goes in W1's list instead. The 0 to −5.8 cm spots at the
+  fun park, where a rect runs past the walk onto the apron, are trimmed to the walk.
+- **W7. Notes.** A short CLAUDE.md note: "a walk is walkable where it is drawn (06's `walkTopAt`); a new walk
+  bucket goes in `WALK_SRC`, and a lot's paved rect is at its drawn top". Also the build log here.
+
+### Acceptance
+
+- `tools/grounded.js` with `ALL=1` exits 0. The new `walks` pass reports every bucket's median within 0.5 cm and
+  nothing over 1.0 cm. The people pass holds feet on walks to 1.5 cm.
+- `tools/walk.js` (all routes, at walk, run and sprint) passes. `tools/sitters.js`, `standers.js` and `seats.js` pass.
+- `tools/drive.js` is within its `LIMITS`.
+- `tools/zfight.js` gives the same lists before and after over the rest area's paths (x −30..25, z −120..85), the
+  fun park (x 960..1046, z −2155..−2073), Maple Cove's walks (x 1060..1272, z −2166..−2108) and the overlook. No
+  geometry changes, so expect them identical.
+- `tools/skykey.js` is unchanged.
+- `tools/perf.js` (both sets, MEDIUM, by day and at `HOUR=22`) is within the round's tolerances. msUpdate must not
+  rise more than 0.3 ms anywhere. Also time `surfaceY` in the page before and after: it should be under 0.3 µs more
+  on a walk and the same off one.
+- `tools/lint.js` and `ALL=1 tools/shadows.js` are clean.
+- Before and after shots, `WEATHER=clear STILL=1`, are in `r67-shots/p10-before/` and `p10-after/`. Each shows a
+  person or the player's body (K view) close by, feet and walk in frame, at:
+  - the rest area's north path
+  - the pet area's disc
+  - Maple Cove's walk
+  - the library's walk
+  - Hollow Ridge Trail and the overlook's gravel
+  - the pretzel works' lake trail
+  - the stone house's drive
+  - a lot (W6)
+  - the fun park (it should not change)
+
+  Also include one first-person view on a path, where the eye is 3.5 cm higher.
+
+### Open questions for the owner
+
+None of this is a matter of taste: feet on the surface they are drawn on is a fault fixed one way.
+
+One choice is the owner's: whether W6 (lots and plazas 1.5–1.7 cm off, under what the eye can see) is done in this
+phase or left. The draft does it, since each fix is one constant.
