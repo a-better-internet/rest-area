@@ -2055,3 +2055,64 @@ sitter is right at once, with no exception. See open question 1.
    things that read as floating from 2 m be fixed?
 3. **The old house's hole (14f):** it is a flat black plane 8 mm over the boards. It reads as a hole (`s6a`), but a
    few joists and a dim floor below would read better. Keep it as it is?
+
+## Build log, phase 6 (round 67: second pass)
+
+Owner's answers: fix the sit pose; open the old house's hole with joists and a dim floor; wall-hung pieces within
+about 1.5 cm of the wall after the bake, with a bracket, stem or rod for anything further off.
+
+**What was done**
+
+- S1, the water tower: the rail's ends at ±π/24 stop on a post; the post test no longer uses `gap()`.
+- S2, the graveyard: the wall and piers stand on the ground, the flags at `groundAt` with the canton 13 mm proud
+  (now 7 mm short of the flag's top and pole edge as well, so its faces never share the flag's), the bench at `BY`.
+- S3, the grove reader: the knees are solved for the reader's own height. S4: the fun park's benches go at `WKY`.
+- S5: about sixty fittings fixed by hand. Among them: the tap handle, the pennant cord, chair and table legs, the
+  rocker posts, daylily stems, camp-chair legs, bike posts and forks, the floor logs, water bars, grills, the trailer's
+  axle and jack, the velvet room's buttons and beads (on a thread), cooler standoffs, window boxes and their brackets,
+  the hop cones, a hood, the mower's wheels, the fireplace logs, the faucet, the toy blocks, the anchor chain, the
+  spring riders (a coil of tori), the booth foot, the Pines turnaround (a flat to stand on), the dock bumpers, the door
+  hood's brackets, the high-bay chains, the hose reel, the jack's wheels, the luggage cart's casters, the plant stems,
+  the magazine rack and the cabin's shower rod.
+- S6: the library's root cause, the Loon's armchairs (`sitY` 0.57) and its patio's pave rect at the brick's height,
+  the grove's picnic sitters, the Pines chairs, and the fun park walker's `yAt`.
+- The old house (14f): the boards are cut round the hole (`minus(IN, [fh])`), with joists under it, cut board ends,
+  dirt on the ground below, and two fallen boards. The black plane is gone.
+- S8: 14b's `sitFeet` (see CLAUDE.md's round 67 notes). High stools take 14q's `rest` / `restZ`: the brewery's
+  bar and the Dive's stools now have their toes on the foot ring.
+- S7, `tools/grounded.js`: the exception kinds `hung on a tree's trunk`, `on a glass jar or shelf` (a showcase's
+  top counts), and the `gnd:"dark"` mark. A seat is found from the body's own vertices, not a shin or a shoe drawn
+  back under it. A piece over 40 m across (a plinth) can hold what is on its face.
+
+**Numbers**
+
+- grounded, `ALL=1`, flagged: 522 at phase 6's start (g0: 440 props, 80 people, 2 dark on a floor), 91 now (88 props,
+  3 people, 0 dark, 0 floors, 0 bounds). 194 clusters are excused by kind: case or door glass 29, specks 42, tanks 36,
+  glass jar or shelf 51, hung on a trunk 1, round a trunk 15, screens 19, a vehicle 1.
+- perf, MEDIUM day: all 11,338 view draws (phase 5: 11,347), 2,235 shadow (2,233), 35.96 M triangles (35.86). Fun park
+  1,131, car lot 955. `HOUR=22`: all 11,801 (11,810), fun park 1,134, car lot 1,053. Every place is under 1,200.
+- zfight: 0 seen over the old house, the springs, the hotel lobby, the lake house hood, the garage bay, the Dive, the
+  porch hood, the water tower's top, the graveyard (after the canton fix) and the pretzel dock. The cabin bath box
+  shows 12 pairs, all between pine liner pieces and siding at the cabin's walls (`cabinpine` ~ `cabinpine`), none
+  of them from the new shower rod.
+- lint, `ALL=1 shadows.js`, sitters, standers, signaudit (8 near an edge, all in arcade games, down from 9) and skykey
+  (56 views, 0 crack pixels) are clean.
+- walk.js: 76 routes ok over the old house, graveyard, chapel, fun park, Pines, library, Birch and Laurel, pretzel
+  works, velvet room, Dive, cabins, hotel and inspection yard.
+- seats.js reports 90 seats with a table behind them (the hotel rooms' table chairs and the lobby desk chairs). That
+  count is the same at the base commit, so it is not new.
+- Shots: `r67-shots/p9-before/` and `p9-after/` (12 pairs, `WEATHER=clear STILL=1`, the same list in the same order).
+  They are best seen at dive-stools, brewery-tables, oldhouse-hole, dipper-girl, library-reader and grove-reader.
+
+### Left open (phase 6)
+
+- **88 prop clusters** still flag. The median is 15 cm, and most are small fittings in back rooms: the marina (6),
+  the office park (5, its art over curtain wall where `_glassBehind` still misses), the Pine Knot's cafe bulbs (4, on a
+  cord the tool does not see as a wire), the scale house break room (4), the treatment plant (4), the velvet back room
+  (3), the stone house yard (3), and one or two each in some forty other rooms. None reads as floating from where you
+  stand, and the time ran out before they could be gone through one by one. The old house's one (a cupboard 12 cm over
+  the crawl space's beam, x 310.4) was there at phase 5.
+- **3 people.** Two Pines campers at night sink 9 cm into the ground. Probed in place, their feet are on it, so the
+  sweep's camera spot leaves them in a pose from before `sitFeet`. The teen at the fire ring sinks 5 cm, just past
+  the line.
+- grounded therefore still exits 1. No limit was loosened to change that.

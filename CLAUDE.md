@@ -2359,3 +2359,21 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   sill or a floor across every doorway's wall (14w3), and stop a door's flat at the wall (14z's trailers).
 - A chain or a string of bulbs is links or a line drawn end to end, each bulb on a socket from it; beads spaced apart
   read as dots in the air.
+- **A sitter's feet are on the floor** (phase 6): 14b's `sitFeet(P)` runs after the root's height is set (14q's crowd,
+  14b's sitters, 14h, 14d) and brings each shin forward by the knee alone until the heel stands on the walkable surface
+  under it (`surfaceY`, 0.47 h ahead), never past `SITF_MAX`. Nothing above the hips moves. A surface more than 30 cm
+  over the group's height, or 60 cm under it, is not the floor. Your own body, children, `drive`, `recline`, `lounge`
+  and a `low` angler are left out. A sitter on a high stool takes `rest` (the top of its foot rest over the group's y)
+  and, for a ring, `restZ` (how far ahead the toes come down): 14q slopes the thighs and draws the shins back until the
+  toes stand there. Never lower a sitter's `sitY` to reach the floor; `sitY` is the seat's top and 5.5 cm.
+- `tools/grounded.js`'s exceptions are kinds, each with its reason in the header: a speck (the whole cluster under
+  1.5 cm), a screen in a `.game` cabinet, a vehicle on its wheels, held by a case's or a door's glass, on a glass jar or
+  shelf (a showcase's top counts), in a tank, round or hung on a tree's trunk, a pegboard (`gnd:"peg"`), a string held at
+  both ends, a rug, a cushion, dock planks, and a flat meant to be dark (`gnd:"dark"` on the entry or `userData`).
+  Every excused cluster is printed with its kind; `SHOTS=` writes one shot per kind and place. Add a kind there with its
+  reason, never by loosening a limit.
+- A thing on a wall is on it: its back within 1.5 cm of the wall's face once baked, tested by rays from its back. One
+  further off is moved back to the wall, or given what holds it (a bracket, a post, a stem, a rod into the wall):
+  a door hood's brackets, a window box's, a shower rod's return, a lid's rods, a hop cone on its leaf.
+- The old house's hole (14f) is a cut in its boards over joists and dirt, not a dark plane: a hole in a floor shows
+  what is under it.
