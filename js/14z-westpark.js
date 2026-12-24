@@ -347,10 +347,10 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
     gravel(px0, px1, Math.min(pza, pzb), Math.max(pza, pzb));
     if(opt.car) parked(opt.car[0], opt.car[1], (px0+px1)/2, sd(4.2), dir>0 ? 0 : Math.PI, Y);
     // fire ring and chairs out by the lane end
-    { const fx=x0-2.4; const frz=sd(3.0), FG=Terrain.groundAt(fx, frz);   // (round 67: on the ground there, which is not quite Y)
+    { const fx=x0-2.4; const frz=sd(3.0), FG=standY(fx, frz);   // (round 67: on the ground there, which is not quite Y)
       for(let k=0;k<10;k++){ const a=k/10*6.283; push("rock", rockGeo(0.13, 400+no*10+k), fx+Math.cos(a)*0.55, FG+0.06, frz+Math.sin(a)*0.55, a, "#8d887e"); }
       C(0.42, 0.03, fx, FG+0.02, frz, "#2a2624", 18); addCol(fx-0.65, fx+0.65, frz-0.65, frz+0.65, FG-0.5, FG+0.3);
-      for(const [a, ch] of [[0.6, "#2a6a9a"],[2.4, "#c84a2a"],[4.2, "#3a7a3a"]]){ const sx=fx+Math.cos(a)*1.5, sz=frz+Math.sin(a)*1.5, ry=Math.atan2(fx-sx, frz-sz), CG=Terrain.groundAt(sx, sz)-0.01;
+      for(const [a, ch] of [[0.6, "#2a6a9a"],[2.4, "#c84a2a"],[4.2, "#3a7a3a"]]){ const sx=fx+Math.cos(a)*1.5, sz=frz+Math.sin(a)*1.5, ry=Math.atan2(fx-sx, frz-sz), CG=standY(sx, sz)-0.01;
         const f=XF(sx, sz, ry), qq=(w,h,d,lx,ly,lz,c,rd)=>RB(w,h,d, f.x(lx,lz), CG+ly, f.z(lx,lz), c, ry, rd||0.012);
         // a folding camp chair: the canvas seat sagging between its arms, the back leaning, a cup holder in one arm, the X of its legs
         qq(0.48, 0.05, 0.44, 0, 0.35, 0, ch, 0.02); qq(0.48, 0.55, 0.05, 0, 0.68, -0.25, ch, 0.02);
@@ -870,12 +870,13 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
       g.addColorStop(0,"rgba(255,"+(120+r()*90|0)+",40,0.95)"); g.addColorStop(1,"rgba(255,60,10,0)"); x.fillStyle=g; x.fillRect(px-s,py-s,s*2,s*2); }
     return new T.CanvasTexture(c); })();
   // a fire in a ring: logs leaned in, coals, flame cards that turn to you (14d's flame), a halo, a light; always, or after dark
-  function campfire(fx, fz, sc, always){ const g0=Y+0.04, fy=g0+0.03, flames=[];
+  // (gy: the ground the fire's ring stands on, the park's level unless given: round 67, the lots' rings are on their own ground)
+  function campfire(fx, fz, sc, always, gy){ const GY=gy===undefined ? Y : gy, g0=GY+0.04, fy=g0+0.03, flames=[];
     for(let k=0;k<4;k++){ const a=k*Math.PI/2+0.4+fx; push("logbark", FOREST.barkCyl(0.055*sc, 0.045*sc, 0.6*sc, 7), fx+Math.cos(a)*0.15*sc, fy+0.18*sc, fz+Math.sin(a)*0.15*sc, -a, "#4a3e34", 0, 0.95); }
     for(const a of [0.3, 1.8]) push("logbark", FOREST.barkCyl(0.065*sc, 0.06*sc, 0.7*sc, 7), fx, fy+0.065*sc, fz, a+fz, "#3a312a", 0, Math.PI/2);
     const coals=new T.Mesh(new T.CircleGeometry(0.36*sc, 20), new T.MeshBasicMaterial({map:COALS_TEX, transparent:true, depthWrite:false, blending:T.AdditiveBlending, toneMapped:false,
       polygonOffset:true, polygonOffsetFactor:-6, polygonOffsetUnits:-12}));
-    coals.rotation.x=-Math.PI/2; coals.position.set(fx, Y+0.045, fz); scene.add(coals);
+    coals.rotation.x=-Math.PI/2; coals.position.set(fx, GY+0.045, fz); scene.add(coals);
     for(const [w,h,dx,dz,sd] of [[0.74,1.08,0,0,2.3+fx%3],[0.56,0.84,0.08,-0.05,5.1],[0.44,0.66,-0.09,0.07,8.7]]){
       const gg=new T.PlaneGeometry(w*sc, h*sc); gg.translate(0, h*sc/2, 0);
       const m=new T.Mesh(gg, fireFlameMat(sd)); m.position.set(fx+dx*sc, fy+0.05, fz+dz*sc); m.renderOrder=4; scene.add(m); flames.push(m); }
@@ -986,7 +987,7 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
     else { for(const tz of [1.4, 4.6]){ const tx2=x0-4.3, z=sd(tz); C(0.025, 1.7, tx2, Y+0.85, z, "#8a6a3a", 6); CT(0.06, 0.04, 0.16, tx2, Y+1.75, z, "#5a4a2e", 10);
         push("cafe_string", new T.SphereGeometry(0.045, 8, 6), tx2, Y+1.86, z, 0, "#ffffff"); addCol(tx2-0.06, tx2+0.06, z-0.06, z+0.06, Y-0.5, Y+1.8); } }
     // the lot's fire, lit after dark at every third lot
-    if(no%3===1) campfire(x0-2.4, sd(3.0), 0.75, false);
+    if(no%3===1) campfire(x0-2.4, sd(3.0), 0.75, false, standY(x0-2.4, sd(3.0)));
   }
   // a radio on a deck, the ballgame on; the Pine Knot's jukebox
   { const T4=WESTPARK.trailers[3], rx=T4.dk.x1-0.06, rz=(T4.da+T4.db)/2-T4.dir*0.3; WESTPARK.radios.push({x:rx, y:T4.FY+1.0, z:rz, station:2, open:true, vol:0.4, reach:26});
@@ -1156,7 +1157,7 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
     crowdAdd(G2, {look:guest({female:true}), x:-1000+3.0*Math.cos(0.3+2.513), z:-1100+3.0*Math.sin(0.3+2.513), yaw:Math.atan2(-Math.cos(2.813), -Math.sin(2.813)), mode:"sit", sitY:0.45});
     for(const t of WESTPARK.trailers){ if(t.no%3!==1) continue; const fx=t.x0-2.4, frz=t.sd(3.0);
       [0.6, 2.4].forEach((a, k)=>{ const sx=fx+Math.cos(a)*1.5, sz=frz+Math.sin(a)*1.5, ry=Math.atan2(fx-sx, frz-sz);
-        crowdAdd(G2, {look:guest({female:(t.no+k)%2===0}), x:sx, z:sz, y:Terrain.groundAt(sx, sz)-0.01, yaw:ry, mode:"sit", sitY:0.44, held:(t.no+k)%3 ? "can" : null, drink:(t.no+k)%3!==0, when:()=>WESTPARK.nightCrowd}); }); }
+        crowdAdd(G2, {look:guest({female:(t.no+k)%2===0}), x:sx, z:sz, y:standY(sx, sz)-0.01, yaw:ry, mode:"sit", sitY:0.44, held:(t.no+k)%3 ? "can" : null, drink:(t.no+k)%3!==0, when:()=>WESTPARK.nightCrowd}); }); }
     { const t=WESTPARK.trailers[1]; crowdAdd(G2, {look:guest({cap:"#1f3b6e"}), x:t.dk.x1+0.75-0.62, z:t.sd(6.1), y:Y, yaw:Math.PI/2, mode:"stand", held:"can", drink:true, dayOnly:true}); }
     { const t=WESTPARK.trailers[5], chx=t.dk.x1-0.45, chz=t.rz-t.dir*0.42; crowdAdd(G2, {look:guest({female:true}), x:chx, z:chz, y:t.FY, yaw:Math.PI/2+t.dir*0.35, mode:"sit", sitY:0.50, held:"cup", drink:true, dayOnly:true}); }
     crowdAdd(G2, {look:guest({}), path:crowdRound ? crowdRound([[-1210, LZ-1.2],[-990, LZ-1.2],[-990, LZ+1.2],[-1210, LZ+1.2],[-1210, LZ-1.2]], 2) : [[-1210, LZ-1.2],[-990, LZ-1.2]], mode:"walk", loop:true, speed:1.0, dog:"#c9a066"});

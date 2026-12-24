@@ -558,7 +558,7 @@ function funParkBuild(K){
       crowdAdd(G, {look:L({shirt:["#b8281e","#2a6a8a","#d8a82a","#5a8a3a","#8a3a6a","#3a3a5a"][j], shorts:true, h:kid ? 0.74 : 1.0, female:j%2===1, long:j%2===1}),
         x:s.x, z:s.z, y:Y, yaw:s.yaw+Math.PI, mode:"sit", sitY:0.505, held:"fork", job:"eat", plate:{x:s.x, y:Y+0.78, z:pz}, sway:0.12}); });
     // (round 67: whoever stands about the park stands on the paving laid there, not at the park's level under it)
-    for(const pp of G.people) if(pp.mode==="stand" && !pp.inside && Math.abs(pp.y-Y)<1e-6){ const sy=surfaceY(pp.x, pp.z, Y+0.3); if(sy>Y && sy<Y+0.3){ pp.y=sy; pp.P.g.position.y=sy; } }
+    for(const pp of G.people) if(pp.mode==="stand" && !pp.inside && Math.abs(pp.y-Y)<1e-6){ const sy=standY(pp.x, pp.z, 0.3); if(sy>Y && sy<Y+0.3){ pp.y=sy; pp.P.g.position.y=sy; } }
     // (round 62) the Dipper: the girl at the window, two waiting, one on the bench with a cup of it
     { const D=FP.dipper; crowdAdd(G, {look:L({shirt:"#8a3e4a", cap:"#d8c0c8", female:true, long:true, hairStyle:"pony"}), x:D.x+1.2, z:D.z, y:Y+0.05, yaw:-Math.PI/2, mode:"stand", sway:0.4, inside:true});
       crowdAdd(G, {look:L({shirt:"#2a6a8a", shorts:true}), x:D.x-0.25, z:D.z+0.3, y:Y, yaw:Math.PI/2, mode:"stand", sway:0.4});

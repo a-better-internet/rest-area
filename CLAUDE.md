@@ -2348,10 +2348,13 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   a box round anything new you put down. What it excuses is listed in its header, by kind and with the reason; add an
   exception there the same way, never by loosening a limit.
 - A flat piece on a floor drawn nearly black (luminance under 0.05, or metal with nothing to reflect) reads as a hole.
-  A puddle is 12d's `puddle` bucket: a soft blotch, the floor's own colour 35% darker, a little sheen.
+  A puddle is 12d's `puddle` bucket: a soft blotch that multiplies what is drawn under it by about two thirds (a
+  blend, no light of its own), so it is the same floor, wet. Lit in a flat colour it came out paler than a textured floor.
 - `crowdAdd` with no `y` stands a person on the walkable surface within 40 cm over the ground there (a pad, a walk),
   else on the ground. A person on a seat set on a slope takes the ground's height where they are, not the place's
   level. `low:true` on a `fish` sitter puts the knees up and the feet on a boat's sole.
+  06's `standY(x, z, reach)` is that height (`reach` 0.4 unless given); a fire ring, a camp chair or a stander put
+  down on the ground uses it too.
 - A walkable flat with nothing drawn under it is a fault even where you cannot see under it from where you stand: lay a
   sill or a floor across every doorway's wall (14w3), and stop a door's flat at the wall (14z's trailers).
 - A chain or a string of bulbs is links or a line drawn end to end, each bulb on a socket from it; beads spaced apart

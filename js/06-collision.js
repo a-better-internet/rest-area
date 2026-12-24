@@ -343,6 +343,11 @@ function surfaceY(x,z,curY){
   }
   return best;
 }
+// where a person stands at (x, z): the highest walkable surface from the ground there up to `reach` over it (a pad, a
+// walk, a step), else the ground. surfaceY takes anything up to STEP_UP over the height it is given, so it is asked from
+// reach−STEP_UP over the ground, and a flat higher up (a deck, a counter) never wins (round 67)
+function standY(x, z, reach){ const r=reach===undefined ? 0.4 : reach, g=Terrain.groundAt(x, z), s=surfaceY(x, z, g+r-STEP_UP);
+  return s>g+1e-4 && s<=g+r ? s : g; }
 function hitsAny(list,x,z,r,lo,hi,skip,car){
   for(let i=0;i<list.length;i++){
     const c=list[i]; if(c===skip || (car && c.thru)) continue;

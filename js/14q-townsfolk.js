@@ -104,8 +104,8 @@ function crowdAdd(G, o){
   P.seed=o.seed ? (o.seed%97)/97*6.28 : Math.random()*6.28;
   const p=Object.assign({P:P, ph:Math.random(), i:0, dir:1, wait:0, yawS:o.yaw||0, t:Math.random()*10}, o);
   // (round 67: on the walkable surface laid over the ground there, a pad, a walk or a step, when there is one within 40 cm
-  //  of it; on the ground alone the fuel stop's people stood 18 cm down in its concrete)
-  const onGround=(x, z)=>{ const g=Terrain.groundAt(x, z), s=surfaceY(x, z, g+0.4); return s>g && s<=g+0.4 ? s : g; };
+  //  of it (06's standY); on the ground alone the fuel stop's people stood 18 cm down in its concrete)
+  const onGround=(x, z)=>standY(x, z);
   if(p.path){ const q=p.path[0]; p.x=q[0]; p.z=q[1]; p.y=p.yAt ? p.yAt(p.x, p.z) : q[2]!==undefined ? q[2] : onGround(q[0], q[1]); }
   if(p.y===undefined) p.y=p.yAt ? p.yAt(p.x, p.z) : onGround(p.x, p.z);
   if(p.held) p.heldG=crowdHold(P, p.held, p.heldL ? false : true);

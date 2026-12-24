@@ -244,16 +244,20 @@ const SUBBASE={drip:2.5, vols:[]};
                          [62.8,-232.0,1],[62.8,-222.0,1],[62.4,-210.6,3],[92.0,-239.4,0],[92.0,-245.6,2],[97.2,-246.8,0],[98.6,-250.6,1]]) bulb(x, z, SB+SH, st);
   bulb(98.6, -256.4, SB+SH, 1, 0xff3a2a);
 
-  // water standing on the floor, a few millimetres proud of it: a soft-edged wet patch, the floor's own colour darkened
-  // (the vertex colour) and a little glossy, never a hard black disc (round 67: those read as holes in the floor). 12e
-  // lays its own in the same bucket; its polygon offset is a step over the boiler hall's painted lines (-4)
-  bucketOf("puddle", ()=>new T.MeshStandardMaterial(Object.assign({roughness:0.22, metalness:0.0, transparent:true, depthWrite:false, map:signTex(256, 256, (c, W, H)=>{
+  // water standing on the floor, a few millimetres proud of it: a soft-edged wet patch that darkens whatever floor is under
+  // it, its texture and its light kept (the blend multiplies what is drawn there by 1 - alpha, so it reads as the same
+  // concrete, wet), never a hard black disc (round 67: those read as holes in the floor). A lit flat colour came out
+  // PALER than the textured floor round it. 12e lays its own in the same bucket; its polygon offset is a step over the
+  // boiler hall's painted lines (-4). About a third darker at its middle (the blotches add up to near full alpha there)
+  bucketOf("puddle", ()=>new T.MeshBasicMaterial(Object.assign({transparent:true, depthWrite:false, toneMapped:false, opacity:0.36,
+    blending:T.CustomBlending, blendEquation:T.AddEquation, blendSrc:T.ZeroFactor, blendDst:T.OneMinusSrcAlphaFactor,
+    map:signTex(256, 256, (c, W, H)=>{
     c.clearRect(0, 0, W, H); const q=_trng(2486);
     for(let k=0;k<11;k++){ const a=q()*Math.PI*2, d=q()*W*0.13, bx2=W/2+Math.cos(a)*d, by=H/2+Math.sin(a)*d, rr=W*(0.17+q()*0.13),
         g=c.createRadialGradient(bx2, by, 0, bx2, by, rr);
       g.addColorStop(0, "rgba(255,255,255,0.55)"); g.addColorStop(0.65, "rgba(255,255,255,0.42)"); g.addColorStop(1, "rgba(255,255,255,0)");
       c.fillStyle=g; c.beginPath(); c.ellipse(bx2, by, rr, rr*(0.7+q()*0.35), q()*3, 0, 7); c.fill(); } })}, _po(-5))));
-  const PUD="#33312e";                                                       // (the floor's #4e4c47, 35% darker)
+  const PUD="#33312e";                                                       // (the vertex colour; the blend does not use it)
   for(const [x,z,sx,sz,ry] of [[92.0,-215.5,0.62,0.42,0.3],[92.3,-224.6,0.44,0.30,1.1],[80.8,-232.0,0.55,0.35,-0.4],[100.0,-193.2,0.40,0.28,0.8],[62.8,-226.0,0.50,0.30,0.2]])
     push("puddle", new T.PlaneGeometry(sx*2.4, sz*2.4), x, SB+0.010, z, ry, PUD, -Math.PI/2, 0);
 

@@ -201,7 +201,7 @@ function sourcesA(B){
 function judgePeople(recs, B){
   const G=window.__G, S=sourcesA(B), Q=[], back=[], A=window.__A;
   const J=[[0, 0],[0.04, 0],[-0.04, 0],[0, 0.04],[0, -0.04]];
-  recs.forEach((r, i)=>{ r.feet.forEach(f=>{ Q.push({x:f[0], z:f[2], lo:f[1]-1.2, hi:f[1]+0.3}); back.push([i, "foot", f[1], f[0], f[2]]); });
+  recs.forEach((r, i)=>{ r.feet.forEach(f=>{ Q.push({x:f[0], z:f[2], lo:f[1]-1.2, hi:f[1]+1.5}); back.push([i, "foot", f[1], f[0], f[2]]); });
     if(r.seat) for(const [dx, dz] of J){ Q.push({x:r.seat[0]+dx, z:r.seat[2]+dz, lo:r.seat[1]-1.0, hi:r.seat[1]+0.25}); back.push([i, "seat", r.seat[1], r.seat[0], r.seat[2]]); } });
   const H=G.columns(Q, S, 1), bad=[], sinks=[], hang=[], excused={drive:0, high:0};
   // (a seat's five columns are read together)
@@ -216,9 +216,13 @@ function judgePeople(recs, B){
       return; }
     let below=-1e9, over=-1e9, bid=-1, oid=-1;
     for(let t=0;t<L.length;t+=3){ const hy=L[t], fy=L[t+2]; if(fy<0.3) continue;                  // (up-facing only, or double-sided)
-      if(hy<=y+0.04){ if(hy>below){ below=hy; bid=L[t+1]; } } else if(hy>over){ over=hy; oid=L[t+1]; } }
+      if(hy<=y+0.04){ if(hy>below){ below=hy; bid=L[t+1]; } } else if(over<-1e8 || hy<over){ over=hy; oid=L[t+1]; } }
+    if(over<-1e8) over=-1e9;
+    // (sunk: into the nearest surface over the foot. Under 30 cm it is anything (a rug, a step); deeper, only the ground or a
+    //  flat floor or paving counts, since a table's top or a shelf over a foot is not something it is sunk in)
     const gap=y-below, sunk=over>-1e9 ? over-y : 0; nf++;
-    if(gap>0.04 || (sunk>0.045 && sunk<0.3)){
+    const deep=oid>=0 && /^ground|:flat|floor|SURF/i.test(A[oid].name||A[oid].type||"");
+    if(gap>0.04 || (sunk>0.045 && (sunk<0.3 || deep))){
       // (excused, by kind, with the reason: at the wheel of a machine, the feet are on its pedals, which ride with the driver)
       if(r.job==="drive"){ excused.drive++; return; }
       // (in a recliner the feet are on its footrest, which is part of the chair)

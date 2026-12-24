@@ -546,10 +546,11 @@ const YARD_HOOPS=[];
   { const cx=1348, cz=Z-HW-27, g=gy(cx,cz);
     flat("mulch", cx-6, cx+6, cz-4.5, cz+4.5, g+0.02, "#7a5a3a", 0.5); swingSet(cx-2.6, cz, 0);
     const sx=cx+3.2, sz=cz; for(const [dx,dz] of [[-0.5,-0.5],[0.5,-0.5],[-0.5,0.5],[0.5,0.5]]) B(0.08, 1.9, 0.08, sx+dx, g+0.95, sz+dz, "#c42a1a");
-    B(1.1, 0.06, 1.1, sx, g+1.6, sz, "#e6c21c"); for(let k=0;k<6;k++) B(0.6, 0.04, 0.06, sx, g+0.25+k*0.25, sz-0.55, "#c42a1a");
+    B(1.1, 0.06, 1.1, sx, g+1.6, sz, "#e6c21c"); for(let k=0;k<6;k++) B(1.0, 0.04, 0.06, sx, g+0.25+k*0.25, sz-0.55, "#c42a1a");   // (the rungs run into the posts: round 67, 0.6 stopped 16 cm short of them)
     const a=V3(sx, g+1.6, sz+0.55), b=V3(sx, g+0.25, sz+3.2), d=new T.Vector3().subVectors(b,a), L=d.length();
     ent(boxGeo(0.62, 0.05, L), (a.x+b.x)/2, (a.y+b.y)/2, (a.z+b.z)/2, "#2a7ac8", Math.atan2(d.y, Math.hypot(d.x,d.z))*-1, 0, 0);
     for(const sd of [-1,1]) ent(boxGeo(0.04, 0.18, L), (a.x+b.x)/2+sd*0.31, (a.y+b.y)/2+0.08, (a.z+b.z)/2, "#2a7ac8", -Math.atan2(d.y, Math.hypot(d.x,d.z)), 0, 0);
+    for(const sd of [-1,1]) B(0.05, 0.32, 0.05, sx+sd*0.27, g+0.16, sz+3.05, "#c42a1a");                          // (and the slide's foot stands on two legs)
     addCol(sx-0.6, sx+0.6, sz-0.7, sz+3.3, g-0.5, g+1.9); }
 
   /* ---- the docks: boards on a pipe frame out over the water, posts at the corners; the boats at them ---------- */

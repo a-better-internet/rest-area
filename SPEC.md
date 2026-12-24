@@ -1816,7 +1816,10 @@ row. Everything below was found or checked with `tools/grounded.js` (`ALL=1`), w
 - `tools/lint.js` fails an assignment to a member in a line comment as well (a bone's turn was lost to one during this
   phase and found by the sweep).
 
-### The tool's own exceptions (each by kind, with its reason, in the file's header)
+### The tool's own exceptions (by kind, not by name, each with its reason in the file's header)
+
+Criterion 1 asks for exceptions by name. These are by kind: each covers every case of its kind, so a new fault
+of the same kind would pass unseen. That is a departure from the criterion, kept because the cases run to hundreds.
 
 Moving people judged by the planted foot; a machine's pedals (`drive`) and a recliner's footrest; sitters whose seat is
 0.62 h or more over the floor (stools, deck edges) and children's feet hanging under 20 cm; instances as sources; Lines
@@ -1855,7 +1858,7 @@ this phase did not touch. `skykey.js`: 56 views, 0 crack pixels. `signaudit.js`:
 changed. Shots (`WEATHER=clear STILL=1`, the same list in the old tree and the new): `r67-shots/p7-03-before/` and
 `p7-03-after/` (shelter, picnic row from four sides, the puddles, graveyard, radiators, propane, the pretzel cart, the
 hotel's door, the fun park's chains and lights), `p7-04-*` (the kart chain, the Pines' fire at night, the jon boat).
-The puddle's material does not change with the menu, so the MEDIUM shots stand for LOW and ULTRA.
+(The puddle shots here are the first material, which read paler than the floor; see the review fixes below.)
 
 ### Left open (phase 5)
 
@@ -1872,3 +1875,38 @@ The puddle's material does not change with the menu, so the MEDIUM shots stand f
   room (−50.66, −2917.98), each nearly black on its floor; to look at by eye.
 - The fun park's walk and bench sitters stand on `Y`, 5 cm under the walk laid there: lifting them lifts the benches'
   seats off their benches, so the benches would move with them.
+
+### Review fixes (phase 5)
+
+1. **Campfires on their own ground** (14z): `campfire(fx, fz, sc, always, gy)` builds its logs, coals, flames, halo and
+   lamp from `gy`; the lots' fires pass the ground under their rings. The common fire keeps the park's level.
+2. **Standing on the surface within 40 cm** (06's `standY(x, z, reach)`): `surfaceY` takes anything up to `STEP_UP` over
+   the height it is given, so it is now asked from `reach − STEP_UP` over the ground, and a flat higher up (a deck, a
+   counter) never wins over a pad. 14q's `crowdAdd`, 14z's fire rings, camp chairs and night sitters, and 14ml's
+   standers loop all use it (item 7's helper). The fun park's walk benches and their sitters still sit on `Y`: left open.
+3. **grounded.js, sunk feet**: the people pass looks 1.5 m over each foot and takes the nearest surface over it. A foot
+   more than 30 cm under the ground, a flat or a floor is now a fault (it was passed when something lay within 4 cm
+   under it). It found one: a custom figure in the picnic grove at (23.89, −33.74), 0.34 m under the ground (it was
+   reported as on air before).
+4. **The puddles were paler than the floor.** A lit flat colour on an untextured plane came out lighter than the
+   textured concrete round it. The `puddle` bucket is now a blend that multiplies what is drawn under it (no light of
+   its own), at most about 36% darker: the sub-basement's floor 77 → 49 at the middle (luminance, 06's shot), and
+   the boiler hall's paint darkens under it the same way. Shots: `r67-shots/p7-05-after/` (MEDIUM),
+   `p7-05-low/` and `p7-05-ultra/` (the shelter's landing, the picnic row from two sides and the three puddles).
+5. **F2-6, disc golf**: the six flagged were the playground slide's ladder rungs (0.6 m between posts 1.0 m apart);
+   they run into the posts now, and the slide's foot has two legs. 0 flagged there now. **F2-1, the water tower's
+   catwalk**: not fixed. The ring is an opaque double-sided mesh, and the floors pass reports nothing missing there;
+   a shot from above did not frame it (the drone shot missed), so whether it reads see-through far off is unchecked.
+   zfight: the propane saddles, the pretzel vendor's spot, the jon boat, the playground and a Pines lot fire 0 that
+   show (one same-mesh pair in trailer 10's deck); the graveyard 13 (small end caps of the rounded headstones against
+   their slabs, hand-merged in one mesh, from before this phase) and 2 in the dry-stone wall's undersides: left open.
+6. **The picnic box's level never reaches the water**: sampled every 25 cm over the box and 7 m round it, 4,785 points
+   inside (lake distance at least 8.21 m) and 9,884 in the blend, none over the water and raised.
+7. Exceptions in the tool are by kind, not by name, as the build log now says.
+
+Checks: `lint.js` clean, `ALL=1 shadows.js` clean; `walk.js` (the Pines, the fun park, the tuning house and shelter,
+the sub-basement and boiler stairs, Lake Street, the graveyard) 47 ok, 0 stuck; `sitters.js` 0 backwards, 0 table
+behind; `standers.js` 0 of 97. `grounded.js` (`ALL=1`): people 77 flagged (97 excused), props 440, floors 0, dark 3
+(2 on a floor), bounds 0; still exit 1. `perf.js` MEDIUM day: all 11,347 view draws (11,391 before these fixes), shadow
+2,233, 35.86 M triangles; the fun park 1,138, the car lot 923, the sub-basement 441, the shelter 319, the Pines 399.
+HOUR=22: all 11,810, the fun park 1,150, the car lot 1,069. All within tolerance and under 1,200.
