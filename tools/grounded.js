@@ -124,6 +124,44 @@ function pageKit(){
             let fy=ny/nl; if(s.side===T.BackSide) fy=-fy;
             out[qk].push(y, s.id, s.side===T.DoubleSide ? 2 : fy); } } } }
     return out; };
+  /* (phase 6) the same along any axis: ax 0, 1 or 2 is the ray's axis, Q's {u, v} the other two in order (x before y before
+     z), lo..hi along the ray. Returns for each query [t, id, n, ...]: where along the ray, the source, and the triangle's
+     normal's component along the ray as drawn (double-sided: 2). Every triangle is read; keep Q's reach small. */
+  G.cast=function(Q, S, ax, cell){
+    cell=cell||1; const P1=ax===0 ? 1 : 0, P2=ax===2 ? 1 : 2, H=new Map(), key=(i, j)=>i*100003+j;
+    let lo0=1e9, hi0=-1e9, u0=1e9, u1=-1e9, v0=1e9, v1=-1e9;
+    Q.forEach((q, k)=>{ const h=key(Math.floor(q.u/cell), Math.floor(q.v/cell)); let L=H.get(h); if(!L) H.set(h, L=[]); L.push(k);
+      lo0=Math.min(lo0, q.lo); hi0=Math.max(hi0, q.hi); u0=Math.min(u0, q.u); u1=Math.max(u1, q.u); v0=Math.min(v0, q.v); v1=Math.max(v1, q.v); });
+    const out=Q.map(()=>[]), bb=new T.Box3(), a=new T.Vector3(); let W=new Float32Array(3*65536);
+    const lo=[0, 0, 0], hi=[0, 0, 0]; lo[ax]=lo0; hi[ax]=hi0; lo[P1]=u0; hi[P1]=u1; lo[P2]=v0; hi[P2]=v1;
+    for(const s of S){
+      const g=s.geo, P=g.attributes.position; if(!P) continue;
+      if(!g.boundingBox) g.computeBoundingBox(); bb.copy(g.boundingBox); if(s.m) bb.applyMatrix4(s.m);
+      const bmin=[bb.min.x, bb.min.y, bb.min.z], bmax=[bb.max.x, bb.max.y, bb.max.z]; let skip=false;
+      for(let d=0;d<3;d++) if(bmax[d]<lo[d]-0.01 || bmin[d]>hi[d]+0.01) skip=true; if(skip) continue;
+      const I=g.index, dr=g.drawRange, n=I ? I.count : P.count, k0=dr.start, k1=Math.min(n, k0+dr.count);
+      let V=P.array, st=P.itemSize, off=0; if(P.isInterleavedBufferAttribute){ V=P.data.array; st=P.data.stride; off=P.offset; }
+      if(W.length<P.count*3) W=new Float32Array(P.count*3*1.5|0);
+      for(let q=0;q<P.count;q++){ a.set(V[q*st+off], V[q*st+off+1], V[q*st+off+2]); if(s.m) a.applyMatrix4(s.m); W[q*3]=a.x; W[q*3+1]=a.y; W[q*3+2]=a.z; }
+      const IA=I ? I.array : null, c=(q, d)=>W[q*3+d];
+      for(let k=k0;k+2<k1;k+=3){
+        const i0=IA ? IA[k] : k, i1=IA ? IA[k+1] : k+1, i2=IA ? IA[k+2] : k+2;
+        const ar=c(i0, ax), br=c(i1, ax), cr=c(i2, ax); if(Math.max(ar, br, cr)<lo0 || Math.min(ar, br, cr)>hi0) continue;
+        const au=c(i0, P1), bu=c(i1, P1), cu=c(i2, P1), av=c(i0, P2), bv=c(i1, P2), cv=c(i2, P2);
+        const d=(bu-au)*(cv-av)-(bv-av)*(cu-au); if(Math.abs(d)<1e-9) continue;
+        const x0=Math.min(au, bu, cu), x1=Math.max(au, bu, cu), z0=Math.min(av, bv, cv), z1=Math.max(av, bv, cv);
+        if(x1<u0 || x0>u1 || z1<v0 || z0>v1) continue;
+        // (the true normal, in world axes, then its part along the ray)
+        const e1=[c(i1, 0)-c(i0, 0), c(i1, 1)-c(i0, 1), c(i1, 2)-c(i0, 2)], e2=[c(i2, 0)-c(i0, 0), c(i2, 1)-c(i0, 1), c(i2, 2)-c(i0, 2)];
+        const N=[e1[1]*e2[2]-e1[2]*e2[1], e1[2]*e2[0]-e1[0]*e2[2], e1[0]*e2[1]-e1[1]*e2[0]], nl=Math.hypot(N[0], N[1], N[2])||1;
+        let fn=N[ax]/nl; if(s.side===T.BackSide) fn=-fn;
+        for(let i=Math.floor(x0/cell);i<=Math.floor(x1/cell);i++) for(let j=Math.floor(z0/cell);j<=Math.floor(z1/cell);j++){ const L=H.get(key(i, j)); if(!L) continue;
+          for(const qk of L){ const q=Q[qk]; if(q.u<x0 || q.u>x1 || q.v<z0 || q.v>z1) continue;
+            const uu=((q.u-au)*(cv-av)-(q.v-av)*(cu-au))/d, ww=((bu-au)*(q.v-av)-(bv-av)*(q.u-au))/d;
+            if(uu<-1e-6 || ww<-1e-6 || uu+ww>1+1e-6) continue;
+            const t=ar+uu*(br-ar)+ww*(cr-ar); if(t<q.lo || t>q.hi) continue;
+            out[qk].push(t, s.id, s.side===T.DoubleSide ? 2 : fn); } } } }
+    return out; };
   // is a mesh drawn, from where the camera is now (after the game's culling has run)?
   G.drawn=function(o){ if(!o.layers.test(camera.layers)) return false; const mt=o.material;
     if(mt && (Array.isArray(mt) ? !mt.some(x=>x.visible) : !mt.visible)) return false;
@@ -131,6 +169,12 @@ function pageKit(){
   G.skip=function(o){ return o.isSkinnedMesh || o.isInstancedMesh || (o.geometry && o.geometry.isInstancedBufferGeometry) || o.isPoints || o.isLine || o.isSprite
     || o.userData.bakeSuper || o.userData.sheetSuper || /^canopy|^wires:|sky/i.test(o.name||"") || o===skyDome; };
   G.decal=(mt)=>{ const one=x=>x.transparent && (x.depthWrite===false || x.opacity<0.05 || x.blending===THREE.AdditiveBlending); return Array.isArray(mt) ? mt.every(one) : !!(mt && one(mt)); };
+  // (every vehicle in the scene: WHEEL_POOL's, and any top-level group drawn with VEH_MAT, 14e's standing ones)
+  G.vehicles=function(){ const out=new Set(typeof WHEEL_POOL!=="undefined" ? WHEEL_POOL.slots.map(v=>v.g).filter(Boolean) : []);
+    if(typeof VEH_MAT!=="undefined") for(const o of scene.children){ if(!o.isGroup || out.has(o)) continue; let v=false; o.traverse(q=>{ if(q.isMesh && q.material===VEH_MAT) v=true; }); if(v) out.add(o); }
+    // (and what a crowd driver rides: 14q's crowdProp, a forklift or a tractor, when its job is drive)
+    if(typeof CROWD!=="undefined") for(const gr of CROWD.groups) for(const p of gr.people) if(p.job==="drive" && p.prop && p.prop.isObject3D) out.add(p.prop);
+    return [...out]; };
   G.onBone=(o)=>{ for(let q=o.parent; q; q=q.parent) if(q.isBone) return true; return false; };
   G.transparent=(mt)=>Array.isArray(mt) ? mt.every(x=>x.transparent && x.opacity<0.9) : !!(mt && mt.transparent && (mt.opacity<0.9 || mt.alphaTest>0 || mt.map));
   G.personRoot=function(o){ for(let q=o; q && q!==scene; q=q.parent){ if(q.userData.__person) return q; } return null; };
@@ -158,6 +202,7 @@ function peoplePass(B){
   const cells=new Map(); for(const s of spots){ const k=Math.floor(s[0]/25)+":"+Math.floor(s[1]/25)+":"+Math.floor(s[2]/6); if(!cells.has(k)) cells.set(k, s); }
   const seen=new Map(), v=new T.Vector3(), rp=new T.Vector3();
   const you=(typeof YOU!=="undefined" && YOU.body) ? YOU.body : null;
+  const PPB=(P, j)=>P.B[P.j[j]].rotation.x;
   const owner=new Map(); for(const g of CROWD.groups) for(const p of g.people) owner.set(p.P.g, [g.name, p]); for(const p of PEOPLE) owner.set(p.P.g, [p.kind||"14b", p]);
   for(const [hour] of [[12], [22]]){
     REST.hour(hour); const dn=DayNight.tick(0);
@@ -177,13 +222,17 @@ function peoplePass(B){
         // two feet: the lowest vertex, and the lowest one at least 12 cm from it across
         let iy2=-1, y2=1e9; for(let i=0;i<n;i++){ const dx=W[i*3]-W[iy*3], dz=W[i*3+2]-W[iy*3+2]; if(dx*dx+dz*dz>0.0144 && W[i*3+1]<y2){ y2=W[i*3+1]; iy2=i; } }
         const PP=info[1].P, root=PP.B[PP.j.root]; root.getWorldPosition(rp);
-        const mode=p.mode||p.kind||"", sitting=/sit|recline|lounge|lie/.test(mode) || p.job==="recline" || p.job==="lounge";
+        const mode=p.mode||p.kind||"", sitting=/sit|recline|lounge|lie/.test(mode) || p.job==="recline" || p.job==="lounge"
+          || (PPB(info[1].P, "hpL")<-1.0 && PPB(info[1].P, "hpR")<-1.0);            // (a custom figure posed seated: both thighs forward)
         // (someone on the move has one foot in the air half the time: only the planted one, the lowest, is tested)
         const moving=!sitting && (mode==="walk" || !!p.path || (p.wspd||0)>0.05);
         const rec={who:info[0], mode:mode, job:p.job||"", h:PP.h, x:+p.x.toFixed(2), z:+p.z.toFixed(2), py:p.y, hour:hour, sit:sitting, inside:!!p.inside, moving:moving,
           feet:[[W[iy*3], W[iy*3+1], W[iy*3+2]]]};
         if(iy2>=0 && y2<y0+0.25 && !moving) rec.feet.push([W[iy2*3], W[iy2*3+1], W[iy2*3+2]]);
-        if(sitting){ let yb=1e9, ib=-1; for(let i=0;i<n;i++){ const dx=W[i*3]-rp.x, dz=W[i*3+2]-rp.z, y=W[i*3+1];
+        // (the seat of the trousers: never a shin or a shoe, which a sitter with the feet drawn back under a stool has there too)
+        if(sitting){ let yb=1e9, ib=-1; const SI=sk.geometry.attributes.skinIndex, LEG=new Set([PP.j.knL, PP.j.knR, PP.j.anL, PP.j.anR].filter(b=>b>=0));
+          for(let i=0;i<n;i++){ const dx=W[i*3]-rp.x, dz=W[i*3+2]-rp.z, y=W[i*3+1];
+            if(SI && LEG.has(SI.getX(i))) continue;
             if(dx*dx+dz*dz<0.16*0.16 && y<rp.y+0.05 && y>rp.y-0.35 && y<yb){ yb=y; ib=i; } }
           if(ib>=0) rec.seat=[W[ib*3], yb, W[ib*3+2]]; }
         seen.set(key, 1); out.push(rec); } } }
@@ -210,7 +259,7 @@ function judgePeople(recs, B){
   const seat=new Map();
   let nf=0, ns=0;
   const row=(r, what, x, z, y, o)=>Object.assign({who:r.who, mode:r.mode, job:r.job, h:+r.h.toFixed(2), hour:r.hour, what:what, x:+x.toFixed(2), z:+z.toFixed(2), y:+y.toFixed(3),
-    place:G.place(x, z, y+0.5), inside:r.inside}, o);
+    place:G.place(x, z, y+0.5), inside:r.inside, sitting:r.sit}, o);
   Q.forEach((q, k)=>{ const [i, what, y, x0, z0]=back[k], r=recs[i], L=H[k];
     if(what==="seat"){ let e=seat.get(i); if(!e) seat.set(i, e={top:-1e9, tid:-1, below:-1e9, bid:-1, y:y, x:x0, z:z0});
       for(let t=0;t<L.length;t+=3){ const hy=L[t], fy=L[t+2]; if(fy<0.3) continue;
@@ -244,7 +293,26 @@ function judgePeople(recs, B){
   //  the edge of a deck or a dock with the legs over it. Nobody's feet reach the floor from there)
   for(const b of hang){ const e=seat.get(b._i); if(e && e.top>-1e9 && b._fl>-1e9 && (e.top-b._fl>=0.62*b.h || b.h<0.85 && b.gap<0.2)){ excused.high++; continue; } delete b._i; delete b._fl; bad.push(b); }
   sinks.sort((a, b)=>a-b);
-  return {people:recs.length, feet:nf, seats:ns, sinkMed:sinks.length ? +sinks[sinks.length>>1].toFixed(3) : 0, bad:bad, excused:excused};
+  // (phase 6, S7.7) a foot over a gap between a dock's planks: looked at again under a square the size of the gap (1.6 cm a
+  //  side, the boards 14.5 cm on 16), and stood if any corner of it is on something within 4 cm
+  const ex=[]; excused.dock=0; excused.vehicle=0; excused.cushion=0;
+  { const cand=bad.filter(b=>b.what==="foot" && b.gap!==null && b.gap>0.04 && /lake|water|nothing/i.test(b.under)), Q2=[], K=[-0.008, 0, 0.008];
+    for(const b of cand) for(const dx of K) for(const dz of K) Q2.push({x:b.x+dx, z:b.z+dz, lo:b.y-0.3, hi:b.y+0.04});
+    const H2=G.columns(Q2, S, 1);
+    cand.forEach((b, k)=>{ for(let j=0;j<9;j++){ const L=H2[k*9+j]; for(let t=0;t<L.length;t+=3) if(L[t+2]>0.3 && L[t]>=b.y-0.04){ b._ex="dock planks"; return; } } }); }
+  // (S7.8) a seated person, or one at a machine's wheel, inside a vehicle's turned box (WHEEL_POOL's vehicles, their group's
+  //  own frame): the seat and the floor under them are the vehicle's, not read
+  { const VB=[], inv=new THREE.Matrix4(), bb=new THREE.Box3(), v=new THREE.Vector3();
+    for(const g of G.vehicles()){ if(!g.visible) continue; g.updateMatrixWorld(true); inv.copy(g.matrixWorld).invert(); bb.makeEmpty();
+      g.traverse(o=>{ if(!o.isMesh || !o.geometry || !o.geometry.attributes.position) return; if(!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        const b2=o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); bb.union(b2); });
+      if(!bb.isEmpty()) VB.push({inv:inv.clone(), b:bb.clone().expandByScalar(0.05)}); }
+    for(const b of bad){ if(b._ex || !(b.sitting || b.job==="drive")) continue;
+      for(const V of VB){ v.set(b.x, b.y+0.02, b.z).applyMatrix4(V.inv); if(V.b.containsPoint(v)){ b._ex="in a vehicle"; break; } } } }
+  // (S7.11) on a chaise (job lounge), the feet up to 6 cm into the cushion they lie along
+  for(const b of bad) if(!b._ex && b.job==="lounge" && b.what==="foot" && b.sunk>0 && b.sunk<=0.06) b._ex="a cushion";
+  const keep=[]; for(const b of bad){ if(b._ex){ ex.push(b); excused[b._ex==="dock planks" ? "dock" : b._ex==="in a vehicle" ? "vehicle" : "cushion"]++; } else keep.push(b); }
+  return {people:recs.length, feet:nf, seats:ns, sinkMed:sinks.length ? +sinks[sinks.length>>1].toFixed(3) : 0, bad:keep, excused:excused, ex:ex};
 }
 
 /* ---- props ----------------------------------------------------------------------------------------------------- */
@@ -269,16 +337,23 @@ function propsPass(B){
       let hi=null; for(let i=0;i<P.count;i++) if(!hi || W[i*3+1]>hi[1]) hi=[W[i*3], W[i*3+1], W[i*3+2]]; tops=[hi]; }
     const it={geo:geo, m:m, label:label, src:src, x0, x1, y0, y1, z0, z1, big, feet, tops, col:col}; IT.push(it); return it; };
   // (what is see-through is stood on, never part of anything: water, glass)
+  // (phase 6: every pane of glass and every see-through plane, decals or not, for S7.1's test; they hold nothing else)
+  const GL=[], GLB=/^(glass|tint|detail:hollow-north-glass|cafe_case|stainglass)$/;
+  for(const e of (window.ZDBG||[])){ const mt=mats.get(e.bucket); if(!(GLB.test(e.bucket) || (mt && mt.transparent && mt.opacity<0.6 && !/water|leaf|fence|wire|net/i.test(e.bucket)))) continue;
+    const g=e.geo; if(!g.boundingBox) g.computeBoundingBox(); const b=g.boundingBox.clone().applyMatrix4(e.matrix); GL.push({b:b, bucket:e.bucket, col:e.color}); }
   for(const e of (window.ZDBG||[])){ const mt=mats.get(e.bucket); if(mt && G.decal(mt)) continue; if(mt && G.transparent(mt)){ const it=add(e.geo, e.matrix, e.bucket, "z"); if(it) it.big=true; continue; } if(/^(paint|verge|smudge|oilspot|puddle|lightpool|glass|tint)$/.test(e.bucket)){ const it=add(e.geo, e.matrix, e.bucket, "z"); if(it) it.big=true; continue; }
-    add(e.geo, e.matrix, e.bucket, "z", e.color); }
+    const it=add(e.geo, e.matrix, e.bucket, "z", e.color); if(it && e.gnd) it.gnd=e.gnd; }
   // loose meshes: not baked, not detail, not people, not the ground or the canopy
   const skipSet=new Set(BAKED); for(const m of DETAIL) skipSet.add(m);
   const SF=new Set((typeof SIGN_FACES!=="undefined" ? SIGN_FACES : []).map(f=>f.m));
+  const VG=new Set(G.vehicles());
   scene.traverse(o=>{ if(!o.isMesh || G.skip(o) || skipSet.has(o) || !o.geometry) return; if(G.onBone(o) || G.decal(o.material)) return;
     if(/^ground-/.test(o.name||"")) return;
     for(let q=o; q; q=q.parent) if(!q.visible) return;
     o.updateMatrixWorld(true); const it=add(o.geometry, o.matrixWorld.clone(), "mesh:"+(o.name||(o.parent&&o.parent.name)||o.material.type), "m");
-    if(it && G.transparent(o.material)) it.big=true; if(it && SF.has(o)) it.sign=true; });
+    if(it && G.transparent(o.material)) it.big=true; if(it && SF.has(o)) it.sign=true;
+    if(it && o.material && o.material.isShaderMaterial) it.shader=true;
+    if(it){ for(let q=o; q; q=q.parent) if(VG.has(q)){ it.veh=true; break; } } });
   // (and the wires 01's detailMesh took out of the places' own meshes: what hangs on a cord hangs from them)
   if(typeof WIRES!=="undefined") for(const e of WIRES) add(e.geo, e.matrix, "wire:"+(e.from||""), "w");
   // (a THREE.Line is a wire too: a leash, a cord)
@@ -343,6 +418,10 @@ function propsPass(B){
         const L=SG.get(a*100003+b); if(!L) continue;
         for(const j of L){ if(cid[j]===c.id) continue; const u=IT[j];
           if(u.x0<=c.x1+w && u.x1>=c.x0-w && u.z0<=c.z1+w && u.z1>=c.z0-w && u.y0<=c.y1 && u.y1>=c.y0){ c.hang=true; c.wall=u.label; break out; } } } }
+    // (and a piece over 40 m across, left out of the grid: a building's plinth holds the dock bumpers on its face)
+    const HUGE=IT.filter(t=>Math.max(t.x1-t.x0, t.z1-t.z0)>40 && t.y1-t.y0>=0.3 && t.geo.attributes.position.count<=24 && t.y1-t.y0<20);
+    for(const c of clusters){ if(c.stand || c.hang || !(c.gap>0.05 && c.gap<=1.2)) continue;
+      for(const u of HUGE) if(u.x0<=c.x1+w && u.x1>=c.x0-w && u.z0<=c.z1+w && u.z1>=c.z0-w && u.y0<=c.y1 && u.y1>=c.y0){ c.hang=true; c.wall=u.label; break; } }
     // (a wire among its pieces: it hangs from it. And a box within 3 cm of a big piece, thin one way (a slab, a long board,
     //  a ceiling, a soffit), is held by it: a strip along a shelf's edge, a fixture on the underside of a canopy)
     const BG=IT.filter(t=>t.big && Math.min(t.x1-t.x0, t.y1-t.y0, t.z1-t.z0)<0.5), e3=0.03;
@@ -352,21 +431,100 @@ function propsPass(B){
       //  post a few centimetres behind it)
       if(c.m.every(i=>IT[i].sign)){ c.hang=true; c.wall="a sign"; continue; }
       for(const u of BG) if(u.x0<=c.x1+e3 && u.x1>=c.x0-e3 && u.z0<=c.z1+e3 && u.z1>=c.z0-e3 && u.y0<=c.y1+e3 && u.y1>=c.y0-e3){ c.hang=true; c.wall=u.label; break; } } }
+  /* ---- phase 6 (S7): what the tool cannot see, excused by kind, each with its reason; every one is counted and listed ---- */
+  const cand=clusters.filter(c=>!c.stand && !c.hang && c.gap>0.05 && c.gap<=1.2), ovl=(a0, a1, b0, b1)=>Math.max(0, Math.min(a1, b1)-Math.max(a0, b0));
+  const near=(c, b, e)=>c.x0<=b.max.x+e && c.x1>=b.min.x-e && c.y0<=b.max.y+e && c.y1>=b.min.y-e && c.z0<=b.max.z+e && c.z1>=b.min.z-e;
+  // (a speck: the whole cluster under 1.5 cm each way, salt on a belt, a crumb: nobody sees what holds it)
+  for(const c of cand) if(c.x1-c.x0<0.015 && c.y1-c.y0<0.015 && c.z1-c.z0<0.015) c.exc="a speck";
+  // (a screen in its cabinet: a ShaderMaterial plane, 01's crtMaterial, by a .game use; the cabinet's own box is loose too)
+  { const GU=USES.filter(u=>u.game);
+    for(const c of cand){ if(c.exc || !c.m.every(i=>IT[i].shader)) continue; const cx=(c.x0+c.x1)/2, cz=(c.z0+c.z1)/2; if(GU.some(u=>Math.hypot(u.x-cx, u.z-cz)<1.8)) c.exc="a screen in its cabinet"; } }
+  // (a vehicle on its wheels: every piece is under one of WHEEL_POOL's vehicles, whose wheels are instances and stand on the floor)
+  for(const c of cand) if(!c.exc && c.m.every(i=>IT[i].veh)) c.exc="a vehicle on its wheels";
+  // (held by glass: only a case's or a door's pane (vertical, no more than 1.0 m wide and 2.4 m high, or a case's own glass)
+  //  with the piece in front of it, 3 cm or less off its plane and half of it or more over the pane; or a glass shelf or a
+  //  showcase's glass top (level, no more than 1.2 m deep however long)
+  //  (level, under 2.5 m) it stands on. Never a window's glass: a pane wider or taller than that is a window's)
+  for(const c of cand){ if(c.exc) continue;
+    for(const g of GL){ const b=g.b; if(!near(c, b, 0.03)) continue; const dx=b.max.x-b.min.x, dy=b.max.y-b.min.y, dz=b.max.z-b.min.z;
+      // (a jar's lid on its glass jar, a lantern's cap on its glass or its lit globe: its middle over a piece of glass no more than
+      //  0.6 m across, its foot within a centimetre of the glass's top)
+      { const cx=(c.x0+c.x1)/2, cz=(c.z0+c.z1)/2;
+        if(dx<=0.6 && dz<=0.6 && cx>=b.min.x && cx<=b.max.x && cz>=b.min.z && cz<=b.max.z && Math.abs(c.y0-b.max.y)<0.012){ c.exc="on a glass jar or shelf"; break; } }
+      if(dy<Math.min(dx, dz) && dy<0.03){ if((Math.max(dx, dz)<=2.5 || Math.min(dx, dz)<=1.2 || /hollow-north-glass|cafe_case/.test(g.bucket)) && c.y0>=b.max.y-0.01 && c.y0<=b.max.y+0.03 && ovl(c.x0, c.x1, b.min.x, b.max.x)>0 && ovl(c.z0, c.z1, b.min.z, b.max.z)>0){ c.exc="on a glass jar or shelf"; break; } continue; }
+      const thinX=dx<dz, w=thinX ? dz : dx, caseG=/hollow-north-glass|cafe_case/.test(g.bucket);
+      if(!(caseG || (w<=1.0 && dy<=2.4))) continue;                       // (a door's pane: a cooler's runs 2.25 m)
+      const inPlane=thinX ? ovl(c.z0, c.z1, b.min.z, b.max.z)/Math.max(1e-3, c.z1-c.z0) : ovl(c.x0, c.x1, b.min.x, b.max.x)/Math.max(1e-3, c.x1-c.x0);
+      const up=ovl(c.y0, c.y1, b.min.y, b.max.y)/Math.max(1e-3, c.y1-c.y0);
+      if(inPlane>=0.5 && up>=0.5){ c.exc="held by a case's or a door's glass"; break; } } }
+  // (in a tank: wholly under a see-through level surface (a tank's water, a case's lid) that covers it, within 0.6 m: minnows)
+  for(const c of cand){ if(c.exc) continue;
+    for(const g of GL){ const b=g.b; if(b.max.y-b.min.y>0.03 || b.min.y<c.y1 || b.min.y>c.y1+0.6) continue;
+      if(c.x0>=b.min.x && c.x1<=b.max.x && c.z0>=b.min.z && c.z1<=b.max.z){ c.exc="in a tank, under its water"; break; } } }
+  // (on a tree: a band or a ring round a trunk (07's FOREST.inst, which the tool does not read): the trunk's axis passes inside
+  //  the band's box, which is no more than 0.6 m from it each way, and the band is within 6 m over the trunk's foot)
+  if(typeof FOREST!=="undefined" && FOREST.inst){ const TG=new Map(); for(const t of FOREST.inst){ const k=Math.floor(t.x/4)*100003+Math.floor(t.z/4); let L=TG.get(k); if(!L) TG.set(k, L=[]); L.push(t); }
+    for(const c of cand){ if(c.exc) continue; const cx=(c.x0+c.x1)/2, cz=(c.z0+c.z1)/2; if(c.x1-c.x0>1.2 || c.z1-c.z0>1.2) continue;
+      out: for(let a=Math.floor(cx/4)-1;a<=Math.floor(cx/4)+1;a++) for(let b=Math.floor(cz/4)-1;b<=Math.floor(cz/4)+1;b++){ const L=TG.get(a*100003+b); if(!L) continue;
+        for(const t of L) if(t.x>c.x0 && t.x<c.x1 && t.z>c.z0 && t.z<c.z1 && c.y0>t.y-0.2 && c.y1<t.y+6){ c.exc="round a tree's trunk"; break out; } } }
+    // (hung on a trunk: a piece no more than 0.6 m across whose nearest side is within 4 cm of a trunk's bark (its radius, 07's
+    //  trunkR times the tree's scale, from its axis), below 4 m over its foot: a life ring on a nail, a sign tacked to an oak)
+    for(const c of cand){ if(c.exc) continue; if(c.x1-c.x0>0.8 || c.z1-c.z0>0.8) continue; const cx=(c.x0+c.x1)/2, cz=(c.z0+c.z1)/2;
+      out2: for(let a=Math.floor(cx/4)-1;a<=Math.floor(cx/4)+1;a++) for(let b=Math.floor(cz/4)-1;b<=Math.floor(cz/4)+1;b++){ const L=TG.get(a*100003+b); if(!L) continue;
+        for(const t of L){ const R=(t.v && t.v.trunkR || 0)*(t.s||1); if(R<0.08 || c.y1>t.y+4 || c.y0<t.y-0.2) continue;
+          const dx=Math.max(c.x0-t.x, 0, t.x-c.x1), dz=Math.max(c.z0-t.z, 0, t.z-c.z1);
+          if(Math.hypot(dx, dz)<R+0.04){ c.exc="hung on a tree's trunk"; break out2; } } } } }
+  // (pegboard and rails: one level only, and only for pieces named so in the game (an entry's gnd "peg"), which are themselves
+  //  held: a hook or a card within 3 cm of one)
+  { const PG=IT.map((t, i)=>i).filter(i=>IT[i].gnd==="peg" && cid[i]>=0 && (clusters[cid[i]].stand || clusters[cid[i]].hang));
+    for(const c of cand){ if(c.exc) continue; for(const i of PG){ const u=IT[i]; if(u.x0<=c.x1+0.03 && u.x1>=c.x0-0.03 && u.y0<=c.y1+0.03 && u.y1>=c.y0-0.03 && u.z0<=c.z1+0.03 && u.z1>=c.z0-0.03){ c.exc="on a pegboard or a rail"; break; } } } }
+  // (on a string: within 2 cm of a cord (a long thin piece, 4 mm or more through, 20 times as long) whose cluster is held at
+  //  both ends; a cord under 4 mm is not a string)
+  { const isCord=t=>{ const d=[t.x1-t.x0, t.y1-t.y0, t.z1-t.z0].sort((a, b)=>a-b); return d[1]>=0.004 && d[1]<=0.03 && d[2]>=20*d[1]; };
+    const CD=IT.map((t, i)=>i).filter(i=>cid[i]>=0 && isCord(IT[i]) && (clusters[cid[i]].stand || clusters[cid[i]].hang));
+    for(const c of cand){ if(c.exc) continue; for(const i of CD){ const u=IT[i]; if(u.x0<=c.x1+0.02 && u.x1>=c.x0-0.02 && u.y0<=c.y1+0.02 && u.y1>=c.y0-0.02 && u.z0<=c.z1+0.02 && u.z1>=c.z0-0.02){ c.exc="on a string"; break; } } } }
+  // (on a rug or a mat: a piece standing on one, which lies up the polygon offset ladder over the floor (a bucket or entry
+  //  whose name says so), its foot within 5 cm of the rug's top)
+  { const RG=IT.filter(t=>/rug|mat\b|mat_|runner|carpet/i.test(t.label) && t.y1-t.y0<0.04);
+    for(const c of cand){ if(c.exc || c.gap>0.12) continue; for(const u of RG) if(c.y0>=u.y1-0.03 && c.y0<=u.y1+0.05 && ovl(c.x0, c.x1, u.x0, u.x1)>0 && ovl(c.z0, c.z1, u.z0, u.z1)>0){ c.exc="on a rug or a mat"; break; } } }
+  // (wall-hung: from five points across the face of its box nearest a wall (each way level), a ray meets, within 1.5 cm of that
+  //  face, an upright triangle not its own facing back at it; four of the five must. Anything further off wants a bracket)
+  { const left=cand.filter(c=>!c.exc); if(left.length){
+      // (what it may hang on: every drawn mesh (not glass, a decal or a glow), each with its box in the world, kept if it reaches
+      //  within 5 cm of a piece still left; the walls of a house are merged meshes, not pieces)
+      const e=0.05, SA=sourcesA(B), bb=new THREE.Box3(), SW=[];
+      for(const q of SA){ if(!q.geo.boundingBox) q.geo.computeBoundingBox(); bb.copy(q.geo.boundingBox).applyMatrix4(q.m);
+        if(left.some(c=>c.x0<=bb.max.x+e && c.x1>=bb.min.x-e && c.y0<=bb.max.y+e && c.y1>=bb.min.y-e && c.z0<=bb.max.z+e && c.z1>=bb.min.z-e)) SW.push(q); }
+      for(const [ax, sg] of [[0, 1], [0, -1], [2, 1], [2, -1]]){
+        const Q=[], back=[];
+        left.forEach((c, k)=>{ if(c.exc) return; const f=ax===0 ? (sg>0 ? c.x1 : c.x0) : (sg>0 ? c.z1 : c.z0), y0=c.y0, y1=c.y1, a0=ax===0 ? c.z0 : c.x0, a1=ax===0 ? c.z1 : c.x1;
+          for(const [p, q] of [[0.5, 0.5],[0.2, 0.2],[0.8, 0.2],[0.2, 0.8],[0.8, 0.8]]){ const ay=y0+(y1-y0)*p, aa=a0+(a1-a0)*q;
+            // (G.cast's {u, v} are the other two axes in order: for a ray along x, (y, z); along z, (x, y))
+            const lo=sg>0 ? f-0.005 : f-0.015, hi=sg>0 ? f+0.015 : f+0.005;
+            Q.push(ax===0 ? {u:ay, v:aa, lo:lo, hi:hi} : {u:aa, v:ay, lo:lo, hi:hi}); back.push(k); } });
+        if(!Q.length) continue; const H=G.cast(Q, SW, ax, 0.5), hits=new Map();
+        // (a face that meets the ray turned back toward the piece: the piece's own back faces the other way, so it never counts)
+        Q.forEach((q, n)=>{ const k=back[n], L=H[n]; let ok=false; for(let t=0;t<L.length;t+=3){ const fn=L[t+2]; if(fn===2 || fn*sg<-0.7){ ok=true; break; } }
+          if(ok) hits.set(k, (hits.get(k)||0)+1); });
+        if(window.__WHYW) left.forEach((c, k)=>{ if(!c.exc) console.log("WALL? ax "+ax+" sg "+sg+" at "+c.x0.toFixed(2)+".."+c.x1.toFixed(2)+", "+c.z0.toFixed(2)+".."+c.z1.toFixed(2)+" y "+c.y0.toFixed(2)+" hits "+(hits.get(k)||0)+" / SW "+SW.length); });
+        for(const [k, n] of hits) if(n>=4) left[k].exc="hung on a wall"; } } }
+  const EXC=[]; for(const c of cand) if(c.exc) EXC.push(c);
   const lab=c=>{ const m=new Map(); for(const i of c.m){ const l=IT[i].label; m.set(l, (m.get(l)||0)+1); } return [...m].sort((a, b)=>b[1]-a[1]).slice(0, 3).map(a=>a[0]+(a[1]>1?"×"+a[1]:"")).join(", "); };
   // (WHO=1, reporting only: what each floating cluster's pieces are, and the nearest piece not its own within 20 cm)
   const geoS=g=>{ const pr=g.parameters||{}; return (g.type||"geo").replace(/(Buffer)?Geometry$/, "")+(pr.width!==undefined ? " "+[pr.width, pr.height, pr.depth].filter(v=>v!==undefined).map(v=>+(+v).toFixed(3)).join("x") : pr.radiusTop!==undefined ? " r"+(+pr.radiusTop).toFixed(3)+" h"+(+pr.height).toFixed(3) : pr.radius!==undefined ? " r"+(+pr.radius).toFixed(3) : ""); };
   const who=c=>{ const ps=c.m.slice(0, 3).map(i=>{ const t=IT[i]; return t.label+" "+geoS(t.geo)+(t.col ? " #"+t.col.getHexString() : "")+" ["+(t.x1-t.x0).toFixed(2)+","+(t.y1-t.y0).toFixed(2)+","+(t.z1-t.z0).toFixed(2)+"]"; }).join(" + ");
-    let best=null, bd=0.2; for(let j=0;j<IT.length;j++){ if(cid[j]===c.id) continue; const u=IT[j];
+    let best=null, bd=0.2; for(let j=0;j<IT.length;j++){ if(cid[j]===c.id) continue; const u=IT[j]; if(Math.max(u.x1-u.x0, u.z1-u.z0)>20) continue;
       const dx=Math.max(u.x0-c.x1, c.x0-u.x1, 0), dy=Math.max(u.y0-c.y1, c.y0-u.y1, 0), dz=Math.max(u.z0-c.z1, c.z0-u.z1, 0), d=Math.hypot(dx, dy, dz);
       if(d<bd){ bd=d; best=u; } }
     return ps+(best ? "  | nearest "+best.label+" "+geoS(best.geo)+" ["+(best.x1-best.x0).toFixed(2)+","+(best.y1-best.y0).toFixed(2)+","+(best.z1-best.z0).toFixed(2)+"] "+(bd*100).toFixed(1)+" cm off" : "  | nothing within 20 cm"); };
-  const flo=[], snk=[];
+  const flo=[], snk=[], exl=[];
   for(const c of clusters){ const cx=(c.x0+c.x1)/2, cz=(c.z0+c.z1)/2;
     const row={x:+cx.toFixed(2), z:+cz.toFixed(2), y0:+c.y0.toFixed(3), h:+(c.y1-c.y0).toFixed(2), w:+Math.max(c.x1-c.x0, c.z1-c.z0).toFixed(2), n:c.m.length, what:lab(c)};
-    if(!c.stand && !c.hang && c.gap>0.05 && c.gap<=1.2){ flo.push(Object.assign(row, {gap:+c.gap.toFixed(3), under:c.under, place:G.place(cx, cz, c.y0+0.5)})); if(window.__WHO) row.who=who(c); }
+    if(!c.stand && !c.hang && c.gap>0.05 && c.gap<=1.2 && c.exc){ exl.push(Object.assign(row, {gap:+c.gap.toFixed(3), kind:c.exc, place:G.place(cx, cz, c.y0+0.5)})); if(window.__WHO) row.who=who(c); }
+    else if(!c.stand && !c.hang && c.gap>0.05 && c.gap<=1.2){ flo.push(Object.assign(row, {gap:+c.gap.toFixed(3), under:c.under, place:G.place(cx, cz, c.y0+0.5)})); if(window.__WHO) row.who=who(c); }
     else if(c.stand && c.sunk>0.10 && c.h<2.5 && Math.max(c.x1-c.x0, c.z1-c.z0)>0.35) snk.push(Object.assign(row, {sunk:+c.sunk.toFixed(3), place:G.place(cx, cz, c.y0+0.5)})); }
   const dropped=clusters.filter(c=>!c.stand && !c.hang && c.gap>1.2).length;
-  return {items:N, clusters:clusters.length, floating:flo, sunk:snk, dropped:dropped, inst:instN, instSkip:instSkip};
+  return {items:N, clusters:clusters.length, floating:flo, sunk:snk, dropped:dropped, inst:instN, instSkip:instSkip, excused:exl};
 }
 
 /* ---- floors ---------------------------------------------------------------------------------------------------- */
@@ -440,14 +598,15 @@ function darkPass(B){
     if(bb.max.y-bb.min.y>0.012 || Math.min(bb.max.x-bb.min.x, bb.max.z-bb.min.z)<0.08) return;
     const cx=(bb.min.x+bb.max.x)/2, cz=(bb.min.z+bb.max.z)/2; if(!G.inBox(cx, cz, B)) return;
     cand.push({x:cx, z:cz, y0:bb.min.y, y1:bb.max.y, w:+Math.max(bb.max.x-bb.min.x, bb.max.z-bb.min.z).toFixed(2), label:label, L:+L.toFixed(3)}); };
-  for(const e of (window.ZDBG||[])) look(e.geo, e.matrix, mats.get(e.bucket), e.color, e.bucket);
+  // (an entry marked gnd "dark" in the game is meant: a record on its turntable. Counted, not judged)
+  let meant=0; for(const e of (window.ZDBG||[])){ if(e.gnd==="dark"){ meant++; continue; } look(e.geo, e.matrix, mats.get(e.bucket), e.color, e.bucket); }
   const skipSet=new Set(BAKED); for(const m of DETAIL) skipSet.add(m);
   scene.traverse(o=>{ if(!o.isMesh || G.skip(o) || skipSet.has(o) || !o.geometry || G.onBone(o)) return; for(let q=o; q; q=q.parent) if(!q.visible) return;
-    if(/^ground-/.test(o.name||"")) return; o.updateMatrixWorld(true); look(o.geometry, o.matrixWorld, o.material, null, "mesh:"+(o.name||(o.parent&&o.parent.name)||o.material.type)); });
+    if(/^ground-/.test(o.name||"")) return; if(o.userData.gnd==="dark"){ meant++; return; } o.updateMatrixWorld(true); look(o.geometry, o.matrixWorld, o.material, null, "mesh:"+(o.name||(o.parent&&o.parent.name)||o.material.type)); });
   const S=sourcesA(B), A=window.__A, Q=cand.map(c=>({x:c.x, z:c.z, lo:c.y0-0.2, hi:c.y0-0.001})), H=G.columns(Q, S, 1), bad=[];
   cand.forEach((c, k)=>{ const L=H[k]; let below=-1e9, bid=-1; for(let t=0;t<L.length;t+=3){ if(L[t+2]<0.3) continue; if(L[t]>below){ below=L[t]; bid=L[t+1]; } }
     const gap=c.y0-below; if(gap>=-0.002 && gap<=0.03) bad.push({x:+c.x.toFixed(2), z:+c.z.toFixed(2), y:+c.y0.toFixed(3), gap:+gap.toFixed(3), w:c.w, L:c.L, what:c.label, on:A[bid].name||A[bid].type, place:G.place(c.x, c.z, c.y0+0.5)}); });
-  return {flats:cand.length, bad:bad};
+  return {flats:cand.length, bad:bad, meant:meant};
 }
 
 /* ---- bounds: what three culls by ---------------------------------------------------------------------------------
@@ -474,13 +633,14 @@ function boundsPass(B){
   const b=await chromium.launch({args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
   const p=await b.newPage({viewport:{width:320, height:200}});
   p.on("pageerror", e=>console.log("[pageerror]", e.message));
+  if(process.env.WHYW) p.on("console", m=>{ const t=m.text(); if(/^WALL\?/.test(t)) console.log(t); });
   await p.route("**/three.min.js", r=>r.fulfill({path:path.join(ROOT, "tools", "three.min.js")})); await p.route(/fonts\./, r=>r.fulfill({status:200, body:""}));
   await p.goto("file://"+path.join(ROOT, "index.html")+"?zdebug", {timeout:300000}); await p.waitForFunction(()=>window.REST, null, {timeout:300000});
   await p.evaluate(()=>{ REST.start(); REST.pause(true); REST.hour(12); });
   await p.waitForTimeout(1500);
   await p.evaluate(`(${pageKit.toString()})()`);
   for(const f of [peoplePass, sourcesA, judgePeople, propsPass, floorsPass, darkPass, boundsPass]) await p.evaluate(`window.${f.name}=${f.toString()}`);
-  let fail=0; const shots=[];
+  let fail=0; const shots=[], exShots=[];
   const show=(rows, fmt)=>{ rows.slice(0, LIM).forEach(r=>console.log("  "+fmt(r))); if(rows.length>LIM) console.log("  ... and "+(rows.length-LIM)+" more (ALL=1)"); };
   const byPlace=(rows)=>{ const m=new Map(); for(const r of rows){ const k=r.place.replace(/ \(\d+ m\)$/, ""); m.set(k, (m.get(k)||0)+1); } return [...m].sort((a, b)=>b[1]-a[1]).map(a=>a[0]+" "+a[1]).join(" · "); };
   if(ONLY.test("people")){ const t0=Date.now();
@@ -488,18 +648,26 @@ function boundsPass(B){
     r.bad.sort((a, b)=>(b.gap||b.sunk)-(a.gap||a.sunk));
     { const s=new Set(); r.bad=r.bad.filter(x=>{ const k=x.what+x.x+","+x.z; if(s.has(k)) return false; s.add(k); return true; }); }     // (the same at noon and at night: once)
     console.log("\n== PEOPLE: "+r.people+" posed (noon and 22:00) · "+r.feet+" feet · "+r.seats+" seats (sunk into the seat "+r.sinkMed+" m at the median) · "+r.bad.length+" off what is under them · "+((Date.now()-t0)/1000|0)+" s");
-    console.log("  excused: "+r.excused.drive+" feet on a machine's pedals or a recliner's footrest (job drive, recline), "+r.excused.high+" feet of sitters whose seat is 62 cm (times their height) or more over what is under them");
+    console.log("  excused: "+r.excused.drive+" feet on a machine's pedals or a recliner's footrest (job drive, recline), "+r.excused.high+" feet of sitters whose seat is 62 cm (times their height) or more over what is under them, "
+      +r.excused.dock+" feet over a gap between a dock's planks, "+r.excused.vehicle+" sitters inside a vehicle, "+r.excused.cushion+" feet into a chaise's cushion");
+    show(r.ex, x=>"EXCUSED ("+x._ex+")  "+x.what+"  "+x.who+" · "+x.mode+(x.job?" · "+x.job:"")+"  at "+x.x+", "+x.z+" y "+x.y+"  · "+x.place);
+    { const k=new Set(); for(const x of r.ex){ const kk=x._ex+"|"+x.place.replace(/ \(\d+ m\)$/, ""); if(k.has(kk)) continue; k.add(kk); exShots.push({name:"ex_pp_"+exShots.length+"_"+x._ex.replace(/\W+/g, "-"), at:[x.x, x.z, x.y], hour:x.hour}); } }
     if(r.bad.length) console.log("  by place: "+byPlace(r.bad));
     show(r.bad, x=>(x.gap!==null && x.gap>0.04 ? "OVER  "+x.gap.toFixed(3) : x.gap===null && x.sunk===0 ? "ON AIR" : "SUNK  "+x.sunk.toFixed(3))+"  "+x.what+"  "+x.who+" · "+x.mode+(x.job?" · "+x.job:"")+" h"+x.h+" "+x.hour+"h  at "+x.x+", "+x.z+" y "+x.y+"  over "+x.under+(x.over?"  under "+x.over:"")+"  · "+x.place);
     fail+=r.bad.length; for(const x of r.bad.slice(0, 40)) shots.push({name:"pp_"+shots.length, at:[x.x, x.z, x.y], hour:x.hour}); }
   if(ONLY.test("props")){ const t0=Date.now();
     if(process.env.WHO) await p.evaluate(()=>{ window.__WHO=true; });
+    if(process.env.WHYW) await p.evaluate(()=>{ window.__WHYW=true; });
     const r=await p.evaluate((B)=>propsPass(B), BOX);
     r.floating.sort((a, b)=>b.gap-a.gap); r.sunk.sort((a, b)=>b.sunk-a.sunk);
     console.log("\n== PROPS: "+r.items+" pieces ("+r.inst+" of them instances) · "+r.clusters+" clusters · "+r.floating.length+" floating · "+r.sunk.length+" sunk on one side · "+r.dropped+" left out, over 1.2 m up with nothing to rest on (hung in the air on purpose, or nothing under at all) · "+((Date.now()-t0)/1000|0)+" s");
     if(r.instSkip.length) console.log("  instanced, not read: "+r.instSkip.slice(0, 12).join(", ")+(r.instSkip.length>12 ? " ..." : ""));
     if(r.floating.length) console.log("  floating by place: "+byPlace(r.floating));
     show(r.floating, x=>"OVER  "+x.gap.toFixed(3)+"  "+x.what+"  ("+x.n+" pieces, "+x.w+" m across, "+x.h+" m high)  at "+x.x+", "+x.z+" y "+x.y0+"  over "+x.under+"  · "+x.place+(x.who ? "\n        "+x.who : ""));
+    { const m=new Map(); for(const x of r.excused) m.set(x.kind, (m.get(x.kind)||0)+1);
+      console.log("  excused by kind ("+r.excused.length+"): "+[...m].map(a=>a[0]+" "+a[1]).join(" · "));
+      show(r.excused, x=>"EXCUSED ("+x.kind+")  "+x.gap.toFixed(3)+"  "+x.what+"  ("+x.n+" pieces, "+x.w+" m across)  at "+x.x+", "+x.z+" y "+x.y0+"  · "+x.place+(x.who ? "\n        "+x.who : ""));
+      const k=new Set(); for(const x of r.excused){ const kk=x.kind+"|"+x.place.replace(/ \(\d+ m\)$/, ""); if(k.has(kk)) continue; k.add(kk); exShots.push({name:"ex_pr_"+exShots.length+"_"+x.kind.replace(/\W+/g, "-"), at:[x.x, x.z, x.y0]}); } }
     if(r.sunk.length) console.log("  sunk by place: "+byPlace(r.sunk));
     show(r.sunk, x=>"SUNK  "+x.sunk.toFixed(3)+"  "+x.what+"  ("+x.n+" pieces, "+x.w+" m across)  at "+x.x+", "+x.z+" y "+x.y0+"  · "+x.place);
     fail+=r.floating.length; for(const x of r.floating.slice(0, 40)) shots.push({name:"pr_"+shots.length, at:[x.x, x.z, x.y0]}); }
@@ -511,7 +679,7 @@ function boundsPass(B){
     fail+=r.bad.length; for(const x of r.bad.slice(0, 40)) shots.push({name:"fl_"+shots.length, at:[x.x, x.z, x.y]}); }
   if(ONLY.test("dark")){ const t0=Date.now();
     const r=await p.evaluate((B)=>darkPass(B), BOX);
-    console.log("\n== DARK: "+r.flats+" flat pieces drawn nearly black · "+r.bad.length+" of them lying on a floor (they read as holes) · "+((Date.now()-t0)/1000|0)+" s");
+    console.log("\n== DARK: "+r.flats+" flat pieces drawn nearly black · "+r.bad.length+" of them lying on a floor (they read as holes) · "+r.meant+" marked as meant (gnd dark) · "+((Date.now()-t0)/1000|0)+" s");
     if(r.bad.length) console.log("  by place: "+byPlace(r.bad));
     show(r.bad, x=>"DARK  "+x.L.toFixed(3)+"  "+x.what+"  ("+x.w+" m across)  at "+x.x+", "+x.z+" y "+x.y+"  "+x.gap.toFixed(3)+" over "+x.on+"  · "+x.place);
     fail+=r.bad.length; for(const x of r.bad.slice(0, 40)) shots.push({name:"dk_"+shots.length, at:[x.x, x.z, x.y]}); }
@@ -520,7 +688,8 @@ function boundsPass(B){
     console.log("\n== BOUNDS: "+r.meshes+" meshes culled by their sphere · "+r.bad.length+" draw past it · "+((Date.now()-t0)/1000|0)+" s");
     show(r.bad, x=>"OUT  "+x.out.toFixed(3)+" m  "+x.name+"  (r "+x.r+", centre "+x.c+")  vertex at "+x.at+"  · "+x.place);
     fail+=r.bad.length; }
-  if(process.env.SHOTS){ fs.writeFileSync(process.env.SHOTS, JSON.stringify(shots.map(s=>({name:s.name, hour:s.hour||13,
+  // (SHOTS: the flagged first, then one view of each kind excused at each place, so every exception is looked at by eye)
+  if(process.env.SHOTS){ fs.writeFileSync(process.env.SHOTS, JSON.stringify(shots.concat(exShots).map(s=>({name:s.name, hour:s.hour||13,
       eval:"REST.go("+(s.at[0]+2.2)+","+(s.at[1]+2.2)+","+(Math.PI/4)+","+(s.at[2]+0.3)+",-0.45)"})), null, 1)); console.log("\nshots: "+process.env.SHOTS); }
   console.log(fail ? "\n"+fail+" flagged" : "\nall clear"); if(fail) process.exitCode=1;
   await b.close(); })().catch(e=>{ console.error(e); process.exit(1); });
