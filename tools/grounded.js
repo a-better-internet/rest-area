@@ -61,6 +61,8 @@
    Run:  NODE_PATH=/opt/node22/lib/node_modules node tools/grounded.js
    ONLY=people|props|floors|dark|bounds   one pass (or a regex over the five)
    BOX='{"x0":..,"x1":..,"z0":..,"z1":..}'   only what is in this box
+   WHO=1                      (props) also prints each floating cluster's pieces (geometry,
+                              colour, size) and the nearest piece not its own within 20 cm
    SHOTS=file.json            also writes a tools/shot.js list, one view of each
                               flagged spot (people and props first)
    ALL=1                      prints every flagged item, not the first 60 a pass
@@ -251,7 +253,7 @@ function propsPass(B){
   const IT=[], v=new T.Vector3(), mats=new Map();
   const DS=new Set(DETAIL);
   for(const o of scene.children){ if(/^bucket:/.test(o.name||"")) mats.set(o.name.split(":")[1], o.material); else if(DS.has(o)) mats.set("detail:"+o.name.replace(/:-?\d+:-?\d+$/, ""), o.material); }
-  const add=(geo, m, label, src)=>{ const P=geo.attributes.position; if(!P || !P.count) return;
+  const add=(geo, m, label, src, col)=>{ const P=geo.attributes.position; if(!P || !P.count) return;
     let x0=1e9, x1=-1e9, y0=1e9, y1=-1e9, z0=1e9, z1=-1e9; const W=new Float32Array(P.count*3);
     for(let i=0;i<P.count;i++){ v.fromBufferAttribute(P, i); if(m) v.applyMatrix4(m); W[i*3]=v.x; W[i*3+1]=v.y; W[i*3+2]=v.z;
       if(v.x<x0) x0=v.x; if(v.x>x1) x1=v.x; if(v.y<y0) y0=v.y; if(v.y>y1) y1=v.y; if(v.z<z0) z0=v.z; if(v.z>z1) z1=v.z; }
@@ -265,10 +267,10 @@ function propsPass(B){
       feet=[]; for(const p of ex) if(p && !feet.some(q=>Math.hypot(q[0]-p[0], q[2]-p[2])<0.02)) feet.push(p);
       // and its highest: whatever hangs from a ceiling
       let hi=null; for(let i=0;i<P.count;i++) if(!hi || W[i*3+1]>hi[1]) hi=[W[i*3], W[i*3+1], W[i*3+2]]; tops=[hi]; }
-    const it={geo:geo, m:m, label:label, src:src, x0, x1, y0, y1, z0, z1, big, feet, tops}; IT.push(it); return it; };
+    const it={geo:geo, m:m, label:label, src:src, x0, x1, y0, y1, z0, z1, big, feet, tops, col:col}; IT.push(it); return it; };
   // (what is see-through is stood on, never part of anything: water, glass)
   for(const e of (window.ZDBG||[])){ const mt=mats.get(e.bucket); if(mt && G.decal(mt)) continue; if(mt && G.transparent(mt)){ const it=add(e.geo, e.matrix, e.bucket, "z"); if(it) it.big=true; continue; } if(/^(paint|verge|smudge|oilspot|puddle|lightpool|glass|tint)$/.test(e.bucket)){ const it=add(e.geo, e.matrix, e.bucket, "z"); if(it) it.big=true; continue; }
-    add(e.geo, e.matrix, e.bucket, "z"); }
+    add(e.geo, e.matrix, e.bucket, "z", e.color); }
   // loose meshes: not baked, not detail, not people, not the ground or the canopy
   const skipSet=new Set(BAKED); for(const m of DETAIL) skipSet.add(m);
   const SF=new Set((typeof SIGN_FACES!=="undefined" ? SIGN_FACES : []).map(f=>f.m));
@@ -351,10 +353,17 @@ function propsPass(B){
       if(c.m.every(i=>IT[i].sign)){ c.hang=true; c.wall="a sign"; continue; }
       for(const u of BG) if(u.x0<=c.x1+e3 && u.x1>=c.x0-e3 && u.z0<=c.z1+e3 && u.z1>=c.z0-e3 && u.y0<=c.y1+e3 && u.y1>=c.y0-e3){ c.hang=true; c.wall=u.label; break; } } }
   const lab=c=>{ const m=new Map(); for(const i of c.m){ const l=IT[i].label; m.set(l, (m.get(l)||0)+1); } return [...m].sort((a, b)=>b[1]-a[1]).slice(0, 3).map(a=>a[0]+(a[1]>1?"×"+a[1]:"")).join(", "); };
+  // (WHO=1, reporting only: what each floating cluster's pieces are, and the nearest piece not its own within 20 cm)
+  const geoS=g=>{ const pr=g.parameters||{}; return (g.type||"geo").replace(/(Buffer)?Geometry$/, "")+(pr.width!==undefined ? " "+[pr.width, pr.height, pr.depth].filter(v=>v!==undefined).map(v=>+(+v).toFixed(3)).join("x") : pr.radiusTop!==undefined ? " r"+(+pr.radiusTop).toFixed(3)+" h"+(+pr.height).toFixed(3) : pr.radius!==undefined ? " r"+(+pr.radius).toFixed(3) : ""); };
+  const who=c=>{ const ps=c.m.slice(0, 3).map(i=>{ const t=IT[i]; return t.label+" "+geoS(t.geo)+(t.col ? " #"+t.col.getHexString() : "")+" ["+(t.x1-t.x0).toFixed(2)+","+(t.y1-t.y0).toFixed(2)+","+(t.z1-t.z0).toFixed(2)+"]"; }).join(" + ");
+    let best=null, bd=0.2; for(let j=0;j<IT.length;j++){ if(cid[j]===c.id) continue; const u=IT[j];
+      const dx=Math.max(u.x0-c.x1, c.x0-u.x1, 0), dy=Math.max(u.y0-c.y1, c.y0-u.y1, 0), dz=Math.max(u.z0-c.z1, c.z0-u.z1, 0), d=Math.hypot(dx, dy, dz);
+      if(d<bd){ bd=d; best=u; } }
+    return ps+(best ? "  | nearest "+best.label+" "+geoS(best.geo)+" ["+(best.x1-best.x0).toFixed(2)+","+(best.y1-best.y0).toFixed(2)+","+(best.z1-best.z0).toFixed(2)+"] "+(bd*100).toFixed(1)+" cm off" : "  | nothing within 20 cm"); };
   const flo=[], snk=[];
   for(const c of clusters){ const cx=(c.x0+c.x1)/2, cz=(c.z0+c.z1)/2;
     const row={x:+cx.toFixed(2), z:+cz.toFixed(2), y0:+c.y0.toFixed(3), h:+(c.y1-c.y0).toFixed(2), w:+Math.max(c.x1-c.x0, c.z1-c.z0).toFixed(2), n:c.m.length, what:lab(c)};
-    if(!c.stand && !c.hang && c.gap>0.05 && c.gap<=1.2) flo.push(Object.assign(row, {gap:+c.gap.toFixed(3), under:c.under, place:G.place(cx, cz, c.y0+0.5)}));
+    if(!c.stand && !c.hang && c.gap>0.05 && c.gap<=1.2){ flo.push(Object.assign(row, {gap:+c.gap.toFixed(3), under:c.under, place:G.place(cx, cz, c.y0+0.5)})); if(window.__WHO) row.who=who(c); }
     else if(c.stand && c.sunk>0.10 && c.h<2.5 && Math.max(c.x1-c.x0, c.z1-c.z0)>0.35) snk.push(Object.assign(row, {sunk:+c.sunk.toFixed(3), place:G.place(cx, cz, c.y0+0.5)})); }
   const dropped=clusters.filter(c=>!c.stand && !c.hang && c.gap>1.2).length;
   return {items:N, clusters:clusters.length, floating:flo, sunk:snk, dropped:dropped, inst:instN, instSkip:instSkip};
@@ -484,12 +493,13 @@ function boundsPass(B){
     show(r.bad, x=>(x.gap!==null && x.gap>0.04 ? "OVER  "+x.gap.toFixed(3) : x.gap===null && x.sunk===0 ? "ON AIR" : "SUNK  "+x.sunk.toFixed(3))+"  "+x.what+"  "+x.who+" · "+x.mode+(x.job?" · "+x.job:"")+" h"+x.h+" "+x.hour+"h  at "+x.x+", "+x.z+" y "+x.y+"  over "+x.under+(x.over?"  under "+x.over:"")+"  · "+x.place);
     fail+=r.bad.length; for(const x of r.bad.slice(0, 40)) shots.push({name:"pp_"+shots.length, at:[x.x, x.z, x.y], hour:x.hour}); }
   if(ONLY.test("props")){ const t0=Date.now();
+    if(process.env.WHO) await p.evaluate(()=>{ window.__WHO=true; });
     const r=await p.evaluate((B)=>propsPass(B), BOX);
     r.floating.sort((a, b)=>b.gap-a.gap); r.sunk.sort((a, b)=>b.sunk-a.sunk);
     console.log("\n== PROPS: "+r.items+" pieces ("+r.inst+" of them instances) · "+r.clusters+" clusters · "+r.floating.length+" floating · "+r.sunk.length+" sunk on one side · "+r.dropped+" left out, over 1.2 m up with nothing to rest on (hung in the air on purpose, or nothing under at all) · "+((Date.now()-t0)/1000|0)+" s");
     if(r.instSkip.length) console.log("  instanced, not read: "+r.instSkip.slice(0, 12).join(", ")+(r.instSkip.length>12 ? " ..." : ""));
     if(r.floating.length) console.log("  floating by place: "+byPlace(r.floating));
-    show(r.floating, x=>"OVER  "+x.gap.toFixed(3)+"  "+x.what+"  ("+x.n+" pieces, "+x.w+" m across, "+x.h+" m high)  at "+x.x+", "+x.z+" y "+x.y0+"  over "+x.under+"  · "+x.place);
+    show(r.floating, x=>"OVER  "+x.gap.toFixed(3)+"  "+x.what+"  ("+x.n+" pieces, "+x.w+" m across, "+x.h+" m high)  at "+x.x+", "+x.z+" y "+x.y0+"  over "+x.under+"  · "+x.place+(x.who ? "\n        "+x.who : ""));
     if(r.sunk.length) console.log("  sunk by place: "+byPlace(r.sunk));
     show(r.sunk, x=>"SUNK  "+x.sunk.toFixed(3)+"  "+x.what+"  ("+x.n+" pieces, "+x.w+" m across)  at "+x.x+", "+x.z+" y "+x.y0+"  · "+x.place);
     fail+=r.floating.length; for(const x of r.floating.slice(0, 40)) shots.push({name:"pr_"+shots.length, at:[x.x, x.z, x.y0]}); }

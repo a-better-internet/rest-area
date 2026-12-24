@@ -1910,3 +1910,148 @@ behind; `standers.js` 0 of 97. `grounded.js` (`ALL=1`): people 77 flagged (97 ex
 (2 on a floor), bounds 0; still exit 1. `perf.js` MEDIUM day: all 11,347 view draws (11,391 before these fixes), shadow
 2,233, 35.86 M triangles; the fun park 1,138, the car lot 923, the sub-basement 441, the shelter 319, the Pines 399.
 HOUR=22: all 11,810, the fun park 1,150, the car lot 1,069. All within tolerance and under 1,200.
+
+## Phase 6 (round 67): second pass on things floating, sunk or missing
+
+Phase 5 left `ALL=1 tools/grounded.js` at exit 1: 440 props and 77 people flagged, 2 dark flats, and four items left
+open (the water tower's catwalk, the graveyard's flicker, the grove reader, the fun park's benches). This pass looks at
+every kind it flags, by shot, and sorts each into REAL (wrong to the eye: fix it) or FALSE (the tool cannot see what
+holds it: an exception by kind in the tool, with its reason, never a looser limit). `tools/grounded.js` gains `WHO=1`
+(reporting only): each floating cluster's pieces (geometry, colour, size) and the nearest piece not its own. Shots are
+in `r67-shots/p8-sweep/` (`WEATHER=clear STILL=1`, 960 × 540); the groups are the props pass's clusters by zone and
+source (137 groups).
+
+### S1. The water tower's catwalk (14x)
+
+Shots `s1a`–`s1e` (from the catwalk, steep down onto it, from under the tower, half way, and far off). The deck is an
+opaque ring and its underside reads solid with its brackets from below and far off; it neither floats nor shows
+through. **The one fault:** the top and middle rails stop at the ladder's gap (`gap(a)`, |a| < 0.14) as open cut
+tubes in the air, with no post there.
+- **Fix:** a post at each side of the gap (the same section as the 24 posts, at angle ±0.14), the rails run into it
+  by 2 cm; nothing else changes.
+- **Accept:** a shot from the catwalk at the ladder shows both rails ending in a post; `zfight` over the tower's top
+  (x −40..−24, z −1326..−1310, y G+25..G+28) 0 seen.
+
+### S2. The graveyard's flicker (14l)
+
+`zfight` over the graveyard (x 96..125, z −1290..−1218, y −5..20) lists 15 seen pairs. **The headstones' end caps
+are not it.** It is:
+- **11 flags** on the veterans' graves: the canton (`B(0.006, …)`) is 0.5 mm proud of the flag (`B(0.005, …)`),
+  each face of the one a hair from the other's. **Fix:** the canton stands 4 mm proud each side (0.013 thick); the
+  pole and flag stand on `groundAt(fx, fz)`, not `Y`.
+- **2 at the bench** (105.4, Z−46.2): its back posts' tops are flush with the back board's top (both Y+0.85).
+  **Fix:** the posts 2 cm shorter (0.40, centre Y+0.63), and the bench, its collider and seat on `standY`.
+- **2 in the dry-stone wall**: wall and piers both bottom at Y−0.1, coplanar undersides, seen where the ground falls
+  away under the wall at the road (98.1 and 109.1, z −1219.6). **Fix:** the wall's bottom goes to the lowest ground
+  along it less 5 cm, the piers 3 cm lower still; tops unchanged.
+- **Accept:** zfight over that box 0 seen; shots `s2a`–`s2d` again show no change but the fixes.
+
+### S3. The grove reader (14b)
+
+The "custom" figure against the boulder at (24.48, −33.85) sits with one knee up: `hpR` −1.42, `knR` 0.55, so the
+thigh is nearly level and a bent knee drives the right shin 0.34 m into the ground (shot `s3`: the shin is gone).
+- **Fix:** `hpR` about −2.05 and `knR` about 1.55, so the knee rises and the right heel rests on the grass beside the
+  left foot; check both feet 0–3 cm over `groundAt`.
+- **Accept:** grounded.js lists nothing for it; a shot from the same place shows the knee up and both feet on the grass.
+
+### S4. The fun park's walk benches (14ml)
+
+The cages', the Dipper's and the playground's benches, their colliders, seats and `FP.seats` stand on `Y`, while the
+walk (`walkflat`) is at Y+0.042 and the playground's bark Y+0.035. Their sitters (`sitY` 0.515) are on `Y` too, so
+their feet are 4.8–5.4 cm under the walk (shots `s4a`, `s4b`).
+- **Fix:** each bench takes `by = standY(bx, bz, 0.3)` for its boxes, collider, `addSeat` and `FP.seats`, and its
+  sitter `y: by`.
+- **Accept:** grounded.js lists none of the three; `walk`, `sitters`, `seats` pass there.
+
+### S5. Props that are wrong (REAL)
+
+One shot each in `r67-shots/p8-sweep/`.
+
+| # | Where (file) | What is wrong (shot) | Fix |
+|---|---|---|---|
+| a | Brewery taps (14r:180) | the handles float 4.8 cm over their spouts (`p13`) | handle at x `BL.x1−WT−0.13`, centre y FF+1.415, on the spout's end |
+| b | Edinboro Beer pennants (14mb:289) | triangles with no string (`p14`) | a cord (`tubeE`, r 6 mm, dark) through each string's top points, wall to wall |
+| c | Birch Hollow and Laurel patio and balcony chairs, bistro chairs (14mi:644, 664, 684) | a seat and a back, no legs (`p29`) | four legs to the floor under each seat (the 102 kitchen stool's pattern) |
+| d | The library porch rockers (14mo:313) | the sides stop 25 cm over the rockers (`p43`) | side posts PF+0.06..PF+0.82 |
+| e | French Creek Pines hall's daylilies (14z:1024) | orange blossoms in the air beside the shrubs (`p15`) | a stem (C r 6 mm, green) from each blossom down into its shrub |
+| f | Office art (14md `K.art`) | some pieces hang in front of window glass (`p09`) | `K.art` skips a spot whose wall is glass (no opaque wall within 5 cm behind it) |
+| g | Office lounge tables (14md, the `#3a2014` top 0.70 × 1.20 at y+0.39) | a top with no legs (`p10`) | four legs or a plinth to the floor |
+| h | Pretzel salter (14mc:228) | its legs stop 24.5 cm over the floor (`p02`) | legs 1.77 high, centre FLS+0.885, into the hopper |
+| i | Pretzel film rolls (14mc:582) | rolls 0.70 long between rails 0.90 apart, 5 cm over them (`p04`) | rolls 0.96 long, centres FLS+0.43 and FLS+1.29, on the rails |
+| j | Pretzel dock bumpers (14mc:127) | 5 cm off the dock's face (`p03`) | centre z BZ1+0.07, sunk 5 mm into it |
+| k | Hollow Ridge Trail's water bars (14mj), the camp's and old house's fallen logs (`logbark`) | an end 7–30 cm over falling ground (`p25`, `p26`) | each log laid from the ground at one end to the ground at the other, 3 cm in |
+| l | Lake Street grills (14n) | a corner 5.4 cm over the slope (`p27`) | sunk to the lowest ground under its corners less 2 cm |
+| m | Weigh station pole by the garage (14w2) | its foot 31 cm over the lot (`p24`) | runs down to the paving, 3 cm in |
+| n | Marina's boat trailer (14mg, the 1.4 m bars) | frame bars in the air, not joined (`p35`) | a cross member and the tongue joined to them, on its wheels |
+| o | Velvet room beads (12f:184) | beads 12.5 cm apart on a 2 mm thread read as dots in the air (`p39`) | beads 3 cm apart, the thread 4 mm (round 67: links end to end) |
+| p | Pines bikes (14z site) | seat and bars over the frame with nothing between (`p17`) | a seat post and a stem |
+| q | Lake house garages' wall rail (14o) | 4–8 cm out from the wall in the air (`p45`) | against the wall, 3 mm clear, with two brackets |
+
+Unchecked by shot (framing missed): the weigh pit's hose, the cove's shower rod, the stone house's pool loungers,
+Saffron Lantern's lamp, the hall's bottles. The builder shoots each and fixes or excuses it by kind.
+
+### S6. People that are wrong (REAL)
+
+- **a. Seats sunk 10–14 cm:** the Perky Loon's armchair (0.141, `q06`: the thighs in the cushion), the library's
+  armchairs (0.103 × 6), the grove's picnic table sitters (0.10, `q09`). **Fix:** each `sitY` is the seat's top plus
+  5.5 cm (the CLAUDE.md rule); the grove's sitters take the bench's top, not `groundAt + 0.02`.
+- **b. French Creek Pines' night sitters** at the fire rings (−1121.8, −1142.6; −1079.7, −1156.1; −1217.6, −1142.6):
+  feet 7–11 cm into the slope. **Fix:** chair and sitter at the higher of `standY` under the chair and under the
+  feet.
+- **c. The fun park walker** sunk 6.5 cm: its path's `yAt` takes the walk's flat (`standY`).
+
+### S7. What the tool cannot see (FALSE): exceptions by kind
+
+Each goes in grounded.js's header with its reason, as phase 5's do.
+
+1. **Held by glass:** a piece within 3 cm of a `GLASS_PANES` pane or a `glass` / `tint` / transparent entry is
+   held or stood on: cooler handles (`p07`), trophies and bottles on glass shelves, the Cosmic Owl's cases (`p12`),
+   the control house's jars (`p18`).
+2. **Specks:** a cluster whose biggest piece is under 1.5 cm each way (the salter's salt, `p01`).
+3. **Screens in their cabinets:** a `ShaderMaterial` plane (01's `crtMaterial`) inside a `.game` use's cabinet (`p08`).
+4. **On a tree:** a band or ring round a trunk (the camp's and old house's purple bands, `p16`; the woods' life ring,
+   `p23`). Trunks are instanced and not read, so a piece within 5 cm of a registered `FOREST` trunk is held.
+5. **Pegboard and hooks:** a piece within 3 cm of a pegboard or rail piece that is itself held (the bait shop's hooks
+   and lure cards, `p05`, `p06`; the scale house's hard hats, `p46`).
+6. **On a string:** a piece within 2 cm of a line or a tube at least 4 mm thick that is held at both ends (the Pine
+   Knot's and the café's bulbs, `p41`). A string under 4 mm is not a string (S5o).
+7. **Dock planks:** a person or a piece over the gaps between planks (the marina's angler, `q08`): look under a 0.3 m
+   square, not a point.
+8. **In a vehicle:** a person inside a parked or standing vehicle's box (the cruiser's driver in the car lot, `q01`).
+9. **Wall-hung, a few cm off:** a piece whose back is within 1 cm of a wall piece, liner or plaster (clocks `p11`,
+   window boxes `p31`, extinguishers). Anything further off is REAL (S5q).
+10. **Rugs and mats:** a piece resting on a rug or mat, which lies over the floor up the polygon offset ladder (the
+    Laurel toys on their mat, `p33`).
+11. **A cushion:** a seated person's feet up to 6 cm into a seat they lie along (Violet on the chaise).
+12. **A truck on its wheels:** a part of a vehicle over the weigh pit (`p34`); the vehicle stands on its wheels.
+13. **Dark flats only on a walkable floor:** the dark pass counts only a flat lying on a walkable `SURF` with no
+    collider over it. The two it reports are both meant (shots `s6a`, `s6b`): the old house's hole in the kitchen
+    floor (14f:343, under a collider) and the record on the listening room's turntable (14w:496).
+
+### S8. Seated feet 4–6 cm into floors
+
+The hotel's, the Loon's, the brewery's, Laurel's and Birch Hollow's diners and loungers, the library's quiet room and
+the plaza's (`q03`, `q04`): the shoe's sole and toe are in the floor. From standing height it reads as a short shoe,
+not a fault. **Fix (proposed):** 14b's `poseP` sit works the knee out so the sole lands at the floor from `sitY`
+(the shin's drop is `sitY` less the foot's height; a knee past 90° draws the foot back under the seat), so every
+sitter is right at once, with no exception. See open question 1.
+
+### Acceptance (phase 6)
+
+- `ALL=1 tools/grounded.js` exits 0. Everything it excuses is one of phase 5's kinds or S7's, each listed in its
+  header with its reason; no limit is loosened.
+- `tools/zfight.js` 0 seen over the graveyard, the water tower's top and a box round each S5 fix.
+- `tools/perf.js` within tolerance of phase 5's numbers (MEDIUM day 11,347 view draws all; fun park 1,138, car lot
+  923); every place ≤ 1,200 MEDIUM view draws at day and `HOUR=22`.
+- `tools/lint.js`, `ALL=1 tools/shadows.js`, `walk.js` (the graveyard, the fun park, the Pines, the library, Birch
+  Hollow and Laurel, the pretzel works, the velvet room), `sitters.js`, `standers.js` and `seats.js` all pass.
+- Before and after pairs from the same shot list for S1–S6 and S8, in `r67-shots/p9-before/` and `p9-after/`.
+
+### Open questions
+
+1. **Seated feet (S8):** fix the sit pose in 14b (every sitter changes a little, and the warm crowd's poses with it),
+   or accept 4–6 cm as unseen and excuse it by kind? The draft fixes it.
+2. **Wall-hung items:** is 1 cm the line for "on the wall" (S7.9), with brackets added past it, or should only
+   things that read as floating from 2 m be fixed?
+3. **The old house's hole (14f):** it is a flat black plane 8 mm over the boards. It reads as a hole (`s6a`), but a
+   few joists and a dim floor below would read better. Keep it as it is?
