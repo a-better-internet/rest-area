@@ -253,6 +253,22 @@ function _crowdPose(p, now, moving){
   else if(k==="hang"){ const c=(t*0.11+P.seed)%1, up=smoothstep(0.08, 0.22, c)*(1-smoothstep(0.62, 0.78, c)), dn=smoothstep(0.82, 0.9, c)*(1-smoothstep(0.94, 1.0, c));
     B[J.shL].rotation.set(-0.3-up*2.35, 0, -0.1); B[J.shR].rotation.set(-0.3-up*2.35, 0, 0.1); B[J.elL].rotation.x=B[J.elR].rotation.x=-0.4+up*0.25;
     B[J.head].rotation.x=-0.35*up+0.5*dn; B[J.spine].rotation.x=0.7*dn; if(p.heldG) p.heldG.visible=c<0.7; }
+  // (round 67: a sitter's feet on the floor under them, 14b's sitFeet; not at a machine's pedals, in a recliner, on a chaise
+  //  or knees up on a boat's thwart)
+  //  A sitter with `rest` (the top of a stool's foot rest over the floor under it) has the thighs down a little and the shins
+  //  drawn back until the heels stand on it, the Dive's stools' disc (round 67).
+  //  (drawn back, the toe is the shoe's lowest point: the toe 0.175 h ahead of the shin's line, so the drop is G cos(A + psi))
+  //  With `restZ` too (a ring, how far ahead of the hips the toes must come down), the thighs' slope is the one that puts the
+  //  toes there, found once and kept (p._rest).
+  if(m==="sit" && p.rest!==undefined && P.h>=0.85){ const h=P.h, L1=0.44*h, Ls=0.46*h, tt=0.175*h, G=Math.hypot(Ls, tt), psi=Math.atan2(tt, Ls);
+    const hy=B[J.root].position.y-0.03*h, solve=(t1)=>{ const D=hy-L1*Math.cos(t1)-p.rest-0.004, A=-psi-Math.acos(clamp(D/G, -1, 1));
+      return [A, -L1*Math.sin(t1)+Ls*Math.sin(A)+tt*Math.cos(A)]; };
+    if(!p._rest || Math.abs(p._rest[2]-hy)>0.005){ let t1=-1.25, A=solve(t1)[0];
+      if(p.restZ!==undefined){ let best=1e9; for(let t=-1.55; t<=-0.85; t+=0.01){ const [a, z]=solve(t); if(Math.abs(z-p.restZ)<best){ best=Math.abs(z-p.restZ); t1=t; A=a; } } }
+      p._rest=[t1, A, hy]; }
+    const [t1, A]=p._rest;
+    for(const [hp, kn] of [[J.hpL, J.knL],[J.hpR, J.knR]]){ B[hp].rotation.x=t1; B[kn].rotation.x=-A-t1; } }
+  else if(m==="sit" && k!=="drive" && k!=="recline" && k!=="lounge" && !(k==="fish" && p.low)) sitFeet(P);
 }
 /* eating (the Saffron Lantern's diners, 14mk): p.plate is the plate's middle in the world, on the table in front of
    the seat. A bite runs on its own clock: the fork down in the food a while, worked about, then up to the mouth with

@@ -640,7 +640,7 @@ function _custPose(p, now){
     if(a==="doze"){ B[J.head].rotation.set(0.55, 0.2, 0); B[J.shL].rotation.x=B[J.shR].rotation.x=-0.3; B[J.elL].rotation.x=B[J.elR].rotation.x=-1.2; }
     else { p.mug.visible=true; const sip=smoothstep(0.75,0.95,Math.sin(now*0.35+p.seed)); p.sip=sip;    // the mug: a sip now and then
       B[J.shL].rotation.set(-0.55-sip*0.35, 0, 0.12); B[J.elL].rotation.x=-1.25-sip*0.75; B[J.head].rotation.x=0.08-sip*0.25; }
-    return; }
+    sitFeet(P); return; }
   // the morning, on the edge of the cot: face in the hands, then the boots
   if(a==="situp"||a==="boots"){ poseP(P, "sit", 0, now); B[J.root].position.y=0.47; B[J.head].rotation.y=0;
     if(a==="situp"){ const k=1-smoothstep(2.4,3.4,t);
@@ -651,6 +651,7 @@ function _custPose(p, now){
       B[J.shL].rotation.set(-0.95+(side?0:w*0.18), 0, 0.10); B[J.shR].rotation.set(-0.95+(side?w*0.18:0), 0, -0.10);
       B[J.elL].rotation.x=B[J.elR].rotation.x=-0.25;
       (side?B[J.knR]:B[J.knL]).rotation.x=1.15; }
+    if(a==="situp") sitFeet(P);                                         // (the boots: one foot drawn back, its own)
     return; }
   poseP(P, "stand", 0, now);
   if(a==="scrub"){ const s=Math.sin(now*7)*0.22;

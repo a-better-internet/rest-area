@@ -461,6 +461,35 @@ function poseP(p, mode, ph, t){
       for(let i=0;i<n;i++){ const r=B[i].rotation; r.set(X[i*3]*m+r.x*k, X[i*3+1]*m+r.y*k, X[i*3+2]*m+r.z*k); }
       const rp=B[J.root].position; rp.set(X[n*3]*m+rp.x*k, X[n*3+1]*m+rp.y*k, X[n*3+2]*m+rp.z*k); } }
 }
+/* A sitter's feet on the floor (round 67, phase 6). poseP's sit puts the root at 0.50 and folds the knee to 1.45 for
+   everyone, so a tall person's soles (the shin's length scales with h, the seat's height does not) went 4 to 6 cm into
+   the floor. Called by whoever poses a sitter, once the root's height and the group's place and turn are set (14q's
+   crowd, 14b's sitters, 14h's custodian, 14d's camp): for each leg, if the shoe's lowest point (the heel, once the shin
+   leans forward) is under the floor below it, the shin is brought forward, by the knee alone, until the heel is on it,
+   never past SITF_MAX (1 rad, the legs out before a fire) from upright and never tucked back. Nothing above the hips moves. The floor is surfaceY under
+   where the foot is, worked out again only when the group moves; a surface more than 30 cm over the group's own height
+   (a step, a footrest; the ground rising under a camp chair on a slope is less) or 60 cm under it is not the floor, and that leg is left as it is. Not for your own body (17b),
+   children, or anyone at a machine's pedals, a recliner's footrest, a chaise or a boat's thwart: the callers leave those
+   out. A foot that hangs (a stool) is left hanging. */
+const SITF_MAX=1.0;
+function sitFeet(P){
+  if(P.fine || P.h<0.85) return;
+  const B=P.B, J=P.j, h=P.h, L1=0.44*h, Ls=0.46*h, a=0.088*h, F=Math.hypot(Ls, a), phi=Math.atan2(a, Ls), g=P.g, gp=g.position, yaw=g.rotation.y;
+  let c=P._sf;
+  if(!c || Math.abs(c.x-gp.x)+Math.abs(c.z-gp.z)+Math.abs(c.y-gp.y)>0.02 || Math.abs(c.yaw-yaw)>0.02){
+    c=P._sf={x:gp.x, y:gp.y, z:gp.z, yaw:yaw, fl:[null, null]};
+    const fx=Math.sin(yaw), fz=Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw), d=0.47*h;
+    for(let k=0;k<2;k++){ const sd=k ? 1 : -1, px=gp.x+fx*d+rx*sd*0.095*h, pz=gp.z+fz*d+rz*sd*0.095*h, f=surfaceY(px, pz, gp.y+0.05);
+      c.fl[k]=f>gp.y+0.30 || f<gp.y-0.6 ? null : f-gp.y; } }
+  const hipY=B[J.root].position.y-0.03*h;
+  for(let k=0;k<2;k++){ const fl=c.fl[k]; if(fl===null) continue;
+    const kn=B[k ? J.knR : J.knL], t1=B[k ? J.hpR : J.hpL].rotation.x, A=-(t1+kn.rotation.x);
+    if(A<-0.05) continue;                                                        // (a pose that draws the foot back: its own)
+    const R=hipY-L1*Math.cos(t1)-fl-0.004;                                      // (how far the heel may drop from the knee)
+    if(F*Math.cos(A-phi)<=R) continue;                                           // (on the floor or over it)
+    const An=Math.min(SITF_MAX, phi+Math.acos(clamp(R/F, -1, 1)));
+    if(An>A) kn.rotation.x=-An-t1; }
+}
 /* ---- a lit cigarette, held in the right hand ------------------------------
    Filter, paper, and a coal at the end that brightens on the drag. It
    rides on the forearm's bone, so it goes up to the mouth with the hand,
@@ -882,7 +911,7 @@ function _poseInside(p, now){
   const P=p.P, B=P.B, J=P.j, u=p.doing||0, a=p.act;
   if(p.walking || !p.spot){ poseP(P, p.moving?"walk":"stand", p.ph, now); return; }
   if(a==="stall"){
-    if(p.sat){ poseP(P, "sit", 0, now);
+    if(p.sat){ poseP(P, "sit", 0, now); sitFeet(P);
       B[J.head].rotation.set(0.38, 0, 0);                              // on the phone, like everyone
       B[J.shR].rotation.set(-0.62, 0, 0.18); B[J.elR].rotation.x=-1.55; B[J.shL].rotation.x=-0.25; B[J.elL].rotation.x=-0.5; }
     else poseP(P, "stand", 0, now);
@@ -937,7 +966,10 @@ const PEOPLE_API=(function(){
     const c=Math.cos(tb.ry), s=Math.sin(tb.ry);
     for(const [lx,lz] of [[-0.45,0.62],[0.45,-0.62]]){
       const x=tb.x+lx*c+lz*s, z=tb.z-lx*s+lz*c, P=randomPerson(r);
-      PEOPLE.push({kind:"sit", P:P, x:x, z:z, y:Terrain.groundAt(tb.x,tb.z)+0.02, yaw:Math.atan2(tb.x-x, tb.z-z), seed:r()*10, dayOnly:true});
+      // (round 67: on the bench's top, 5.5 cm over it as every sitter is (poseP's sit puts the root 0.50 over the group); at
+      //  the ground and 2 cm they sat 10 cm down into the plank)
+      const by=(tb.y!==undefined ? tb.y : Terrain.groundAt(tb.x,tb.z))+0.4725+0.005;
+      PEOPLE.push({kind:"sit", P:P, x:x, z:z, y:by+0.055-0.50, yaw:Math.atan2(tb.x-x, tb.z-z), seed:r()*10, dayOnly:true});
     }
   }
   // a smoker by the post outside the door, on the paving between the
@@ -957,8 +989,14 @@ const PEOPLE_API=(function(){
     bk.position.set(-0.06, -0.31, 0.06); P.B[P.j.elR].add(bk);
     const sitPose=(p, now, F)=>{ poseP(P, "stand", 0, now); const B=P.B, J=P.j;
       B[J.root].position.y=0.13;
-      B[J.hpL].rotation.set(-1.50, 0, 0.10); B[J.hpR].rotation.set(-1.42, 0, -0.06);
-      B[J.knL].rotation.x=0.10; B[J.knR].rotation.x=0.55;                        // one knee up
+      // one knee up (round 67: the right thigh raised well over level, and the knee folded just so far that the heel is on
+      //  the grass, worked out for this person's own height as 14b's sitFeet does; at -1.42 / 0.55 the shin went 0.34 m in)
+      //  The other leg lies out along the grass, its thigh a little up and the knee a little bent so the heel rests on it.
+      const h=P.h, L=0.46*h, a=0.088*h, FL=Math.hypot(L, a);
+      const knee=(t1, d)=>{ const gd=Terrain.groundAt((p.x||0)-d, p.z||0)-(p.y||0), R=0.13-0.03*h-0.44*h*Math.cos(t1)-0.006-gd;
+        return -(Math.atan2(a, L)+Math.acos(clamp(R/FL, -1, 1)))-t1; };
+      B[J.hpL].rotation.set(-1.75, 0, 0.10); B[J.hpR].rotation.set(-2.35, 0, -0.06);
+      B[J.knL].rotation.x=knee(-1.75, 0.85*h); B[J.knR].rotation.x=knee(-2.35, 0.6*h);
       B[J.spine].rotation.x=-0.30;                                               // back to the rock
       const look=F ? F.look : smoothstep(0.85,0.97,Math.sin(now*0.11+p.seed));  // now and then, a look round
       B[J.head].rotation.set(0.55-look*0.6, look*0.7*(F ? F.side : Math.sin(now*0.3)), 0);
@@ -1023,7 +1061,7 @@ function updatePeople(dt, now, dark){
     if(P.seed===undefined) P.seed=p.seed||0;
     if(p.dayOnly){ const on=dark<0.55; P.g.visible=on; if(p.dog){ p.dog.g.visible=on; p.leash.visible=on; } if(!on) continue; }
     const cd=Math.hypot(p.x-camera.position.x, p.z-camera.position.z);
-    if(p.kind==="sit"){ if(cd<90) poseP(P,"sit",0,now); P.g.position.set(p.x,p.y,p.z); P.g.rotation.y=p.yaw; continue; }
+    if(p.kind==="sit"){ P.g.position.set(p.x,p.y,p.z); P.g.rotation.y=p.yaw; if(cd<90){ poseP(P,"sit",0,now); sitFeet(P); } continue; }
     if(p.kind==="teen" || p.kind==="custom"){ p.upd(p, dt, now, dark, cd); continue; }
     if(p.kind==="stand"){ if(cd<90) poseP(P,p.mode,0,now); P.g.position.set(p.x,p.y,p.z); P.g.rotation.y=p.yaw;
       if(p.cig) updateCigarette(p, dt, now, dark);

@@ -349,7 +349,7 @@ const BACKWOODS={teens:[], flames:[], deep:[], left:new Set(), leftItems:[], pre
     P.g.visible=BACKWOODS.present; if(!BACKWOODS.present) return;
     P.g.position.set(p.x,p.y,p.z); P.g.rotation.y=p.yaw;
     if(cd>150) return;
-    poseP(P, p.sit?"sit":"stand", 0, now);
+    poseP(P, p.sit?"sit":"stand", 0, now); if(p.sit) sitFeet(P);
     const s1=Math.sin(now*0.7+p.seed), s2=Math.sin(now*1.3+p.seed*2);
     if(p.act==="roast"){
       B[J.spine].rotation.x=0.14;
