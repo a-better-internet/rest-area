@@ -157,7 +157,7 @@ const PRETZ={routes:{}, lamps:[], bulbs:null, belt:null, lines:null};
     for(const [x, y0, y1] of [[764.25, LY, LY+1.0],[765.6, FLS-0.6, FLS+0.9],[767.7, FLS, FLS+0.9]]) C(0.022, y1-y0, x, (y0+y1)/2, z, "#3a3a3a", 8); }
   // inside: the desk and the woman at it, the case, the bench by the window, the photographs, the plants, the logo over the desk
   RB(0.7, 1.05, 2.4, 773.4, FLS+0.525, -1572.6, "#7a4a2a", 0, 0.03); RB(0.86, 0.05, 2.56, 773.4, FLS+1.075, -1572.6, "#3a2a1e", 0, 0.015);
-  RB(0.36, 0.26, 0.04, 773.7, FLS+1.28, -1572.2, "#1a1a1a", 0, 0.01); push("lk_tvon", planeGeo(0.32, 0.2, 0), 773.7-0.0, FLS+1.28, -1572.2+0.022, 0, "#ffffff");
+  RB(0.36, 0.26, 0.04, 773.7, FLS+1.28, -1572.2, "#1a1a1a", 0, 0.01); B(0.18, 0.06, 0.12, 773.7, FLS+1.125, -1572.23, "#1a1a1a");   /* (round 67: on its foot) */ push("lk_tvon", planeGeo(0.32, 0.2, 0), 773.7-0.0, FLS+1.28, -1572.2+0.022, 0, "#ffffff");
   addCol(772.95, 773.85, -1573.9, -1571.3, FLS-0.5, FLS+1.1);
   sign(5.0, 1.3, (c, W, H)=>{ c.fillStyle=BROWN; c.fillRect(0, 0, W, H); c.strokeStyle=GOLDEN; c.lineWidth=6; c.strokeRect(8, 8, W-16, H-16);
       say(c, "EDINBORO PRETZEL CO.", W/2, H*0.42, W*0.8, H*0.36, CREAM, "900", "Georgia, serif"); say(c, "TWISTED BY HAND SINCE 1931 · BY MACHINE SINCE 1958", W/2, H*0.74, W*0.78, H*0.13, GOLDEN, "700", "Georgia, serif"); },
@@ -424,7 +424,7 @@ const PRETZ={routes:{}, lamps:[], bulbs:null, belt:null, lines:null};
   for(const z of [-1557.6, -1561.0]) stripe(DX+WT+0.6, z, BX1-WT-0.6, z, 0.12, "#e2b31c", FLS-0.001);
   // the shipping desk by the door from the floor, its terminal and printer, a stack of bills of lading
   { const x=837.3, z=-1548.6; RB(1.6, 0.05, 0.75, x, FLS+0.9, z, "#7a7e80", 0, 0.01); for(const dx of [-0.75, 0.75]) B(0.05, 0.88, 0.7, x+dx, FLS+0.44, z, "#5a5e60");
-    RB(0.44, 0.3, 0.05, x+0.2, FLS+1.15, z+0.25, "#1a1a1a", 0, 0.01); push("lk_tvon", planeGeo(0.4, 0.26, 0), x+0.2, FLS+1.15, z+0.222, Math.PI, "#ffffff");
+    RB(0.44, 0.3, 0.05, x+0.2, FLS+1.15, z+0.25, "#1a1a1a", 0, 0.01); B(0.2, 0.08, 0.15, x+0.2, FLS+0.963, z+0.27, "#1a1a1a");   /* (round 67: on its foot) */ push("lk_tvon", planeGeo(0.4, 0.26, 0), x+0.2, FLS+1.15, z+0.222, Math.PI, "#ffffff");
     RB(0.38, 0.18, 0.32, x-0.45, FLS+1.02, z+0.1, "#e8e4d8", 0, 0.02); for(let k=0;k<4;k++) B(0.22, 0.004, 0.29, x-0.1+k*0.012, FLS+0.93+k*0.005, z-0.15, "#f2f0ea");
     addCol(x-0.82, x+0.82, z-0.38, z+0.38, FLS-0.5, FLS+0.95);
     sign(1.4, 0.4, (c, W, H)=>{ c.fillStyle="#1a3a6a"; c.fillRect(0, 0, W, H); say(c, "SHIPPING", W/2, H/2, W*0.8, H*0.6, "#f4f2ec"); }, x, FLS+2.6, BZ1-WT-0.02, Math.PI, false, 280); }

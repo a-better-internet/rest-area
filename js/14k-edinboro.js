@@ -186,7 +186,7 @@ const parked=(kind, paint, x, z, yaw, y)=>parkCar(x, z, yaw, kind, paint, y+PAVE
     for(let k=0;k<nD;k++){ const xa=x0+(x1-x0)*k/nD, xb=x0+(x1-x0)*(k+1)/nD;
       push("glass", planeGeo(xb-xa-0.06, H-0.12, 0), (xa+xb)/2, FLS+0.12+H/2, zf+0.012, 0, "#ffffff");
       // (round 67: the pull on two standoffs through to the door's glass; it stood a centimetre in front of the glass on nothing)
-      B(0.022, 0.62, 0.035, xb-0.10, FLS+1.15, zf+0.04, "#c9cbcc"); for(const dy of [-0.25, 0.25]) B(0.014, 0.014, 0.016, xb-0.10, FLS+1.15+dy, zf+0.017, "#c9cbcc"); }
+      gndTag("held:door", ME, ()=>{ B(0.022, 0.62, 0.035, xb-0.10, FLS+1.15, zf+0.04, "#c9cbcc"); for(const dy of [-0.25, 0.25]) B(0.014, 0.014, 0.016, xb-0.10, FLS+1.15+dy, zf+0.017, "#c9cbcc"); }); }
     for(let k=0;k<=nD;k++) B(0.045, H, 0.05, x0+(x1-x0)*k/nD, FLS+0.12+H/2, zf+0.004, "#3a3c3e");
     for(const y of [FLS+0.10, FLS+0.12+H+0.01]) B(x1-x0+0.04, 0.05, 0.05, (x0+x1)/2, y, zf+0.004, "#3a3c3e");
     sign(8.0, 0.30, (c,W,Hh)=>{ c.fillStyle="#1f4fd8"; c.fillRect(0,0,W,Hh); say(c, "COLD DRINKS  ·  DAIRY  ·  WATER  ·  ICE", W/2, Hh/2, W*0.84, Hh*0.60, "#ffffff", "800", "Arial"); },
@@ -486,7 +486,7 @@ const parked=(kind, paint, x, z, yaw, y)=>parkCar(x, z, yaw, kind, paint, y+PAVE
     for(const [dz,col] of [[-0.13,"#2a7ae8"],[0.13,"#e83a3a"]]){ C(0.12, 0.40, fx-0.02, FLS+1.465, sz+dz, col, 24); ent(new T.SphereGeometry(0.12, 20, 10, 0, Math.PI*2, 0, Math.PI/2), fx-0.02, FLS+1.665, sz+dz, col);
       B(0.06, 0.06, 0.06, fx-0.23, FLS+1.20, sz+dz, "#1a1a1c"); }
     sign(0.50, 0.14, (c,W,Hh)=>{ c.fillStyle="#141414"; c.fillRect(0,0,W,Hh); say(c,"SLUSH  99¢",W/2,Hh/2,W*0.82,Hh*0.60,"#3fc8e8","900","'Arial Black', Arial"); }, fx-0.231, FLS+1.88, sz, -Math.PI/2, true, 250);
-    B(0.04, 0.18, 0.50, fx-0.20, FLS+1.88, sz, "#2a2c2e");
+    B(0.04, 0.18, 0.50, fx-0.20, FLS+1.88, sz, "#2a2c2e"); B(0.03, 0.56, 0.03, fx-0.20, FLS+1.54, sz, "#2a2c2e");   // (round 67: the sign on its stem from the machine)
     // cups, lids, straws at the front edge
     for(let k=0;k<3;k++) C(0.045+k*0.01, 0.30, x-0.20, FLS+1.11, z1-0.18-k*0.15, "#f2efe6", 16);
     B(0.16, 0.10, 0.12, x-0.20, FLS+1.01, z1-0.66, "#e8e8e4"); B(0.06, 0.20, 0.06, x-0.20, FLS+1.06, z1-0.82, "#d8d4c8");
@@ -1401,7 +1401,7 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
       addSeat(DX+0.92, Z+37.1, FF2+0.08, -Math.PI/2, "THE DAYBED");
       const mx=IX1-0.30, mz=(EAST_WIN[2].a+EAST_WIN[2].b)/2;
       B(0.46, 0.04, 0.90, mx, FF2+0.76, mz, "#5a3a22"); for(const dz of [-0.40,0.40]) B(0.40, 0.70, 0.04, mx, FF2+0.38, mz+dz, "#2a2a2c");
-      B(0.30, 0.04, 0.50, mx, FF2+0.10, mz, "#2a2a2c"); B(0.22, 0.24, 0.40, mx+0.02, FF2+0.905, mz, "#1a1a1c"); B(0.08, 0.18, 0.10, mx+0.02, FF2+1.115, mz-0.12, "#1a1a1c");
+      B(0.30, 0.04, 0.81, mx, FF2+0.10, mz, "#2a2a2c");   /* (round 67: the treadle's board between the legs) */ B(0.22, 0.24, 0.40, mx+0.02, FF2+0.905, mz, "#1a1a1c"); B(0.08, 0.18, 0.10, mx+0.02, FF2+1.115, mz-0.12, "#1a1a1c");
       C(0.04, 0.03, mx+0.02, FF2+1.0, mz+0.22, "#c8b88a", 14, 0, 0, Math.PI/2);
       addCol(mx-0.24, IX1, mz-0.46, mz+0.46, FF2-0.5, FF2+1.0);
       { const fx=IX1-0.36, fz=IZ0+0.36; C(0.12, 0.03, fx, FF2+0.02, fz, "#3a3a3a", 16); C(0.012, 1.10, fx, FF2+0.57, fz, "#3a3a3a", 8);
@@ -1565,7 +1565,9 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
     // pitchforks and a broom against the first post, a wheelbarrow, a scoop shovel
     for(let k=0;k<3;k++) beamE(V3(173.05+k*0.07, BF+0.02, zm-3.0), V3(173.10+k*0.07, BF+1.55, zm-3.12), 0.025, 0.025, k===2?"#c8a86a":"#9a7a52");
     { const wx=177.6, wz=zm-2.0; B(0.62, 0.30, 0.90, wx, BF+0.52, wz, "#5a7a5a", 0.3); C(0.17, 0.08, wx+0.13, BF+0.17, wz-0.46, "#1d1d1e", 18, 0, 0.3, Math.PI/2);
-      for(const dx of [-0.22,0.22]) beamE(V3(wx+dx-0.10, BF+0.70, wz+0.35), V3(wx+dx+0.12, BF+0.50, wz+1.05), 0.03, 0.03, "#8a6a48"); addColOB(wx, wz+0.1, 0.3, 0.36, 0.62, BF-0.5, BF+0.8); }
+      for(const dx of [-0.22,0.22]){ beamE(V3(wx+dx-0.10, BF+0.70, wz+0.35), V3(wx+dx+0.12, BF+0.50, wz+1.05), 0.03, 0.03, "#8a6a48");
+        B(0.03, 0.63, 0.03, wx+dx-0.012, BF+0.315, wz+0.63, "#8a6a48"); }                 // (round 67: its legs; the barrow stood on its wheel alone)
+      for(const dz of [-0.05, 0.05]) B(0.02, 0.24, 0.02, wx+0.13, BF+0.27, wz-0.46+dz, "#1d1d1e"); addColOB(wx, wz+0.1, 0.3, 0.36, 0.62, BF-0.5, BF+0.8); }
     // the stanchions along the south wall: the manger, the neck pipes, the stall dividers; the cows in three of them
     { const zMg=BJ1-0.012-0.02-0.32, x0=175.5, x1=187.5;
       bx("concrete", x1-x0, 0.45, 0.64, (x0+x1)/2, BF+0.225, zMg+0.03, 0.5, 0, "#a8a49a");
@@ -1698,7 +1700,7 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
       for(let k=0;k<6;k++) B(0.48, 0.012, 0.012, cx+0.236, PF+0.25+k*0.14, cz, "#2a2a2c", Math.PI/2);
       for(const dz of [-0.28, 0.28]) for(const dx of [-0.16, 0.16]) C(0.04, 0.05, cx+dx, PF+0.03, cz+dz, DK, 8, 0, 0, Math.PI/2);
       addCol(cx-0.25, cx+0.25, cz-0.38, cz+0.38, PF-0.5, PF+1.1); }
-    { const cx=143.0, cz=SZ1-0.55; C(0.24, 1.00, cx, PF+0.36, cz, "#c41a1a", 18, 0, 0, Math.PI/2); B(0.30, 0.26, 0.26, cx-0.2, PF+0.72, cz, "#2a2a2c"); C(0.10, 0.04, cx+0.2, PF+0.74, cz-0.04, "#8a8d90", 14);
+    { const cx=143.0, cz=SZ1-0.55; C(0.24, 1.00, cx, PF+0.36, cz, "#c41a1a", 18, 0, 0, Math.PI/2); B(0.30, 0.26, 0.26, cx-0.2, PF+0.72, cz, "#2a2a2c"); C(0.10, 0.04, cx+0.2, PF+0.615, cz-0.04, "#8a8d90", 14);   // (round 67: the cap on the tank, not over it)
       for(const dx of [-0.38, 0.38]) B(0.06, 0.13, 0.30, cx+dx, PF+0.065, cz, DK);
       addCol(cx-0.55, cx+0.55, cz-0.28, SZ1, PF-0.5, PF+0.9); }
     for(const [z, c] of [[SZ0+3.4, "#2a4a8a"],[SZ0+4.05, "#a82a1e"],[SZ0+4.7, "#2a4a8a"]]){
@@ -1733,10 +1735,11 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
     B(1.0, 0.80, 2.2, tx, Y+1.25, tz-0.6, G); B(0.9, 0.12, 2.0, tx, Y+1.70, tz-0.6, "#3a7a32");
     for(const sd of [-1,1]){ C(0.80, 0.42, tx+sd*0.85, Y+0.80, tz+0.7, "#1d1d1e", 22, 0, 0, Math.PI/2); C(0.46, 0.44, tx+sd*0.85, Y+0.80, tz+0.7, "#f2c418", 16, 0, 0, Math.PI/2);
       C(0.42, 0.26, tx+sd*0.62, Y+0.42, tz-1.5, "#1d1d1e", 18, 0, 0, Math.PI/2); C(0.24, 0.28, tx+sd*0.62, Y+0.42, tz-1.5, "#f2c418", 14, 0, 0, Math.PI/2); }
-    B(1.2, 0.50, 1.0, tx, Y+1.45, tz+0.7, G); B(0.5, 0.10, 0.5, tx, Y+1.95, tz+0.7, "#1d1d1e");
+    B(1.2, 0.50, 1.0, tx, Y+1.45, tz+0.7, G); B(0.5, 0.10, 0.5, tx, Y+1.95, tz+0.7, "#1d1d1e"); B(0.22, 0.24, 0.22, tx, Y+1.80, tz+0.7, "#1d1d1e");   // (round 67: the seat on its pedestal)
     for(const [dx,dz] of [[-0.6,0.25],[0.6,0.25],[-0.6,1.15],[0.6,1.15]]) B(0.06, 1.3, 0.06, tx+dx, Y+2.35, tz+dz, "#1d1d1e");
     B(1.4, 0.06, 1.1, tx, Y+3.03, tz+0.7, G); C(0.05, 0.9, tx+0.35, Y+2.15, tz-1.2, "#1d1d1e", 8);
     ent(new T.TorusGeometry(0.16, 0.015, 6, 16), tx, Y+2.05, tz+0.3, "#1d1d1e", -0.9, 0, 0);
+    ent(boxGeo(0.31, 0.02, 0.02), tx, Y+2.05, tz+0.3, "#1d1d1e", -0.9, 0, 0); C(0.022, 0.4, tx, Y+1.86, tz+0.3, "#1d1d1e", 8);   // (round 67: the wheel's spoke and column)
     // a loader on it: the arms down either side to the bucket resting on the gravel in front
     for(const sd of [-1,1]){ beam(V3(tx+sd*0.58, Y+1.85, tz+0.2), V3(tx+sd*0.58, Y+0.75, tz-2.6), 0.10, 0.16, G); B(0.12, 0.60, 0.12, tx+sd*0.55, Y+1.55, tz+0.2, G); }
     B(2.0, 0.06, 0.80, tx, Y+0.08, tz-3.05, "#3a3a3c"); B(2.0, 0.70, 0.06, tx, Y+0.42, tz-2.68, "#3a3a3c"); for(const sd of [-1,1]) B(0.05, 0.70, 0.80, tx+sd*0.975, Y+0.42, tz-3.05, "#3a3a3c");

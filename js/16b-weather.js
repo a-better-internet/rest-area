@@ -173,7 +173,8 @@ const EMERG_HALO=[];
   unit(R.x0+0.03, FL+2.55, -1.3, Math.PI/2, lv);
   unit(R.x1-0.03, FL+2.55, 0.6, -Math.PI/2, lv);
   for(const sg of [-1,1]) unit(3.17, FL+2.45, sg*9.6, -Math.PI/2, [-4.7, 3.2, Math.min(sg*5.65,sg*14.2), Math.max(sg*5.65,sg*14.2), FL-0.5, CEIL+0.3]);
-  unit(79.2, SUB_G+0.15+2.5, -176.31, Math.PI, [77, 87, -182, -176, SUB_G-1, SUB_G+4]);
+  unit(79.2, SUB_G+0.15+2.5, -176.262, Math.PI,   // (round 67: its back on the wall, 6 mm off; it stood 5 cm out)
+       [77, 87, -182, -176, SUB_G-1, SUB_G+4]);
 })();
 
 /* ---- the cloud deck ---------------------------------------------------------

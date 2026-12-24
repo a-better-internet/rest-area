@@ -17,7 +17,9 @@
               Excused, and counted: a foot at a machine's pedals (job drive) or
               on a recliner's footrest; a sitter's foot off the floor when the
               seat is 0.62 h or more over it (a bar stool, a deck's edge), or a
-              child's hanging under 20 cm from an adult's seat.
+              child's hanging under 20 cm from an adult's seat. Every person is
+              posed on both frames (CROWD.poseAll: 14q poses one 70 m or more
+              from its group's middle a third of the frames).
      props    every hand-built piece (ZDBG's entries, after the bake's growth)
               and every loose mesh, joined into clusters of pieces whose boxes
               come within 3 cm (a table's top, seats and legs; a sign and its
@@ -38,6 +40,33 @@
               3 cm of a big thin piece is held by it; a sign's face alone is
               left to round 36's check. It cannot see a thing held by a piece
               more than 3 cm off: read its list by place, with shots.
+              EXCUSED (phase 6), by kind, each counted and listed with its
+              reason, never by a looser limit:
+                a speck         the whole cluster under 1.5 cm each way (salt on
+                                a belt): nobody sees what holds it.
+                a screen        a ShaderMaterial plane (01's crtMaterial) by a
+                                .game use: the cabinet's own box is loose too.
+                a vehicle       every piece under one of WHEEL_POOL's vehicles,
+                                whose wheels are instances on the floor.
+                held:case       tagged where built (gndTag, or userData.gnd up
+                                a loose mesh's parents): on or against a display
+                                case's glass, which the tool does not stand on.
+                held:door       a door's leaf and what is on it (01's makeDoor
+                                tags every door): held by its hinges; a stall's
+                                leaf stands 30 cm off the floor. A door's pull
+                                on its standoffs to the glass.
+                held:shelf      on a glass shelf, a showcase's glass top, or a
+                                jar's or a lamp's glass (a lid, a cap).
+                held:tank       in an aquarium's or a bait tank's water.
+                held:pane       a poster taped to the inside of a shop window.
+                round a trunk   a band round a tree's trunk (07's FOREST.inst,
+                                which the tool does not read), within 6 m of its
+                                foot.
+                hung on a trunk under 0.8 m across, within 4 cm of a trunk's
+                                bark, under 4 m over its foot (a life ring).
+                on a long       a box over 40 m long (a plinth, a long wall),
+                piece's face    left out of the box grid: the cluster's box, in
+                                that piece's own frame, within 1.5 cm of it.
      floors   every walkable surface (SURF's flats and ramps, VOIDS' floors
               where a surface is laid too, the warp list's places), less any
               point inside a collider or under another surface at head
@@ -62,7 +91,8 @@
    ONLY=people|props|floors|dark|bounds   one pass (or a regex over the five)
    BOX='{"x0":..,"x1":..,"z0":..,"z1":..}'   only what is in this box
    WHO=1                      (props) also prints each floating cluster's pieces (geometry,
-                              colour, size) and the nearest piece not its own within 20 cm
+                              colour, size, and with ?zsrc the file:line that built each,
+                              inner first) and the nearest piece not its own within 20 cm
    SHOTS=file.json            also writes a tools/shot.js list, one view of each
                               flagged spot (people and props first)
    ALL=1                      prints every flagged item, not the first 60 a pass
@@ -204,6 +234,9 @@ function peoplePass(B){
   const you=(typeof YOU!=="undefined" && YOU.body) ? YOU.body : null;
   const PPB=(P, j)=>P.B[P.j[j]].rotation.x;
   const owner=new Map(); for(const g of CROWD.groups) for(const p of g.people) owner.set(p.P.g, [g.name, p]); for(const p of PEOPLE) owner.set(p.P.g, [p.kind||"14b", p]);
+  // (every crowd person is posed on every frame the pass runs: 14q poses those 70 m or more from their group's middle only a
+  //  third of the frames, and a pose from before the camera came would be measured)
+  if(typeof CROWD!=="undefined") CROWD.poseAll=true;
   for(const [hour] of [[12], [22]]){
     REST.hour(hour); const dn=DayNight.tick(0);
     for(const s of cells.values()){
@@ -342,7 +375,7 @@ function propsPass(B){
   for(const e of (window.ZDBG||[])){ const mt=mats.get(e.bucket); if(!(GLB.test(e.bucket) || (mt && mt.transparent && mt.opacity<0.6 && !/water|leaf|fence|wire|net/i.test(e.bucket)))) continue;
     const g=e.geo; if(!g.boundingBox) g.computeBoundingBox(); const b=g.boundingBox.clone().applyMatrix4(e.matrix); GL.push({b:b, bucket:e.bucket, col:e.color}); }
   for(const e of (window.ZDBG||[])){ const mt=mats.get(e.bucket); if(mt && G.decal(mt)) continue; if(mt && G.transparent(mt)){ const it=add(e.geo, e.matrix, e.bucket, "z"); if(it) it.big=true; continue; } if(/^(paint|verge|smudge|oilspot|puddle|lightpool|glass|tint)$/.test(e.bucket)){ const it=add(e.geo, e.matrix, e.bucket, "z"); if(it) it.big=true; continue; }
-    const it=add(e.geo, e.matrix, e.bucket, "z", e.color); if(it && e.gnd) it.gnd=e.gnd; }
+    const it=add(e.geo, e.matrix, e.bucket, "z", e.color); if(it && e.gnd) it.gnd=e.gnd; if(it && e.src) it.at=e.src; }
   // loose meshes: not baked, not detail, not people, not the ground or the canopy
   const skipSet=new Set(BAKED); for(const m of DETAIL) skipSet.add(m);
   const SF=new Set((typeof SIGN_FACES!=="undefined" ? SIGN_FACES : []).map(f=>f.m));
@@ -352,6 +385,7 @@ function propsPass(B){
     for(let q=o; q; q=q.parent) if(!q.visible) return;
     o.updateMatrixWorld(true); const it=add(o.geometry, o.matrixWorld.clone(), "mesh:"+(o.name||(o.parent&&o.parent.name)||o.material.type), "m");
     if(it && G.transparent(o.material)) it.big=true; if(it && SF.has(o)) it.sign=true;
+    if(it){ for(let q=o; q; q=q.parent) if(q.userData && q.userData.gnd){ it.gnd=q.userData.gnd; break; } }
     if(it && o.material && o.material.isShaderMaterial) it.shader=true;
     if(it){ for(let q=o; q; q=q.parent) if(VG.has(q)){ it.veh=true; break; } } });
   // (and the wires 01's detailMesh took out of the places' own meshes: what hangs on a cord hangs from them)
@@ -418,10 +452,6 @@ function propsPass(B){
         const L=SG.get(a*100003+b); if(!L) continue;
         for(const j of L){ if(cid[j]===c.id) continue; const u=IT[j];
           if(u.x0<=c.x1+w && u.x1>=c.x0-w && u.z0<=c.z1+w && u.z1>=c.z0-w && u.y0<=c.y1 && u.y1>=c.y0){ c.hang=true; c.wall=u.label; break out; } } } }
-    // (and a piece over 40 m across, left out of the grid: a building's plinth holds the dock bumpers on its face)
-    const HUGE=IT.filter(t=>Math.max(t.x1-t.x0, t.z1-t.z0)>40 && t.y1-t.y0>=0.3 && t.geo.attributes.position.count<=24 && t.y1-t.y0<20);
-    for(const c of clusters){ if(c.stand || c.hang || !(c.gap>0.05 && c.gap<=1.2)) continue;
-      for(const u of HUGE) if(u.x0<=c.x1+w && u.x1>=c.x0-w && u.z0<=c.z1+w && u.z1>=c.z0-w && u.y0<=c.y1 && u.y1>=c.y0){ c.hang=true; c.wall=u.label; break; } }
     // (a wire among its pieces: it hangs from it. And a box within 3 cm of a big piece, thin one way (a slab, a long board,
     //  a ceiling, a soffit), is held by it: a strip along a shelf's edge, a fixture on the underside of a canopy)
     const BG=IT.filter(t=>t.big && Math.min(t.x1-t.x0, t.y1-t.y0, t.z1-t.z0)<0.5), e3=0.03;
@@ -441,26 +471,12 @@ function propsPass(B){
     for(const c of cand){ if(c.exc || !c.m.every(i=>IT[i].shader)) continue; const cx=(c.x0+c.x1)/2, cz=(c.z0+c.z1)/2; if(GU.some(u=>Math.hypot(u.x-cx, u.z-cz)<1.8)) c.exc="a screen in its cabinet"; } }
   // (a vehicle on its wheels: every piece is under one of WHEEL_POOL's vehicles, whose wheels are instances and stand on the floor)
   for(const c of cand) if(!c.exc && c.m.every(i=>IT[i].veh)) c.exc="a vehicle on its wheels";
-  // (held by glass: only a case's or a door's pane (vertical, no more than 1.0 m wide and 2.4 m high, or a case's own glass)
-  //  with the piece in front of it, 3 cm or less off its plane and half of it or more over the pane; or a glass shelf or a
-  //  showcase's glass top (level, no more than 1.2 m deep however long)
-  //  (level, under 2.5 m) it stands on. Never a window's glass: a pane wider or taller than that is a window's)
-  for(const c of cand){ if(c.exc) continue;
-    for(const g of GL){ const b=g.b; if(!near(c, b, 0.03)) continue; const dx=b.max.x-b.min.x, dy=b.max.y-b.min.y, dz=b.max.z-b.min.z;
-      // (a jar's lid on its glass jar, a lantern's cap on its glass or its lit globe: its middle over a piece of glass no more than
-      //  0.6 m across, its foot within a centimetre of the glass's top)
-      { const cx=(c.x0+c.x1)/2, cz=(c.z0+c.z1)/2;
-        if(dx<=0.6 && dz<=0.6 && cx>=b.min.x && cx<=b.max.x && cz>=b.min.z && cz<=b.max.z && Math.abs(c.y0-b.max.y)<0.012){ c.exc="on a glass jar or shelf"; break; } }
-      if(dy<Math.min(dx, dz) && dy<0.03){ if((Math.max(dx, dz)<=2.5 || Math.min(dx, dz)<=1.2 || /hollow-north-glass|cafe_case/.test(g.bucket)) && c.y0>=b.max.y-0.01 && c.y0<=b.max.y+0.03 && ovl(c.x0, c.x1, b.min.x, b.max.x)>0 && ovl(c.z0, c.z1, b.min.z, b.max.z)>0){ c.exc="on a glass jar or shelf"; break; } continue; }
-      const thinX=dx<dz, w=thinX ? dz : dx, caseG=/hollow-north-glass|cafe_case/.test(g.bucket);
-      if(!(caseG || (w<=1.0 && dy<=2.4))) continue;                       // (a door's pane: a cooler's runs 2.25 m)
-      const inPlane=thinX ? ovl(c.z0, c.z1, b.min.z, b.max.z)/Math.max(1e-3, c.z1-c.z0) : ovl(c.x0, c.x1, b.min.x, b.max.x)/Math.max(1e-3, c.x1-c.x0);
-      const up=ovl(c.y0, c.y1, b.min.y, b.max.y)/Math.max(1e-3, c.y1-c.y0);
-      if(inPlane>=0.5 && up>=0.5){ c.exc="held by a case's or a door's glass"; break; } } }
-  // (in a tank: wholly under a see-through level surface (a tank's water, a case's lid) that covers it, within 0.6 m: minnows)
-  for(const c of cand){ if(c.exc) continue;
-    for(const g of GL){ const b=g.b; if(b.max.y-b.min.y>0.03 || b.min.y<c.y1 || b.min.y>c.y1+0.6) continue;
-      if(c.x0>=b.min.x && c.x1<=b.max.x && c.z0>=b.min.z && c.z1<=b.max.z){ c.exc="in a tank, under its water"; break; } } }
+  // (held, by a tag set where it is built (an entry's gnd, or userData.gnd up a loose mesh's parents), never by a guess at the
+  //  geometry: "held:case" what stands on or against a display case's glass; "held:door" a door's leaf and what is on it, held
+  //  by its hinges (01's makeDoor tags every door); "held:shelf" what stands on a glass shelf or in a glass jar; "held:tank" what
+  //  swims or lies in an aquarium's or a bait tank's water)
+  { const KIND={"held:case":"held by a display case's glass", "held:door":"a door's leaf, on its hinges", "held:shelf":"on a glass shelf or in a glass jar", "held:tank":"in a tank's water", "held:pane":"taped to a window's glass"};
+    for(const c of cand){ if(c.exc) continue; for(const i of c.m){ const k=KIND[IT[i].gnd]; if(k){ c.exc=k; break; } } } }
   // (on a tree: a band or a ring round a trunk (07's FOREST.inst, which the tool does not read): the trunk's axis passes inside
   //  the band's box, which is no more than 0.6 m from it each way, and the band is within 6 m over the trunk's foot)
   if(typeof FOREST!=="undefined" && FOREST.inst){ const TG=new Map(); for(const t of FOREST.inst){ const k=Math.floor(t.x/4)*100003+Math.floor(t.z/4); let L=TG.get(k); if(!L) TG.set(k, L=[]); L.push(t); }
@@ -474,45 +490,20 @@ function propsPass(B){
         for(const t of L){ const R=(t.v && t.v.trunkR || 0)*(t.s||1); if(R<0.08 || c.y1>t.y+4 || c.y0<t.y-0.2) continue;
           const dx=Math.max(c.x0-t.x, 0, t.x-c.x1), dz=Math.max(c.z0-t.z, 0, t.z-c.z1);
           if(Math.hypot(dx, dz)<R+0.04){ c.exc="hung on a tree's trunk"; break out2; } } } } }
-  // (pegboard and rails: one level only, and only for pieces named so in the game (an entry's gnd "peg"), which are themselves
-  //  held: a hook or a card within 3 cm of one)
-  { const PG=IT.map((t, i)=>i).filter(i=>IT[i].gnd==="peg" && cid[i]>=0 && (clusters[cid[i]].stand || clusters[cid[i]].hang));
-    for(const c of cand){ if(c.exc) continue; for(const i of PG){ const u=IT[i]; if(u.x0<=c.x1+0.03 && u.x1>=c.x0-0.03 && u.y0<=c.y1+0.03 && u.y1>=c.y0-0.03 && u.z0<=c.z1+0.03 && u.z1>=c.z0-0.03){ c.exc="on a pegboard or a rail"; break; } } } }
-  // (on a string: within 2 cm of a cord (a long thin piece, 4 mm or more through, 20 times as long) whose cluster is held at
-  //  both ends; a cord under 4 mm is not a string)
-  { const isCord=t=>{ const d=[t.x1-t.x0, t.y1-t.y0, t.z1-t.z0].sort((a, b)=>a-b); return d[1]>=0.004 && d[1]<=0.03 && d[2]>=20*d[1]; };
-    const CD=IT.map((t, i)=>i).filter(i=>cid[i]>=0 && isCord(IT[i]) && (clusters[cid[i]].stand || clusters[cid[i]].hang));
-    for(const c of cand){ if(c.exc) continue; for(const i of CD){ const u=IT[i]; if(u.x0<=c.x1+0.02 && u.x1>=c.x0-0.02 && u.y0<=c.y1+0.02 && u.y1>=c.y0-0.02 && u.z0<=c.z1+0.02 && u.z1>=c.z0-0.02){ c.exc="on a string"; break; } } } }
-  // (on a rug or a mat: a piece standing on one, which lies up the polygon offset ladder over the floor (a bucket or entry
-  //  whose name says so), its foot within 5 cm of the rug's top)
-  { const RG=IT.filter(t=>/rug|mat\b|mat_|runner|carpet/i.test(t.label) && t.y1-t.y0<0.04);
-    for(const c of cand){ if(c.exc || c.gap>0.12) continue; for(const u of RG) if(c.y0>=u.y1-0.03 && c.y0<=u.y1+0.05 && ovl(c.x0, c.x1, u.x0, u.x1)>0 && ovl(c.z0, c.z1, u.z0, u.z1)>0){ c.exc="on a rug or a mat"; break; } } }
-  // (wall-hung: from five points across the face of its box nearest a wall (each way level), a ray meets, within 1.5 cm of that
-  //  face, an upright triangle not its own facing back at it; four of the five must. Anything further off wants a bracket)
-  { const left=cand.filter(c=>!c.exc); if(left.length){
-      // (what it may hang on: every drawn mesh (not glass, a decal or a glow), each with its box in the world, kept if it reaches
-      //  within 5 cm of a piece still left; the walls of a house are merged meshes, not pieces)
-      const e=0.05, SA=sourcesA(B), bb=new THREE.Box3(), SW=[];
-      for(const q of SA){ if(!q.geo.boundingBox) q.geo.computeBoundingBox(); bb.copy(q.geo.boundingBox).applyMatrix4(q.m);
-        if(left.some(c=>c.x0<=bb.max.x+e && c.x1>=bb.min.x-e && c.y0<=bb.max.y+e && c.y1>=bb.min.y-e && c.z0<=bb.max.z+e && c.z1>=bb.min.z-e)) SW.push(q); }
-      for(const [ax, sg] of [[0, 1], [0, -1], [2, 1], [2, -1]]){
-        const Q=[], back=[];
-        left.forEach((c, k)=>{ if(c.exc) return; const f=ax===0 ? (sg>0 ? c.x1 : c.x0) : (sg>0 ? c.z1 : c.z0), y0=c.y0, y1=c.y1, a0=ax===0 ? c.z0 : c.x0, a1=ax===0 ? c.z1 : c.x1;
-          for(const [p, q] of [[0.5, 0.5],[0.2, 0.2],[0.8, 0.2],[0.2, 0.8],[0.8, 0.8]]){ const ay=y0+(y1-y0)*p, aa=a0+(a1-a0)*q;
-            // (G.cast's {u, v} are the other two axes in order: for a ray along x, (y, z); along z, (x, y))
-            const lo=sg>0 ? f-0.005 : f-0.015, hi=sg>0 ? f+0.015 : f+0.005;
-            Q.push(ax===0 ? {u:ay, v:aa, lo:lo, hi:hi} : {u:aa, v:ay, lo:lo, hi:hi}); back.push(k); } });
-        if(!Q.length) continue; const H=G.cast(Q, SW, ax, 0.5), hits=new Map();
-        // (a face that meets the ray turned back toward the piece: the piece's own back faces the other way, so it never counts)
-        Q.forEach((q, n)=>{ const k=back[n], L=H[n]; let ok=false; for(let t=0;t<L.length;t+=3){ const fn=L[t+2]; if(fn===2 || fn*sg<-0.7){ ok=true; break; } }
-          if(ok) hits.set(k, (hits.get(k)||0)+1); });
-        if(window.__WHYW) left.forEach((c, k)=>{ if(!c.exc) console.log("WALL? ax "+ax+" sg "+sg+" at "+c.x0.toFixed(2)+".."+c.x1.toFixed(2)+", "+c.z0.toFixed(2)+".."+c.z1.toFixed(2)+" y "+c.y0.toFixed(2)+" hits "+(hits.get(k)||0)+" / SW "+SW.length); });
-        for(const [k, n] of hits) if(n>=4) left[k].exc="hung on a wall"; } } }
+  // (on a long piece's face: a box over 40 m long, a building's plinth or a long wall, is left out of the box grid above;
+  //  a cluster whose box, turned into that piece's own frame, comes within 1.5 cm of the piece's own box (or into it) is on its
+  //  face: the dock bumpers on the pretzel works' plinth)
+  { const HG=IT.filter(t=>Math.max(t.x1-t.x0, t.z1-t.z0)>40 && t.y1-t.y0>=0.3 && t.geo.attributes.position.count<=24 && t.m);
+    const inv=new THREE.Matrix4(), p=new THREE.Vector3(), lb=new THREE.Box3();
+    for(const u of HG){ if(!u.geo.boundingBox) u.geo.computeBoundingBox(); inv.copy(u.m).invert(); const gb=u.geo.boundingBox.clone().expandByScalar(0.015);
+      for(const c of cand){ if(c.exc || c.x0>u.x1+0.02 || c.x1<u.x0-0.02 || c.z0>u.z1+0.02 || c.z1<u.z0-0.02 || c.y0>u.y1+0.02 || c.y1<u.y0-0.02) continue;
+        lb.makeEmpty(); for(const X of [c.x0, c.x1]) for(const Y of [c.y0, c.y1]) for(const Z of [c.z0, c.z1]) lb.expandByPoint(p.set(X, Y, Z).applyMatrix4(inv));
+        if(lb.intersectsBox(gb)) c.exc="on a long piece's face"; } } }
   const EXC=[]; for(const c of cand) if(c.exc) EXC.push(c);
   const lab=c=>{ const m=new Map(); for(const i of c.m){ const l=IT[i].label; m.set(l, (m.get(l)||0)+1); } return [...m].sort((a, b)=>b[1]-a[1]).slice(0, 3).map(a=>a[0]+(a[1]>1?"×"+a[1]:"")).join(", "); };
   // (WHO=1, reporting only: what each floating cluster's pieces are, and the nearest piece not its own within 20 cm)
   const geoS=g=>{ const pr=g.parameters||{}; return (g.type||"geo").replace(/(Buffer)?Geometry$/, "")+(pr.width!==undefined ? " "+[pr.width, pr.height, pr.depth].filter(v=>v!==undefined).map(v=>+(+v).toFixed(3)).join("x") : pr.radiusTop!==undefined ? " r"+(+pr.radiusTop).toFixed(3)+" h"+(+pr.height).toFixed(3) : pr.radius!==undefined ? " r"+(+pr.radius).toFixed(3) : ""); };
-  const who=c=>{ const ps=c.m.slice(0, 3).map(i=>{ const t=IT[i]; return t.label+" "+geoS(t.geo)+(t.col ? " #"+t.col.getHexString() : "")+" ["+(t.x1-t.x0).toFixed(2)+","+(t.y1-t.y0).toFixed(2)+","+(t.z1-t.z0).toFixed(2)+"]"; }).join(" + ");
+  const who=c=>{ const ps=c.m.slice(0, 3).map(i=>{ const t=IT[i]; return t.label+(t.at ? " @"+t.at : "")+" "+geoS(t.geo)+(t.col ? " #"+t.col.getHexString() : "")+" ["+(t.x1-t.x0).toFixed(2)+","+(t.y1-t.y0).toFixed(2)+","+(t.z1-t.z0).toFixed(2)+"]"; }).join(" + ");
     let best=null, bd=0.2; for(let j=0;j<IT.length;j++){ if(cid[j]===c.id) continue; const u=IT[j]; if(Math.max(u.x1-u.x0, u.z1-u.z0)>20) continue;
       const dx=Math.max(u.x0-c.x1, c.x0-u.x1, 0), dy=Math.max(u.y0-c.y1, c.y0-u.y1, 0), dz=Math.max(u.z0-c.z1, c.z0-u.z1, 0), d=Math.hypot(dx, dy, dz);
       if(d<bd){ bd=d; best=u; } }
@@ -635,7 +626,7 @@ function boundsPass(B){
   p.on("pageerror", e=>console.log("[pageerror]", e.message));
   if(process.env.WHYW) p.on("console", m=>{ const t=m.text(); if(/^WALL\?/.test(t)) console.log(t); });
   await p.route("**/three.min.js", r=>r.fulfill({path:path.join(ROOT, "tools", "three.min.js")})); await p.route(/fonts\./, r=>r.fulfill({status:200, body:""}));
-  await p.goto("file://"+path.join(ROOT, "index.html")+"?zdebug", {timeout:300000}); await p.waitForFunction(()=>window.REST, null, {timeout:300000});
+  await p.goto("file://"+path.join(ROOT, "index.html")+"?zdebug"+(process.env.WHO ? "&zsrc" : ""), {timeout:300000}); await p.waitForFunction(()=>window.REST, null, {timeout:300000});
   await p.evaluate(()=>{ REST.start(); REST.pause(true); REST.hour(12); });
   await p.waitForTimeout(1500);
   await p.evaluate(`(${pageKit.toString()})()`);
@@ -653,7 +644,7 @@ function boundsPass(B){
     show(r.ex, x=>"EXCUSED ("+x._ex+")  "+x.what+"  "+x.who+" · "+x.mode+(x.job?" · "+x.job:"")+"  at "+x.x+", "+x.z+" y "+x.y+"  · "+x.place);
     { const k=new Set(); for(const x of r.ex){ const kk=x._ex+"|"+x.place.replace(/ \(\d+ m\)$/, ""); if(k.has(kk)) continue; k.add(kk); exShots.push({name:"ex_pp_"+exShots.length+"_"+x._ex.replace(/\W+/g, "-"), at:[x.x, x.z, x.y], hour:x.hour}); } }
     if(r.bad.length) console.log("  by place: "+byPlace(r.bad));
-    show(r.bad, x=>(x.gap!==null && x.gap>0.04 ? "OVER  "+x.gap.toFixed(3) : x.gap===null && x.sunk===0 ? "ON AIR" : "SUNK  "+x.sunk.toFixed(3))+"  "+x.what+"  "+x.who+" · "+x.mode+(x.job?" · "+x.job:"")+" h"+x.h+" "+x.hour+"h  at "+x.x+", "+x.z+" y "+x.y+"  over "+x.under+(x.over?"  under "+x.over:"")+"  · "+x.place);
+    show(r.bad, x=>(x.gap!==null && (x.gap>0.04 || !(x.sunk>0)) ? "OVER  "+x.gap.toFixed(3) : x.gap===null && x.sunk===0 ? "ON AIR" : "SUNK  "+x.sunk.toFixed(3))+"  "+x.what+"  "+x.who+" · "+x.mode+(x.job?" · "+x.job:"")+" h"+x.h+" "+x.hour+"h  at "+x.x+", "+x.z+" y "+x.y+"  over "+x.under+(x.over?"  under "+x.over:"")+"  · "+x.place);
     fail+=r.bad.length; for(const x of r.bad.slice(0, 40)) shots.push({name:"pp_"+shots.length, at:[x.x, x.z, x.y], hour:x.hour}); }
   if(ONLY.test("props")){ const t0=Date.now();
     if(process.env.WHO) await p.evaluate(()=>{ window.__WHO=true; });

@@ -172,8 +172,8 @@ const PLANT_RT={arm:null, foamTex:null, creekTex:null, trickleTex:null, beacon:n
   for(const z of [93.4, 95.1, 96.8, 98.5]){
     tube("metal", V3(CWx1+0.18, TOP+0.45, z), V3(CWx1+0.55, TOP+0.45, z), 0.035, 8, "#8d9396");
     tube("metal", V3(CWx1+0.55, TOP+0.45, z), V3(CWx1+0.55, AT.wl-0.6, z), 0.035, 8, "#8d9396");
-    cyl("paintm", 0.06, 0.06, 0.14, 10, CWx1+0.55, TOP+0.62, z, "#3d4a55");
-    tube("metal", V3(CWx1+0.55, TOP+0.69, z), V3(CWx1+0.55, TOP+0.86, z), 0.012, 6, "#9aa0a2");
+    cyl("paintm", 0.06, 0.06, 0.14, 10, CWx1+0.55, TOP+0.52, z, "#3d4a55");                       // (round 67: the valve in the drop, not over it)
+    tube("metal", V3(CWx1+0.55, TOP+0.59, z), V3(CWx1+0.55, TOP+0.86, z), 0.012, 6, "#9aa0a2");
     handwheel(CWx1+0.55, TOP+0.86, z, 0.11);
     // where the air comes up: a boil of lighter water round the drop
     push("aerwater", new T.CircleGeometry(0.55, 14), CWx1+0.55, AT.wl+0.02, z, 0, "#c9bea4", -Math.PI/2, 0);
@@ -365,7 +365,7 @@ const PLANT_RT={arm:null, foamTex:null, creekTex:null, trickleTex:null, beacon:n
   bx("paintm", 0.62, 0.05, 0.22, 122.85, BT+0.025, BZ+0.12, 0, 0, "#3c6e8f");
   for(let k=0;k<8;k++){ const x=122.6+(k%4)*0.16, z=BZ+0.06+Math.floor(k/4)*0.12;
     push("glass", new T.CylinderGeometry(0.035, 0.035, 0.16, 10), x, BT+0.13, z, 0, "#e8eef0");
-    cyl("paintm", 0.03, 0.03, 0.03, 10, x, BT+0.225, z, "#f2f0ea"); }
+    gndTag("held:shelf", bucketOf("paintm"), ()=>cyl("paintm", 0.03, 0.03, 0.03, 10, x, BT+0.225, z, "#f2f0ea")); }   // (the cap on its glass bottle)
   for(let k=0;k<3;k++){ cyl("paintm", 0.05, 0.05, 0.20, 12, 123.45+k*0.13, BT+0.10, BZ+0.16, "#7a4a12"); cyl("paintm", 0.032, 0.032, 0.03, 10, 123.45+k*0.13, BT+0.215, BZ+0.16, "#1d1d1f"); }
   // the pH meter and its probe in a beaker; a thermometer
   bx("paintm", 0.20, 0.07, 0.16, 124.1, BT+0.035, BZ+0.08, 0, 0, "#e6e3da");
@@ -469,7 +469,7 @@ const PLANT_RT={arm:null, foamTex:null, creekTex:null, trickleTex:null, beacon:n
       const p=CREEK[i], n=pathSide(CREEK,i), h=hash2(p.x*0.7, p.z*1.3);
       if(h<0.35) continue;
       const o=(h-0.68)*3.4, s=0.18+hash2(p.z,p.x)*0.32, x=p.x+n.x*o, z=p.z+n.z*o;
-      push("rock", rockGeo(s, 90+(i%30)), x, Math.max(p.y-0.15, Terrain.groundAt(x,z)-s*0.3), z, h*9, "#7e796d");
+      push("rock", rockGeo(s, 90+(i%30)), x, Math.min(Math.max(p.y-0.15, Terrain.groundAt(x,z)-s*0.3), Terrain.groundAt(x,z)), z, h*9, "#7e796d");   // (round 67: never over the ground: one stood 15 cm up)
     }
   }
 
@@ -529,6 +529,7 @@ const PLANT_RT={arm:null, foamTex:null, creekTex:null, trickleTex:null, beacon:n
     cyl("paintm", 0.05, 0.05, 0.02, 14, H.x0+0.75, FW+0.97, H.z0+1.6, "#e6e3da", Math.PI/2, 0, 0);
     tube("metal", V3(H.x0+0.75, FW+0.85, H.z0+1.6), V3(H.x0+0.75, FW+0.95, H.z0+1.6), 0.008, 5, "#c9a24a");
     bx("paintm", 0.10, 0.12, 0.08, H.x0+0.75, FW+1.0, H.z0+2.0, 0, 0, "#6d7376");
+    tube("metal", V3(H.x0+0.75, FW+0.85, H.z0+2.0), V3(H.x0+0.75, FW+0.95, H.z0+2.0), 0.01, 5, "#c9a24a");   // (round 67: the switch on its nipple)
     // the pressure tank: tall, blue, a dome on it
     cyl("paintm", 0.30, 0.30, 1.15, 20, H.x0+0.62, FW+0.66, H.z1-0.62, "#2f5f9a");
     push("paintm", new T.SphereGeometry(0.30, 20, 8, 0, Math.PI*2, 0, Math.PI/2), H.x0+0.62, FW+1.235, H.z1-0.62, 0, "#2f5f9a");

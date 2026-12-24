@@ -450,7 +450,7 @@ const RANCH={routes:{}, flow:new T.Vector4(), pool:null, lamps:[]};
     addCol(-1420.8, -1420.1, -1155.5, -1154.1, FY-0.06, FY+0.95);
     B(0.32, 0.03, 1.5, -1420.26, FY+1.62, -1154.8, "#f2eee6"); for(const z of [-1155.4, -1154.2]) B(0.03, 0.18, 0.03, -1420.13, FY+1.53, z, "#8a8a8c");
     for(let k=0;k<3;k++) RB(0.28, 0.2, 0.36, -1420.27, FY+1.735, -1155.3+k*0.45, ["#c8a878","#a8c0c8","#c8b898"][k], 0, 0.03);
-    RB(0.14, 0.26, 0.1, -1420.3, FY+0.05+0.92+0.13, -1154.35, "#e85a2a", 0, 0.02);
+    RB(0.14, 0.26, 0.1, -1420.3, FY+0.92+0.133, -1154.35, "#e85a2a", 0, 0.02);   // (round 67: on the machine's top, not 5 cm over it)
     // the bench along the east wall, south of the machines: its seat, its legs, a cushion; the hooks over it and coats on them
     const bz0=-1153.95, bz1=-1152.55; RB(0.42, 0.06, bz1-bz0, -1420.32, FY+0.44, (bz0+bz1)/2, "#6a4a2e", 0, 0.02); for(const z of [bz0+0.06, bz1-0.06]) RB(0.38, 0.41, 0.05, -1420.32, FY+0.205, z, "#6a4a2e", 0, 0.01);
     RB(0.38, 0.06, bz1-bz0-0.12, -1420.33, FY+0.5, (bz0+bz1)/2, "#3a5a6a", 0, 0.03);
@@ -495,7 +495,7 @@ const RANCH={routes:{}, flow:new T.Vector4(), pool:null, lamps:[]};
     for(const s2 of [-1,1]) mb.f(0.75, 0.15, 0.36, s2*0.45, 0.66, -0.76, "#f4f2ec", 0.07); mb.f(2.0, 1.15, 0.08, 0, 0.58, -1.07, "#4a3020", 0.03); mb.col(2.0, 2.15, 0, 0, 0.7); mb.seat(0, 0.2, "THE BIG BED");
     for(const s2 of [-1,1]){ const n=Fr(-1434.4+s2*1.3, WZ1-WT-0.24, faceN, FY); n.f(0.48, 0.55, 0.42, 0, 0.275, 0, "#4a3020", 0.02); n.col(0.48, 0.42, 0, 0, 0.6);
       n.c(0.05, 0.12, 0, 0.61, 0, "#c8a050", 10); CT(0.1, 0.15, 0.2, n.x(0,0), FY+0.77, n.z(0,0), "#efe2c4"); }
-    const md=Fr(-1436.2, -1156.44+0.26, faceS, FY); md.f(1.5, 0.82, 0.5, 0, 0.41, 0, "#4a3020", 0.02); md.col(1.5, 0.5, 0, 0, 0.9); md.f(0.95, 0.56, 0.05, 0, 1.15, -0.1, "#141618", 0.01);
+    const md=Fr(-1436.2, -1156.44+0.26, faceS, FY); md.f(1.5, 0.82, 0.5, 0, 0.41, 0, "#4a3020", 0.02); md.col(1.5, 0.5, 0, 0, 0.9); md.f(0.95, 0.56, 0.05, 0, 1.15, -0.1, "#141618", 0.01); md.b(0.32, 0.06, 0.2, 0, 0.85, -0.1, "#141618");   /* (round 67: the set on its foot on the dresser) */
     rug(-1436.4, -1432.4, -1154.6, -1152.8, "#d8c8b0"); lampIn(-1434.4, CL-0.25, -1154.2, [-1437, WX1, -1156.5, WZ1, FY-0.5, CL+0.2], 0.5);
     // the main bath: a walk-in shower, the toilet, a double vanity
     B(1.2, 0.08, 1.2, WX0+WT+0.6, FY+0.04, WZ1-WT-0.6, "#e8e4dc"); push("glass", planeGeo(1.15, 1.9, 0), WX0+WT+0.6, FY+1.05, WZ1-WT-1.2, 0, "#ffffff");
@@ -850,7 +850,7 @@ const RANCH={routes:{}, flow:new T.Vector4(), pool:null, lamps:[]};
     run(FX0, FX1, "x", FZ1); run(WZ1+0.1, FZ1, "z", FX0); run(WZ1+0.1, FZ1, "z", FX1, [-1146.6, -1145.4]); }
   { // on the deck: three lounges facing the water, a table under an umbrella, a grill by the house, planters, towels
     for(let k=0;k<3;k++){ const lx=-1438.6+k*2.0, lz=-1150.2, f=Fr(lx, lz, faceS, DY);
-      f.f(0.7, 0.08, 1.4, 0, 0.32, 0.25, "#f2f0ea", 0.03); f.f(0.7, 0.08, 0.75, 0, 0.6, -0.6, "#f2f0ea", 0.03); B(0.7, 0.05, 0.75, f.x(0, -0.62), DY+0.62, f.z(0, -0.62), "#f2f0ea");
+      f.f(0.7, 0.08, 1.4, 0, 0.32, 0.25, "#f2f0ea", 0.03); f.f(0.7, 0.08, 0.75, 0, 0.6, -0.6, "#f2f0ea", 0.03); B(0.7, 0.05, 0.75, f.x(0, -0.62), DY+0.62, f.z(0, -0.62), "#f2f0ea"); for(const s3 of [-1, 1]) f.b(0.02, 0.22, 0.04, s3*0.34, 0.46, -0.35, "#d8d6d1");   // (round 67: the back's struts down to the frame)
       f.f(0.66, 0.05, 1.36, 0, 0.385, 0.25, ["#2a8ab0","#e8c030","#2a8ab0"][k], 0.025);
       for(const a of [-0.3, 0.3]) for(const b of [-0.85, 0.85]) f.f(0.05, 0.3, 0.05, a, 0.15, b, "#e8e4dc", 0.015);
       f.col(0.72, 1.9, 0, 0, 0.7); addSeat(lx, lz+0.3, DY, Math.PI, "A LOUNGE BY THE POOL", true); }

@@ -227,7 +227,7 @@ const DOCKZ=[-1906.2, -1903.8];                                   // (the Dive's
     // the rail: east and north whole, the south open for the steps
     const rail=(x0, z0, x1, z1)=>{ const along=Math.abs(x1-x0)>Math.abs(z1-z0), L=along ? Math.abs(x1-x0) : Math.abs(z1-z0), mx=(x0+x1)/2, mz=(z0+z1)/2;
       B(along ? L : 0.07, 0.05, along ? 0.07 : L, mx, DY+1.0, mz, "#6a5640"); B(along ? L : 0.05, 0.05, along ? 0.05 : L, mx, DY+0.12, mz, "#6a5640");
-      const n=Math.round(L/0.12); for(let k=0;k<=n;k++){ const t=k/n; B(0.04, 0.86, 0.04, x0+(x1-x0)*t, DY+0.56, z0+(z1-z0)*t, "#6e5a42"); }
+      const n=Math.round(L/0.12); for(let k=0;k<=n;k++){ const t=k/n; B(0.04, 1.005, 0.04, x0+(x1-x0)*t, DY+0.4975, z0+(z1-z0)*t, "#6e5a42"); }   // (round 67: the balusters down to the deck)
       along ? addCol(Math.min(x0, x1), Math.max(x0, x1), mz-0.06, mz+0.06, DY-0.05, DY+1.05) : addCol(mx-0.06, mx+0.06, Math.min(z0, z1), Math.max(z0, z1), DY-0.05, DY+1.05); };
     rail(DX1-0.05, DZ0+0.05, DX1-0.05, DZ1-0.05); rail(DX0+0.1, DZ0+0.05, DX1-0.1, DZ0+0.05); rail(DX0+0.1, DZ1-0.05, DX0+2.4, DZ1-0.05); rail(DX0+4.0, DZ1-0.05, DX1-0.1, DZ1-0.05);
     // the steps down to the grass, between the rails on the south
@@ -303,9 +303,9 @@ const DOCKZ=[-1906.2, -1903.8];                                   // (the Dive's
     b(0.08, 0.95, 0.04, 0, 2.45, CF-0.22, "#2a2a2a");
     b(1.1, 0.42, 0.04, 0, 1.4, CF+0.02, "#2a2a2a"); for(let k=0;k<5;k++) b(1.04, 0.025, 0.02, 0, 1.24+k*0.08, CF+0.045, "#c8ccd0", CH);
     for(const s of [-1, 1]){ cylAt(0.11, 0.05, s*0.82, 1.4, CF+0.02, "#c8ccd0", 14, Math.PI/2, 0, CH); cylAt(0.085, 0.02, s*0.82, 1.4, CF+0.048, "#e8e0c0", 14, Math.PI/2); b(0.14, 0.08, 0.02, s*0.82, 1.62, CF+0.015, "#e8962a"); }
-    b(2*HW+0.1, 0.2, 0.16, 0, 0.78, CF+0.1, "#c8ccd0", CH); b(0.32, 0.16, 0.02, 0, 0.78, CF+0.19, "#d8d0c0");
+    b(2*HW+0.1, 0.2, 0.16, 0, 0.78, CF+0.1, "#c8ccd0", CH); for(const s of [-1, 1]) b(0.1, 0.16, 0.32, s*0.48, 0.78, CF-0.06, "#1a1a1a");   /* (round 67: the bumper on its brackets off the rails) */ b(0.32, 0.16, 0.02, 0, 0.78, CF+0.19, "#d8d0c0");
     for(const s of [-1, 1]){ b(0.05, 0.05, 0.4, s*(HW+0.2), 2.3, CF-0.4, "#2a2a2a"); b(0.04, 0.38, 0.2, s*(HW+0.38), 2.3, CF-0.45, "#1a1a1a"); b(0.006, 0.34, 0.16, s*(HW+0.36), 2.3, CF-0.45, "#8a9aa8", CH); }
-    b(0.5, 0.06, 0.3, HW-0.3, 0.55, ZF+0.6, "#5a5e62", CH);
+    b(0.5, 0.06, 0.3, HW-0.3, 0.55, ZF+0.6, "#5a5e62", CH); b(0.22, 0.04, 0.06, 0.55, 0.60, ZF+0.6, "#1a1a1a");   // (round 67: the step's hanger off the rail)
     // the curb side's door into the cab, its handle and window
     b(0.012, 1.7, 0.75, HW+0.007, 1.95, ZF+0.55, "#c8c0a8"); { const [x, z]=q(HW+0.015, ZF+0.55); push("glass", planeGeo(0.55, 0.55, 0), x, TG+2.5, z, Math.PI/2, "#ffffff"); }
     b(0.03, 0.03, 0.16, HW+0.02, 1.85, ZF+0.3, "#c8ccd0", CH);

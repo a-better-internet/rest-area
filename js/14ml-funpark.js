@@ -71,7 +71,7 @@ function funParkBuild(K){
         const h=Math.atan2(b.x-a.x, b.z-a.z), mx=(a.x+b.x)/2, mz=(a.z+b.z)/2, c2=Math.cos(h), s2=Math.sin(h);
         // the belt on the track's side of the tyres, its face toward the track
         // (round 66: every other piece 6 mm thicker and taller, so where two lap at a joint no face of one lies in the other's)
-        const bo=-sd*0.32, bk=(belt%2)*0.006; B(0.035+bk, 0.42+bk, L+0.02, mx+c2*bo, TY+0.33, mz-s2*bo, belts[(belt>>1)%2][0], h); belt++;
+        const bo=-sd*0.32, bk=(belt%2)*0.006; B(0.035+bk, 0.60+bk, L+0.02, mx+c2*bo, TY+0.24, mz-s2*bo, belts[(belt>>1)%2][0], h); belt++;   // (round 67: down into the ground; a short piece with no tyre under it stood in the air)
         for(let d=acc; d<L; d+=0.62){ const t=d/L, x=a.x+(b.x-a.x)*t, z=a.z+(b.z-a.z)*t; for(let k=0;k<2;k++) C(0.29, 0.21, x, TY+0.115+k*0.215, z, k ? "#1c1c1e" : "#222224", 12); }
         acc=((acc-L)%0.62+0.62)%0.62;
         addColOB(mx, mz, h, 0.36, L/2+0.02, TY-0.5, TY+0.62); }
@@ -213,6 +213,7 @@ function funParkBuild(K){
     for(let k=0;k<16;k++){ const a=k/16*Math.PI*2; S(0.22+q()*0.08, ISL.x+Math.cos(a)*(ISL.r-0.05), DK-0.02, ISL.z+Math.sin(a)*(ISL.r-0.05), ["#5a564e","#68635a","#4e4a44"][k%3]); }
     CN(0.32, 0.46, 2.2, ISL.x, DK+1.15, ISL.z, "#d8d0c0", 16); for(const y of [DK+0.5, DK+1.3]) CN(0.4, 0.43, 0.3, ISL.x, y, ISL.z, "#b8281e", 16);
     C(0.36, 0.06, ISL.x, DK+2.28, ISL.z, "#3a3a3e", 16); C(0.24, 0.42, ISL.x, DK+2.52, ISL.z, "#e8d8a0", 12, 0, 0, 0, GL); CN(0.0, 0.34, 0.3, ISL.x, DK+2.88, ISL.z, "#b8281e", 16);
+    C(0.03, 0.44, ISL.x, DK+2.52, ISL.z, "#3a3a3e", 8);         // (round 67: the cap on a post up through the lamp's glass)
     FP.spout={x:ISL.x, y:DK+2.95, z:ISL.z};
     // the dock: boards on the coping and out over the water, a rail along its sides, the loading steps
     B(DOCK.x1-DOCK.x0, 0.08, DOCK.z1-DOCK.z0+0.3, (DOCK.x0+DOCK.x1)/2, DK+0.012-0.04, (DOCK.z0+DOCK.z1+0.3)/2, "#6a5038");
@@ -386,7 +387,8 @@ function funParkBuild(K){
         for(const s of [-1, 1]){ C(0.06, 0.9, x+s*(M.amp+M.w/2+0.15), GT+0.42, z+0.2, "#d8d0c0", 12); }
         B(2*(M.amp+M.w/2+0.15)+0.12, 0.1, 0.1, x, GT+0.9, z+0.2, "#b8281e");
         CN(0.18, 0.24, 0.9, x, GT+1.4, z+0.2, "#d8d0c0", 16); for(let i=0;i<3;i++) CN(0.18+i*0.02+0.012, 0.18+(i+0.5)*0.02+0.012, 0.12, x, GT+1.05+i*0.3, z+0.2, "#b8281e", 16);
-        CN(0.12, 0.14, 0.2, x, GT+1.95, z+0.2, "#e8d8a0", 14, GLW); CN(0.0, 0.17, 0.18, x, GT+2.14, z+0.2, "#2a2a2e", 14); }
+        CN(0.12, 0.14, 0.2, x, GT+1.95, z+0.2, "#e8d8a0", 14, GLW); CN(0.0, 0.17, 0.18, x, GT+2.14, z+0.2, "#2a2a2e", 14);
+        C(0.025, 0.24, x, GT+1.95, z+0.2, "#2a2a2e", 8); }     // (round 67: the lamp's post inside the glass, which the cap stands on)
       // the tee's mat, the cup (a dark disc let into the felt) and its flag
       { const [tx, tz]=hole.tee; B(0.5, 0.012, 0.36, tx, GT+0.006, tz, "#1e4a2a"); const [cx, cz]=hole.cup;
         ent(new T.CircleGeometry(0.054, 20), cx, GT+0.005, cz, "#141414", -Math.PI/2, 0, 0);

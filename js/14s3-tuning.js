@@ -136,7 +136,7 @@ const TUNE={};
         say(c, "FRENCH CREEK BROADCASTING · 1340 KC", W/2, H*0.62, W*0.80, H*0.07, "#c8a050", "700", "Arial");
         say(c, "DO NOT OPEN THE CAGE WITH THE CARRIER ON", W/2, H*0.80, W*0.80, H*0.07, "#e8e2d4", "700", "Arial"); },
       IX1-0.05, FL+1.6, pz, -Math.PI/2, false, 520);
-    B(0.06, 0.3, 0.22, IX1-0.03, FL+0.95, pz, "#2a2a2c"); B(0.03, 0.03, 0.2, IX1-0.13, FL+1.06, pz, "#d8d2c4", 0); C(0.012, 0.22, IX1-0.08, FL+0.95, pz, COPPER, 6, Math.PI/2); }
+    B(0.06, 0.3, 0.22, IX1-0.03, FL+0.95, pz, "#2a2a2c"); B(0.03, 0.03, 0.2, IX1-0.074, FL+1.06, pz, "#d8d2c4", 0); C(0.012, 0.22, IX1-0.08, FL+0.95, pz, COPPER, 6, Math.PI/2); }
   // the engineer's desk on the south wall: the log, the telephone, a lamp; his chair; a calendar from the feed store; the extinguisher
   { const dx0=89.6, dx1=91.4, dz=IZ1-0.3;
     RB(dx1-dx0, 0.04, 0.6, (dx0+dx1)/2, FL+0.74, dz, "#5a4a3a", 0, 0.01); for(const sx of [dx0+0.04, dx1-0.04]) B(0.04, 0.72, 0.56, sx, FL+0.36, dz, "#4a4a4c");

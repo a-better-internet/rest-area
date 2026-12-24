@@ -186,6 +186,7 @@
     B(TW-0.30, 0.10, TW-0.30, xm, h1+0.175, tz, "#6a6a66");
     ent(new T.CylinderGeometry(0.26, 0.40, 0.56, 22), xm, h1+1.00, tz, "#7a6034"); ent(new T.SphereGeometry(0.26, 18, 10, 0, Math.PI*2, 0, Math.PI/2), xm, h1+1.28, tz, "#7a6034");
     B(0.10, 0.20, 0.50, xm, h1+1.46, tz, "#3a3028"); B(0.06, 0.06, TW-0.5, xm, h1+1.56, tz, "#3a3028");
+    for(const sd of [-1,1]) B(1.80, 0.12, 0.12, xm, h1+1.56, tz+sd*0.87, "#3a3028");   // (round 67: the bell's axle on a beam between the posts each side)
     B(TW+0.40, 0.22, TW+0.40, xm, h2+0.11, tz, TRM);
     { const g=new T.ConeGeometry(TW/2*Math.SQRT2+0.06, 5.2, 4, 1), U=g.attributes.uv; for(let k=0;k<U.count;k++) U.setXY(k, U.getX(k)*4.6, U.getY(k)*2.6);
       push("shingle", g, xm, h2+0.20+2.6, tz, Math.PI/4, "#4e5256"); }

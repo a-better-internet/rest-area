@@ -215,7 +215,8 @@ function updateGrounds(dt, now, dark){
       lines.forEach((L,i)=>fitHwy(c,L,W*0.84,H*0.7/lines.length,W/2,H*(0.5+(i-(lines.length-1)/2)*0.8/lines.length)));
     });
     const y=(y0===undefined?Terrain.groundAt(x,z):y0);
-    bx("metal",0.06,1.9,0.06, x, y+0.95, z, 0.5, 0, "#8a6a4a");
+    const gy=Math.min(y, Terrain.groundAt(x,z)-0.02);                    // (round 67: the post into the ground, which falls off the plaza's edge)
+    bx("metal",0.06,y+1.9-gy,0.06, x, (y+1.9+gy)/2, z, 0.5, 0, "#8a6a4a");
     signPanel(w,h,tex, x+Math.sin(ry)*0.035, y+1.6, z+Math.cos(ry)*0.035, ry);
     addCol(x-0.08,x+0.08,z-0.08,z+0.08,y-0.5,y+1.9);
   };

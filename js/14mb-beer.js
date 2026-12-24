@@ -249,7 +249,8 @@ const BEER={routes:{}, served:false, aisle:null};
       RB(0.22, 0.34, 0.26, x, FLS+1.02, z, "#1a1a1a", 0, 0.02); C(0.065, 0.12, x-0.04, FLS+0.92, z, "#c8d8e0", 14); C(0.04, 0.1, x+0.05, FLS+0.9, z+0.18, "#f2f0ea", 12);
       addCol(x-0.28, x+0.28, z-0.28, z+0.28, FLS-0.5, FLS+0.86); }
     // the TV on its bracket up in the corner over the window, the game on
-    { const x=OX1-OT-0.35, z=NZ1+0.3; B(0.04, 0.3, 0.04, x+0.17, FLS+2.35, z+0.0, "#2a2a2a"); RB(0.6, 0.36, 0.06, x, FLS+2.06, z, "#1a1a1a", -0.5, 0.01);
+    { const x=OX1-OT-0.35, z=NZ1+0.3; B(0.04, 0.3, 0.04, x+0.17, FLS+2.35, z+0.0, "#2a2a2a"); B(0.2, 0.04, 0.04, x+0.26, FLS+2.48, z, "#2a2a2a");   // (round 67: the bracket's arm into the wall)
+      RB(0.6, 0.36, 0.06, x, FLS+2.06, z, "#1a1a1a", -0.5, 0.01);
       push("lk_tvon", planeGeo(0.54, 0.3, 0), x-Math.sin(-0.5)*0.032, FLS+2.06, z+Math.cos(-0.5)*0.032, -0.5, "#ffffff"); }
     // the tube under the ceiling, a lamp in the pool
     push("tube", boxGeo(1.2, 0.02, 0.3, 0), 761.3, OH-0.015, -1278.2, 0, "#ffffff");
@@ -314,6 +315,7 @@ const BEER={routes:{}, served:false, aisle:null};
     B(1.6, 1.3, 0.8, 765.0, LY+0.65, BZ1+0.6, "#e8eef2"); addCol(764.2, 765.8, BZ1+0.2, BZ1+1.0, LY-0.5, LY+1.3);
     sign(1.2, 0.36, (c, W, H)=>{ c.fillStyle="#2a6ab8"; c.fillRect(0, 0, W, H); say(c, "ICE", W/2, H/2, W*0.8, H*0.6, "#f4f2ec"); }, 765.0, LY+1.0, BZ1+1.012, 0, false, 240);
     for(const s of [-1, 1]) B(0.04, 1.6, 0.9, 777.5+s*0.7, LY+0.8, BZ1+0.5, "#8a8e90"); B(1.44, 0.04, 0.9, 777.5, LY+1.6, BZ1+0.5, "#8a8e90");
+    B(1.44, 0.03, 0.9, 777.5, LY+0.585, BZ1+0.5, "#8a8e90");                  // (round 67: the shelf the top row stands on)
     for(let k=0;k<6;k++) C(0.15, 0.48, 777.0+(k%3)*0.5, LY+0.24+((k/3)|0)*0.6, BZ1+0.5, "#e8e8e0", 12);
     addCol(776.75, 778.25, BZ1+0.05, BZ1+0.95, LY-0.5, LY+1.6); }
   // the place's own sign by the road, two-sided, at the lot's mouth

@@ -475,6 +475,7 @@ const SITF_MAX=1.0;
 function sitFeet(P){
   if(P.fine || P.h<0.85) return;
   const B=P.B, J=P.j, h=P.h, L1=0.44*h, Ls=0.46*h, a=0.088*h, F=Math.hypot(Ls, a), phi=Math.atan2(a, Ls), g=P.g, gp=g.position, yaw=g.rotation.y;
+  const tt=0.175*h, Gt=Math.hypot(Ls, tt), psi=Math.atan2(tt, Ls);              // (the toe: with the shin drawn back it is the lowest)
   let c=P._sf;
   if(!c || Math.abs(c.x-gp.x)+Math.abs(c.z-gp.z)+Math.abs(c.y-gp.y)>0.02 || Math.abs(c.yaw-yaw)>0.02){
     c=P._sf={x:gp.x, y:gp.y, z:gp.z, yaw:yaw, fl:[null, null]};
@@ -484,10 +485,9 @@ function sitFeet(P){
   const hipY=B[J.root].position.y-0.03*h;
   for(let k=0;k<2;k++){ const fl=c.fl[k]; if(fl===null) continue;
     const kn=B[k ? J.knR : J.knL], t1=B[k ? J.hpR : J.hpL].rotation.x, A=-(t1+kn.rotation.x);
-    if(A<-0.05) continue;                                                        // (a pose that draws the foot back: its own)
-    const R=hipY-L1*Math.cos(t1)-fl-0.004;                                      // (how far the heel may drop from the knee)
-    if(F*Math.cos(A-phi)<=R) continue;                                           // (on the floor or over it)
-    const An=Math.min(SITF_MAX, phi+Math.acos(clamp(R/F, -1, 1)));
+    const R=hipY-L1*Math.cos(t1)-fl-0.004;                                      // (how far the foot may drop from the knee)
+    if(Math.max(F*Math.cos(A-phi), Gt*Math.cos(A+psi))<=R) continue;             // (heel and toe on the floor or over it)
+    const An=Math.min(SITF_MAX, Math.max(phi+Math.acos(clamp(R/F, -1, 1)), -psi+Math.acos(clamp(R/Gt, -1, 1))));
     if(An>A) kn.rotation.x=-An-t1; }
 }
 /* ---- a lit cigarette, held in the right hand ------------------------------
@@ -1036,9 +1036,10 @@ const PEOPLE_API=(function(){
     KEEP_OFF.push({x0:ps.x-0.9, x1:ps.x+0.9, z0:ps.z-0.55, z1:ps.z+0.55}); }
   // and a dog being walked round the pet area
   // (south of the bag dispenser at 15.4, 67.2, not through it)
-  const loopPts=[{x:12,z:65.4},{x:19,z:65.8},{x:25,z:73},{x:26,z:86},{x:20,z:93},{x:13,z:88},{x:10,z:77}];
-  const w={kind:"dogwalk", P:randomPerson(r), path:loopPts, pi:0, x:12, z:66, y:0, yaw:0, ph:0, seed:r()*10, dayOnly:true,
-           dog:buildDog(r()<0.5?"#c9a066":"#2a2420"), pause:0, dx:12, dz:64.5, dyaw:0, dph:0, sniff:0};
+  // (round 67: and east of the walk's round end at 12.6, 66.6, a flush disc 4 cm up that is drawn, not stood on)
+  const loopPts=[{x:14.6,z:65.2},{x:19,z:65.8},{x:25,z:73},{x:26,z:86},{x:20,z:93},{x:13,z:88},{x:11,z:78},{x:14.3,z:69.6}];
+  const w={kind:"dogwalk", P:randomPerson(r), path:loopPts, pi:0, x:14.6, z:65.2, y:0, yaw:0, ph:0, seed:r()*10, dayOnly:true,
+           dog:buildDog(r()<0.5?"#c9a066":"#2a2420"), pause:0, dx:14.6, dz:64.4, dyaw:0, dph:0, sniff:0};
   const lm=new T.LineBasicMaterial({color:0x8a1a1a});
   w.leash=new T.Line(new T.BufferGeometry().setFromPoints([V3(),V3()]), lm); w.leash.frustumCulled=false; scene.add(w.leash);
   PEOPLE.push(w);

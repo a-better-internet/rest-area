@@ -174,7 +174,7 @@ const WEIGH_RT={active:0, max:3, open:true, onScale:null, sig:"", sigT:0, t:0, f
       NDX, ND.head+0.62, H.z0-0.067, Math.PI, false, 700);
     // by the front door: a bench, the butt can; a walk of slabs out back to the shed
     { const x=NDX-1.8, z=H.z0-0.75, g=Y; for(const dx of [-0.7, 0.7]) B(0.06, 0.42, 0.36, x+dx, g+0.21, z, "#3a3c3e");
-      for(let k=0;k<3;k++) B(1.6, 0.04, 0.10, x, g+0.44, z-0.12+k*0.12, "#7a5a3a"); B(1.6, 0.30, 0.04, x, g+0.66, z+0.18, "#7a5a3a");
+      for(let k=0;k<3;k++) B(1.6, 0.04, 0.10, x, g+0.44, z-0.12+k*0.12, "#7a5a3a"); B(1.6, 0.30, 0.04, x, g+0.66, z+0.18, "#7a5a3a"); for(const dx of [-0.7, 0.7]) B(0.06, 0.40, 0.04, x+dx, g+0.61, z+0.16, "#3a3c3e");   /* (round 67: the back on its posts) */
       addCol(x-0.8, x+0.8, z-0.2, z+0.22, g-0.5, g+0.5); addSeat(x, z, g, 0, "THE BENCH BY THE DOOR");
       C(0.13, 0.9, NDX+1.2, g+0.45, H.z0-0.45, "#3a3c3e", 14); C(0.15, 0.03, NDX+1.2, g+0.91, H.z0-0.45, "#5a5e62", 14); addCol(NDX+1.06, NDX+1.34, H.z0-0.6, H.z0-0.3, g-0.5, g+0.9); }
     { const za=H.z1+0.95, zb=W.shed.z0-0.9, n=Math.max(2, Math.round((zb-za)/1.25));     // (a pace apart, all the way out)
@@ -220,7 +220,7 @@ const WEIGH_RT={active:0, max:3, open:true, onScale:null, sig:"", sigT:0, t:0, f
     { const z0=D1.b+0.25; B(0.04, 0.06, 0.9, PX-PT/2-0.02, FF+1.70, z0+0.45, "#5a5e62");
       for(let k=0;k<3;k++){ const z=z0+0.15+k*0.3; B(0.025, 0.08, 0.025, PX-PT/2-0.05, FF+1.66, z, "#5a5e62");
         RB(0.06, 0.62, 0.40, PX-PT/2-0.09, FF+1.30, z, k%2 ? "#e8f040" : "#ff7a1a", 0, 0.02);
-        ent(new T.SphereGeometry(0.13, 14, 8, 0, Math.PI*2, 0, Math.PI/2), PX-PT/2-0.20, FF+1.76, z, k ? "#f4f2ec" : "#e6c21c"); }
+        ent(new T.SphereGeometry(0.13, 14, 8, 0, Math.PI*2, 0, Math.PI/2), PX-PT/2-0.17, FF+1.69, z, k ? "#f4f2ec" : "#e6c21c"); }   // (round 67: the hats on their hooks)
       for(let k=0;k<4;k++) B(0.62, 0.05, 0.42, PX-0.62, FF+0.04+k*0.055, IZ1-0.42, "#e6c21c"); B(0.10, 0.06, 0.30, PX-0.95, FF+0.255, IZ1-0.42, "#1d1d1e");
       addCol(PX-0.94, PX-0.30, IZ1-0.64, IZ1, FF-0.5, FF+0.25); }
     // the TV over the desk's south end, the cameras up on it
@@ -305,7 +305,7 @@ const WEIGH_RT={active:0, max:3, open:true, onScale:null, sig:"", sigT:0, t:0, f
       for(const [sx, sz, ry] of [[tx-0.35, tz-0.62, 0],[tx+0.35, tz-0.62, 0],[tx-0.35, tz+0.62, Math.PI],[tx+0.35, tz+0.62, Math.PI]]){
         const f=XF(sx, sz, ry), q=(w,h,d,lx,ly,lz,c)=>ent(boxGeo(w,h,d), f.x(lx,lz), FF+ly, f.z(lx,lz), c, 0, ry, 0);
         q(0.42, 0.04, 0.42, 0, 0.45, 0, "#1f4f8c"); for(const ax of [-0.18, 0.18]) for(const az of [-0.18, 0.18]) q(0.025, 0.45, 0.025, ax, 0.225, az, "#5a5e62");
-        q(0.42, 0.30, 0.03, 0, 0.75, -0.19, "#1f4f8c"); addSeat(sx, sz, FF, ry+Math.PI, "A CHAIR IN THE BREAK ROOM"); } }
+        q(0.42, 0.30, 0.03, 0, 0.75, -0.19, "#1f4f8c"); for(const ax of [-0.18, 0.18]) q(0.025, 0.45, 0.025, ax, 0.675, -0.19, "#5a5e62"); addSeat(sx, sz, FF, ry+Math.PI, "A CHAIR IN THE BREAK ROOM"); } }
     // the lockers along the scale room's wall
     { const x=PX+PT/2+0.22; for(let k=0;k<5;k++){ const z=-2941.4+k*0.38; B(0.42, 1.82, 0.36, x, FF+0.91, z, "#5a6a7a");
         for(let j=0;j<4;j++) B(0.004, 0.02, 0.22, x+0.212, FF+1.55+j*0.04, z, "#3a4a5a"); B(0.02, 0.10, 0.03, x+0.215, FF+1.0, z+0.12, "#c8ccd0"); }
@@ -458,7 +458,7 @@ const WEIGH_RT={active:0, max:3, open:true, onScale:null, sig:"", sigT:0, t:0, f
           say(c, "BLUE NOTES AT MIDNIGHT", Wd/2, Hh*0.86, Wd*0.80, Hh*0.08, "#e8d8b0", "700", "Georgia, serif"); }, fx, DF+1.75, fz+0.05, 0, false, 320); }
     // the recliner: oxblood leather, the back laid back, the footrest out; the lamp and the table by it; somebody in it
     { const rx=-57.0, rz=zq(-2929.35), f=XF(rx, rz, 0), L="#5a2218", q=(w,h,d,lx,ly,lz,rot)=>ent(rboxGeo(w,h,d,Math.min(0.06, Math.min(w,h,d)*0.3),2), f.x(lx,lz), DF+ly, f.z(lx,lz), L, rot||0, 0, 0);
-      q(0.72, 0.30, 0.66, 0, 0.30, 0); q(0.66, 0.12, 0.56, 0, 0.47, -0.02); q(0.72, 0.74, 0.20, 0, 0.82, 0.36, 0.32);
+      q(0.72, 0.442, 0.66, 0, 0.229, 0); q(0.66, 0.12, 0.56, 0, 0.47, -0.02);   /* (round 67: the base down to the rug) */ q(0.72, 0.74, 0.20, 0, 0.82, 0.36, 0.32);
       for(const sd of [-1,1]) q(0.16, 0.42, 0.74, sd*0.36, 0.42, 0.02);
       q(0.62, 0.10, 0.46, 0, 0.38, -0.52, -0.12); B(0.60, 0.05, 0.40, rx, DF+0.025, rz, "#1a1410");
       addCol(rx-0.45, rx+0.45, rz-0.78, rz+0.48, DF-0.5, DF+0.6);

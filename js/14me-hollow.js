@@ -137,7 +137,7 @@ const HOLLOW={lamps:[], steam:[]};
       B(2.3, 0.62, 0.03, x, FLS+3.0, BZ1+0.015, "#1a1a1e");
       sign(2.2, 0.56, (c, W, H)=>{ c.fillStyle="#1a1a1e"; c.fillRect(0, 0, W, H); c.shadowColor=glow; c.shadowBlur=16; say(c, txt, W/2, H/2, W*0.8, H*0.5, col, "700", "'Brush Script MT', 'Segoe Script', cursive"); c.shadowBlur=0; },
         x, FLS+3.0, BZ1+0.042, 0, true, 440); }
-    { const x=750.0, z=BZ1+1.1; for(const s of [-1, 1]) B(0.06, 0.44, 0.42, x+s*0.8, FLS+0.22, z, "#2a2a2e"); B(1.8, 0.05, 0.42, x, FLS+0.45, z, "#6a4a32"); B(1.8, 0.36, 0.05, x, FLS+0.72, z-0.2, "#6a4a32");
+    { const x=750.0, z=BZ1+1.1; for(const s of [-1, 1]) B(0.06, 0.44, 0.42, x+s*0.8, FLS+0.22, z, "#2a2a2e"); B(1.8, 0.05, 0.42, x, FLS+0.45, z, "#6a4a32"); B(1.8, 0.36, 0.05, x, FLS+0.72, z-0.2, "#6a4a32"); for(const s of [-1, 1]) B(0.06, 0.40, 0.05, x+s*0.8, FLS+0.64, z-0.2, "#2a2a2e");
       addCol(x-0.9, x+0.9, z-0.24, z+0.22, FLS-0.3, FLS+0.9); for(const dx of [-0.45, 0.45]) addSeat(x+dx, z+0.02, FLS, Math.PI, "THE BENCH BY THE BEER STORE"); }
     { const x=754.6, z=BZ1+2.0; for(const s of [-1, 1]) tubeE(V3(x-0.32, FLS, z+s*0.3), V3(x-0.32, FLS+1.0, z+s*0.02), 0.012, "#4a3a2a", 4);
       B(0.02, 0.9, 0.62, x-0.32, FLS+0.5, z, "#2a2a2a");
@@ -162,7 +162,7 @@ const HOLLOW={lamps:[], steam:[]};
     if(typeof FOREST!=="undefined") for(let z=-1591; z<-1569; z+=1.6){ if(z>-1584 && z<-1576) continue; FOREST.plant("shrub", 766.8, z, {scale:0.6+q()*0.2, solid:false}); }
     for(const z of [-1588.5, -1571.5]){ const x=764.4; B(1.4, 0.4, 3.0, x-0.2, LY+0.2, z, "#6a4a32"); B(1.3, 0.04, 2.9, x-0.2, LY+0.41, z, "#5a2a1a"); addCol(x-0.9, x+0.5, z-1.5, z+1.5, LY-0.3, LY+0.42);
       if(typeof FOREST!=="undefined") for(let k=0;k<3;k++) FOREST.plant("shrub", x-0.2, z-1+k, {scale:0.55, solid:false}); }
-    { const x=760.5, z=-1566.0; for(const s of [-1, 1]) B(0.42, 0.44, 0.06, x, LY+0.22, z+s*0.8, "#2a2a2e"); B(0.45, 0.05, 1.8, x, LY+0.45, z, "#6a4a32"); B(0.05, 0.36, 1.8, x+0.2, LY+0.72, z, "#6a4a32");
+    { const x=760.5, z=-1566.0; for(const s of [-1, 1]) B(0.42, 0.44, 0.06, x, LY+0.22, z+s*0.8, "#2a2a2e"); B(0.45, 0.05, 1.8, x, LY+0.45, z, "#6a4a32"); B(0.05, 0.36, 1.8, x+0.2, LY+0.72, z, "#6a4a32"); for(const s of [-1, 1]) B(0.05, 0.40, 0.06, x+0.2, LY+0.64, z+s*0.8, "#2a2a2e");
       addCol(x-0.22, x+0.24, z-0.9, z+0.9, LY-0.3, LY+0.9); for(const dz of [-0.45, 0.45]) addSeat(x-0.02, z+dz, LY, Math.PI/2, "A BENCH BY THE PRETZEL WORKS"); }
     { const x=760.5, z=-1595.0; for(let k=0;k<5;k++){ const a=V3(x, LY, z-1+k*0.5); tubeE(a, V3(x, LY+0.8, z-1+k*0.5), 0.02, "#2a2a2e", 6); tubeE(V3(x, LY+0.8, z-1+k*0.5), V3(x+0.6, LY+0.8, z-1+k*0.5), 0.02, "#2a2a2e", 6); tubeE(V3(x+0.6, LY+0.8, z-1+k*0.5), V3(x+0.6, LY, z-1+k*0.5), 0.02, "#2a2a2e", 6); }
       addCol(x-0.05, x+0.65, z-1.05, z+1.05, LY-0.3, LY+0.82); }

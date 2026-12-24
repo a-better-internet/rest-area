@@ -52,7 +52,7 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
   const E=EDIN, Y=E.y, O=EAST.office.site, M=EAST.office.mouth, Bq=EAST.beer, RX=Bq.rx, RW=3.4, END=Bq.end, LY=Y+PAVE_T+0.015;
   const FL=LY+0.05;                                         // (every ground floor: a step you do not notice up off the walk)
   OFFICE.FL=FL;
-  const ME=[], r=_trng(1984), DQ=_trng(4242);   // (DQ: the clutter on the desks, its own stream so nobody moves seats)
+  const ME=[], r=_trng(1984), DQ=_trng(4242), ARTQ=[];   // (ARTQ: the pictures, hung once all the glass is in; round 67)   // (DQ: the clutter on the desks, its own stream so nobody moves seats)
   const ent=(geo,x,y,z,c,rx,ry,rz)=>ME.push({geo:geo, matrix:new T.Matrix4().compose(V3(x,y,z),
     new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0,"YXZ")), V3(1,1,1)), color:new T.Color(c)});
   const B=(w,h,d,x,y,z,c,ry)=>ent(boxGeo(w,h,d),x,y,z,c,0,ry||0,0);
@@ -373,8 +373,18 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
       for(const nm of ["tint", "glass"]) for(const e of bucketOf(nm).entries){ if(!e.geo.boundingBox) e.geo.computeBoundingBox(); bb.copy(e.geo.boundingBox).applyMatrix4(e.matrix).expandByScalar(0.06);
         if(pts.some(q=>bb.containsPoint(q))) return true; }
       return false; };
-    K.art=(u, v, y, d, w, h, k)=>{ const o=K.obj(u, v, d, y); if(_glassBehind(o, y, w, h)) return; o.b(w+0.08, h+0.08, 0.03, 0, 0, 0, "#2a2a2e");
-      const [ax, az]=o.at(0, 0.03); sign(w, h, ART(k), ax, y, az, o.ry, false, 240); };
+    // (round 67: a picture with glass behind it stands on an easel 40 cm out from the glass: two legs either side of it to the
+    //  floor, a ledge under it and a strut back from it. Decided once every pane is in (ARTQ, run before the meshes are made):
+    //  the glass partitions are built after some of the pictures, and five hung in the air in front of them)
+    K.art=(u, v, y, d, w, h, k)=>ARTQ.push(()=>{ let o=K.obj(u, v, d, y); const glass=_glassBehind(o, y, w, h);
+      if(glass){ const [x0, z0]=o.at(0, 0.4), ry=o.ry, f=XF(x0, z0, ry);
+        o={ry:ry, at:(lx, lz)=>[f.x(lx, lz), f.z(lx, lz)], b:(bw, bh, bd, lx, ly, lz, c)=>B(bw, bh, bd, f.x(lx, lz), y+ly, f.z(lx, lz), c, ry)};
+        const fl=surfaceY(x0, z0, y-0.5), lo=y-h/2-0.04;
+        for(const s2 of [-1, 1]) o.b(0.04, y+0.1-fl, 0.04, s2*(w/2+0.06), (fl+y+0.1)/2-y, -0.035, "#3a2a1e");
+        o.b(w+0.2, 0.03, 0.08, 0, lo-0.015-y, 0.0, "#3a2a1e"); o.b(0.04, lo-fl, 0.04, 0, (lo+fl)/2-y, -0.32, "#3a2a1e");
+        o.b(0.03, 0.03, 0.3, 0, lo-0.03-y, -0.17, "#3a2a1e"); }
+      o.b(w+0.08, h+0.08, 0.03, 0, 0, 0, "#2a2a2e");
+      const [ax, az]=o.at(0, 0.03); sign(w, h, ART(k), ax, y, az, o.ry, false, 240); });
     K.files=(u, v, y, d, n, col)=>{ for(let k=0;k<n;k++){ const o=K.obj(u+(d==="front" || d==="back" ? (k-(n-1)/2)*0.48 : 0), v+(d==="+u" || d==="-u" ? (k-(n-1)/2)*0.48 : 0), d, y);
         o.b(0.46, 1.32, 0.62, 0, 0.66, 0, col || "#7a7468"); for(let j=0;j<4;j++){ o.b(0.4, 0.28, 0.012, 0, 0.18+j*0.32, 0.316, "#8a8478"); o.b(0.12, 0.02, 0.03, 0, 0.27+j*0.32, 0.33, "#b8b4a8"); }
         const [ax, az]=o.at(-0.23, -0.31), [bx2, bz2]=o.at(0.23, 0.31); addCol(Math.min(ax, bx2), Math.max(ax, bx2), Math.min(az, bz2), Math.max(az, bz2), y-0.05, y+1.33); } };
@@ -797,6 +807,7 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
       for(let i=0;i<10;i++) for(let j=0;j<6;j++){ K.box(0.44, 0.24, 0.012, -3.27+i*0.505, y+0.53+j*0.28, D-0.427, "#3a2a1a"); if((i*7+j*3)%4===0) K.box(0.3, 0.1, 0.01, -3.27+i*0.505, y+0.5+j*0.28, D-0.44, "#d4ccb8"); }
       K.rbox(2.4, 0.9, 1.0, -1.0, y+0.45, D-2.4, "#8a7a64", 0.02); K.col(-2.2, 0.2, D-2.9, D-1.9, y-0.05, y+0.92);
       { const o=K.obj(2.6, D-1.6, "-u", y); o.b(0.6, 0.6, 0.9, 0, 0.55, 0, "#5a6a7a"); for(const s of [-1,1]) for(const t of [-1,1]) o.c(0.05, 0.04, s*0.25, 0.08, t*0.38, "#2a2a2a", 8, Math.PI/2);
+        for(const s of [-1,1]) for(const t of [-1,1]) o.b(0.03, 0.15, 0.03, s*0.25, 0.185, t*0.38, "#2a2a2a");     // (round 67: the casters' forks up to the cart)
         for(let k=0;k<3;k++) o.b(0.5, 0.1, 0.28, 0, 0.906+k*0.002, -0.3+k*0.3, ["#c8a868","#b88a5a","#d4ccb8"][k]); K.col(2.15, 3.05, D-1.9, D-1.3, y-0.05, y+0.95); }
       // the front: the floor's desk facing the elevator, a waiting corner at the windows, the break room
       K.station(-3.0, 5.0, y, "back", 1.6, "#5a4a3a", {chairCol:"#2a2a40", label:"THE FLOOR'S RECEPTIONIST'S CHAIR", who:look({female:true, shirt:"#c8a8b8"})});
@@ -868,7 +879,7 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
       { const [a0, a1]=[K.P(-6, 13.2), K.P(6, 13.2)]; for(let k=0;k<5;k++){ const p=V3(a0[0]+(a1[0]-a0[0])*k/5, y+0.88, a0[1]+(a1[1]-a0[1])*k/5), q=V3(a0[0]+(a1[0]-a0[0])*(k+1)/5, y+0.88, a0[1]+(a1[1]-a0[1])*(k+1)/5), m=p.clone().add(q).multiplyScalar(0.5); m.y-=0.12;
           const d=q.clone().sub(p); ME.push({geo:new T.CylinderGeometry(0.02, 0.02, d.length(), 6), matrix:new T.Matrix4().compose(m, new T.Quaternion().setFromUnitVectors(V3(0,1,0), d.normalize()), V3(1,1,1)), color:new T.Color("#7a1a2a")}); } }
       // the vault door on the back wall: round, steel, its wheel
-      { const o=K.obj(-8, D-0.2, "front", y), disc=(rr, h, lz, c)=>{ const [x, z]=o.at(0, lz); ent(new T.CylinderGeometry(rr, rr, h, 32), x, y+1.45, z, c, Math.PI/2, o.ry, 0); };
+      { const o=K.obj(-8, D-0.155, "front", y), disc=(rr, h, lz, c)=>{ const [x, z]=o.at(0, lz); ent(new T.CylinderGeometry(rr, rr, h, 32), x, y+1.45, z, c, Math.PI/2, o.ry, 0); };
         disc(1.35, 0.3, 0, "#7a7e82"); disc(1.15, 0.32, 0.012, "#9a9ea2"); disc(0.14, 0.12, 0.22, "#c8a050");
         for(let k=0;k<6;k++){ const a=k/6*Math.PI*2, [sx, sz]=o.at(Math.cos(a)*0.22, 0.22); ent(boxGeo(0.04, 0.24, 0.04), sx, y+1.45+Math.sin(a)*0.22, sz, "#3a3a3a", 0, o.ry, a-Math.PI/2); }
         { const [hx, hz]=o.at(0, 0.24); ent(new T.TorusGeometry(0.34, 0.025, 8, 32), hx, y+1.45, hz, "#3a3a3a", 0, o.ry, 0); } }
@@ -970,7 +981,7 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
         for(let k=0;k<4;k++) K.guest(tu+0.5, 2.0+k*0.75, y, "+u", "#c84a6a", "A WAITING CHAIR");
         for(let k=0;k<3;k++){ const u=tu+10.5+k*2.4; K.station(u, 1.2, y, "back", 1.5, "#c8b8a8", {term:false, clutter:false, label:"A CHAIR AT THE TYPING TEST", who:k===1 ? look({shirt:"#d8c8e8"}) : null});
           const o=K.obj(u, 1.98, "back", y); o.rb(0.46, 0.14, 0.38, 0, 0.836, -0.02, "#6a5a4a", 0.03); o.b(0.4, 0.06, 0.012, 0, 0.94, 0.12, "#d4ccb8"); }
-        K.box(0.03, 1.0, 2.4, W/2-0.015, y+1.5, 4.4, "#7a5a3a"); for(let k=0;k<9;k++) K.box(0.01, 0.2, 0.15, W/2-0.036, y+1.2+(k%3)*0.3, 3.5+((k/3)|0)*0.8+(k%2)*0.1, ["#d4ccb8","#c8d8a8","#e8c8a0"][k%3]);
+        K.box(0.03, 1.0, 2.4, W/2-0.015, y+1.5, 4.4, "#7a5a3a"); for(const s of [-1, 1]) K.box(0.04, 1.5, 0.04, W/2-0.05, y+0.75, 4.4+s*1.16, "#5a4a3a");   /* (round 67: the board on its posts: the wall there is the band of glass) */ for(let k=0;k<9;k++) K.box(0.01, 0.2, 0.15, W/2-0.036, y+1.2+(k%3)*0.3, 3.5+((k/3)|0)*0.8+(k%2)*0.1, ["#d4ccb8","#c8d8a8","#e8c8a0"][k%3]);
         K.plant(tu+0.6, 0.6, y, false); K.clock(tu+0.06, 6.5, y+2.3, "+u"); }
       K.glassWall(W/2-13.5, 12.4, W/2, 12.4, y, 2.7, [[W/2-12.5, W/2-11.5]]); K.glassWall(W/2-13.5, 12.4, W/2-13.5, D, y, 2.7);
       for(let v=15; v<D-1.5; v+=2.6) for(let u=W/2-11; u<W/2-1; u+=1.0){ const o=K.obj(u, v, "front", y); o.rb(0.62, 2.0, 0.9, 0, 1.0, 0, "#2a2a30", 0.02);
@@ -1142,7 +1153,7 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
     for(let k=0;;k++){ const z=OZ0+0.08+k*0.15; if(z>OZ1-0.06) break; B(OX1-OX0, 0.04, 0.13, (OX0+OX1)/2, PT-0.02, z, k%4 ? WOOD : "#6e5e48"); }
     for(const z of [OZ0-0.03, OZ1+0.03]) B(OX1-OX0+0.06, 0.24, 0.06, (OX0+OX1)/2, PT-0.16, z, WOOD2);
     B(0.06, 0.24, OZ1-OZ0, OX1+0.03, PT-0.16, (OZ0+OZ1)/2, WOOD2);
-    for(const x of [OX0+0.2, OX1-0.1]) for(const z of [OZ0+0.1, OZ1-0.1]){ const g=Terrain.groundAt(x, z); B(0.14, PT-0.28-g+0.3, 0.14, x, (PT-0.28+g-0.3)/2, z, WOOD2); }      // (the posts under the joists, into the ground)
+    for(const x of [OX0+0.2, OX1-0.1]) for(const z of [OZ0+0.1, OZ1-0.1]){ const g=Math.min(Terrain.groundAt(x, z), LAKESIDE.WY); B(0.14, PT-0.28-g+0.3, 0.14, x, (PT-0.28+g-0.3)/2, z, WOOD2); }   // (round 67: down through the water where the bank is under it)      // (the posts under the joists, into the ground)
     addFlat(OX0, OX1, OZ0, OZ1, PT);
     // its rail: round three sides, open to the walk behind and to the stair in front
     const POSTS=new Set(), post=(x, z, y, h)=>{ const k=Math.round(x*20)+":"+Math.round(z*20); if(POSTS.has(k)) return; POSTS.add(k);      // (one post at a corner two runs share)
@@ -1255,6 +1266,7 @@ const OFFICE={routes:{}, lamps:[], water:null, t:0, flow:new T.Vector4(), elevs:
         if(z>-1812 && z<-1738 && x>852 && x<936) continue; FOREST.plant("shrub", x, z, {scale:0.65+q()*0.3, solid:false}); } } }
 
   const mtl=new T.MeshStandardMaterial({vertexColors:true, roughness:0.62, metalness:0.08});
+  for(const f of ARTQ) f();
   detailMesh(ME, mtl, "office-park", true);
   detailMesh(SCR, SCREEN_MAT, "office-screens", false);
 

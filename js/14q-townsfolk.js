@@ -324,7 +324,7 @@ function updateCrowd(dt, now, dark){
       if(!out) continue;
       p.t+=dt; let moving=false;
       if(p.path && !(p.yield && p.yield(p))) moving=_crowdWalk(p, dt, G); else if(p.v) p.v=Math.max(0, p.v-dt*2.6);          // (yield: something that drives stops for you)
-      if(d<70 || (CROWD.t*7+p.P.seed)%1<0.34){                 // (past seventy metres, a third of the frames)
+      if(d<70 || CROWD.poseAll || (CROWD.t*7+p.P.seed)%1<0.34){   // (past seventy metres, a third of the frames; a checker sets poseAll)
         p.P.g.position.set(p.x, p.y, p.z); p.P.g.rotation.y=p.path ? p.yawS : (p.yaw||0);
         _crowdPose(p, now, moving);
         // (sway: they turn to look about from the waist, their feet and their chair staying where they are)

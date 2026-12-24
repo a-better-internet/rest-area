@@ -222,7 +222,7 @@ const BOILERS={t:0, roar:0, wheel:null, door:null, fires:[], fireMat:null, gauge
     for(let y=HF+0.3; y<py+0.9; y+=0.3) B(0.03, 0.03, 0.48, tx-1.35, y, -275.4, "#7a7e82");
     // the two pumps on their pads, each a motor coupled to a volute
     for(const pz of [-271.0, -268.4]){ B(1.7, 0.18, 0.80, 110.5, HF+0.09, pz, "#5a5450");
-      CX(0.24, 0.70, 110.9, HF+0.50, pz, "#3a6a4a", 20); CX(0.26, 0.06, 111.27, HF+0.50, pz, "#2a4a34", 20);
+      CX(0.24, 0.70, 110.9, HF+0.50, pz, "#3a6a4a", 20); B(0.5, 0.1, 0.36, 110.9, HF+0.23, pz, "#2a4a34");   /* (round 67: the motor on its feet) */ CX(0.26, 0.06, 111.27, HF+0.50, pz, "#2a4a34", 20);
       CX(0.10, 0.20, 110.45, HF+0.50, pz, DARK, 12); CX(0.28, 0.22, 110.05, HF+0.48, pz, "#3a5a7a", 20);
       tubeE(V3(110.05, HF+0.48, pz+0.15), V3(110.05, HF+0.48, -266.1), 0.07, "#3a5a7a");
       addCol(109.6, 111.4, pz-0.42, pz+0.42, HF-0.5, HF+0.8); }

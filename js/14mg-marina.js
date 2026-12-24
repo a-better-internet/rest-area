@@ -107,9 +107,10 @@ const MARINA={routes:{}, lamps:[], radios:[]};
     { const x=BX1-WT-0.45, z=-1440.6; RB(0.85, 1.0, 1.1, x, FL+0.5, z, "#d4ccb8", 0, 0.03); B(0.8, 0.02, 1.0, x, FL+1.01, z, "#2a2a2e");
       sign(0.7, 0.2, (c, W, H)=>{ c.fillStyle="#1e5a7a"; c.fillRect(0, 0, W, H); say(c, "LIVE BAIT", W/2, H/2, W*0.8, H*0.6, "#f2e8c8", "800", "Arial"); }, x-0.43, FL+0.75, z, -Math.PI/2, false, 140);
       addCol(x-0.43, x+0.43, z-0.55, z+0.55, FL-0.05, FL+1.02); }
-    for(let k=0;k<6;k++){ const z=BZ1-WT-0.4-k*0.7; C(0.012, 0.15, BX1-WT-0.1, FL+1.85, z, "#8a8e92", 6, 0, 0, Math.PI/2); RB(0.4, 0.55, 0.1, BX1-WT-0.17, FL+1.5, z, ["#e8762a","#c8281a","#e8c03a"][k%3], Math.PI/2, 0.03); }
-    { const z=BZ0+WT+0.15; B(2.4, 0.06, 0.2, 902.0, FL+0.4, z+0.05, "#5a3a24"); B(2.4, 0.06, 0.2, 902.0, FL+1.5, z+0.05, "#5a3a24");
-      for(let k=0;k<10;k++) C(0.008, 2.0, 901.0+k*0.22, FL+1.15, z+0.05, ["#2a2a2a","#8a6a3a","#3a5a8a"][k%3], 6, 0.06, 0, 0); }
+    for(let k=0;k<6;k++){ const z=BZ1-WT-0.4-k*0.7; C(0.012, 0.15, BX1-WT-0.07, FL+1.76, z, "#8a8e92", 6, 0, 0, Math.PI/2); RB(0.4, 0.55, 0.1, BX1-WT-0.17, FL+1.5, z, ["#e8762a","#c8281a","#e8c03a"][k%3], Math.PI/2, 0.03); }
+    // (round 67: the rod rack on the wall (its boards stood 10 cm off it), the rods' butts on the floor)
+    { const z=BZ0+WT+0.055; B(2.4, 0.06, 0.2, 902.0, FL+0.4, z+0.05, "#5a3a24"); B(2.4, 0.06, 0.2, 902.0, FL+1.5, z+0.05, "#5a3a24");
+      for(let k=0;k<10;k++) C(0.008, 2.0, 901.0+k*0.22, FL+1.005, z+0.05, ["#2a2a2a","#8a6a3a","#3a5a8a"][k%3], 6, 0.06, 0, 0); }
     sign(1.4, 1.0, (c, W, H)=>{ c.fillStyle="#c8d8d0"; c.fillRect(0, 0, W, H); c.fillStyle="#8ab0c8"; c.beginPath(); c.ellipse(W*0.56, H*0.5, W*0.36, H*0.38, 0.2, 0, 7); c.fill();
         c.strokeStyle="#5a7a9a"; c.lineWidth=1; for(let k=1;k<5;k++){ c.beginPath(); c.ellipse(W*0.56, H*0.5, W*0.36*k/5, H*0.38*k/5, 0.2, 0, 7); c.stroke(); }
         c.fillStyle="#2a2a2a"; c.font="bold 13px Georgia"; c.fillText("THE LAKE", W*0.46, H*0.5); c.fillStyle="#c8281a"; c.beginPath(); c.arc(W*0.24, H*0.42, 5, 0, 7); c.fill(); c.fillStyle="#2a2a2a"; c.font="10px Georgia"; c.fillText("YOU ARE HERE", W*0.08, H*0.34); },
@@ -117,9 +118,9 @@ const MARINA={routes:{}, lamps:[], radios:[]};
     B(1.5, 1.1, 0.02, 898.2, FL+1.7, BZ1-WT-0.008, "#3a2a1a");
     LAMPS.push({x:900, y:EH-0.3, z:-1437, color:0xffe8c8, intensity:0.7, dist:8, decay:1.6, indoor:true}); B(1.2, 0.06, 0.3, 900, EH-0.12, -1437, "#d8ccb0");
     // outside: the ice chest and the pop machine by the door, a picnic table and a grill on the grass
-    { const x=BX0-0.6, z=-1434.2; RB(1.1, 1.0, 0.7, x, LY+0.5, z, "#d4ccb8", Math.PI/2, 0.04); sign(0.8, 0.3, (c, W, H)=>{ c.fillStyle="#2a6aa8"; c.fillRect(0, 0, W, H); say(c, "ICE", W/2, H/2, W*0.6, H*0.62, "#f2f0e4", "800", "Arial"); }, x-0.36, LY+0.75, z, -Math.PI/2, false, 160);
+    { const x=BX0-0.6, z=-1434.2, LI=Math.min(LY, gy(x, z)-0.01); RB(1.1, 1.0, 0.7, x, LI+0.5, z, "#d4ccb8", Math.PI/2, 0.04); sign(0.8, 0.3, (c, W, H)=>{ c.fillStyle="#2a6aa8"; c.fillRect(0, 0, W, H); say(c, "ICE", W/2, H/2, W*0.6, H*0.62, "#f2f0e4", "800", "Arial"); }, x-0.36, LY+0.75, z, -Math.PI/2, false, 160);
       addCol(x-0.36, x+0.36, z-0.56, z+0.56, LY-0.5, LY+1.0); }
-    { const x=BX0-0.5, z=-1441.0; RB(0.8, 1.85, 0.75, x, LY+0.925, z, "#a8281e", Math.PI/2, 0.03); push("lk_tvon", planeGeo(0.5, 1.0, 0), x-0.385, LY+1.15, z, -Math.PI/2, "#ffffff"); addCol(x-0.38, x+0.38, z-0.41, z+0.41, LY-0.5, LY+1.85); } }
+    { const x=BX0-0.5, z=-1441.0, LI=Math.min(LY, gy(x, z)-0.01); RB(0.8, 1.85, 0.75, x, LI+0.925, z, "#a8281e", Math.PI/2, 0.03); push("lk_tvon", planeGeo(0.5, 1.0, 0), x-0.385, LY+1.15, z, -Math.PI/2, "#ffffff"); addCol(x-0.38, x+0.38, z-0.41, z+0.41, LY-0.5, LY+1.85); } }
 
   /* ---- the path down the bank to the pier: gravel laid on the ground as it falls ---- */
   const PZ0=-1421.2, PZ1=-1418.8, PX0=892.0, PX1=957.8;
@@ -265,7 +266,7 @@ const MARINA={routes:{}, lamps:[], radios:[]};
         for(const dz of [-0.45, 0.45]) addSeat(x+sd*0.66, (z0+z1)/2+dz, FL, sd<0 ? Math.PI/2 : -Math.PI/2, "A PICNIC TABLE UNDER THE PAVILION"); }
       for(const dz of [-0.65, 0.65]) B(0.5, 0.72, 0.08, x, FL+0.37, (z0+z1)/2+dz, "#5e4c36");
       addCol(x-0.8, x+0.8, (z0+z1)/2-0.92, (z0+z1)/2+0.92, FL-0.05, FL+0.47); }
-    { const x=x1+0.9, z=z0-0.4; C(0.03, 0.85, x, g+0.43, z, "#2a2a2e", 8, 0, 0, 0, CH); B(0.6, 0.2, 0.4, x, g+0.95, z, "#2a2a2e", 0, CH); B(0.56, 0.02, 0.36, x, g+1.06, z, "#5a5a5e", 0, CH); addCol(x-0.3, x+0.3, z-0.2, z+0.2, g-0.3, g+1.06); }
+    { const x=x1+0.9, z=z0-0.4, gg=gy(x, z)-0.03; C(0.03, g+0.86-gg, x, (g+0.86+gg)/2, z, "#2a2a2e", 8, 0, 0, 0, CH);   /* (round 67: the grill's post to the ground, which falls away off the slab) */ B(0.6, 0.2, 0.4, x, g+0.95, z, "#2a2a2e", 0, CH); B(0.56, 0.02, 0.36, x, g+1.06, z, "#5a5a5e", 0, CH); addCol(x-0.3, x+0.3, z-0.2, z+0.2, g-0.3, g+1.06); }
     addZone(x0-0.6, x1+0.6, z0-0.6, z1+0.6, g-1, FL+H+0.5, "HOLLOW RUN MARINA · THE PAVILION");
     MARINA.routes["hollow run marina: through the pavilion"]=[[922.0, -1442.3],[924.4, -1442.3],[926.8, -1442.3],[929.2, -1442.3],[931.4, -1442.3],[934.0, -1442.3]]; }
   /* the service shed: open on its west side, a bench along the back, an outboard on its stand, a parts shelf, the mechanic */
@@ -301,7 +302,7 @@ const MARINA={routes:{}, lamps:[], radios:[]};
   { const x=951.5, z=-1424.6, g=gy(x, z);
     B(1.4, 0.04, 0.6, x, g+0.9, z, "#a8acae", 0, CH); for(const dx of [-0.62, 0.62]) for(const dz of [-0.24, 0.24]) B(0.04, 0.88, 0.04, x+dx, g+0.44, z+dz, "#8a8e92", 0, CH);
     B(0.4, 0.14, 0.4, x+0.35, g+0.85, z, "#7a7e82", 0, CH); B(1.4, 0.4, 0.03, x, g+1.12, z-0.3, "#8a8e92", 0, CH);
-    C(0.14, 0.06, x-0.9, g+0.7, z-0.2, "#2a6a3a", 14, 0, 0, Math.PI/2); C(0.13, 0.26, x-0.9, g+0.13, z+0.15, "#e8762a", 12);
+    C(0.14, 0.06, x-0.9, g+0.7, z-0.2, "#2a6a3a", 14, 0, 0, Math.PI/2); C(0.02, 0.72, x-0.9, g+0.34, z-0.2, "#5a5a5e", 8);   /* (round 67: the reel on its post) */ C(0.13, 0.26, x-0.9, g+0.13, z+0.15, "#e8762a", 12);
     addCol(x-0.75, x+0.75, z-0.32, z+0.32, g-0.3, g+1.3); }
   /* the no-wake buoys: white and orange, out past the pier where the boats come in */
   for(const [x, z] of [[1004, -1446],[1006, -1420],[1004, -1394],[982, -1458]]){ if(Terrain.lakeSD(x, z)>-2) continue;

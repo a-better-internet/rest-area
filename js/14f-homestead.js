@@ -631,9 +631,10 @@ bucketOf("wallpaper", ()=>{
     tube("metal", V3(sx, FF+1.6, sz), V3(x0+T2, FF+1.95, sz), 0.07, 8, "#2a2826");
     addCol(sx-0.32, sx+0.32, sz-0.32, sz+0.32, FF-0.5, FF+0.8); }
   { const cx=HX-1.6, cz=HZ+2.4;
-    bx("paintm", 0.80, 0.30, 0.78, cx, FF+0.28, cz, 0, 0.3, "#6a4a3a");
-    push("paintm", boxGeo(0.80, 0.65, 0.18, 0), cx+0.1, FF+0.62, cz+0.35, 0.3, "#5e4234", -0.45, 0);
-    bx("paintm", 0.18, 0.40, 0.70, cx-0.40, FF+0.45, cz+0.1, 0, 0.3, "#5e4234");
+    // (round 67: down on the boards; it stood 12 cm over them)
+    bx("paintm", 0.80, 0.30, 0.78, cx, FF+0.155, cz, 0, 0.3, "#6a4a3a");
+    push("paintm", boxGeo(0.80, 0.65, 0.18, 0), cx+0.1, FF+0.495, cz+0.35, 0.3, "#5e4234", -0.45, 0);
+    bx("paintm", 0.18, 0.40, 0.70, cx-0.40, FF+0.205, cz+0.1, 0, 0.3, "#5e4234");
     addCol(cx-0.5, cx+0.5, cz-0.45, cz+0.5, FF-0.5, FF+0.7); }
   { const mx=HX-4.6, mz=HZ-2.8; bx("paintm", 1.35, 0.16, 1.9, mx, FF+0.08, mz, 0, 0.15, "#b8ab90");
     push("paintm", new T.CircleGeometry(0.3,10), mx+0.2, FF+0.165, mz+0.3, 0, "#8a7a58", -Math.PI/2, 0); }

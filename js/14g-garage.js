@@ -494,12 +494,12 @@ function blowerParts(){
   // the tools on the north wall: rakes, shovels, a push broom, the trimmer; the blower's hook
   { const z=Z0+T2+0.05;
     for(let k=0;k<6;k++){ const x=38.2+k*0.42, kind=k%3;
-      tube("beam", V3(x, GF+0.08, z+0.06), V3(x+0.05, GF+1.65, z+0.02), 0.016, 5, "#a07a4a");
+      tube("beam", V3(x, GF+0.016, z+0.10), V3(x+0.05, GF+1.65, z-0.03), 0.016, 5, "#a07a4a");     // (round 67: its foot on the floor, its top on the wall)
       if(kind===0) bx("metal", 0.36, 0.40, 0.03, x, GF+0.22, z+0.07, 0.5, 0, "#3a3c3e");
-      else if(kind===1) bx("paintm", 0.34, 0.06, 0.06, x+0.05, GF+1.66, z+0.04, 0, 0, "#6a3a2a");
-      else for(let j=0;j<7;j++) tube("metal", V3(x, GF+0.25, z+0.06), V3(x-0.2+j*0.067, GF+0.05, z+0.08), 0.005, 3, "#5a5c5e"); }
-    tube("paintm", V3(41.0, GF+0.25, z+0.05), V3(41.05, GF+1.85, z+0.02), 0.018, 5, "#d86a1c");
-    bx("paintm", 0.14, 0.18, 0.12, 41.0, GF+1.5, z+0.08, 0, 0, "#d86a1c");
+      else if(kind===1) bx("paintm", 0.34, 0.06, 0.06, x+0.05, GF+1.66, z-0.015, 0, 0, "#6a3a2a");
+      else for(let j=0;j<7;j++) tube("metal", V3(x+0.007, GF+0.25, z+0.08), V3(x-0.2+j*0.067, GF+0.005, z+0.10), 0.005, 3, "#5a5c5e"); }
+    tube("paintm", V3(41.0, GF+0.25, z-0.03), V3(41.05, GF+1.85, z-0.03), 0.018, 5, "#d86a1c");      // (round 67: on the wall, 5 cm off it before)
+    bx("paintm", 0.14, 0.18, 0.12, 41.0, GF+1.5, z+0.012, 0, 0, "#d86a1c");
   }
   // the blower on its hook on the east wall, between the window and the bench
   { const hx=X1-T2-0.10, hz=31.25;

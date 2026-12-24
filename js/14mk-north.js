@@ -366,7 +366,7 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
       for(const [dx, dz, ww, dd] of [[-w/2+0.02, 0, 0.04, d],[w/2-0.02, 0, 0.04, d],[0, -d/2+0.02, w-0.08, 0.04],[0, d/2-0.02, w-0.08, 0.04]]) B(ww, 0.8, dd, x+dx, F+0.4, z+dz, "#3a5a6a");
       B(w-0.08, 0.06, d-0.08, x, F+0.03, z, "#2a3a44");
       B(w-0.09, 0.012, d-0.09, x, F+0.66, z, "#3a5a48", 0, GL);
-      for(let k=0;k<14;k++) B(0.05, 0.012, 0.012, x+(q()-0.5)*(w-0.2), F+0.45+q()*0.15, z+(q()-0.5)*(d-0.2), "#8a8a80", q()*3);
+      gndTag("held:tank", ME, ()=>{ for(let k=0;k<14;k++) B(0.05, 0.012, 0.012, x+(q()-0.5)*(w-0.2), F+0.45+q()*0.15, z+(q()-0.5)*(d-0.2), "#8a8a80", q()*3); });   // (the minnows, in the tank's water)
       tubeE(V3(X.x0+0.06, F+1.25, z), V3(x, F+0.9, z), 0.006, "#5a6a6a"); tubeE(V3(x, F+0.9, z), V3(x, F+0.5, z+0.3), 0.006, "#5a6a6a");
       B(0.08, 0.04, 0.3, x+w/2+0.02, F+0.82, z, "#c8c0a8"); }
     B(0.14, 0.18, 0.24, X.x0+0.09, F+1.32, -1954.1, "#2a2a2a"); C(0.01, 3.9, X.x0+0.06, F+1.25, -1954.1, "#5a6a6a", 6, Math.PI/2);
@@ -417,7 +417,7 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
       B(x1-x0, 0.12, 0.9, xm, F+0.06, gz, "#3a3a3e"); B(x1-x0, 1.5, 0.04, xm, F+0.85, gz, "#8a7a5a"); B(x1-x0+0.04, 0.04, 0.92, xm, F+1.6, gz, "#3a3a3e");
       for(const x of [x0, x1]) B(0.04, 1.6, 0.92, x, F+0.8, gz, "#3a3a3e");
       for(const s of [-1, 1]) for(const h of [0.3, 0.75, 1.2]){ B(x1-x0-0.1, 0.025, 0.4, xm, F+h, gz+s*0.23, "#5a5a5e", 0, CH);
-        for(let x=x0+0.15; x<x1-0.2; ){ const kind=(q()*5)|0, z=gz+s*0.23;
+        for(let x=x0+0.15; x<x1-0.5; ){ const kind=(q()*5)|0, z=gz+s*0.23;        // (round 67: to 0.5 short of the end, so nothing hangs off it)
           if(kind===0){ const w=0.36+q()*0.12; RB(w, 0.12+q()*0.06, 0.24, x+w/2, F+h+0.08, z, ["#3a6a3a","#5a5a5e","#c84a2a","#2a4a7a"][(q()*4)|0], 0, 0.02); x+=w+0.04; }
           else if(kind===1){ for(let k=0;k<4;k++) C(0.04, 0.05, x+0.05+k*0.09, F+h+0.04, z, ["#3a8a8a","#c8c0a8","#5a7a3a","#d8a83a"][k], 12, Math.PI/2, Math.PI/2); x+=0.4; }
           else if(kind===2){ B(0.4, 0.1, 0.3, x+0.2, F+h+0.06, z, "#8a7a5a"); for(let k=0;k<6;k++){ S(0.025, x+0.06+k*0.06, F+h+0.12, z-0.05, "#c83a2a"); S(0.024, x+0.06+k*0.06, F+h+0.135, z+0.05, "#d8d0c0"); } x+=0.44; }
@@ -430,8 +430,9 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
           ent(new T.ConeGeometry(0.21, 0.34, 12, 1, true), top.x, top.y+0.04, top.z, "#3a4a3a", 0, 0, 0, GL); }
         addCol(x-0.2, x+0.25, gz-0.32, gz+0.32, F-0.05, F+1.5); } }
     // the life jackets and waders by the door
-    { B(1.3, 0.04, 0.04, 928.95, F+1.7, X.z1-0.14, "#5a5a5e", 0, CH);
-      for(let k=0;k<5;k++) RB(0.3, 0.48, 0.12, 928.47+k*0.24, F+1.38, X.z1-0.14, ["#e86a2a","#c83a2a","#e8a82a","#2a5a8a"][k%4], 0.0, 0.03);
+    // (round 67: the rail against the wall, the jackets hung from it; they hung under it in the air)
+    { B(1.3, 0.04, 0.04, 928.95, F+1.7, X.z1-0.048, "#5a5a5e", 0, CH);
+      for(let k=0;k<5;k++) RB(0.3, 0.48, 0.12, 928.47+k*0.24, F+1.437, X.z1-0.09, ["#e86a2a","#c83a2a","#e8a82a","#2a5a8a"][k%4], 0.0, 0.03);
       addCol(928.25, 929.6, X.z1-0.22, X.z1, F+0.9, F+1.75);
       for(const x of [934.55, 934.85]){ B(0.16, 0.9, 0.12, x, F+0.56, X.z1-0.12, "#3a4a3a"); B(0.18, 0.12, 0.28, x, F+0.06, X.z1-0.2, "#2a2a2a"); }
       addCol(934.4, 935.0, X.z1-0.34, X.z1, F-0.05, F+1.0); }
@@ -511,7 +512,7 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
       addSeat(x-0.4, z+0.62, g, Math.PI, "THE PICNIC TABLE BY THE WATER"); addSeat(x+0.4, z-0.62, g, 0, "THE PICNIC TABLE BY THE WATER"); }
     // the propane cage by the west wall
     { const x=BX0-0.9, z=-1958.0, g=gy(x, z); B(1.0, 1.4, 0.04, x, g+0.7, z-0.6, "#7a7e82", 0, CH); B(1.0, 1.4, 0.04, x, g+0.7, z+0.6, "#7a7e82", 0, CH); B(0.04, 1.4, 1.2, x-0.48, g+0.7, z, "#7a7e82", 0, CH);
-      B(1.04, 0.04, 1.24, x, g+1.42, z, "#7a7e82", 0, CH); for(let k=0;k<4;k++) C(0.15, 0.45, x-0.2+(k%2)*0.32, g+0.25+((k/2)|0)*0.6, z-0.3+(k%2)*0.5, "#d8d0c0", 14);
+      B(1.04, 0.04, 1.24, x, g+1.42, z, "#7a7e82", 0, CH); B(0.92, 0.04, 1.16, x, g+0.605, z, "#7a7e82", 0, CH); for(let k=0;k<4;k++) C(0.15, 0.45, x-0.2+(k%2)*0.32, g+0.25+((k/2)|0)*0.6, z-0.3+(k%2)*0.5, "#d8d0c0", 14);
       sign(0.8, 0.22, (c, W, H)=>{ c.fillStyle="#c83a2a"; c.fillRect(0, 0, W, H); say(c, "PROPANE EXCHANGE", W/2, H/2, W*0.84, H*0.6, "#f2e8d8", "800"); }, x+0.53, g+1.15, z, Math.PI/2, false, 320);
       addCol(x-0.52, x+0.52, z-0.64, z+0.64, g-0.3, g+1.45); } }
 
@@ -558,7 +559,7 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
   for(const [x0, x1] of [[773.4, 779.2],[782.8, 788.6]]){ const xm=(x0+x1)/2, z=IH.z0+0.42;
     B(x1-x0+0.2, 0.44, 0.72, xm, FH+0.22, z, "#2a1a2a"); B(x1-x0+0.24, 0.03, 0.76, xm, FH+0.455, z, "#4a2a4a"); addCol(x0-0.1, x1+0.1, IH.z0, z+0.36, FH-0.05, FH+0.47);
     for(let k=0;k<3;k++){ const x=x0+0.7+k*(x1-x0-1.4)/2, col=["#e83a8a","#3ae8c8","#f2a03a"][(k+(x0>780 ? 1 : 0))%3];
-      CN(0.08, 0.11, 0.16, x, FH+0.55, z, "#c8a84a", 12, CH); CN(0.06, 0.09, 0.36, x, FH+0.81, z, col, 14, GL); CN(0.04, 0.06, 0.08, x, FH+1.03, z, "#c8a84a", 12, CH);
+      CN(0.08, 0.11, 0.16, x, FH+0.55, z, "#c8a84a", 12, CH); CN(0.06, 0.09, 0.36, x, FH+0.81, z, col, 14, GL); gndTag("held:shelf", CH, ()=>CN(0.04, 0.06, 0.08, x, FH+1.03, z, "#c8a84a", 12, CH));   // (the cap on the lamp's glass)
       S(0.04, x, FH+0.74, z, col, GLW); S(0.03, x+0.01, FH+0.9, z, col, GLW); }
     // the big showpiece: a tall beaker of coloured glass
     { const x=xm, col=x0>780 ? "#3a8ae8" : "#3ae88a"; CN(0.14, 0.14, 0.03, x, FH+0.485, z+0.12, "#3a3a3a", 18); CN(0.05, 0.13, 0.3, x, FH+0.65, z+0.12, col, 18, GL); CN(0.045, 0.05, 0.6, x, FH+1.1, z+0.12, col, 16, GL);
@@ -598,10 +599,10 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
     showcase(779.0, 788.6, -1897.95, -1897.25, 1.0, (x0, x1, z0, z1)=>{
       for(let k=0;k<9;k++){ const x=x0+0.4+k*0.38; RB(0.07, 0.12, 0.03, x, F+0.53, z0+0.18, ["#2a2a2e","#5a5a62","#3a2a4a","#8a6a3a"][k%4], 0, 0.012); B(0.03, 0.012, 0.004, x, F+0.56, z0+0.162, "#3ad8e8", 0, GLW); }
       for(let k=0;k<14;k++) C(0.008, 0.14, x0+0.3+k*0.2, F+0.48, z0+0.38, ["#1a1a1a","#c8a84a","#8a8a92","#3a5a8a"][k%4], 8, Math.PI/2, 0.3, 0);
-      for(let k=0;k<10;k++){ const x=x0+4.2+k*0.42; C(0.04, 0.06, x, F+0.76, z1-0.2, ["#8a8a92","#c8a84a","#3a5a8a","#5a3a6a"][k%4], 16, 0, 0, 0, CH); C(0.041, 0.012, x, F+0.795, z1-0.2, "#2a2a2e", 16, 0, 0, 0, CH); }
+      gndTag("held:shelf", [ME, CH], ()=>{ for(let k=0;k<10;k++){ const x=x0+4.2+k*0.42; C(0.04, 0.06, x, F+0.76, z1-0.2, ["#8a8a92","#c8a84a","#3a5a8a","#5a3a6a"][k%4], 16, 0, 0, 0, CH); C(0.041, 0.012, x, F+0.795, z1-0.2, "#2a2a2e", 16, 0, 0, 0, CH); } });   // (tins on the case's glass shelf)
       for(let k=0;k<5;k++){ const x=x0+0.4+k*0.5; CN(0.04, 0.055, 0.05, x, F+0.75, z1-0.18, GLASS[k%8], 12, GL); tubeE(V3(x, F+0.78, z1-0.18), V3(x, F+0.86, z1-0.18), 0.008, GLASS[k%8], GL);
         tubeE(V3(x, F+0.86, z1-0.18), V3(x+0.05, F+0.9, z1-0.18), 0.008, GLASS[k%8], GL); } }, 0);
-    { const T0=F+1.0;
+    { const T0=F+1.0; gndTag("held:shelf", [ME, CH], ()=>{        // (round 67: all of it on the showcase's glass top)
       RB(0.42, 0.16, 0.36, 782.0, T0+0.08, -1897.55, "#2a2a2e", 0, 0.02); B(0.32, 0.22, 0.03, 782.0, T0+0.25, -1897.4, "#1a2a2a", 0.2);
       RB(0.08, 0.04, 0.14, 782.6, T0+0.02, -1897.55, "#1a1a1a", 0, 0.01);
       // the lighters in their tray, the scales, a rolling tray or two, a jar of grinders, the tip jar
@@ -610,7 +611,7 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
       for(const [x, i] of [[785.5, 26],[786.3, 27]]) AP(0.36, 0.26, i, x, T0+0.02, -1897.55, 0, -Math.PI/2);
       for(const x of [785.5, 786.3]) RB(0.38, 0.012, 0.28, x, T0+0.006, -1897.55, "#4a3a4a", 0, 0.004);
       CN(0.07, 0.07, 0.18, 787.1, T0+0.09, -1897.55, "#a8b8c0", 14, GL); for(let k=0;k<5;k++) C(0.025, 0.03, 787.1+(k%2-0.5)*0.05, T0+0.03+k*0.03, -1897.55, ["#8a8a92","#c8a84a","#5a3a6a"][k%3], 12, 0, 0, 0, CH);
-      CN(0.06, 0.06, 0.14, 787.8, T0+0.07, -1897.55, "#a8c0b0", 14, GL);
+      CN(0.06, 0.06, 0.14, 787.8, T0+0.07, -1897.55, "#a8c0b0", 14, GL); });
       sign(0.9, 0.22, (c, W, H)=>{ c.fillStyle="#1a1418"; c.fillRect(0, 0, W, H); say(c, "FOR TOBACCO USE ONLY", W/2, H/2, W*0.84, H*0.56, "#f2c83a", "800"); }, 781.0, F+0.22, -1897.97, Math.PI, false, 300); }
     // behind the counter on the back wall: the papers display, stepped shelves of water pipes, stash jars and incense below the papers
     { const zb=X.z1-0.045;
@@ -619,7 +620,7 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
       for(const x of [783.02, 787.78]) B(0.04, 1.4, 0.4, x, F+0.7, X.z1-0.2, "#3a2a2a");
       addCol(783.0, 787.8, X.z1-0.42, X.z1, F-0.05, F+1.5);
       B(3.0, 0.025, 0.3, PX0, F+1.1, X.z1-0.17, "#3a2a2a");
-      for(let k=0;k<10;k++){ const x=PX0-1.3+k*0.29; CN(0.06, 0.06, 0.12+(k%3)*0.03, x, F+1.18+(k%3)*0.015, X.z1-0.17, "#9aa8b0", 14, GL); C(0.062, 0.02, x, F+1.25+(k%3)*0.03, X.z1-0.17, ["#2a2a2e","#c8a84a","#5a3a2a"][k%3], 14); }
+      for(let k=0;k<10;k++){ const x=PX0-1.3+k*0.29; CN(0.06, 0.06, 0.12+(k%3)*0.03, x, F+1.18+(k%3)*0.015, X.z1-0.17, "#9aa8b0", 14, GL); gndTag("held:shelf", ME, ()=>C(0.062, 0.02, x, F+1.25+(k%3)*0.03, X.z1-0.17, ["#2a2a2e","#c8a84a","#5a3a2a"][k%3], 14)); }   // (the jars' lids)
       B(3.0, 0.025, 0.3, PX0, F+0.7, X.z1-0.17, "#3a2a2a");
       for(let k=0;k<12;k++) B(0.2, 0.06, 0.06, PX0-1.35+k*0.25, F+0.745, X.z1-0.17, ["#8a3a2a","#3a5a3a","#5a3a6a","#c8a84a"][k%4]);
       for(const x of [PX0-1.52, PX0+1.52]) B(0.04, 1.0, 0.3, x, F+0.6, X.z1-0.17, "#3a2a2a");
@@ -639,8 +640,9 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
       for(const z of [z0+0.02, z1-0.02]) B(x1-x0-0.012, 1.8, 0.03, xm-0.006, F+0.9, z, "#6a5a3a"); B(0.02, 1.81, z1-z0, x1-0.01, F+0.905, zm, "#5a4a30");
       for(let t=0;t<4;t++){ const y=F+0.12+t*0.45; B(x1-x0-0.02, 0.025, z1-z0-0.06, xm, y, zm, "#7a6a48");
         for(let k=0;k<8;k++){ const z=z0+0.14+k*0.2;
-          if(t===0){ CN(0.09, 0.09, 0.26, xm-0.04, y+0.14, z, "#a8b8b0", 14, GL); C(0.07, 0.18, xm-0.04, y+0.11, z, ["#5a6a3a","#6a5a3a","#3a5a3a","#7a6a4a"][k%4], 12); C(0.092, 0.03, xm-0.04, y+0.28, z, "#2a2a2a", 14); }
-          else if(t===1){ C(0.025, 0.09, xm-0.06, y+0.058, z, "#8a4a1a", 10, 0, 0, 0, GL); C(0.012, 0.04, xm-0.06, y+0.12, z, "#1a1a1a", 8); C(0.025, 0.09, xm+0.06, y+0.058, z+0.06, "#6a3a1a", 10, 0, 0, 0, GL); }
+          // (round 67: what is in a jar and its lid are held by the jar's glass)
+          if(t===0) gndTag("held:shelf", ME, ()=>{ CN(0.09, 0.09, 0.26, xm-0.04, y+0.14, z, "#a8b8b0", 14, GL); C(0.07, 0.18, xm-0.04, y+0.11, z, ["#5a6a3a","#6a5a3a","#3a5a3a","#7a6a4a"][k%4], 12); C(0.092, 0.03, xm-0.04, y+0.28, z, "#2a2a2a", 14); });
+          else if(t===1) gndTag("held:shelf", ME, ()=>{ C(0.025, 0.09, xm-0.06, y+0.058, z, "#8a4a1a", 10, 0, 0, 0, GL); C(0.012, 0.04, xm-0.06, y+0.12, z, "#1a1a1a", 8); C(0.025, 0.09, xm+0.06, y+0.058, z+0.06, "#6a3a1a", 10, 0, 0, 0, GL); });
           else if(t===2){ CN(0.05, 0.05, 0.12, xm, y+0.075, z, "#c8b8d8", 12, GL); C(0.035, 0.08, xm, y+0.055, z, ["#e83a5a","#3ae88a","#f2a03a","#8a5ae8"][k%4], 10); }
           else { B(0.05, 0.16, 0.08, xm-0.05, y+0.095, z, ["#5a8a5a","#c8b890","#3a6a5a","#d8c8a8"][k%4]); C(0.02, 0.02, xm-0.05, y+0.185, z, "#2a2a2a", 8); } } }
       addCol(x0, x1, z0, z1, F-0.05, F+1.8);
@@ -855,7 +857,7 @@ const NORTHRD={routes:{}, lamps:[], radios:[], smoke:[]};
     { const x0=925.6, x1=934.6, z=ZK+0.07+0.36; RB(x1-x0, 0.9, 0.72, (x0+x1)/2, FR+0.45, z, "#1e4a4a", 0, 0.04); B(x1-x0+0.04, 0.04, 0.76, (x0+x1)/2, FR+0.92, z, "#6a4a3a");
       for(let k=0;k<6;k++) B(1.3, 0.6, 0.012, x0+0.75+k*1.5, FR+0.45, z+0.366, "#2a5a5a");
       for(const x of [926.4, 927.5]){ C(0.2, 0.62, x, FR+1.25, z-0.08, "#a8acb0", 18, 0, 0, 0, CH); CN(0.2, 0.08, 0.12, x, FR+1.62, z-0.08, "#a8acb0", 18, CH); B(0.05, 0.05, 0.1, x, FR+1.05, z+0.14, "#2a2a2a"); }
-      for(const [x, col] of [[929.0, "#e8a03a"],[929.6, "#d8c8a8"]]){ C(0.14, 0.48, x, FR+1.18, z-0.1, col, 16, 0, 0, 0, GL); C(0.15, 0.06, x, FR+1.45, z-0.1, "#3a3a3e", 16); B(0.3, 0.2, 0.3, x, FR+1.04, z-0.1, "#3a3a3e"); }
+      for(const [x, col] of [[929.0, "#e8a03a"],[929.6, "#d8c8a8"]]){ C(0.14, 0.48, x, FR+1.18, z-0.1, col, 16, 0, 0, 0, GL); gndTag("held:shelf", ME, ()=>C(0.15, 0.06, x, FR+1.45, z-0.1, "#3a3a3e", 16));   /* (the dispenser's lid on its glass) */ B(0.3, 0.2, 0.3, x, FR+1.04, z-0.1, "#3a3a3e"); }
       for(let k=0;k<12;k++) C(0.04, 0.09, 930.3+(k%4)*0.1, FR+0.985+((k/4)|0)*0.1, z+0.15, k%2 ? "#d8ccb0" : "#c8b8a0", 10);
       B(0.7, 0.08, 0.42, 931.6, FR+0.98, z, "#a8acb0", 0, CH); for(let k=0;k<12;k++) S(0.04, 931.33+(k%4)*0.18, FR+1.04, z-0.12+((k/4)|0)*0.12, "#5a2a14");
       B(0.7, 0.08, 0.42, 932.5, FR+0.98, z, "#a8acb0", 0, CH); B(0.64, 0.02, 0.36, 932.5, FR+1.015, z, "#d8c8a0");

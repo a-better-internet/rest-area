@@ -169,7 +169,7 @@ const HUM_POS=[];                                   // transformers that hum and
       tubeE(V3(TX0+0.2, TB+0.05, zf+sd*0.62), V3(TX1-0.2, TB+0.05, zf+sd*0.62), 0.03, "#7e8888"); }
     // the conservator on its legs, the bushings, the arresters, the control cabinet, the nameplate
     C(0.42, 2.6, 16.6, TT+0.95, -1400.75, GRY, 18, 0, 0, Math.PI/2); for(const x of [15.6, 17.6]) B(0.08, 0.60, 0.08, x, TT+0.37, -1400.75, GRY);
-    tubeE(V3(16.6, TT+0.55, -1400.75), V3(16.6, TT+0.07, -1401.3), 0.03, GRY); C(0.10, 0.30, 15.1, TT+0.5, -1400.6, "#5a5d60", 10);
+    tubeE(V3(16.6, TT+0.55, -1400.75), V3(16.6, TT+0.07, -1401.3), 0.03, GRY); C(0.10, 0.30, 15.1, TT+0.235, -1400.6, "#5a5d60", 10);   /* (round 67: down on the tank) */
     for(const pz of PH){ const z=-1402+(pz+1402)*0.40;
       C(0.14, 0.25, 18.5, TT+0.18, z, GRY, 12); post(18.5, TT+0.25, z, 1.55, 0.13);
       C(0.09, 1.0, 19.35, TT+0.25+0.5, z, "#9a9e9c", 10); for(let k=0;k<6;k++) C(0.12, 0.03, 19.35, TT+0.35+k*0.14, z, "#9a9e9c", 10);
@@ -337,8 +337,8 @@ const HUM_POS=[];                                   // transformers that hum and
     // the hard hat and the hot stick on the west wall's hooks, the extinguisher by the door
     ent(new T.SphereGeometry(0.15, 14, 8, 0, Math.PI*2, 0, Math.PI/2).scale(1.1, 0.9, 1.25), IX0+0.18, FF+1.72, -1382.0, "#f2f0ea");
     B(0.04, 0.04, 0.10, IX0+0.03, FF+1.70, -1382.0, "#5a5d60");
-    tubeE(V3(IX0+0.10, FF+0.30, -1381.6), V3(IX0+0.10, FF+2.50, -1381.6), 0.025, "#e6c21c");
-    C(0.08, 0.50, IX1-0.15, FF+0.55, DOOR.b+0.45, "#c41a1a", 12); C(0.03, 0.10, IX1-0.15, FF+0.85, DOOR.b+0.45, "#1a1a1a", 8); }
+    tubeE(V3(IX0+0.033, FF+0.30, -1381.6), V3(IX0+0.033, FF+2.50, -1381.6), 0.025, "#e6c21c");   // (round 67: on the wall)
+    C(0.08, 0.50, IX1-0.088, FF+0.55, DOOR.b+0.45, "#c41a1a", 12); C(0.03, 0.10, IX1-0.088, FF+0.85, DOOR.b+0.45, "#1a1a1a", 8); }   // (round 67: against the wall)
   // the light: two fixtures with their tubes, and the lamps under them
   for(const x of [-11.8, -8.4]){ B(1.24, 0.08, 0.30, x, CL-0.045, -1384.5, "#e8e8e4"); push("tube", planeGeo(1.16, 0.22, 0), x, CL-0.092, -1384.5, 0, "#ffffff", Math.PI/2, 0);
     LAMPS.push({x:x, y:CL-0.3, z:-1384.5, color:0xeef4ff, intensity:0.85, dist:7, decay:1.5, indoor:true, vol:[IX0, IX1, IZ0, IZ1, FF-0.5, CL]}); }

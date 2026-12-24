@@ -788,9 +788,11 @@ const BOARD={};                       // where the bulletin board's cork is (16c
   // a wall rack of them by the front door, wood, three tiers
   {
     const x=R.x0+0.08, z0=-4.9, z1=-2.6;
-    bx("beam", 0.12, 1.30, z1-z0, x+0.04, FL+1.25, (z0+z1)/2, 0.6, 0, "#8a6a48");
+    // (round 67: the board against the wall, the brochures in front of it on a ledge a tier; they stood out in the air)
+    bx("beam", 0.12, 1.30, z1-z0, x-0.005, FL+1.25, (z0+z1)/2, 0.6, 0, "#8a6a48");
+    for(let t=0;t<3;t++) bx("beam", 0.05, 0.02, z1-z0-0.04, x+0.077, FL+0.669+t*0.40, (z0+z1)/2, 0.6, 0, "#7a5a3a");
     for(let t=0;t<3;t++) for(let k=0;k<6;k++)
-      push("pic:brochure", boxGeo(0.02, 0.24, 0.30, 0), x+0.13, FL+0.80+t*0.40, z0+0.22+k*0.37, 0,
+      push("pic:brochure", boxGeo(0.02, 0.24, 0.30, 0), x+0.064, FL+0.80+t*0.40, z0+0.22+k*0.37, 0,
            ["#ffffff","#f0e6d8","#e6eef6","#f6eadf"][(t*6+k)%4]);
   }
   // trash cans by the entries: grey, swing-top (photograph 4)
@@ -1131,6 +1133,7 @@ function cleanToilet(st){
       bx("paintm", 0.44, 0.50, 0.06, 5.9, FL+0.86, Z(7.1)-sg*0.25, 0, 0, "#2a2a2c");
       bx("paintm", 0.04, 0.30, 0.04, 5.9, FL+0.58, Z(7.1)-sg*0.25, 0, 0, "#1d1d1f");
       for(const s of [-1,1]) bx("paintm", 0.04, 0.04, 0.26, 5.9+s*0.25, FL+0.66, Z(7.1), 0, 0, "#1d1d1f");
+      for(const s of [-1,1]) bx("paintm", 0.03, 0.15, 0.03, 5.9+s*0.25, FL+0.575, Z(7.1), 0, 0, "#1d1d1f");   // (round 67: the arms on their posts)
       addSeat(5.9, Z(7.1), FL+0.52, sg>0?Math.PI:0, "THE ATTENDANT'S OTHER CHAIR");
       // a four-drawer file in the corner, a fridge and a microwave on the west wall
       bx("paintm", 0.62, 1.32, 0.38, 6.38, FL+0.66, Z(5.94), 0, 0, "#8c9396");
@@ -1197,6 +1200,7 @@ function cleanToilet(st){
       cyl("chrome", 0.016,0.016, 0.22, 8, 3.95, FL+1.00, Z(14.13), "#c9cbcc", Math.PI/2);
       cyl("chrome", 0.025,0.025, 0.16, 10, 3.95, FL+0.92, Z(14.03), "#c9cbcc");
       for(const dx of [-0.10,0.10]) push("paintm", new T.CylinderGeometry(0.025,0.025,0.03,8), 3.95+dx, FL+1.0, Z(14.13), 0, dx<0?"#b3151b":"#24408e", Math.PI/2, 0);
+      cyl("chrome", 0.012,0.012, 0.19, 8, 3.95, FL+1.0, Z(14.13), "#c9cbcc", 0, 0, Math.PI/2);    // (round 67: the taps on their pipe)
       push("paintm", new T.TorusGeometry(0.16,0.018,6,16), 4.42, FL+1.05, Z(14.17), 0, "#2a5a3a");
       bx("paintm", 1.20, 0.05, 0.05, 5.10, FL+1.52, Z(14.15), 0, 0, "#8a8c8e");
       [["mop",4.65],["broom",4.95],["mop",5.25],["push",5.55]].forEach(([k,x])=>{
@@ -1245,6 +1249,7 @@ function cleanToilet(st){
       for(let k=0;k<3;k++) bx("paintm", 0.12, 0.90, 0.55, 6.62, FL+1.4, Z(9.4+k*0.7), 0, 0, "#9a9e9f");
       push("ledamber", boxGeo(0.04,0.06,0.06,0), 6.55, FL+1.9, Z(9.4), 0, "#ffffff");
       push("exitsign", new T.SphereGeometry(0.05,8,6), 6.6, FL+2.1, Z(10.8), 0, "#ffffff");
+      bx("paintm", 0.06, 0.08, 0.08, 6.665, FL+2.1, Z(10.8), 0, 0, "#3a3c3e");                  // (round 67: the lamp's base on the wall)
       addCol(3.65, 4.35, ...zr(13.25,14.2), FL-0.5, FL+1.5);
     }
   }

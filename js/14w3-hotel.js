@@ -663,7 +663,8 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
         addCol(x-0.4, x+0.4, z-0.4, z+0.4, y-0.05, y+0.6); addSeat(x+fx*0.05, z+fz*0.05, y, yw, "A CHAIR BY THE FIRE"); };
       chair(-38.5, -3710.9, 0.25); chair(-35.5, -3710.9, -0.25);
       for(let i=0;i<5;i++) B(1.1, 0.04, 0.12, -37.0, y+0.44, -3712.05+i*0.12, i%2 ? "#d0c4a8" : "#5a3e2a");   // (round 67: the slats over the table, two had run off its back)
-      B(1.12, 0.3, 0.62, -37.0, y+0.27, -3711.81, "#4a3626"); addCol(-37.56, -36.44, -3712.12, -3711.5, y-0.05, y+0.46);
+      B(1.12, 0.3, 0.62, -37.0, y+0.27, -3711.81, "#4a3626"); for(const a of [-0.5, 0.5]) for(const b of [-0.24, 0.24]) B(0.06, 0.13, 0.06, -37.0+a, y+0.075, -3711.81+b, "#3a2a1e");   /* (round 67: its legs; the box stood 10 cm over the rug) */
+      addCol(-37.56, -36.44, -3712.12, -3711.5, y-0.05, y+0.46);
       { const x=-37.0, z=-3708.7, yw=Math.PI*0.0; RB(2.1, 0.42, 0.86, x, y+0.21, z, "#5a6878", 0, 0.06); RB(2.1, 0.5, 0.2, x, y+0.66, z+0.33, "#5a6878", 0, 0.06);
         for(const s of [-1, 1]) RB(0.18, 0.24, 0.8, x+s*0.96, y+0.53, z, "#5a6878", 0, 0.05);
         addCol(x-1.05, x+1.05, z-0.43, z+0.43, y-0.05, y+0.6); for(const o of [-0.5, 0.5]) addSeat(x+o, z-0.05, y, yw, "THE SOFA BY THE FIRE"); }
@@ -1006,7 +1007,7 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
           notice(0.9, 0.5, ["PLEASE REMOVE YOUR", "CLOTHES PROMPTLY", "THANK YOU"], -15.0, yy+1.55, VZ1-0.012, Math.PI); }
         // the rolling cart, the clock, the rule on the north wall
         { const kx=-16.8, kz=-3698.4; B(0.6, 0.03, 0.45, kx, yy+0.18, kz, "#8a8e90"); B(0.58, 0.4, 0.43, kx, yy+0.55, kz, "#a8aaa4");
-          BB(kx-0.27, kx+0.27, yy+0.75, yy+0.78, kz-0.19, kz+0.19, "#d8ccb4"); for(const [a, b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ B(0.025, 0.6, 0.025, kx+a*0.28, yy+0.47, kz+b*0.2, "#6a6e70"); C(0.035, 0.03, kx+a*0.27, yy+0.04, kz+b*0.19, "#1a1a1a", 10, 0, 0, Math.PI/2); }
+          BB(kx-0.27, kx+0.27, yy+0.75, yy+0.78, kz-0.19, kz+0.19, "#d8ccb4"); for(const [a, b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ B(0.025, 0.71, 0.025, kx+a*0.28, yy+0.425, kz+b*0.2, "#6a6e70"); C(0.035, 0.03, kx+a*0.27, yy+0.04, kz+b*0.19, "#1a1a1a", 10, 0, 0, Math.PI/2); }
           tubeE(V3(kx-0.3, yy+1.0, kz-0.22), V3(kx-0.3, yy+1.0, kz+0.22), 0.012, "#6a6e70"); for(const b of [-1, 1]) tubeE(V3(kx-0.3, yy+0.77, kz+b*0.21), V3(kx-0.3, yy+1.0, kz+b*0.21), 0.012, "#6a6e70");
           addCol(kx-0.32, kx+0.32, kz-0.24, kz+0.24, yy-0.05, yy+1.02); }
         sign(0.28, 0.28, (c, Wd, Hh)=>{ c.fillStyle="#d8d0c0"; c.beginPath(); c.arc(Wd/2, Hh/2, Wd*0.46, 0, 7); c.fill(); c.strokeStyle="#1a1a1a"; c.lineWidth=Wd*0.04; c.stroke();
@@ -1254,7 +1255,7 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
       tread(-17.65, zn); tread(-15.4, zn);
       { const x=-18.0, z=zs; RB(1.6, 0.12, 0.5, x, y+0.06, z, DKG, 0, 0.03); RB(0.3, 0.5, 0.32, x+0.65, y+0.37, z, "#3a3c3e", 0, 0.06);
         for(const s of [-1, 1]){ B(0.34, 0.03, 0.12, x-0.1, y+0.36, z+s*0.13, "#1a1a1a"); tubeE(V3(x-0.1, y+0.37, z+s*0.13), V3(x+0.5, y+0.42, z+s*0.13), 0.02, STL);
-          tubeE(V3(x+0.12, y+0.45, z+s*0.2), V3(x+0.36, y+1.6, z+s*0.26), 0.018, STL); }
+          tubeE(V3(x+0.12, y+0.005, z+s*0.30), V3(x+0.36, y+1.6, z+s*0.30), 0.018, STL); }   // (round 67: the rack's uprights from the floor, clear of the bench)
         tubeE(V3(x+0.65, y+0.6, z), V3(x+0.58, y+1.28, z), 0.03, STL); RB(0.12, 0.2, 0.32, x+0.58, y+1.36, z, DKG, 0, 0.02);
         push("ec_cool", boxGeo(0.006, 0.1, 0.18), x+0.517, y+1.37, z, 0, "#4ab8e8"); addCol(x-0.82, x+0.82, z-0.3, z+0.3, y-0.05, y+1.6); }
       { const x=-16.0, z=zs; B(1.0, 0.06, 0.5, x, y+0.03, z, DKG); tubeE(V3(x-0.35, y+0.06, z), V3(x-0.25, y+0.9, z), 0.03, STL); tubeE(V3(x-0.25, y+0.55, z), V3(x+0.35, y+0.4, z), 0.03, STL);

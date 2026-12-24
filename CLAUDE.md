@@ -2366,14 +2366,21 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   and a `low` angler are left out. A sitter on a high stool takes `rest` (the top of its foot rest over the group's y)
   and, for a ring, `restZ` (how far ahead the toes come down): 14q slopes the thighs and draws the shins back until the
   toes stand there. Never lower a sitter's `sitY` to reach the floor; `sitY` is the seat's top and 5.5 cm.
-- `tools/grounded.js`'s exceptions are kinds, each with its reason in the header: a speck (the whole cluster under
-  1.5 cm), a screen in a `.game` cabinet, a vehicle on its wheels, held by a case's or a door's glass, on a glass jar or
-  shelf (a showcase's top counts), in a tank, round or hung on a tree's trunk, a pegboard (`gnd:"peg"`), a string held at
-  both ends, a rug, a cushion, dock planks, and a flat meant to be dark (`gnd:"dark"` on the entry or `userData`).
-  Every excused cluster is printed with its kind; `SHOTS=` writes one shot per kind and place. Add a kind there with its
-  reason, never by loosening a limit.
+- `tools/grounded.js`'s exceptions are kinds, each with its reason in its header. Most are tagged where the thing is
+  built, never guessed from its shape: 01's `gndTag(tag, list, () => { ... })` marks every entry the call adds to an
+  `ME` list (or a list of lists, or a bucket) with `held:case` (on or against a display case's glass), `held:door`
+  (on a door's leaf: `makeDoor`'s group carries it), `held:shelf` (on a glass shelf or a showcase's top, a jar's lid),
+  `held:tank` (in a tank's water) or `held:pane` (taped to a window); a loose mesh takes `userData.gnd`. The rest are
+  worked out: a speck (under 1.5 cm), a screen in a `.game` cabinet, a vehicle on its wheels, round or hung on a
+  tree's trunk, on a long piece's face (a box over 40 m, in its own frame), and `gnd:"dark"` for a flat meant to be
+  dark. Add a kind there with its reason, never by loosening a limit. It poses everyone before measuring
+  (`CROWD.poseAll`). `?zsrc` records each entry's builder line (`WHO=1` prints it).
 - A thing on a wall is on it: its back within 1.5 cm of the wall's face once baked, tested by rays from its back. One
   further off is moved back to the wall, or given what holds it (a bracket, a post, a stem, a rod into the wall):
   a door hood's brackets, a window box's, a shower rod's return, a lid's rods, a hop cone on its leaf.
 - The old house's hole (14f) is a cut in its boards over joists and dirt, not a dark plane: a hole in a floor shows
   what is under it.
+- A picture in 14md's `K.art` waits in `ARTQ` until the walls are built, and where there is glass behind it
+  stands on an easel instead.
+- 14z's lot and common fire chairs, and their sitters, stand on the ground under the chair (`FIRECG`).
+- `sitFeet` brings the toe down as well as the heel: neither is under the surface.

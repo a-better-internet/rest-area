@@ -188,9 +188,10 @@ const VELVET={open:false, typing:false, door:null, radios:[], el:null};
   // the bed: round, red satin, a tufted headboard against the south wall, heart pillows; the mirror over it
   { const bx=78.75, bz=Z1-1.1, br=1.02;
     C(br, 0.36, bx, FB+0.18, bz, "#3a0a14", 32); C(br-0.02, 0.18, bx, FB+0.45, bz, "#b8142a", 32); C(br+0.01, 0.06, bx, FB+0.37, bz, "#c8a050", 32);
-    ent(new T.CylinderGeometry(br+0.08, br+0.08, 0.9, 32, 1, false, -Math.PI/2-0.9, 1.8), bx, FB+0.65, bz, "#6a0a1e");
-    // (round 67: the tufting's buttons in the headboard's face, half sunk; they stood 2 cm out from it in the air)
-    for(let k=0;k<7;k++){ const a=-0.75+k*0.25; ent(new T.SphereGeometry(0.018, 6, 4), bx+Math.sin(a)*(br+0.087), FB+0.8, bz+Math.cos(a)*(br+0.087), "#c8a050"); }
+    // (round 67: the headboard an arc of padded pieces at the bed's head by the south wall, its buttons half sunk in its face.
+    //  It was a bare cylinder's sector turned to the west wall, its caps two wedges over the bed, and the buttons hung in the air.)
+    for(let k=0;k<12;k++){ const a=-0.9+(k+0.5)*0.15; ent(rboxGeo(0.172, 0.9, 0.07, 0.02, 2), bx+Math.sin(a)*(br+0.04), FB+0.65, bz+Math.cos(a)*(br+0.04), "#6a0a1e", 0, a, 0); }
+    for(let k=0;k<7;k++){ const a=-0.75+k*0.25; ent(new T.SphereGeometry(0.018, 6, 4), bx+Math.sin(a)*(br+0.005), FB+0.8, bz+Math.cos(a)*(br+0.005), "#c8a050"); }
     for(const [dx, col] of [[-0.32, "#e8a0b8"],[0.3, "#f2f0ea"]]){ const hx=bx+dx, hz=bz+0.6;
       for(const s of [-1, 1]) ent(new T.SphereGeometry(0.11, 10, 8), hx+s*0.07, FB+0.62, hz, col); ent(new T.ConeGeometry(0.15, 0.2, 10), hx, FB+0.52, hz, col, 0, 0, Math.PI); }
     addCol(bx-br, bx+br, bz-br, Math.min(Z1, bz+br), FB-0.5, FB+0.55); addSeat(bx+0.2, bz-0.5, FB, Math.PI, "THE ROUND BED", false, 0.5);

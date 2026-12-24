@@ -366,7 +366,7 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
         C(0.025, 0.4, cx, FL+0.22, dz+0.1, "#c8ccd0", 8); addCol(cx-0.25, cx+0.25, dz-0.15, dz+0.35, FL-0.5, FL+0.5); addSeat(cx, dz+0.1, FL, -Math.PI/2, "THE ENGINEER'S CHAIR"); }
       // a fan on a stand, the fire extinguisher by the door
       C(0.012, 1.2, 17.0, FL+0.6, IN-0.6, "#2a2a2c", 6); C(0.18, 0.02, 17.0, FL+0.01, IN-0.6, "#2a2a2c", 14); C(0.22, 0.12, 17.0, FL+1.3, IN-0.6, "#5a6a62", 18, Math.PI/2); addCol(16.8, 17.2, IN-0.8, IN-0.4, FL-0.5, FL+1.4);
-      C(0.08, 0.5, 16+PT/2+0.12, FL+0.6, -1476.5, "#c8281e", 12);
+      C(0.08, 0.5, 16+PT/2+0.088, FL+0.6, -1476.5, "#c8281e", 12);   // (round 67: against the wall)
       pend(18.0, -1481.2, 0.3); pend(XR+1.5, ZC, 0.3); lamp(18.0, CEILH-0.8, -1481.2, 0.55, V); lamp(XR+1.5, CEILH-0.8, ZC, 0.5, V); }
 
     // the rooms, each its own zone (indoor), after the lot's
@@ -468,7 +468,7 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
   for(let k=0;k<3;k++){ const a=GB[k], ax=x+Math.sin(a)*RADIO.gr, az=z-Math.cos(a)*RADIO.gr, ag=g(ax, az), A=V3(ax, ag+0.9, az);
     for(const f of [0.27, 0.52, 0.76, 0.97]){ const from=leg(k, yTop*f), L=from.distanceTo(A), n=Math.max(2, Math.round(L/22)); tubeSeg(from, A, 0.016, "#3e3e40", 4, GL);
       for(let j=0;j<n;j++){ const t=j===0 ? 2.5/L : j/n, p=from.clone().lerp(A, t), q=from.clone().lerp(A, t+0.42/L); tubeSeg(p, q, 0.075, "#e8e2d4", 8, GL); } }
-    B(2.2, 1.4, 2.2, ax, ag+0.2, az, "#9a968c"); addCol(ax-1.1, ax+1.1, az-1.1, az+1.1, ag-1, ag+1.0);
+    { const gm=Math.min(g(ax-1.1, az-1.1), g(ax+1.1, az-1.1), g(ax-1.1, az+1.1), g(ax+1.1, az+1.1), ag)-0.3; B(2.2, ag+0.9-gm, 2.2, ax, (ag+0.9+gm)/2, az, "#9a968c"); }   /* (round 67: into the ground at its lowest corner) */ addCol(ax-1.1, ax+1.1, az-1.1, az+1.1, ag-1, ag+1.0);
     for(let j=0;j<4;j++){ const d=V3(x-ax, 0, z-az).normalize(); C(0.03, 0.5, ax+d.x*0.9+(j-1.5)*0.12*d.z, ag+1.0, az+d.z*0.9-(j-1.5)*0.12*d.x, "#6a6d70", 6); } }
   { const gm=new T.MeshStandardMaterial({vertexColors:true, roughness:0.6, metalness:0.2, transparent:true});
     gm.onBeforeCompile=(sh)=>{ sh.fragmentShader=sh.fragmentShader.replace("#include <alphatest_fragment>",

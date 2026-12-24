@@ -27,6 +27,9 @@
    every opening (pieces / vslab, as 14o builds Lake Street).
    ---------------------------------------------------------------------- */
 const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
+// (round 67: a camp chair by a lot's fire, and its sitter, stand at the higher of the ground under the chair and under the
+//  feet 0.45 m before it (a chair turned by ry faces (sin ry, cos ry)); the chair's legs each run down to their own ground)
+function FIRECG(sx, sz, ry){ return Math.max(standY(sx, sz), standY(sx+Math.sin(ry)*0.45, sz+Math.cos(ry)*0.45))-0.01; }
 (function westPark(){
   const W=WEST, Y=EDIN.y, Z=EDIN.z, HW=EDIN.hw, P=W.park, LZ=W.lane, GX=W.gate;
   const q=_trng(6868);
@@ -348,11 +351,12 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
     const px0=dk.x1+0.6, px1=px0+5.2, pza=sd(0.2), pzb=sd(9.0);
     gravel(px0, px1, Math.min(pza, pzb), Math.max(pza, pzb));
     if(opt.car) parked(opt.car[0], opt.car[1], (px0+px1)/2, sd(4.2), dir>0 ? 0 : Math.PI, Y);
-    // fire ring and chairs out by the lane end
+    // fire ring and chairs out by the lane end (FIRECG, below the file's head: the chair stands at the higher of the ground
+    //  under it and under the sitter's feet 0.45 m before it, so on the falling lot the feet are not in the ground)
     { const fx=x0-2.4; const frz=sd(3.0), FG=standY(fx, frz);   // (round 67: on the ground there, which is not quite Y)
       for(let k=0;k<10;k++){ const a=k/10*6.283; push("rock", rockGeo(0.13, 400+no*10+k), fx+Math.cos(a)*0.55, FG+0.06, frz+Math.sin(a)*0.55, a, "#8d887e"); }
       C(0.42, 0.03, fx, FG+0.02, frz, "#2a2624", 18); addCol(fx-0.65, fx+0.65, frz-0.65, frz+0.65, FG-0.5, FG+0.3);
-      for(const [a, ch] of [[0.6, "#2a6a9a"],[2.4, "#c84a2a"],[4.2, "#3a7a3a"]]){ const sx=fx+Math.cos(a)*1.5, sz=frz+Math.sin(a)*1.5, ry=Math.atan2(fx-sx, frz-sz), CG=standY(sx, sz)-0.01;
+      for(const [a, ch] of [[0.6, "#2a6a9a"],[2.4, "#c84a2a"],[4.2, "#3a7a3a"]]){ const sx=fx+Math.cos(a)*1.5, sz=frz+Math.sin(a)*1.5, ry=Math.atan2(fx-sx, frz-sz), CG=FIRECG(sx, sz, ry);
         const f=XF(sx, sz, ry), qq=(w,h,d,lx,ly,lz,c,rd)=>RB(w,h,d, f.x(lx,lz), CG+ly, f.z(lx,lz), c, ry, rd||0.012);
         // a folding camp chair: the canvas seat sagging between its arms, the back leaning, a cup holder in one arm, the X of its legs
         qq(0.48, 0.05, 0.44, 0, 0.35, 0, ch, 0.02); qq(0.48, 0.55, 0.05, 0, 0.68, -0.25, ch, 0.02);
@@ -751,7 +755,8 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
     // the TV over the end of the bar, the game on
     B(1.1, 0.64, 0.06, BX1-0.6, BF+2.05, QZ0+0.05, "#141618"); push("lk_tvon", planeGeo(1.02, 0.56, 0), BX1-0.6, BF+2.05, QZ0+0.082, 0, "#ffffff");
     for(const lx of [-1129, -1125.5, -1122]){ lampU({x:lx, y:BCL-0.3, z:BZ, color:0xffc070, intensity:0.55, dist:5.5, decay:1.5, vol:[QX0, QX1, QZ0, QZ1, BF-0.5, HFY+1.3]});
-      CT(0.12, 0.18, 0.18, lx, BCL-0.25, BZ, "#5a1e14", 16); push("cafe_bulb", new T.SphereGeometry(0.04, 8, 6), lx, BCL-0.33, BZ, 0, "#ffffff"); } }
+      CT(0.12, 0.18, 0.18, lx, BCL-0.25, BZ, "#5a1e14", 16); C(0.006, 0.18, lx, BCL-0.08, BZ, "#1a1a1a", 6);   // (round 67: on its cord to the ceiling)
+      push("cafe_bulb", new T.SphereGeometry(0.04, 8, 6), lx, BCL-0.33, BZ, 0, "#ffffff"); } }
   // the tables: four-tops with red-check cloths down the middle, their chairs
   for(const [tx3, tz] of [[-1129.0, -1178.0],[-1126.0, -1178.0],[-1123.0, -1178.0],[-1120.0, -1178.0]]){
     RB(0.9, 0.04, 0.9, tx3, BF+0.74, tz, "#7a1a1a", 0, 0.012); B(0.92, 0.006, 0.92, tx3, BF+0.763, tz, "#e8e2d0"); for(let k=0;k<4;k++) B(0.9, 0.0062, 0.11, tx3, BF+0.7665, tz-0.39+k*0.26, "#b82a22");
@@ -1089,7 +1094,7 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
     { const tcx=-1127.5, tcz=iz0+0.25, w=1.4, h=1.85, d=0.42;
       B(w, 0.12, d, tcx, HFY+0.06+0.005, tcz, "#5a3a22"); B(w, 0.06, d, tcx, HFY+h-0.03, tcz, "#5a3a22"); for(const s2 of [-1,1]) B(0.05, h, d, tcx+s2*(w/2-0.025), HFY+h/2, tcz, "#5a3a22"); B(w-0.1, h-0.18, 0.02, tcx, HFY+h/2+0.03, iz0+0.05, "#3a2414");
       for(const sy of [0.6, 1.05, 1.5]){ push("glass", boxGeo(w-0.12, 0.012, d-0.08), tcx, HFY+sy, tcz-0.02, 0, "#ffffff");
-        for(let k=0;k<5;k++){ const x=tcx-0.5+k*0.25, hh=0.16+((k*3+sy*10)%4)*0.05; CT(0.035, 0.05, 0.05, x, HFY+sy+0.03, tcz, "#3a3a3c", 10); CT(0.07, 0.03, hh, x, HFY+sy+0.06+hh/2, tcz, k%2 ? "#d8b040" : "#c8ccd0", 12); } }
+        gndTag("held:shelf", ME, ()=>{ for(let k=0;k<5;k++){ const x=tcx-0.5+k*0.25, hh=0.16+((k*3+sy*10)%4)*0.05; CT(0.035, 0.05, 0.05, x, HFY+sy+0.03, tcz, "#3a3a3c", 10); CT(0.07, 0.03, hh, x, HFY+sy+0.06+hh/2, tcz, k%2 ? "#d8b040" : "#c8ccd0", 12); } }); }   // (the cups on the case's glass shelves)
       push("glass", planeGeo(w-0.12, h-0.2, 0), tcx, HFY+h/2+0.02, tcz+d/2+0.004, 0, "#ffffff"); addCol(tcx-w/2, tcx+w/2, iz0, tcz+d/2+0.02, HFY-0.06, HFY+h); }
     // the coat rack by the door: a rail of hooks, a few coats, a hat
     { const cx3=-1120.9; B(1.6, 0.08, 0.03, cx3, HFY+1.65, iz0+0.022, "#6a4a2e");
@@ -1103,9 +1108,11 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
   { const n=8, pw=(BX1-BX0)/n; for(let k=0;k<n;k++) push("wp_vinylpad", boxGeo(pw-0.04, 0.62, 0.04, 4), BX0+(k+0.5)*pw, BF+0.62, BZ+0.32, 0, "#ffffff");
     // christmas lights swagged along the back bar, all year round
     const cols=["#ff3a2a","#3aff5a","#3a7aff","#ffd23a","#ff7af0"], xa=BX0+1.0, xb2=BX1-1.3, m=36;
-    for(let k=0;k<m;k++){ const t=k/(m-1), x=xa+(xb2-xa)*t, sag=Math.abs(Math.sin(t*Math.PI*6))*0.12; push("wp_xmas", new T.SphereGeometry(0.022, 6, 5), x, BF+2.06-0.12+sag, QZ0+0.27, 0, cols[k%cols.length]); }
+    for(let k=0;k<m;k++){ const t=k/(m-1), x=xa+(xb2-xa)*t, sag=Math.abs(Math.sin(t*Math.PI*6))*0.12; push("wp_xmas", new T.SphereGeometry(0.022, 6, 5), x, BF+2.06-0.12+sag, QZ0+0.05, 0, cols[k%cols.length]); }
+    // (round 67: the string runs along the back wall on cup hooks at each high point; out over the bar it hung on nothing)
+    for(let k=0;k<=12;k++){ const x=xa+(xb2-xa)*k/12; B(0.012, 0.012, 0.045, x, BF+1.94+(k%2 ? 0.12 : 0)+0.015, QZ0+0.03, "#2a2a2c"); }
     for(let k=0;k<m-1;k++){ const t0=k/(m-1), t1=(k+1)/(m-1), y0=BF+1.94+Math.abs(Math.sin(t0*Math.PI*6))*0.12+0.015, y1=BF+1.94+Math.abs(Math.sin(t1*Math.PI*6))*0.12+0.015;
-      tubeE(V3(xa+(xb2-xa)*t0, y0, QZ0+0.27), V3(xa+(xb2-xa)*t1, y1, QZ0+0.27), 0.003, "#1a2a1a"); }
+      tubeE(V3(xa+(xb2-xa)*t0, y0, QZ0+0.05), V3(xa+(xb2-xa)*t1, y1, QZ0+0.05), 0.003, "#1a2a1a"); }
     lampU({x:(xa+xb2)/2, y:BF+1.9, z:QZ0+0.6, color:0xff9ac0, intensity:0.25, dist:4, decay:1.8, vol:[QX0, QX1, QZ0, QZ1, BF-0.5, HFY+1.3]});
     // on the bar: a jar of pickled eggs, a cash register at the back, bowls of pretzels, coasters and a pint or two, ashtrays
     const bt=BF+1.10; C(0.10, 0.24, BX0+0.5, bt+0.12, BZ-0.1, "#e8e0b0", 16); C(0.105, 0.03, BX0+0.5, bt+0.255, BZ-0.1, "#c82a1a", 16);
@@ -1124,7 +1131,7 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
       for(const sy of [0.45, 0.85, 1.25, 1.62]){ B(cw-0.1, 0.02, cd-0.12, cx3, BF+sy, cz0+cd/2-0.02, "#c8ccd0");
         for(let k=0;k<12;k++) C(0.032, 0.12, cx3-0.6+k*0.11, BF+sy+0.07, cz0+0.30+((k*7)%3)*0.08, ["#c82a1a","#2a4ac8","#e8c030","#f2f0ea","#2a8a3a","#7a3a1a"][(k+Math.round(sy*10))%6], 10); }
       push("glass", planeGeo(cw/2-0.06, ch-0.28, 0), cx3-cw/4, BF+ch/2+0.01, cz1+0.004, 0, "#ffffff"); push("glass", planeGeo(cw/2-0.06, ch-0.28, 0), cx3+cw/4, BF+ch/2+0.01, cz1+0.004, 0, "#ffffff");
-      B(0.03, ch-0.2, 0.03, cx3, BF+ch/2, cz1+0.01, "#3a3a3c"); for(const s2 of [-1,1]) B(0.02, 0.5, 0.03, cx3+s2*0.07, BF+1.1, cz1+0.03, "#c8ccd0");
+      B(0.03, ch-0.2, 0.03, cx3, BF+ch/2, cz1+0.01, "#3a3a3c"); gndTag("held:door", ME, ()=>{ for(const s2 of [-1,1]){ B(0.02, 0.5, 0.03, cx3+s2*0.07, BF+1.1, cz1+0.03, "#c8ccd0"); for(const dy of [-0.2, 0.2]) B(0.012, 0.012, 0.016, cx3+s2*0.07, BF+1.1+dy, cz1+0.012, "#c8ccd0"); } });   // (round 67: the handles on their standoffs to the door glass)
       addCol(cx3-cw/2, cx3+cw/2, QZ0, cz1+0.04, BF-0.5, BF+ch);
       lampU({x:cx3, y:BF+1.2, z:cz1+0.5, color:0xe8f4ff, intensity:0.3, dist:3, decay:1.8, vol:[QX0, QX1, QZ0, QZ1, BF-0.5, HFY+1.3]}); }
     // the pool table in the south-east corner, its lamp over it
@@ -1162,11 +1169,11 @@ const WESTPARK={trailers:[], slots:[], routes:{}, hall:null};
     crowdAdd(G, {look:guest({female:true}), x:-1126.0, z:-1178.72, y:BF, yaw:0, mode:"sit", sitY:0.515, held:"rocks", drink:true});
     crowdAdd(G, {look:guest({}), x:-1126.0, z:-1177.28, y:BF, yaw:Math.PI, mode:"sit", sitY:0.515});
     const G2=crowdGroup("french creek pines", -1100, -1120, 170); G2.bounds={x0:P.x0+1, x1:P.x1-1, z0:P.z0+2, z1:P.z1-1};
-    crowdAdd(G2, {look:guest({}), x:-1000+3.0*Math.cos(0.3), z:-1100+3.0*Math.sin(0.3), yaw:Math.atan2(-Math.cos(0.3), -Math.sin(0.3)), mode:"sit", sitY:0.45, held:"can", drink:true});
-    crowdAdd(G2, {look:guest({female:true}), x:-1000+3.0*Math.cos(0.3+2.513), z:-1100+3.0*Math.sin(0.3+2.513), yaw:Math.atan2(-Math.cos(2.813), -Math.sin(2.813)), mode:"sit", sitY:0.45});
+    crowdAdd(G2, {look:guest({}), x:-1000+3.0*Math.cos(0.3), z:-1100+3.0*Math.sin(0.3), y:Y, yaw:Math.atan2(-Math.cos(0.3), -Math.sin(0.3)), mode:"sit", sitY:0.455, held:"can", drink:true});
+    crowdAdd(G2, {look:guest({female:true}), x:-1000+3.0*Math.cos(0.3+2.513), z:-1100+3.0*Math.sin(0.3+2.513), y:Y, yaw:Math.atan2(-Math.cos(2.813), -Math.sin(2.813)), mode:"sit", sitY:0.455});   /* (round 67: on the log, which lies at Y, not the ground) */
     for(const t of WESTPARK.trailers){ if(t.no%3!==1) continue; const fx=t.x0-2.4, frz=t.sd(3.0);
       [0.6, 2.4].forEach((a, k)=>{ const sx=fx+Math.cos(a)*1.5, sz=frz+Math.sin(a)*1.5, ry=Math.atan2(fx-sx, frz-sz);
-        crowdAdd(G2, {look:guest({female:(t.no+k)%2===0}), x:sx, z:sz, y:standY(sx, sz)-0.01, yaw:ry, mode:"sit", sitY:0.44, held:(t.no+k)%3 ? "can" : null, drink:(t.no+k)%3!==0, when:()=>WESTPARK.nightCrowd}); }); }
+        crowdAdd(G2, {look:guest({female:(t.no+k)%2===0}), x:sx, z:sz, y:FIRECG(sx, sz, ry), yaw:ry, mode:"sit", sitY:0.44, held:(t.no+k)%3 ? "can" : null, drink:(t.no+k)%3!==0, when:()=>WESTPARK.nightCrowd}); }); }
     { const t=WESTPARK.trailers[1]; crowdAdd(G2, {look:guest({cap:"#1f3b6e"}), x:t.dk.x1+0.75-0.62, z:t.sd(6.1), y:Y, yaw:Math.PI/2, mode:"stand", held:"can", drink:true, dayOnly:true}); }
     { const t=WESTPARK.trailers[5], chx=t.dk.x1-0.45, chz=t.rz-t.dir*0.42; crowdAdd(G2, {look:guest({female:true}), x:chx, z:chz, y:t.FY, yaw:Math.PI/2+t.dir*0.35, mode:"sit", sitY:0.50, held:"cup", drink:true, dayOnly:true}); }
     crowdAdd(G2, {look:guest({}), path:crowdRound ? crowdRound([[-1210, LZ-1.2],[-990, LZ-1.2],[-990, LZ+1.2],[-1210, LZ+1.2],[-1210, LZ-1.2]], 2) : [[-1210, LZ-1.2],[-990, LZ-1.2]], mode:"walk", loop:true, speed:1.0, dog:"#c9a066"});

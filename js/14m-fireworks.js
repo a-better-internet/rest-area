@@ -194,10 +194,10 @@ const FIREWORKS={};
   B(DOOR.b-DOOR.a+0.004, 0.016, WT+0.03, (DOOR.a+DOOR.b)/2, FLS+0.008, BZ1-WT/2, "#8a8a86");
   // posters in the window, on the inside of the glass facing out: a burst, a deal; their backs
   for(const [x, t1, t2, bg] of [[917.4, "BUY 1", "GET 2 FREE", "#c42a1a"], [920.6, "NEW!", "500 GRAM CAKES", "#1d3a8a"]]){
-    B(1.5, 1.0, 0.006, x, FLS+1.55, BZ1-WT/2-0.045, "#f4f2ec");
+    gndTag("held:pane", ME, ()=>B(1.5, 1.0, 0.006, x, FLS+1.55, BZ1-WT/2-0.026, "#f4f2ec"));   // (round 67: taped to the glass, a centimetre and a half off it; it stood 4 cm off)
     sign(1.5, 1.0, (c,W,H)=>{ c.fillStyle=bg; c.fillRect(0,0,W,H); c.strokeStyle="#ffd247"; c.lineWidth=8; c.strokeRect(8,8,W-16,H-16);
         const s=sizeAll(c, [t1], W*0.76, H*0.30, "900", "'Arial Black', Arial"); say(c, t1, W/2, H*0.36, W*0.76, s, "#ffd247", "900", "'Arial Black', Arial");
-        say(c, t2, W/2, H*0.70, W*0.76, H*0.17, "#f4f2ec", "800", "Arial"); }, x, FLS+1.55, BZ1-WT/2-0.03, 0, false, 360); }
+        say(c, t2, W/2, H*0.70, W*0.76, H*0.17, "#f4f2ec", "800", "Arial"); }, x, FLS+1.55, BZ1-WT/2-0.012, 0, false, 360); }
   // over the doors, outside: the lit sign; a banner on the front over the roll-up doors
   B(9.0, 1.3, 0.30, 917.0, FLS+3.55, BZ1+0.15, "#f4f2ec");
   sign(8.8, 1.1, (c,W,H)=>{ c.fillStyle="#f6f4ee"; c.fillRect(0,0,W,H); c.strokeStyle="#c42a1a"; c.lineWidth=10; c.strokeRect(10,10,W-20,H-20);
@@ -315,7 +315,8 @@ const FIREWORKS={};
   // a cart corral by the door; the safety posters
   { for(let k=0;k<4;k++){ const x=915.6+k*0.22, z=IZ1-1.0;
       B(0.52, 0.02, 0.80, x, FLS+0.55+k*0.004, z, "#c42a1a"); for(const sd of [-1,1]) B(0.02, 0.40, 0.80, x+sd*0.26, FLS+0.75, z, "#b8bab8");
-      for(const dz of [-0.3, 0.3]) C(0.04, 0.03, x, FLS+0.06, z+dz, "#1a1a1a", 10, 0, 0, Math.PI/2); }
+      for(const dz of [-0.3, 0.3]){ C(0.04, 0.03, x, FLS+0.06, z+dz, "#1a1a1a", 10, 0, 0, Math.PI/2); C(0.008, 0.47, x, FLS+0.06, z+dz, "#8a8c8a", 6, 0, 0, Math.PI/2);
+        for(const sd of [-1,1]) B(0.02, 0.495, 0.02, x+sd*0.235, FLS+0.3025, z+dz, "#b8bab8"); } }   // (round 67: the cart's legs and axles; its basket stood over its wheels on nothing)
     addCol(915.2, 916.6, IZ1-1.45, IZ1-0.55, FLS-0.5, FLS+1.0); }
   for(const [x, L, bg, fg] of [[IX0+0.012, ["NO SMOKING","NO OPEN FLAME"], "#c42a1a", "#f4f2ec"], [IX0+0.012, ["LIGHT ONE","AT A TIME"], "#f2c230", "#1a1a1a"]]){
     const z=L[0]==="NO SMOKING" ? IZ0+5.0 : IZ0+9.0;

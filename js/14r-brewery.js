@@ -263,8 +263,9 @@ const BREWERY={bulbs:null, fans:[], screens:null, scrT:0, fire:null};
     LAMPS.push(BREWERY.fire.l);
     // the sofas: dark wicker frames, cream cushions, three of them round the pit
     const sofa=(x, z, ry)=>{ const f=XF(x, z, ry), g=gy(x,z), q=(w,h,d,lx,ly,lz,c)=>RB(w,h,d, f.x(lx,lz), g+ly, f.z(lx,lz), c, ry, 0.04);
-      q(1.9, 0.38, 0.82, 0, 0.19, 0, "#3a3028"); q(1.9, 0.48, 0.18, 0, 0.62, -0.32, "#3a3028"); for(const sd of [-1,1]) q(0.16, 0.30, 0.82, sd*0.87, 0.48, 0, "#3a3028");
-      q(1.56, 0.14, 0.62, 0, 0.45, 0.06, "#e8e0cc"); q(1.56, 0.38, 0.12, 0, 0.66, -0.20, "#e8e0cc");
+      // (round 67: 4 cm lower, the cushion's top at 0.48: at 0.52 a guest's feet hung clear of the turf)
+      q(1.9, 0.34, 0.82, 0, 0.17, 0, "#3a3028"); q(1.9, 0.48, 0.18, 0, 0.58, -0.32, "#3a3028"); for(const sd of [-1,1]) q(0.16, 0.30, 0.82, sd*0.87, 0.44, 0, "#3a3028");
+      q(1.56, 0.14, 0.62, 0, 0.41, 0.06, "#e8e0cc"); q(1.56, 0.38, 0.12, 0, 0.62, -0.20, "#e8e0cc");
       const hx=Math.abs(Math.cos(ry))*0.95+Math.abs(Math.sin(ry))*0.41, hz=Math.abs(Math.sin(ry))*0.95+Math.abs(Math.cos(ry))*0.41;
       addCol(x-hx, x+hx, z-hz, z+hz, g-0.5, g+0.75);
       for(const lx of [-0.45, 0.45]) addSeat(f.x(lx, 0.05), f.z(lx, 0.05), g, ry+Math.PI, "THE SOFA BY THE FIRE"); };
@@ -637,7 +638,7 @@ const BREWERY={bulbs:null, fans:[], screens:null, scrT:0, fire:null};
   sitAt(BREWERY.inTables, 0, 0, FF); sitAt(BREWERY.inTables, 0, 1, FF); sitAt(BREWERY.inTables, 3, 0, FF);
   for(const [ti, sj] of [[0,0],[0,3],[1,1],[3,0],[3,1],[3,2],[5,2],[6,0],[6,3],[8,1],[10,0],[10,1],[12,2],[13,3]]) sitAt(BREWERY.tables, ti, sj, D);
   for(const [tbls, y] of [[BREWERY.inTables, FF],[BREWERY.tables, D]]) for(const t of tbls) for(const s of t.seats) if(!taken.has(s)) addSeat(s[0], s[1], y, s[2]+Math.PI, "A CHAIR");
-  for(const [x,z,ry] of BREWERY.sofas.slice(0,2)){ const f=XF(x, z, ry); at(f.x(0.45, 0.05), f.z(0.45, 0.05), ry, Terrain.groundAt(x,z), 0.575); }
+  for(const [x,z,ry] of BREWERY.sofas.slice(0,2)){ const f=XF(x, z, ry); at(f.x(0.45, 0.05), f.z(0.45, 0.05), ry, Terrain.groundAt(x,z), 0.535); }
   for(const [x,dz] of [[1437.6,0],[1438.4,0.1],[1451.0,0]]) crowdAdd(G, {look:guest({}), x:x, z:DK.z0+0.55+dz, y:D, yaw:Math.PI, mode:"stand", held:"pint", drink:true, sway:0.5});
   // two on the stools at the rail's high-tops, looking out at the lake
   BREWERY.highTops.forEach(([sx, sz], k)=>{ if(k===0 || k===3) crowdAdd(G, {look:guest({}), x:sx, z:sz, y:D+0.30, yaw:Math.PI, mode:"sit", sitY:0.525, held:"pint", drink:true});

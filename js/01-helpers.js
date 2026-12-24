@@ -7,6 +7,15 @@
    1 · HELPERS
    ---------------------------------------------------------------------- */
 const T = THREE;
+/* ?zsrc (checkers only): every entry pushed into a list (a bucket's, a place's ME) notes the file and line that put it
+   there, the first frame outside this file, as `_src` (and the five calls before it, inner first); ZDBG carries it, so a checker can say where a piece is built. */
+if(typeof location!=="undefined" && /zsrc/.test(location.search)){ const ap=Array.prototype.push; Error.stackTraceLimit=30;
+  Array.prototype.push=function(){ for(let i=0;i<arguments.length;i++){ const o=arguments[i];
+      if(o && typeof o==="object" && o.geo && o.matrix && o._src===undefined && o.bucket===undefined){
+        const st=(new Error().stack||"").split("\n"); let src="";
+        for(let k=2;k<st.length;k++){ const m=/js\/([0-9a-z-]+)\.js:(\d+)/.exec(st[k]); if(m && !/^01-helpers$/.test(m[1])){ src+=(src ? "<" : "")+m[1].split("-")[0]+":"+m[2]; if(src.split("<").length>=6) break; } }
+        try{ o._src=src; }catch(e){} } }
+    return ap.apply(this, arguments); }; }
 /* A MATRIX IS WORKED OUT WHEN IT CHANGES, NOT EVERY FRAME. three rebuilds the matrix of every object that has
    matrixAutoUpdate (most of them) from its position, rotation and scale every frame, and with it the world matrix of
    it and of everything under it: ten thousand of them here, a sign, a chair and a door the same as a car at speed.
@@ -492,6 +501,10 @@ function push(name, geo, x,y,z, ry, color, rx, rz){
   const m=new T.Matrix4().compose(new T.Vector3(x,y,z), _q, _s);
   bucketOf(name).entries.push({geo:geo, matrix:m, color:color?new T.Color(color):null});
 }
+// (round 67: tag what fn adds to each list (an ME list, or a bucket's entries) with what holds it, for tools/grounded.js:
+//  "held:case", "held:door", "held:shelf", "held:tank". A tag says what the tool cannot see: glass it does not stand on)
+function gndTag(tag, lists, fn){ const L=Array.isArray(lists) && (Array.isArray(lists[0]) || (lists[0] && Array.isArray(lists[0].entries))) ? lists : [lists];
+  const A=L.map(l=>Array.isArray(l) ? l : l.entries), n=A.map(a=>a.length); fn(); A.forEach((a, k)=>{ for(let i=n[k];i<a.length;i++) a[i].gnd=tag; }); }
 function bx(name, w,h,d, x,y,z, uvScale, ry, color){
   push(name, boxGeo(w,h,d,uvScale===undefined?0.35:uvScale), x,y,z, ry||0, color);
 }
@@ -618,7 +631,7 @@ function bakeBuckets(scene){
     }
     // ?zdebug keeps the entries, named, for tools that hunt coplanar faces
     if(typeof location!=="undefined" && /zdebug/.test(location.search))
-      (window.ZDBG=window.ZDBG||[]).push(...b.entries.map(e=>({bucket:name, geo:e.geo, matrix:e.matrix, color:e.color, gnd:e.gnd})));
+      (window.ZDBG=window.ZDBG||[]).push(...b.entries.map(e=>({bucket:name, geo:e.geo, matrix:e.matrix, color:e.color, gnd:e.gnd, src:e._src})));
     b.entries.length=0;
   }
   return out;
@@ -800,7 +813,7 @@ function detailMesh(ents, mat, name, cast){
       if(e.upCap===undefined && _upOpen(e)) e.upCap=UP_CAP;
       if(e.contact===undefined && !e.upCap) _contactOf(e); }
   if(typeof location!=="undefined" && /zdebug/.test(location.search))                 // (the checks see a place's own pieces too)
-    (window.ZDBG=window.ZDBG||[]).push(...ents.map(e=>({bucket:"detail:"+(name||"detail"), geo:e.geo, matrix:e.matrix, color:e.color, gnd:e.gnd})));
+    (window.ZDBG=window.ZDBG||[]).push(...ents.map(e=>({bucket:"detail:"+(name||"detail"), geo:e.geo, matrix:e.matrix, color:e.color, gnd:e.gnd, src:e._src})));
   for(const e of ents){ _c.setFromMatrixPosition(e.matrix); const k=Math.floor(_c.x/64)+":"+Math.floor(_c.z/64);
     let L=tiles.get(k); if(!L){ L=[]; tiles.set(k, L); } L.push(e); }
   surfaceGrain(mat);
@@ -1013,7 +1026,7 @@ function makeDoor(xf, lx, ly, lz, label, opensIn, ajar, style, tint){
   const mesh=new T.Mesh(mergeEntries(ent), new T.MeshStandardMaterial({vertexColors:true,
     roughness: style==="gate" ? 0.45 : 0.6, metalness: (style==="gate"||style==="store") ? 0.3 : 0.12}));
   mesh.castShadow=true; mesh.receiveShadow=true;
-  const g=new T.Group();
+  const g=new T.Group(); g.userData.gnd="held:door";      // (round 67: a leaf is held by its hinges; a stall's stands 30 cm off the floor)
   g.position.set(xf.x(lx,lz), ly, xf.z(lx,lz));
   g.rotation.y=xf.ry;
   g.add(mesh);
