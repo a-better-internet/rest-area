@@ -303,9 +303,12 @@ const WALK_SRC=["walkflat", "trailbed", "gravelbed", "wp_gravel", "rn_drive", "p
 //  corners of a lot laid as one sdPaveGeo surface: walkOn(bucket) right after its push puts that entry in too. Its
 //  triangles that a paved rect already holds at their top are left out, as above)
 const WALK_ALSO=[];
+// (and walkOff(name) keeps the bucket's last entry out: a bed of stone sunk inside a curb is not walked on, 14s's oil curb)
+function walkOff(name){ const b=BUCKETS.get(name); if(b && b.entries.length) b.entries[b.entries.length-1].noWalk=true; }
 function walkOn(name){ const b=BUCKETS.get(name); if(b && b.entries.length) WALK_ALSO.push(b.entries[b.entries.length-1]); }
 const WALKS={tris:new Float64Array(9*8192), nt:0, map:new Map(), frozen:false, calls:0, ntri:0, entries:0, skipped:0, boxes:0, ms:0, longest:0, flatCells:0};
 function _walkEntry(e){
+  if(e.noWalk) return;
   const g=e.geo, P=g.attributes.position, I=g.index ? g.index.array : null, n=I ? I.length : P.count, el=e.matrix.elements;
   // (each vertex into the world once, then laid out by triangle)
   const PA=P.isInterleavedBufferAttribute ? null : P.array, nv=P.count, V=new Float64Array(nv*3), W=new Float64Array(n*3);
@@ -332,13 +335,15 @@ function _walkEntry(e){
     if(Math.abs(ny)/nl<0.7){ WALKS.boxes++; return; }                    // (a side: this is a box, a curb or a slab)
     keep.push(o); }
   WALKS.entries++;
-  for(const o of keep){ const cx=(W[o]+W[o+3]+W[o+6])/3, cy=(W[o+1]+W[o+4]+W[o+7])/3, cz=(W[o+2]+W[o+5]+W[o+8])/3;
+  const PVV=new Float64Array(nv).fill(NaN);
+  for(const o of keep){ const t3=o/3, cx=(W[o]+W[o+3]+W[o+6])/3, cy=(W[o+1]+W[o+4]+W[o+7])/3, cz=(W[o+2]+W[o+5]+W[o+8])/3;
     // (held by paving at its middle and at each corner: a fan's triangles reach past a rect laid inside the disc)
     const p0=pv(cx, cz);
     if(p0!==null && p0>=cy-0.005){ const r=pr; let all=true;
       for(let v=0;v<3 && all;v++){ const x=W[o+v*3], y=W[o+v*3+1], z=W[o+v*3+2];
         if(r && x>r.x0 && x<r.x1 && z>r.z0 && z<r.z1){ if(r.y<y-0.005) all=false; continue; }       // (the same rect: no lookup)
-        const q=pv(x, z); if(q===null || q<y-0.005) all=false; }
+        const vi=I ? I[t3+v] : t3+v; let q=PVV[vi]; if(q!==q){ const q2=pv(x, z); q=PVV[vi]=q2===null ? -1e9 : q2; }    // (each vertex looked up once, however many triangles share it)
+        if(q<y-0.005) all=false; }
       // (and no lower rect meets the triangle anywhere: where two rects lap, pavedY takes the first, which may be the lower)
       if(all && !road){ const ax=Math.min(W[o], W[o+3], W[o+6]), bx2=Math.max(W[o], W[o+3], W[o+6]), az=Math.min(W[o+2], W[o+5], W[o+8]), bz2=Math.max(W[o+2], W[o+5], W[o+8]), ty=Math.max(W[o+1], W[o+4], W[o+7]);
         for(let i=Math.max(0, Math.floor(ax/4)-gi0); i<=Math.min(gni-1, Math.floor(bx2/4)-gi0) && all; i++) for(let j=Math.max(0, Math.floor(az/4)-gj0); j<=Math.min(gnj-1, Math.floor(bz2/4)-gj0) && all; j++){
@@ -356,7 +361,7 @@ function _walkSync(){
   // (cheap when nothing is new, as it is for nearly every query at load: one count looked at a bucket)
   if(!WALKS.bk){ WALKS.bk=WALK_SRC.map(()=>null); WALKS.nb=WALK_SRC.map(()=>0); }
   let fresh=WALK_ALSO.length>(WALKS.na||0);
-  for(let s=0;s<WALK_SRC.length && !fresh;s++){ const b=WALKS.bk[s]||(WALKS.bk[s]=BUCKETS.get(WALK_SRC[s])||null); if(b && b.entries.length>WALKS.nb[s]) fresh=true; }
+  for(let s=0;s<WALK_SRC.length;s++){ const b=WALKS.bk[s]||(WALKS.bk[s]=BUCKETS.get(WALK_SRC[s])||null); if(b && b.entries.length>WALKS.nb[s]) fresh=true; }   // (every bucket looked up, even once one is fresh)
   if(!fresh) return;
   const t0=performance.now();
   for(let s=0;s<WALK_SRC.length;s++){ const b=WALKS.bk[s]; if(!b) continue; let i=WALKS.nb[s];
@@ -418,7 +423,8 @@ function walkFreeze(){
     if(ok){ const den=3*(2*0.48*0.48), A=sxy/den, Bz=szy/den, C=sy/9-A*0.5-Bz*0.5, f=(x, z)=>C+A*(x-i)+Bz*(z-j);
       let n=0; for(const sx of S) for(const sz of S){ if(Math.abs(Y[n++]-f(i+sx, j+sz))>0.003) ok=false; }
       for(let q=0;q<L.length && ok;q++){ const o=L[q]*9; for(let v=0;v<3 && ok;v++){ const x=T9[o+v*3], z=T9[o+v*3+2];
-        if(x>i && x<i+1 && z>j && z<j+1){ const y=top(x, z); if(y===null || Math.abs(y-f(x, z))>0.003) ok=false; } } }
+        if(x>i && x<i+1 && z>j && z<j+1){ if(Math.abs(T9[o+v*3+1]-f(x, z))<=0.003) continue;      // (its own height on the plane: nothing to look up)
+          const y=top(x, z); if(y===null || Math.abs(y-f(x, z))>0.003) ok=false; } } }
       if(ok) pl=Float64Array.from(Math.abs(A)<1e-4 && Math.abs(Bz)<1e-4 ? [sy/9, 0, 0] : [C, A, Bz]); }
     WALKS.map.set(k, pl ? (WALKS.flatCells++, pl) : L); }
   // (the frozen index: 16 m tiles over the cells' extent, each tile with walks 256 cells; a cell is 0 for none, -(n+1) for

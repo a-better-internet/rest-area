@@ -307,8 +307,9 @@ function _crowdDog(p, dt, moving){
   if(d>0.05){ const s=Math.min(d, Math.max(0.6, d*2.2)*dt), nx=p.dx+dx/d*s, nz=p.dz+dz/d*s;
     if(d>4 || !_hitAt(nx, nz, p.y, 0.25, null)){ p.dx=nx; p.dz=nz; }
     D.g.rotation.y=Math.atan2(dx,dz); }
-  dogStand(D, p.dx, p.dz, D.g.rotation.y);          // (on a walk or a pad where there is one, its paws each on its own, round 67)
-  const a=CROWD.t*9; D.legs.forEach((b,k)=>{ D.B[b].rotation.x=moving ? Math.sin(a+(k===0||k===3 ? 0 : Math.PI))*0.5 : 0; });
+  const a=CROWD.t*9;
+  dogStand(D, p.dx, p.dz, D.g.rotation.y, moving ? Math.abs(Math.sin(a))*0.5 : 0);          // (on a walk or a pad where there is one, its paws each on its own, round 67)
+  D.legs.forEach((b,k)=>{ D.B[b].rotation.x=moving ? Math.sin(a+(k===0||k===3 ? 0 : Math.PI))*0.5 : 0; });
   D.B[D.tail].rotation.z=Math.sin(CROWD.t*(moving?10:4))*0.4; }
 function updateCrowd(dt, now, dark){
   CROWD.t+=dt; const c=camera.position;

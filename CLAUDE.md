@@ -2395,4 +2395,6 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   `walkOn(bucket)` right after its push, not a raster (`addPaveRibbon`), which spills half a metre past the edge
   and is straight where the paving is not. A lot's paved rect is at its drawn top (`LY-PAVE_T`). 15 settles onto
   the walks whoever crowdAdd put down by itself (`p.yAuto`) and 14y's leaves, since some walks are laid after them.
-  `tools/grounded.js`'s `walks` pass holds feet to 1 cm of every paving bucket's drawn top.
+  `tools/grounded.js`'s `walks` pass holds feet to 1 cm of every paving bucket's drawn top. A flat in a walk bucket
+  that is not walked on (a bed of stone sunk inside a curb, 14s's oil curb) is kept out with `walkOff(bucket)` right after
+  its push.

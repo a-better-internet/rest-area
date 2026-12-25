@@ -153,7 +153,7 @@ const HUM_POS=[];                                   // transformers that hum and
   { for(const [x0,x1,z0,z1] of [[12.4,21.6,-1406.7,-1406.4],[12.4,21.6,-1397.6,-1397.3],[12.4,12.7,-1406.4,-1397.6],[21.3,21.6,-1406.4,-1397.6]])
       bx("concrete", x1-x0, 0.38, z1-z0, (x0+x1)/2, Y+0.15, (z0+z1)/2, 0.5, 0, "#a8a49a");
     { const g=new T.PlaneGeometry(8.6, 8.8), U=g.attributes.uv; for(let k=0;k<U.count;k++) U.setXY(k, U.getX(k)*4.3, U.getY(k)*4.4);
-      push("gravelbed", g, 17.0, Y+0.12, -1402.0, 0, "#7e7a72", -Math.PI/2, 0); }                    // (the curb's stone, darker, wet with oil once)
+      push("gravelbed", g, 17.0, Y+0.12, -1402.0, 0, "#7e7a72", -Math.PI/2, 0); walkOff("gravelbed"); }                    // (the curb's stone, darker, wet with oil once)
     bx("concrete", 5.0, 0.36, 4.0, 17.0, Y+0.12, -1402.0, 0.5, 0, "#b4b0a6");
     B(TX1-TX0, TT-TB+0.02, TZ1-TZ0, (TX0+TX1)/2, (TB-0.02+TT)/2, (TZ0+TZ1)/2, GRY);
     B(TX1-TX0+0.12, 0.08, TZ1-TZ0+0.12, (TX0+TX1)/2, TT+0.04, (TZ0+TZ1)/2, GRY);

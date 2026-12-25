@@ -806,7 +806,8 @@ of a white one); nothing by day or at night. No draws, no shader change (a unifo
 
 ## Phase 7 (round 67): walkways people sink into
 
-Status: DRAFT for critique and owner approval. Nothing is built yet. The owner asked: "Fix the walkways".
+Status: BUILT (round 67, after critique and the owner's approval); see "Build log, phase 7" below, with the reviewer's
+fixes. The owner asked: "Fix the walkways".
 
 ### Findings
 
@@ -1001,9 +1002,45 @@ phase or left. The draft does it, since each fix is one constant.
 - A car driven off the rest area's north walk: its rear wheels rode 3.5 cm up on the walk and came down off its edge.
 - Shots: `r67-shots/p10-before/` and `p10-after/` (WEATHER=clear STILL=1, same list), the K view on each walk.
 
+### Reviewer's fixes (phase 7)
+
+- `_walkSync` looks every `WALK_SRC` bucket up before it asks whether anything is new; it used to stop at the first
+  fresh one, and a bucket first filled after the last query was never read.
+- The plane test in `walkFreeze` compares each vertex's own height with the plane and looks the walk up there only when
+  they differ by more than 3 mm; `_walkEntry` looks each shared vertex up once. The index went from 177 to 225 ms to
+  161 to 163 ms; the whole build from 700 to 780 ms to 650 to 705 ms (median of 3 loads). Still over 150 ms: most of it
+  is the paving unions handed over with `walkOn` (230,000 triangles in 14md's, 115,000 in 14mb's), read cold on the
+  first pass. A shape with one height (`walkOnShape`) was not used: Hollow Road's union follows its grade, so one y
+  is not exact where people stand.
+- `surfaceY` (20,000 walk points, same build of the scratch timer): 612157e 0.71 µs on a walk and 0.91 off one; now
+  1.11 to 1.18 on and 0.88 off. That is +0.4 µs on a walk, over the 0.3 asked.
+- `walkOff(bucket)` (06) keeps the last entry out: 14s's oil-curb stone bed is out of the lookup.
+- The fireflies keep off any walk (`walkTopAt`), so off the weigh apron, now that `pavedY` is null there.
+- Dogs (14b's walker and 14q's crowd dogs) come down by how far their legs are swung (`dogStand`'s `sw`): a leg swung
+  0.5 to 0.55 rad is 5 to 6 cm shorter below the hip, so mid-trot every paw stood that far off the ground.
+- `tools/grounded.js` runs the page as shot.js's STILL does (three's ids counted, a seeded Math.random, a clock that
+  moves 1/60 s a frame, the frames pumped) and settles 18c's `cullLoose` placing before the passes; the people pass
+  also resets everyone's clock. Two of three `ALL=1` runs had flagged different people or dogs before. Its floors pass
+  now also runs, from each camera spot, what 19 runs every frame to show things by distance (`WHEEL_POOL.update`,
+  `updateParkedLOD`, 10b's `updateTrailer`): with the frames held, the walk-in trailer's inside stayed hidden from the
+  last place the people pass had looked from. A squirrel mid-hop (14c, tagged `air:hop`) is a kind it excuses, with
+  its reason in the header: the props pass caught one 9 cm up in the picnic grove in some runs (14c draws on
+  Math.random each frame, so where they are still varies from run to run).
+- Checked and nothing to fix: no crowd waypoint with its own y, and no fixed crowd person, stands under a walk
+  (14q:138, 14q:405, 14r:641, 14v:195, 14mf:389-391). The fuel stop's roof and the tower's catwalk asphalt (14k:775,
+  777, 781) put feet within 4.8 mm of the top; the library's walk (14mo:333) and the clearing's turnaround (14mm:94)
+  and the substation compound's stone round the garage and over the Velvet Room (12:124) to 0; 14y's drain and lot
+  lids stand 6 mm over the rest area's lot as drawn. The dog park's sitter has no walk within a metre; Violet's lounge
+  is under the compound's stone, 2.6 m down, on her own floor.
+- perf.js, MEDIUM, both sets, medians of three for msUpdate: draws, shadow draws and triangles unchanged (within ±12).
+  The update's total over all places, 612157e against now: 87.5 against 81.3 ms by day, 91.3 against 99.9 at 22:00.
+  Single places at 22:00 rose by up to 1.9 ms (the overlook), and the sub-basement, where no walk is, by 1.7. The same
+  build differs by up to 3.6 ms between runs at one place, so this measures noise, not the change.
+- walk.js (all routes), sitters, standers, seats (the same 90 table-behind seats), drive.js, skykey (56 views, 0),
+  lint and `ALL=1` shadows: pass.
+- Shots re-taken (`r67-shots/p10-before/` from 612157e and `p10-after/`, WEATHER=clear STILL=1): the Hollow Ridge
+  trail, the fun park's walk by the cages, the pretzel works' lake trail, each with you standing on the walk.
+
 ### Left open (phase 7)
 
-- The walk build is 4 to 6 times the 150 ms asked.
-- The Hollow Ridge Trail and fun park shots missed their walk (a trunk, the felt); the pretzel trail's was on grass.
-- In one of three full `ALL=1` runs, two posed feet away from any walk (a dog park sitter, Violet's lounge) came out
-  off by an idle pose; `ONLY=people` runs are clean.
+- The walk build is about 4.5 times the 150 ms asked, and `surfaceY` on a walk is 0.4 µs dearer, against 0.3 asked.

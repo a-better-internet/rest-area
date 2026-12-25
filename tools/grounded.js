@@ -5,7 +5,8 @@
 
      people   every person shown (14q's crowds and 14b's people, at noon and
               at 22:00, each posed by the game's own updateLife with the camera
-              brought to them): the lowest point of each foot as drawn (the
+              brought to them, on a fixed clock, everyone's own clock at 0 and
+              a seeded random, so every run poses them the same): the lowest point of each foot as drawn (the
               skinned mesh, bone by bone) against the highest surface drawn
               under it, and for anyone seated the bottom of the seat of their
               trousers against the seat under it (five columns 4 cm apart).
@@ -60,6 +61,9 @@
                                 jar's or a lamp's glass (a lid, a cap).
                 held:tank       in an aquarium's or a bait tank's water.
                 held:pane       a poster taped to the inside of a shop window.
+                air:hop         an animal in the air between hops on purpose: 14c's
+                                squirrels hop 6 cm working the grass and bound
+                                13 cm running, and the pass may catch one mid-hop.
                 round a trunk   a band round a tree's trunk (07's FOREST.inst,
                                 which the tool does not read), within 6 m of its
                                 foot.
@@ -234,13 +238,24 @@ function pageKit(){
     camera.position.set(x, y, z); camera.updateMatrixWorld(true);
     const bv=buriedVolAt(x, z, y); SURFACE_HIDDEN=!!bv && surfaceHiddenAt(x, z, y);
     if(typeof updateDeep==="function") updateDeep(camera.position);           // (19 runs it every frame: the back woods' tiles)
+    if(typeof WHEEL_POOL!=="undefined") WHEEL_POOL.update(camera.position);    // (and the vehicles' shells, what hangs on them with them:
+    if(typeof updateParkedLOD==="function") updateParkedLOD(camera.position);  //  the walk-in trailer's floor is on its rig's group,
+    if(typeof updateTrailer==="function") updateTrailer(0, 0, 0);              //  and 10b shows its inside within 85 m)
     cullBaked(camera.position, 0, true); };
   window.__G=G;
 }
 
 /* ---- people ---------------------------------------------------------------------------------------------------- */
 function peoplePass(B){
-  const T=THREE, G=window.__G, now=performance.now()/1000, out=[];
+  // (the same poses every run: a fixed clock, everyone's own clock back to 0, and a seeded random, put back at the end;
+  //  posed from performance.now(), with p.t however many frames had run, a foot came out a few cm different each time)
+  const T=THREE, G=window.__G, now=1000, out=[];
+  const R0=Math.random; let sd=12345; Math.random=()=>{ sd=(sd*1103515245+12345)&0x7fffffff; return sd/0x80000000; };
+  for(const g of CROWD.groups) for(const p of g.people) if(typeof p.t==="number") p.t=0;
+  for(const p of PEOPLE) if(typeof p.t==="number") p.t=0;
+  try{ return peopleRun(B, T, G, now, out); } finally { Math.random=R0; }
+}
+function peopleRun(B, T, G, now, out){
   G.markPeople();
   const spots=[]; for(const g of CROWD.groups){ for(const p of g.people) if(p.x!==undefined && G.inBox(p.x, p.z, B)) spots.push([p.x, p.z, p.y||0]); }
   for(const p of PEOPLE) if(p.x!==undefined && G.inBox(p.x, p.z, B)) spots.push([p.x, p.z, p.y||0]);
@@ -493,7 +508,7 @@ function propsPass(B){
   //  geometry: "held:case" what stands on or against a display case's glass; "held:door" a door's leaf and what is on it, held
   //  by its hinges (01's makeDoor tags every door); "held:shelf" what stands on a glass shelf or in a glass jar; "held:tank" what
   //  swims or lies in an aquarium's or a bait tank's water)
-  { const KIND={"held:case":"held by a display case's glass", "held:door":"a door's leaf, on its hinges", "held:shelf":"on a glass shelf or in a glass jar", "held:tank":"in a tank's water", "held:pane":"taped to a window's glass"};
+  { const KIND={"held:case":"held by a display case's glass", "held:door":"a door's leaf, on its hinges", "held:shelf":"on a glass shelf or in a glass jar", "held:tank":"in a tank's water", "held:pane":"taped to a window's glass", "air:hop":"an animal in mid-hop"};
     for(const c of cand){ if(c.exc) continue; for(const i of c.m){ const k=KIND[IT[i].gnd]; if(k){ c.exc=k; break; } } } }
   // (on a tree: a band or a ring round a trunk (07's FOREST.inst, which the tool does not read): the trunk's axis passes inside
   //  the band's box, which is no more than 0.6 m from it each way, and the band is within 6 m over the trunk's foot)
@@ -689,12 +704,28 @@ function walksPass(B){
   const p=await b.newPage({viewport:{width:320, height:200}});
   p.on("pageerror", e=>console.log("[pageerror]", e.message));
   if(process.env.WHYW) p.on("console", m=>{ const t=m.text(); if(/^WALL\?/.test(t)) console.log(t); });
-  await p.route("**/three.min.js", r=>r.fulfill({path:path.join(ROOT, "tools", "three.min.js")})); await p.route(/fonts\./, r=>r.fulfill({status:200, body:""}));
+  // (the same world every run, as shot.js's STILL: three's ids from a counter, a seeded Math.random, and a clock that moves
+  //  1/60 s a frame, the page's frames run only when asked for; the people, the dogs and anything moving stand where they
+  //  stood the last run)
+  const T3=()=>{ const src=fs.readFileSync(path.join(ROOT, "tools", "three.min.js"), "utf8"), m=src.match(/function (\w+)\(\)\{const t=4294967295\*Math\.random\(\)/);
+    return m ? src.replace(m[0], "let __uid=0;function "+m[1]+"(){__uid++;return '00000000-0000-4000-8000-'+('000000000000'+__uid.toString(16)).slice(-12);const t=4294967295*Math.random()") : src; };
+  await p.route("**/three.min.js", r=>r.fulfill({body:T3(), contentType:"application/javascript"})); await p.route(/fonts\./, r=>r.fulfill({status:200, body:""}));
+  await p.addInitScript(()=>{
+    let s=0x2f6b1d3; Math.random=function(){ s|=0; s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15, 1|s); t=t+Math.imul(t^t>>>7, 61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+    window.__vt=1000; performance.now=()=>window.__vt;
+    const raf=window.requestAnimationFrame.bind(window); let q=[];
+    window.requestAnimationFrame=(cb)=>{ q.push(cb); return q.length; };
+    window.__pump=(n)=>new Promise(res=>{ let k=0; const step=()=>{ window.__vt+=1000/60; const c=q; q=[];
+      for(const f of c){ try{ f(window.__vt); }catch(e){ setTimeout(()=>{ throw e; }); } }
+      if(++k>=n) res(); else raf(step); }; raf(step); }); });
   await p.goto("file://"+path.join(ROOT, "index.html")+"?zdebug"+(process.env.WHO ? "&zsrc" : ""), {timeout:300000}); await p.waitForFunction(()=>window.REST, null, {timeout:300000});
+  await p.evaluate(()=>window.__pump(5));
   await p.evaluate(()=>{ REST.start(); REST.pause(true); REST.hour(12); });
-  await p.waitForTimeout(1500);
+  await p.evaluate(()=>window.__pump(90));
+  // (and 18c's cullLoose placing settled, as perf.js does: it is worked out a few a frame)
+  await p.evaluate(()=>{ if(typeof LOOSE!=="undefined" && typeof _place==="function") for(const L of LOOSE) _place(L); });
   await p.evaluate(`(${pageKit.toString()})()`);
-  for(const f of [peoplePass, sourcesA, judgePeople, propsPass, floorsPass, darkPass, boundsPass, walksPass]) await p.evaluate(`window.${f.name}=${f.toString()}`);
+  for(const f of [peoplePass, peopleRun, sourcesA, judgePeople, propsPass, floorsPass, darkPass, boundsPass, walksPass]) await p.evaluate(`window.${f.name}=${f.toString()}`);
   let fail=0; const shots=[], exShots=[];
   const show=(rows, fmt)=>{ rows.slice(0, LIM).forEach(r=>console.log("  "+fmt(r))); if(rows.length>LIM) console.log("  ... and "+(rows.length-LIM)+" more (ALL=1)"); };
   const byPlace=(rows)=>{ const m=new Map(); for(const r of rows){ const k=r.place.replace(/ \(\d+ m\)$/, ""); m.set(k, (m.get(k)||0)+1); } return [...m].sort((a, b)=>b[1]-a[1]).map(a=>a[0]+" "+a[1]).join(" · "); };

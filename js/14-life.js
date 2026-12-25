@@ -483,9 +483,9 @@ function updateFireflies(dt, now, dark){
     x=px+(((x-px+half)%(half*2))+half*2)%(half*2)-half;
     z=pz+(((z-pz+half)%(half*2))+half*2)%(half*2)-half;
     FF.pos[i*3]=x; FF.pos[i*3+2]=z;
-    // over grass and the edge of the woods, not over the asphalt or deep in (asked of each in turn, a tenth of them a
+    // over grass and the edge of the woods, not over the asphalt, a walk (the weigh apron is one now, 06's walkTopAt) or deep in (asked of each in turn, a tenth of them a
     // frame: a firefly drifts a few centimetres a second)
-    if((i+FF.tick)%10===0){ const cd=Terrain.clearDist(x,z); FF.live[i]=(pavedY(x,z)===null && cd>-30 && cd<14) ? 1 : 0; FF.gy[i]=Terrain.groundAt(x,z); }
+    if((i+FF.tick)%10===0){ const cd=Terrain.clearDist(x,z); FF.live[i]=(pavedY(x,z)===null && walkTopAt(x,z)===null && cd>-30 && cd<14) ? 1 : 0; FF.gy[i]=Terrain.groundAt(x,z); }
     FF.pos[i*3+1]=FF.gy[i]+FF.off[i]+Math.sin(now*0.8+FF.ph[i])*0.2;
     const live=FF.live[i];
     const f=Math.pow(Math.max(0,Math.sin(now*(0.9+(i%7)*0.08)+FF.ph[i])),18)*live*k;

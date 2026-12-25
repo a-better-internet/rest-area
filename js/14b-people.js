@@ -569,9 +569,11 @@ function updateCigarette(p, dt, now, dark){
 /* ---- a dog: a yellow lab, on the same plan with seven bones ------------- */
 // (a dog stood where its paws are: the fore paws 22 cm ahead of its middle and the hind 24 behind, each on standY (06), so
 //  one crossing a walk's edge steps up onto it nose first and is never held up in the air over the grass; round 67)
-function dogStand(D, x, z, yaw){
+// (sw: how far its legs are swung from straight down just now, in radians; a leg swung that far is shorter by 0.40 s
+//  (1 - cos sw) below the hip, so the body comes down by that much and the paws stay on the ground through the trot)
+function dogStand(D, x, z, yaw, sw){
   const s=D.s||1, fx=Math.sin(yaw), fz=Math.cos(yaw), f=standY(x+fx*0.22*s, z+fz*0.22*s), b=standY(x-fx*0.24*s, z-fz*0.24*s);
-  D.g.rotation.order="YXZ"; D.g.position.set(x, (f*0.24+b*0.22)/0.46, z); D.g.rotation.y=yaw; D.g.rotation.x=-Math.asin(Math.max(-0.5, Math.min(0.5, (f-b)/(0.46*s)))); }
+  D.g.rotation.order="YXZ"; D.g.position.set(x, (f*0.24+b*0.22)/0.46-0.40*s*(1-Math.cos(sw||0)), z); D.g.rotation.y=yaw; D.g.rotation.x=-Math.asin(Math.max(-0.5, Math.min(0.5, (f-b)/(0.46*s)))); }
 function buildDog(coat){
   const B=[], parts=[];
   const bone=(par,x,y,z)=>{ const b=new T.Bone(); b.position.set(x,y,z); if(par>=0) B[par].add(b); B.push(b); return B.length-1; };
@@ -1093,7 +1095,7 @@ function updatePeople(dt, now, dark){
       for(let k=0;k<4;k++) D.B[D.legs[k]].rotation.x=sp>0 ? Math.sin((p.dph+(k===0||k===3?0:0.5))*Math.PI*2)*0.55 : 0;
       D.B[D.tail].rotation.y=Math.sin(now*11)*0.45;
       D.B[D.head].rotation.x=(sp>0?0.05:0.55+Math.sin(now*3)*0.1);
-      dogStand(D, p.dx, p.dz, p.dyaw);       // (on the walk where it crosses one, round 67)
+      dogStand(D, p.dx, p.dz, p.dyaw, sp>0 ? Math.abs(Math.sin(p.dph*Math.PI*2))*0.55 : 0);       // (on the walk where it crosses one, round 67)
       // the leash, hand to collar
       P.mesh.updateMatrixWorld(true);
       _hand.setFromMatrixPosition(P.B[P.j.elL].matrixWorld); _hand.y-=0.24;

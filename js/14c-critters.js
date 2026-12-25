@@ -93,6 +93,7 @@ const SQ_TREES=[[-2,-40,1.15],[11,-45,1.05],[-15,-61,1.1],[6,-69,1.2],[25,-65,1.
       const w=0.034+[0,0.012,0.018,0.016,0.008][k];                                  // bushiest past the middle
       seg.add(sph(1, w*1.30, w*0.92, len*1.25, k<3?TL:TF, 0, 0, -len*0.5));          // long and overlapping: one plume, not beads
       tail.push(seg); par=seg; }
+    g.userData.gnd="air:hop";                // (tools/grounded.js: off the ground mid-hop, 6 to 13 cm, on purpose)
     scene.add(g);
     const t0=SQ_TREES[(i*3)%SQ_TREES.length];
     CRITTERS.squirrels.push({g:g, hip:hip, head:head, legs:legs, tail:tail, x:t0[0]+1.2, z:t0[1]+0.8, y:0, yaw:Math.random()*6,
