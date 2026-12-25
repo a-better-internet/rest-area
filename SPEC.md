@@ -1044,3 +1044,221 @@ phase or left. The draft does it, since each fix is one constant.
 ### Left open (phase 7)
 
 - The walk build is about 4.5 times the 150 ms asked, and `surfaceY` on a walk is 0.4 µs dearer, against 0.3 asked.
+
+### Phase 7 closed (orchestrator)
+
+Rerun after the dog fix (a177474): walk (all routes and warps), sitters, standers, seats (the same 90 hotel seats as
+base) and drive.js all pass. Two budget misses are accepted rather than reworked, and stay open for the owner: the walk
+lookup's build is about 0.65 s at load (target 0.15 s; most of it is Hollow Road's graded union, which cannot be one
+height), and `surfaceY` on a walk is about +0.4 µs (target +0.3). Frame-time readings at the places are within noise.
+
+
+## Phase 8 (round 67): the library at the end of the street
+
+Status: APPROVED by the owner (critique and owner decisions below are binding). To build. The owner asked: "Can we move the library to the
+end of the cul de sac so it is facing you as you come through the tunnel. Right now it looks weird sitting to the left."
+
+### Findings
+
+Read from the tree as it stands (14mm, 14mo, 04, 08b, 18l, tools). Lake Street's centre line is `EDIN.z` = −1200,
+its half width `EDIN.hw` 5.2.
+
+**The street past the tunnel.**
+- The bore runs x 1632..1740 (`EAST.tun.p0`..`p1`), and the east headwall's face is at 1744. `appE` (1744..1756) is
+  the cut, and `clear` (x 1756..1882, z −1252..−1148) is the clearing. 04 grades all of it level with the road (04:487)
+  and mows it (`siteDist`, 04:728). The world's wall is at `box.x1` 1890. `RING_TUN` (4 m) reaches x 1904.
+- The road is laid to `xr` 1820 (08b: `runX` to `XR`, the double yellow and edge lines to `XL` = `xr`−4, a paved rect
+  from `p1`+4 to `XR`).
+- 14mm's turnaround is one `SD_ellipse` at (`xr`+12, Z), radius 14, so it covers x 1818..1846 and z −1214..−1186. Over
+  it lies `addPaveRect(xr, xr+24, Z±12)`. 14mm also has a DEAD END board at `xr`+31 (x 1851, on the axis), the
+  township's PARCELS sign at (1852, −1211.2), four survey stakes, the clearing's zone, and the route "round the
+  clearing" through (1840, −1200), (1840, −1236), (1870, −1236) and (1870, −1168).
+- Nothing outside 08b and 14mm reads `xr`. Nothing in 04, 07 or 14y is shaped round the library: the clearing is
+  graded, mown and walled as a whole, 07 holds the shell low over all of `box` (07:920), and the library has no
+  basement and no ground hole.
+
+**The library as built (14mo, 859 lines).**
+- The house is x 1786..1814 and z −1240 (back, `ZB`) to −1218 (front, `ZF`), facing south (+z). The hall runs along
+  x 1800.
+- The porch reaches z −1215.3, and the steps −1214.0. The walk is an `sdPaveGeo` from the steps to the road's edge
+  (z −1205.3). The front fence is at z −1208.8, x 1772..1819, with the gate at 1800. The side fences are at x 1772
+  and 1826, and the back fence at z −1246. The grounds' zone is x 1772..1826, z −1246..−1208.8.
+- That is 54 m across by 37.2 m deep, with the building 28 × 22.
+- Its parts:
+  - the turret at the south-east corner (the front's right-hand corner as you face it);
+  - lamps (10, every one in both `LAMPS` and `LIBRARY.lamps`, some with a `vol` box);
+  - seats (`LIBRARY.seats`) and 11 crowd people, 10 of them put on seats through `sitAt`, which reads the seat
+    entries back;
+  - 4 lawn trees;
+  - routes and `stairs`;
+  - 4 warps in 18l:119–122, at literal coordinates;
+  - 5 `signPanel`s, 2 loose meshes (the rug at line 229 and the book mesh at 848), and the `ME` / `CH` / `PA` / `BE`
+    lists.
+- Everything is in world coordinates, mostly as literals (1790.6, −1228.6 and so on), and several decisions are
+  made on them (`x<1800 ? 1 : -1` for the quoins, `z>-1230`). The shared helpers (`run`, `plaster`, `line`,
+  `between`, `thresh`, `shelves`, `coffers`) take an axis "x"/"z" and the s/n/e/w sides.
+- Calls that place things in the world: `B`/`RB`/`C`/`CN`/`S`/`LB` (through `ent`, Euler YXZ) and `atl` (YXZ);
+  `push` ×35 (01's `push` is YXZ too), of which several push geometry already in world coordinates at the origin
+  (FaceGeo slabs, ExtrudeGeometry, the plaster quads, the walk); three raw `ME.push` matrices
+  (`setFromUnitVectors`); `wallBox` ×9 (bucket entry plus `addCol`); `addCol` ×51; `addColOB` ×11; `addFlat` ×12;
+  `addRamp` ×2 (both along "z"); `addRoof`; `addZone` ×10; `addSeat` ×12; `makeDoor` ×2 (through 01's `XF`);
+  `signPanel` ×5; `FOREST.plant`; `crowdGroup` / `crowdAdd`; `Terrain.groundAt` (`gy`).
+
+**Would it fit on the turnaround's axis, turned to face west?** Turned a quarter, the grounds are 37.2 m along x and
+54 m along z. The house's centre is the old (1800, −1229); call the new centre `XC`, on z −1200.
+- The back fence lands at `XC`+17 and the front fence at `XC`−20.2. The walk's end, 3.5 m in front of the fence as
+  now, is at `XC`−23.7.
+- With `xr` at 1820 the rim is at 1846, so the back fence would be at 1886.7. That is past the clearing's edge
+  (1882) and 3 m from the world's wall. **It does not fit** unless something changes.
+- Pulling the road's end back **10 m** (`xr` 1810, rim at 1836) puts:
+  - the walk's end on the rim at 1836.3, and `XC` at 1860;
+  - the house at x 1849..1871, z −1214..−1186, the porch's edge at 1846.3 and the gate at (1839.8, −1200);
+  - the fences at x 1839.8..1877, z −1228..−1174, and the back fence 5 m inside the clearing's edge, with a mown
+    strip behind it and the trees from about 1885.
+- The approach from the headwall to the bulb is then 66 m. The front is 105 m from the east portal and centred on the
+  bore's axis, with the turret on your right. The front faces west, so it takes the afternoon and evening sun as you
+  come out of the tunnel.
+- The other ways are worse:
+  - Widen the clearing east. That means `box`, `RING_TUN`, `TUN_HOLES` neighbours, 07's shells and skykey.
+  - Shrink the grounds behind the house to 1 m. That leaves no room to walk round the back.
+
+### Decision
+
+**D1. The road ends 10 m sooner (`EAST.tun.xr` 1810).** 08b, 14mm's bulb and the routes keyed off `xr` follow on
+their own. The bulb keeps its shape (radius 14). The clearing, the grading, the ring and the shells do not change,
+so skykey is not needed.
+
+**D2. The library is moved by a frame, not rewritten.** Its `IIFE` keeps building in its own (old) coordinates, and
+every call that puts something into the world goes through the frame.
+- The frame is an exact quarter turn: (x, z) → (`XC` − (z − `OZ`), `ZC` + (x − `OX`)), with `OX` 1800, `OZ` −1229,
+  `XC` = `xr` + 50, `ZC` = `EDIN.z`, and a yaw `DY` = −π/2.
+- Its matrix `FM` is set element by element, with exact 0 and ±1 (`set(0,0,-1,XC+OZ, 0,1,0,0, 1,0,0,ZC-OX,
+  0,0,0,1)`), so the turn adds no rounding.
+- A person's, seat's, door's or Object3D's yaw a becomes a − π/2, which is exact for (sin a, cos a) facing.
+- Rewriting several hundred literals and every axis-keyed helper (run "x" ↔ "z", s/n/e/w, `between` lists, the
+  quoins' tests) would touch every line and is the likelier way to get a mirror or a half-swapped wall. The frame
+  touches only the places where things enter the world. That boundary can be listed, and it can be checked by
+  making sure nothing is left at the old site.
+- A geometry entry takes `FM × (its old matrix)`. That is a rigid move, so it keeps every builder's choices: world
+  UVs as laid (the brick courses and the plaster's runs move together), the YXZ tilts (a pure y-turn on the left of a
+  YXZ rotation stays correct), the thin-box growth at bake, contact shade and `gndTag` tags. No piece is built
+  "centred and turned into place" any differently from now, so the far-from-origin rule holds as it does today.
+
+### Items
+
+- **L1. 04 `EAST.tun.xr` 1820 → 1810**, with a comment saying why. Check that 08b's `XL`, the paved rect and 14mm's
+  bulb and `addPaveRect` follow, and that the paint stops short of the bulb as before.
+- **L2. `LIBRARY.frame` (14mo, first thing in the IIFE).** It holds `OX`, `OZ`, `XC`, `ZC`, `DY`, `FM`,
+  `at(x, z)` → [x, z], `rect(x0, x1, z0, z1)` → [x0, x1, z0, z1] (min/max taken), and `yaw(a)`. Export it on
+  `LIBRARY`, so 18l can use it.
+- **L3. Geometry through the frame.**
+  - `ent` and `atl` compose as now, then `.premultiply(FM)`.
+  - A local `fpush(...)` calls 01's `push` and premultiplies the entry it just added. All 35 `push(` calls in 14mo
+    become `fpush(`, including the world-coordinate pushes at the origin, which then land exactly.
+  - The three raw `ME.push` matrices and `BE`'s push take `.premultiply(FM)`.
+  - A local `fWall(...)` notes the length of `bucketOf(bk).entries` and of `COL`, calls `wallBox` in old
+    coordinates, premultiplies the new bucket entries, pops the new `COL` entries and re-adds them mapped through
+    `fCol`. (`COL` is a plain array until 06 grids it after load; `run()` already pops it.)
+  - The loose rug mesh (line 229) and the book mesh take `matrix.premultiply(FM)` after `updateMatrix()`
+    (`matrixAutoUpdate` stays false).
+  - `fSign` maps `signPanel`'s position and adds `DY` to its `ry`. Its `rx` stays, since the panel is YXZ.
+- **L4. Registries mapped at the call, never after.** SURF, ZONES and VOIDS are rect-gridded and must never be moved
+  once added. These are local wrappers:
+  - `fCol` (rect);
+  - `fColOB` (centre, `yaw+DY`, half sizes kept; check on one chair that the collider and the mesh agree);
+  - `fFlat`;
+  - `fRamp`: axis "z" → "x", with a0 and a1 mapped through x = `XC`−(z−`OZ`), so the run reverses. Check that 06's
+    ramp takes a0 > a1, or swap them along with y0/y1.
+  - `fRoof`, `fZone` (all trailing arguments passed on), `fSeat` (`yaw+DY`);
+  - `fXF(x, z, ry)` = `XF(...at(x, z), ry+DY)` for `makeDoor`. `opensIn` is unchanged, because a turn does not
+    mirror.
+  - `gy` samples `Terrain.groundAt(...at(x, z))`. The lawn `tree()` plants at `at(x, z)`, and its trunk collider
+    goes through `fCol`.
+
+  None of the wrappers may reuse a global's name (`tools/shadows.js`).
+- **L5. Things read back from the world are not mapped twice.**
+  - `sitAt` reads `LIBRARY.seats` entries, which are already in world coordinates, and hands them to `crowdAdd` as
+    they are.
+  - The librarian and `crowdGroup`'s centre go through `at` and `yaw`.
+  - At the end of the IIFE, every lamp in `LIBRARY.lamps` has its x and z mapped, and its `vol` mapped as a rect. 16
+    reads `LAMPS` later, so this is safe.
+  - `LIBRARY.routes` and `LIBRARY.stairs` points are mapped as well.
+  - If phase 7's `WALK_SRC` is in by then, no surface query may run inside 14mo before its walk is pushed. The walk
+    is pushed whole through `fpush`, so it is mapped as it enters.
+- **L6. The front walk meets the bulb.** The walk's old-frame end goes from z −1205.3 to −1204.4, so it runs 0.5 m
+  onto the turnaround's paving at its sides, where the rim curves away. Nothing else in front of the fence changes:
+  the state marker, the urns, the benches facing the street and the walk lamps all land between the fence and the
+  rim.
+- **L7. 14mm makes room.**
+  - The DEAD END board moves to the south verge just past the east cut, eastbound and on your right (about x 1770,
+    z Z+HW+2.2, `ry` −π/2), facing traffic out of the tunnel. A dead-end sign stands at the street's way in.
+  - The PARCELS sign (now inside the new house) moves onto the old library lot, about (1800, −1211.2), facing the
+    road.
+  - The north survey stake at (1856, −1236) moves onto that lot too. Every stake stays at least 4 m off the
+    library's fence.
+  - "Round the clearing" is laid again outside the fence: … (1834, −1206), (1834, −1240), (1880, −1240),
+    (1880, −1162), (1762, −1162) …. Its x 1880 leg has 3 m between the back fence and the first trees.
+  - The comment on the stakes is updated.
+- **L8. The old spot.** It stays mown clearing. Put the PARCELS sign and two or three stakes at its corners, which
+  tells the story the clearing already has (kept for building on). Add three `lawn` trees along its back edge
+  (z about −1242), planted with 14mm's `tree()`, so the left of the view out of the tunnel is not a bare field.
+  Nothing more without the owner (see Q2).
+- **L9. 18l's four warps** take `LIBRARY.frame.at(...)` of their old points, with `yaw(...)` on their headings, so
+  they cannot drift from the house again. THE CLEARING PAST THE TUNNEL (1800, −1196) stays, and now looks at the
+  front.
+- **L10. Words.**
+  - The 14mo header says the house stands at the end of the street facing west down it, built in its own frame
+    through `LIBRARY.frame`.
+  - The 14mm header and the 04 `xr` comment are updated.
+  - CLAUDE.md's round 64 note gets the new place, and a short note on building in a turned frame: geometry
+    premultiplied, registries mapped at the call, never moved after.
+  - SPEC.md gets this section and a build log.
+
+### Acceptance
+
+- **Nothing is left behind.** After load, nothing of the library's (no COL, SURF, ZONE, seat, lamp, bucket entry or
+  detail entry) lies in the old box x 1770..1828, z −1248..−1206, y below `EDIN.y`+30, apart from L7/L8's sign,
+  stakes and trees. Use a scratch count over the registries and `ZDBG`.
+- **Same house.** The counts of seats, lamps, doors, zones, colliders and crowd people in 14mo match those before the
+  move.
+- `tools/walk.js` with `ONLY='library|lake ridge'`: every library route, both stairs, the four library warps and
+  THE CLEARING PAST THE TUNNEL pass at walk, run and sprint, including the rerouted "round the clearing" and the
+  route through the tunnel to the bulb.
+- `tools/sitters.js`, `tools/standers.js` and `tools/seats.js` are clean for the library: everyone faces their seat,
+  nobody stands in a collider, and no seat has its back in front.
+- `tools/zfight.js` over the new box `{"x0":1834,"x1":1882,"z0":-1232,"z1":-1170,"y0":<Y-1>,"y1":<Y+24>}` gives 0
+  visible pairs, and 0 over the bulb and walk join (x 1806..1850, z −1216..−1184).
+- `ALL=1 tools/grounded.js` exits 0, with `BOX=` set to the new box and to the old one.
+- `tools/enclosed.js` passes: the indoor zones have moved.
+- `tools/signaudit.js` finds nothing new.
+- `tools/perf.js` at THE AINSWORTH FREE LIBRARY, INSIDE THE LAKE RIDGE TUNNEL and THE CLEARING PAST THE TUNNEL, by day
+  and at `HOUR=22`, on MEDIUM:
+  - view draws at or under 1,200 at each;
+  - draws, shadow draws, triangles and the script's time within 5% of before, or the difference explained (the
+    house is now on the bore's line, so more of it may be in view from inside).
+- `tools/lint.js` and `ALL=1 tools/shadows.js` are clean.
+- skykey is not needed: no ring, hole, stitch or shell changes. Run it only if L1 grows into a ground change.
+- `tools/shot.js` with `STILL=1 WEATHER=clear`, before and after, at 10:00, 17:00 and 22:00:
+  - from the east portal's mouth (x 1746, z −1200, eye height) looking east down the street;
+  - from inside the bore (x 1700) looking east;
+  - the front from the bulb;
+  - the old lot from the road;
+  - the reading room and the gallery from their warps.
+
+  The owner judges the first two.
+
+### Open questions for the owner
+
+- **Q1.** The road's end moves 10 m toward the tunnel so the house and its lawn fit before the woods. Is that all
+  right, or would you rather the clearing were widened east? Widening means more ground work, and the house sits
+  10 m further off.
+- **Q2.** The old spot north of the road: leave it as a mown lot with the township's "parcels for building" sign,
+  stakes and a few trees (proposed), or put something there? For example a small book-sale shed, a little free
+  library box and a bench, or a gazebo.
+- **Q3.** The library has its own iron fence and gate on the bulb's far side, so you walk in from the end of the
+  street. Should the walk carry a short drive or a few parking spaces off the bulb, or stay walk-only as now?
+
+### Owner's decisions (binding; these override the draft and the critique)
+- **Room:** widen the clearing east, do NOT shorten the road. `xr` stays 1820. Push `EAST.tun.clear.x1`, `EAST.tun.box.x1` and the world's east wall far enough for the turned library's grounds plus at least 5 m to walk round. Regrade, extend `RING_TUN` / `EAST.can` / 07's canopy and walls, plant real trees round the new edge (07's rules), and run skykey.
+- **Old spot:** a small pocket park: lawn, a path, a couple of benches facing the library (seats face what they look at; `addSeat`), a few trees.
+- **Parking:** four or five angled spaces along the turnaround's edge, with one parked car (`parked`), the lot paint at `WHITE_LINE`.
