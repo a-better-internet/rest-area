@@ -1055,7 +1055,7 @@ height), and `surfaceY` on a walk is about +0.4 µs (target +0.3). Frame-time re
 
 ## Phase 8 (round 67): the library at the end of the street
 
-Status: APPROVED by the owner (critique and owner decisions below are binding). To build. The owner asked: "Can we move the library to the
+Status: BUILT (round 67, phase 8; see "Build log, phase 8" below). The owner asked: "Can we move the library to the
 end of the cul de sac so it is facing you as you come through the tunnel. Right now it looks weird sitting to the left."
 
 ### Findings
@@ -1262,3 +1262,56 @@ every call that puts something into the world goes through the frame.
 - **Room:** widen the clearing east, do NOT shorten the road. `xr` stays 1820. Push `EAST.tun.clear.x1`, `EAST.tun.box.x1` and the world's east wall far enough for the turned library's grounds plus at least 5 m to walk round. Regrade, extend `RING_TUN` / `EAST.can` / 07's canopy and walls, plant real trees round the new edge (07's rules), and run skykey.
 - **Old spot:** a small pocket park: lawn, a path, a couple of benches facing the library (seats face what they look at; `addSeat`), a few trees.
 - **Parking:** four or five angled spaces along the turnaround's edge, with one parked car (`parked`), the lot paint at `WHITE_LINE`.
+
+## Build log, phase 8 (round 67: the library at the end of the street)
+
+Built to the owner's decisions, which replace D1, L1, L6 and L8 of the draft.
+
+**Room (04).** `xr` stays 1820. `EAST.tun.clear.x1` 1882 → 1900, `box.x1` 1890 → 1914, `RING_TUN.x1` 1904 → 1936
+(the grading eases out to 1926), `EAST.can.x1` 1920 → 1952. `EAST.tun.lib` is the house's middle, (1870, −1200).
+04's grading, `siteDist`'s mowing, 07's `canopyY` (held low over `box`+8) and 14mm's walls and woods round `box`
+follow on their own. 13 m of mown ground lie behind the back fence (1887) before the trees.
+
+**The frame (14mo).** As D2 and L2–L5, with `XC` 1870, `ZC` −1200. `fpush`, `fWall`, `fCol`, `fColOB`, `fFlat`,
+`fRamp` (z → x, a0 > a1, which 06's lerp takes), `fRoof`, `fZone`, `fSeat`, `fXF`, `fSign` wrap the calls; the
+`ME` / `PA` / `CH` / `BE` lists are premultiplied once before they are merged; the two floor meshes are placed by
+`at` with `DY`; lamps, `vol`s, routes and stairs are mapped once at the end. Load-time checks (console.error): `FM`
+against `at`; anything of the library's (COL, SURF, ZONE, seat, lamp) left in the old box; the back fence plus 5 m
+inside `clear.x1`. `LIBRARY.counts` records what it made. The walk runs to 12 cm under the turnaround's rim, cut
+along its arc, 8 mm under the asphalt.
+
+**14mm.** DEAD END at (1770, Z+HW+2.2) facing out of the tunnel; PARCELS at (1800, Z+HW+6) on the south side, the
+stakes round it. Five nose-in spaces at 60° to the way round on the bulb's south-east rim (θ 24°..88°,
+`TUNNEL.spaces`), `stripe` at `WHITE_LINE`, one `parked` car in the third. The pocket park on the old spot
+(x 1772..1826, z −1246..−1205): a `walkflat` path from the road to a round, two benches either side of the line to
+the library's front facing it (back rails at 0.58 and 0.82 m), a bin, five trees with trunk colliders, its zone,
+route and warp (THE POCKET PARK PAST THE TUNNEL). "Round the clearing" runs outside the new fence. 18l's four library
+warps go through `LIBRARY.frame`.
+
+**Checks.**
+- lint clean; `ALL=1 shadows` clean.
+- Scratch count (registries and `?zdebug` ZDBG): before, 349 colliders, 16 SURF, 10 zones, 61 seats, 14 lamps,
+  2 doors, 12 crowd in the old box; after, the same counts at the new site (`LIBRARY.counts`) and in the old box only
+  the pocket park (2 seats, 1 zone, 8 colliders, its walk, benches and bin). No load-time assert fired.
+- walk.js `ONLY='library|lake ridge|pocket|warps|ainsworth|clearing'`: all 9 routes and 106 warps ok at walk, run and
+  sprint. Full walk.js: 436 lines ok, none failed, exit 0.
+- sitters: 0 faults (no library or pocket-park seat listed). standers: 97 standing, 0 in a seat, 0 in something.
+  seats: 2740 seats, 0 back in front; 90 "table behind", all the hotel's (as before), none here.
+- drive.js: all figures in limits. A scratch drive from the bore round the bulb and back: PASS, no hits.
+- zfight: the pocket park 0. The new site 66 pairs, the bulb/walk join 5: all between the library's own pieces
+  (brick, plaster, wood, concrete, its detail mesh; the join's 5 are the front fence's posts), moved with it. The same box round the old
+  site at 50e59fb gives 67 with the same breakdown, so none is new; no walk/asphalt or paint pair.
+- signaudit: 9 against 8 at 50e59fb; the extra is an arcade screen's attract caption ("THE CRYPT", 18z6) that
+  depends on which stage the attract loop is showing. Nothing of 14mo or 14mm.
+- skykey: the default 56 views 0 crack px, 0 over; 13 more round the new east edge (drone ring and on foot) 0.
+- enclosed: 506 indoor zones, 0 leaking unmarked.
+- `ALL=1 grounded.js`, BOX new site and BOX old site: all clear (people, props, floors, dark, bounds, walks).
+- perf (MEDIUM, 20 places, day and HOUR=22, medians of 3): every view under 1,200 draws (most 1,146 at the fun park
+  at night, unchanged). Unrelated places within ±10 draws. THE AINSWORTH FREE LIBRARY's warp 282 → 136 draws, 1.10 →
+  0.35 M triangles (the turned warp looks out down the street now, not over Lake Street's houses); THE CLEARING PAST
+  THE TUNNEL 105 → 164 draws (the house, the car and the park are in its view now), shadow 88 → 65. The script's time
+  summed over the places ran 78–96 ms before and 89–105 ms after across the three runs each: the rise is spread over
+  places the change does not touch (EDINBORO BEER's one 14.8 ms at night is an outlier), so it reads as the machine's
+  noise, but it is not proven to be.
+- Shots: `r67-shots/p11-before/` and `p11-after/` (STILL=1, WEATHER=clear), plus the pocket park, the parking and
+  the back of the house after.

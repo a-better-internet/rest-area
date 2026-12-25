@@ -115,7 +115,7 @@ const EAST=(function(){
     shore:z-96,                                                       // the lake's edge behind the street
     wy:y-2.6,                                                         // the water
     lake:{x0:980, x1:2260, z0:-2090, z1:z-96, r:190},                 // a rounded oblong, wandering off the street
-    can:{x0:640, x1:1920, z0:-1504, z1:-896},                         // the 8 m canopy over it all (on the 32 m lattice)
+    can:{x0:640, x1:1952, z0:-1504, z1:-896},                         // the 8 m canopy over it all (on the 32 m lattice; round 67: to 1952, past the clearing's wider east end)
     noPole:[[716, 748]],                                              // where the wires along the road keep out (14m, 14n; 14y): the road north's mouth
     // Hollow Road, north off US 6N into the woods between the farms and the fireworks outlet, and Edinboro Beer's drive-thru
     // on it (14mb): the road's clearing, the distributor's lot's, the road's centre line and where it runs off the map
@@ -201,16 +201,20 @@ const FUN_HOLES=[Object.assign({bare:true}, EAST.north.fun.pool)];
 // (round 61) Lake Street on east past its old end at x 1470: through a cut, under a ridge in a tunnel (the bore p0..p1,
 // its band z0..z1, the roof's top at top), and out into a clearing graded level with the road, kept for building on
 // later. box: the whole of it, walled round its outside; ridge: the hill brought up over the bore; appW / appE: the
-// cuts down to the road at either portal; clear: the clearing; xr: where the road ends, at a turnaround
+// cuts down to the road at either portal; clear: the clearing; xr: where the road ends, at a turnaround; lib: the middle
+// of the Ainsworth Free Library (14mo), at the street's end past the turnaround, facing west down it
+// (round 67, phase 8: the library was moved from the north side of the street to its end, square to the bore's line, so
+//  it faces you as you come out of the east portal. The road still ends at 1820; the clearing, the box and its walls,
+//  the 4 m ground and the 8 m canopy were taken 18 m further east for its grounds and a walk round the back of them)
 EAST.tun={p0:1632, p1:1740, z0:-1212, z1:-1188, hw:6.2, H:5.6, xr:1820, top:EDIN.y+6.25,
-  box:{x0:1470, x1:1890, z0:-1262, z1:-1142}, ridge:{x0:1644, x1:1728, z0:-1262, z1:-1140},
+  box:{x0:1470, x1:1914, z0:-1262, z1:-1142}, ridge:{x0:1644, x1:1728, z0:-1262, z1:-1140},
   appW:{x0:1440, x1:1628, z0:-1207, z1:-1193}, appE:{x0:1744, x1:1756, z0:-1207, z1:-1193},
-  clear:{x0:1756, x1:1882, z0:-1252, z1:-1148}};
+  clear:{x0:1756, x1:1900, z0:-1252, z1:-1148}, lib:{x:1870, z:-1200}};
 // (round 63: the whole of it a hundred metres further east than round 61 put it, so the cut runs a good way through the
 //  woods past the brewery and the coffee house before the portal)
 // the tunnel's ground: a 4 m ring east of RING_EAST's, holed at each portal (the headwalls fill the holes); its border is
 // stitched to the 16 m ground round it, so no sliver of sky opens along the seam on the slopes
-const RING_TUN={x0:1472, x1:1904, z0:-1296, z1:-1136};
+const RING_TUN={x0:1472, x1:1936, z0:-1296, z1:-1136};             // (round 67: to 1936, for the clearing's grading out to 1926)
 const TUN_HOLES=[{x0:1628, x1:1632, z0:-1212, z1:-1188, bare:true}, {x0:1740, x1:1744, z0:-1212, z1:-1188, bare:true}];
 
 /* ---- west along US 6N -----------------------------------------------------

@@ -5,9 +5,12 @@
 
    Everything is set out by EAST.tun (04): the bore from p0 to p1 along US 6N's centre line, its half width hw (two lanes,
    shoulders and a raised walk each side), its clear height H, the roof slab's top; the ridge 04 brings up over it, the
-   cuts down to the road at each portal (appW, appE), the clearing (clear) and where the road ends (xr). 08b lays the road
+   cuts down to the road at each portal (appW, appE), the clearing (clear), where the road ends (xr) and the library's
+   middle (lib). 08b lays the road
    on through it, 14n opens Lake Street's east wall across the road's clearing, and RING_TUN (04) is the 4 m ground,
-   holed at each portal under the headwall.
+   holed at each portal under the headwall. The Ainsworth Free Library (14mo) stands at the street's end past the
+   turnaround (EAST.tun.lib), facing west down it; the turnaround has five parking spaces round its south-east rim; the
+   old spot north of the street where the library stood is a pocket park, and the south side is the township's parcels.
 
    Under the ridge the bore's VOID is the floor (never a paved rect: the hill over it would be the road). Its middle is
    dark by its own depth (03's TUN_U), lit by its lamps day and night; near the portals the daylight comes in. The world's walls go round the outside of the
@@ -84,19 +87,56 @@ const TUNNEL={routes:{}, lamps:[]};
   tsign(1.6, 1.0, yellow(["TUNNEL", "LIGHTS ON"]), P0-30, Z+HW+2.2, -Math.PI/2, Y+2.1);
   tsign(1.6, 1.0, yellow(["TUNNEL", "LIGHTS ON"]), P1+26, Z-HW-2.2, Math.PI/2, Y+2.1);
   tsign(1.2, 0.8, yellow(["NO", "PASSING"]), P0-14, Z+HW+2.2, -Math.PI/2, Y+2.0);
-  // the road ends at the turnaround: a dead-end board past it, and the township's sign at the clearing's edge
-  tsign(1.2, 0.8, yellow(["DEAD", "END"]), U.xr+31, Z, -Math.PI/2, Y+1.9);
+  // the road ends at the turnaround: a dead-end board at the street's way in, eastbound on your right as you come out of
+  // the tunnel, and the township's sign on the south side, where the parcels are
+  // (round 67, phase 8: the board stood past the turnaround on the street's line, where the library's gate is now)
+  tsign(1.2, 0.8, yellow(["DEAD", "END"]), 1770, Z+HW+2.2, -Math.PI/2, Y+1.9);
   { const T2=["LAKE RIDGE", "PARCELS FOR BUILDING", "EDINBORO TOWNSHIP"];
     tsign(2.4, 1.3, (c, w, h)=>{ c.fillStyle="#2e4a36"; c.fillRect(0, 0, w, h); c.strokeStyle="#c8bc98"; c.lineWidth=h*0.03; c.strokeRect(h*0.05, h*0.05, w-h*0.1, h*0.9);
       say(c, T2[0], w/2, h*0.3, w*0.78, h*0.22, "#d4c8a4", "800", "Georgia"); const s=sizeAll(c, T2.slice(1), w*0.78, h*0.13, "600", "Arial");
-      say(c, T2[1], w/2, h*0.58, w*0.78, s, "#d4c8a4", "600", "Arial"); say(c, T2[2], w/2, h*0.76, w*0.78, s, "#d4c8a4", "600", "Arial"); }, 1852, Z-HW-6, 0, Y+1.6); }
+      say(c, T2[1], w/2, h*0.58, w*0.78, s, "#d4c8a4", "600", "Arial"); say(c, T2[2], w/2, h*0.76, w*0.78, s, "#d4c8a4", "600", "Arial"); }, 1800, Z+HW+6, Math.PI, Y+1.6); }
   // the turnaround: one round of paving over the road's end
   push("asphalt", sdPaveGeo(SD_ellipse(U.xr+12, Z, 14, 14), U.xr-4, U.xr+28, Z-16, Z+16, 0.25, 4), 0, Y+PAVE_T+0.02, 0, 0, "#7a7a78"); walkOn("asphalt");     // (to its round edge: 06)
   addPaveRect(U.xr, U.xr+24, Z-12, Z+12, Y+0.02);      // (round 67: at the turnaround's drawn top)
-  // survey stakes, their tops flagged, round where the first lots will go
-  for(const [x, z] of [[1856, -1236],[1776, -1168],[1816, -1168],[1856, -1168]]){      // (the north side west of 1840 is the library's, 14mo)
+  // survey stakes, their tops flagged, round where the first lots will go: the south side, behind the township's sign
+  // (round 67, phase 8: the street's end is the library's now, 14mo, and the old spot on the north side a pocket park)
+  for(const [x, z] of [[1776, -1186],[1816, -1186],[1776, -1160],[1816, -1160]]){
     bx("wood", 0.05, 0.9, 0.05, x, Y+0.4, z, 0.5, 0, "#a88a5a"); bx("wood", 0.07, 0.12, 0.012, x+0.04, Y+0.78, z, 0.5, 0, "#e86a2a"); }
   addZone(U.clear.x0, U.clear.x1, U.clear.z0, U.clear.z1, Y-2, Y+20, "THE CLEARING PAST THE TUNNEL");
+
+  /* ---- (round 67, phase 8) parking at the turnaround: five spaces round its south-east rim, angled at 60 degrees to the
+     way you drive round it (in from the west, keeping right: east along the south side), so you pull in nose first,
+     the paint at WHITE_LINE a few millimetres over the asphalt; one car in them ---- */
+  { const CX=U.xr+12, R=14, PY=Y+PAVE_T+0.024, A=Math.PI/6, ax=(t)=>{ const rx=Math.cos(t), rz=Math.sin(t), tx=Math.sin(t), tz=-Math.cos(t);
+      return [rx*Math.cos(A)+tx*Math.sin(A), rz*Math.cos(A)+tz*Math.sin(A)]; };      // (a space's line, out toward the rim)
+    const th=(k)=>(24+12.8*k)*Math.PI/180, rim=(t, r)=>[CX+Math.cos(t)*r, Z+Math.sin(t)*r];
+    for(let k=0;k<=5;k++){ const t=th(k), p=rim(t, R-0.3), a=ax(t); stripe(p[0], p[1], p[0]-a[0]*5.5, p[1]-a[1]*5.5, 0.12, WHITE_LINE, PY); }
+    TUNNEL.spaces=[]; for(let k=0;k<5;k++){ const t=(th(k)+th(k+1))/2, p=rim(t, R-0.3), a=ax(t); TUNNEL.spaces.push({x:p[0]-a[0]*2.95, z:p[1]-a[1]*2.95, yaw:Math.atan2(a[0], a[1])}); }
+    if(typeof parked==="function"){ const S=TUNNEL.spaces[2]; parked(1, "#5a6a5e", S.x, S.z, S.yaw, Y+0.02); } }
+
+  /* ---- (round 67, phase 8) the pocket park where the library stood: a mown lawn, a path in from the street to a round of
+     paving, two benches on it looking down the street at the library, a bin, and trees along the back ---- */
+  { const PX=1799, PZ=-1224, gyP=(x, z)=>Terrain.groundAt(x, z);
+    const sd=sdUnion([SD_rect(PX-0.9, PX+0.9, PZ+2, Z-HW+0.05), SD_ellipse(PX, PZ, 4.5, 4.5)], 0.8);
+    const g=sdPaveGeo(sd, PX-5, PX+5, PZ-5, Z-HW+0.3, 0.2, 0.66), P=g.attributes.position;
+    for(let k=0;k<P.count;k++) P.setY(k, gyP(P.getX(k), P.getZ(k))-Y+0.042);
+    push("walkflat", g, 0, Y, 0, 0, "#a8a498");
+    // the benches: slats on iron ends, the back's rails clear of 0.72 m (a solid back there reads as a table), each turned
+    // to face the library's front (a seat of yaw s faces (-sin s, -cos s))
+    const LIB=EAST.tun.lib, base=Math.atan2(LIB.x-11-PX, LIB.z-PZ);
+    for(const o of [-0.42, 0.42]){ const b=base+o, x=PX+Math.sin(b)*3.55, z=PZ+Math.cos(b)*3.55, s=Math.atan2(-(LIB.x-11-x), -(LIB.z-z)), gb=gyP(x, z)+0.04;
+      const c=Math.cos(s), sn=Math.sin(s), P2=(lx, lz)=>[x+lx*c+lz*sn, z-lx*sn+lz*c];
+      const B2=(bk, w, h, d, lx, y, lz, col)=>{ const p=P2(lx, lz); bx(bk, w, h, d, p[0], y, p[1], 0.5, s, col); };
+      for(let i=0;i<4;i++) B2("wood", 1.6, 0.04, 0.09, 0, gb+0.44, -0.18+i*0.11, "#5a4a32");
+      for(const y of [0.58, 0.82]) B2("wood", 1.6, 0.09, 0.03, 0, gb+y, 0.2, "#5a4a32");
+      for(const sx of [-0.7, 0.7]){ B2("metal", 0.06, 0.44, 0.44, sx, gb+0.22, 0, "#2a2a2a"); B2("metal", 0.05, 0.5, 0.05, sx, gb+0.66, 0.2, "#2a2a2a"); }
+      addColOB(x, z, s, 0.82, 0.25, gb-0.5, gb+0.46); addSeat(x, z, gb, s, "A BENCH IN THE POCKET PARK"); }
+    { const x=PX+Math.sin(base)*4.0, z=PZ+Math.cos(base)*4.0, gb=gyP(x, z)+0.04; push("metal", new T.CylinderGeometry(0.24, 0.22, 0.8, 16), x, gb+0.4, z, 0, "#2e3a32");
+      push("metal", new T.CylinderGeometry(0.26, 0.26, 0.05, 16), x, gb+0.825, z, 0, "#26302a"); addCol(x-0.25, x+0.25, z-0.25, z+0.25, gb-0.5, gb+0.86); }
+    for(const [sp, x, z, sc] of [["lawn", 1779.0, -1240.0, 1.1],["lawn", 1792.0, -1243.0, 0.95],["lawn", 1811.0, -1242.0, 1.05],["edge", 1822.0, -1234.0, 0.9],["lawn", 1781.0, -1218.0, 0.9]]){
+      if(FOREST.plant(sp, x, z, {scale:sc})===false) continue; const r0=0.26*sc, g0=gyP(x, z); addCol(x-r0, x+r0, z-r0, z+r0, g0-0.5, g0+6); }
+    addZone(1772, 1826, -1246, Z-HW, Y-2, Y+20, "THE CLEARING PAST THE TUNNEL · THE POCKET PARK");
+    TUNNEL.routes["lake ridge: up the pocket park's path to its benches"]=[[1790, Z-2], [PX, Z-HW-0.6], [PX, PZ+3.4], [PX-1.0, PZ], [PX-2.6, PZ-1.2], [PX+0.5, PZ-2.4], [PX, PZ+3.4], [PX, Z-2]]; }
 
   /* ---- the world's walls round the outside, and the woods ---- */
   W(BOX.x0, BOX.x1, BOX.z0-0.4, BOX.z0+0.4); W(BOX.x0, BOX.x1, BOX.z1-0.4, BOX.z1+0.4); W(BOX.x1-0.4, BOX.x1+0.4, BOX.z0, BOX.z1);
@@ -112,7 +152,8 @@ const TUNNEL={routes:{}, lamps:[]};
       tree(cd<9 ? "edge" : r<0.3 ? "hemlock" : r<0.5 ? "pine" : "hard", tx, tz, 0.85+q()*0.4); } }
 
   /* ---- the routes the walker takes ---- */
-  TUNNEL.routes["lake ridge: lake street through the tunnel to the turnaround"]=[[1452, Z+2], [1500, Z+2], [1580, Z+2], [P0-2, Z+2], [CX, Z+2], [P1+2, Z+2], [U.xr, Z+2], [U.xr+12, Z+8]];
+  TUNNEL.routes["lake ridge: lake street through the tunnel to the turnaround"]=[[1452, Z+2], [1500, Z+2], [1580, Z+2], [P0-2, Z+2], [CX, Z+2], [P1+2, Z+2], [U.xr, Z+2], [U.xr+12, Z-6]];
   TUNNEL.routes["lake ridge: the walk along the bore"]=[[P0-6, Z-3], [P0-2, Z-HW+0.55], [CX, Z-HW+0.55], [P1+2, Z-HW+0.55], [P1+6, Z-3]];
-  TUNNEL.routes["lake ridge: round the clearing"]=[[1762, -1200], [1840, -1200], [1840, -1236], [1870, -1236], [1870, -1168], [1762, -1168], [1762, -1200]];
+  // (round 67, phase 8: round the outside of the library's fence, 14mo, and behind it between the fence and the trees)
+  TUNNEL.routes["lake ridge: round the clearing"]=[[1762, -1200], [1834, -1206], [1834, -1240], [1894, -1240], [1894, -1162], [1762, -1162], [1762, -1200]];
 })();

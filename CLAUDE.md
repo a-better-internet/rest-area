@@ -2063,7 +2063,9 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   its middle BURIED and lit by under lamps, the signs, the turnaround,
   the walls round `box`, and real trees over the ridge (07's `canopyY`
   holds the shell low there). A building in the clearing goes on its
-  level ground; keep the road's line and the turnaround clear.
+  level ground; keep the road's line and the turnaround clear. (Round 67:
+  the clearing runs to x 1900, `box` to 1914, `RING_TUN` to 1936 and
+  `EAST.can` to 1952; the library is at its end, `EAST.tun.lib`.)
 
 ## Round 62 notes
 
@@ -2127,8 +2129,10 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   17b's heading is a critically damped spring, so a sidestep turns the
   body smoothly instead of snapping it.
 - The Ainsworth Free Library is 14mo (`LIBRARY`): a brick Victorian house
-  with a turret, in the clearing past the tunnel, north of Lake Street
-  (x 1786..1814, z −1240..−1218), with its own iron fence and gate. Inside:
+  with a turret, at the end of Lake Street past the tunnel, facing west down
+  it from beyond the turnaround (round 67: the house x 1859..1881, z
+  −1214..−1186, its middle `EAST.tun.lib`), with its own iron fence and gate.
+  It is built in its own turned frame (`LIBRARY.frame`, see round 67). Inside:
   - The hall has the grand stair (24 risers) and the circulation desk.
   - The reading room is double height, with a gallery on two sides at
     `LIBRARY.F2`, two long tables of green lamps, and a fire.
@@ -2139,7 +2143,8 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   chair leans the way it should. `updateLibrary` (from 14's `updateLife`)
   lights the grounds' lamps after dark. Routes are `LIBRARY.routes`. Warps
   are THE AINSWORTH FREE LIBRARY, its reading room, its gallery and its
-  quiet room. The tunnel's "parcels" sign and stakes moved off its ground.
+  quiet room. The township's "parcels" sign and stakes are on the street's
+  south side; the old spot north of it is a pocket park (14mm).
 - Elk Creek Substation is 14s4 (`HOTEL_SUB`), in a clearing in the woods
   east of the hotel. The clearing is graded and in `siteDist` through 04's
   `HOTEL.sub`, `HOTEL.lane` (from the pad) and `HOTEL.cut` (the line's
@@ -2398,3 +2403,17 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   `tools/grounded.js`'s `walks` pass holds feet to 1 cm of every paving bucket's drawn top. A flat in a walk bucket
   that is not walked on (a bed of stone sunk inside a curb, 14s's oil curb) is kept out with `walkOff(bucket)` right after
   its push.
+- **A place can be built in a turned frame** (phase 8, 14mo's `LIBRARY.frame`): the Ainsworth Free Library keeps its
+  old coordinates and is put at the street's end by an exact quarter turn, `(x, z) -> (XC - (z - OZ), ZC + (x - OX))`,
+  its matrix `FM` set element by element (0 and ±1). Geometry is premultiplied by `FM` as it goes into a bucket
+  (`fpush`, `fWall`) or, for the place's own detail lists, once before they are merged; every registry is mapped at
+  the call by a wrapper (`fCol`, `fColOB`, `fFlat`, `fRamp` (along z becomes along x, a0 > a1), `fRoof`, `fZone`,
+  `fSeat`, `fXF`, `fSign`), never moved after it is added (SURF, ZONES and VOIDS are rect-gridded). A yaw a becomes
+  a + DY. Lamps, routes and stairs are mapped once at the end, before anything reads them; seats read back from the
+  world are not mapped twice. The wrappers never take a global's name. 14mo checks at load that nothing of it is left
+  in the old box and records what it made (`LIBRARY.counts`); 18l's warps go through `LIBRARY.frame.at`.
+- The turnaround past the tunnel (14mm) has five parking spaces round its south-east rim at 60 degrees to the way
+  round (`TUNNEL.spaces`), painted at `WHITE_LINE`, one car in them; the library's walk runs to 12 cm under the rim,
+  cut along its arc. The old spot north of the street (x 1772..1826, z −1246..−1205) is a pocket park: a path, a
+  round of `walkflat`, two benches facing the library (their back rails clear of 0.72 m), a bin, trees, its zone and
+  route; warp THE POCKET PARK PAST THE TUNNEL.
