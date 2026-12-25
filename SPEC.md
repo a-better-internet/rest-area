@@ -1363,3 +1363,588 @@ The reviewer found no blocking bug; these were fixed and everything was run agai
   PASS; zfight join 0, pocket park 0, new site 56 (above); skykey 56 default views and 15 round the east edge, 0 crack px;
   enclosed 0; ALL=1 grounded BOX new site (x 1830..1940) and BOX old site all clear. Shots retaken in
   `r67-shots/p11-after/`, with `j_backwalk_10` and `d_bulb_22` added to `a_portal_22`.
+
+## Phases 9–12 (round 67): fireworks, delivery runs, a storm night, a lighthouse
+
+
+Status: APPROVED by the owner. Build order (binding, from the critique): 11, 12, 9, 10, one builder each. The owner's decisions and the critique corrections at the end are binding. Written against the working tree of
+`claude/agent-workflow-r67` as read (line numbers may drift with the builder now on it). Each phase is one builder
+pass followed by the `reviewer` subagent, the loop SPEC.md sets out. Phases are independent; the suggested order is
+11 (smallest, mostly reuse), 9, 10, 12 (new ground).
+
+Common acceptance for every phase (the per-phase lists add to it):
+
+- `tools/walk.js` passes every route, seat and stair, the new ones included, and `ONLY=warps` passes every new warp.
+- `tools/zfight.js` reports 0 over a box round every new piece (boxes listed per phase).
+- `ALL=1 tools/grounded.js` exits 0. `tools/sitters.js`, `standers.js` and `seats.js` pass.
+- `tools/perf.js`, both sets, MEDIUM, by day and at `HOUR=22`, within SPEC's tolerances (draws max(25, 3%), shadow
+  max(15, 5%), triangles 5%, msFrame 10% on the median of two runs, msUpdate +0.3 ms). No place that is over 1,000 MEDIUM
+  view draws may go up. Every place this phase touches must be at or under 1,200 (measured at d3345a6: Maple Cove about 823, the fun park about 1,150).
+- `tools/lint.js` clean and `ALL=1 tools/shadows.js` clean.
+- `tools/signaudit.js` reports nothing new.
+- Before and after shots with `WEATHER=clear STILL=1` (phase 11 pins `WEATHER=storm` for its own after-shots), the
+  same shot list in the same order, in `r67-shots/<feature>-before/` and `<feature>-after/` (storm, light, fw, van: the p-numbers are taken).
+- No light is added, removed or has `castShadow` changed at run time. Everything a feature builds is built at load and
+  goes through `gfxWarm` (with `userData.warmShow` if it starts hidden).
+- SPEC.md's build log and CLAUDE.md's round notes are updated by the builder.
+
+---
+
+### Phase 9: fireworks over the lake
+
+#### Findings
+
+- **The store exists and has staff.** `14m-fireworks.js:126` sets out the building (x 893..925, z `Z-74..Z-58`,
+  floor `FLS`). `:303` puts the counter at `FIREWORKS.counter` (x 919.4), `:329` records `FIREWORKS.store` and
+  `FIREWORKS.aisle`, and `:336` `FIREWORKS.people` adds Karen at the register and Dwayne in an aisle (14q's crowd).
+  There is nothing to buy yet.
+- **The light pool only reaches 52 m.** `16-lighting.js:49` sorts only lamps within 52 m of the camera, and a pool light
+  takes the lamp's `dist` (`:57` gives `fire` lamps `max(dark, 0.30)`). A shell bursting 60–90 m up over the water,
+  watched from a dock 100 m off, never gets a light. So the water and shore cannot be lit through the lamp pool. They
+  need a uniform the shaders read, the way lightning already does: `16b-weather.js:470` adds `W.flash` to `hemi` and
+  `amb`, and the cloud deck takes `uFlash`.
+- **There is a model for a pooled blast light.** `21-zombies.js:615` `BOOM` is a `fire` lamp in `LAMPS`, pushed once at
+  load, lit by `mod.v` and eased down (`:1791`). `:2268` `FLASH` is the same. Both are `LAMPS` entries, not lights, so
+  any number may be registered at load.
+- **The lake's shader can take more uniforms.** `14n-lakeside.js:755–800` builds the water as one plane whose
+  `onBeforeCompile` already adds `uWake`, `uFlow` and `uFx` (`:759`).
+- **Lures.** `21-zombies.js:286` `lureFor(zb)` looks only at `BOMBS` (live, within 30 m and 5 m in height). `:621`
+  `blast()` is the only explosion.
+- **The wallet.** `18p-slots.js:24` `SLOTS.credits`, saved to `restarea.slots.credits` (200 to start; the Pine Knot's
+  bartender stakes 100 when you are broke, `:156`).
+- **Games hook.** `18e-games.js:401` `updateGames`.
+- **Keys.** `17-player.js` already binds B C E F G H J K L M N O P Q R T U X Y. `V` is free outside zombie mode, where
+  21 takes it for melee (`21-zombies.js:2501`).
+- **Docks.** Every dock rect is in `LAKESIDE.docks` (14n `:35`, plus 14md, 14mf, 14mg, 14mk and 14mn's `deck`). The
+  shore is `Terrain.lakeSD`.
+- **Sound.** 20 exports `ctx`, `master`, `outLP` and `noise` (`20-audio.js:848`). The `boom` blip (`:704`) is a noise
+  burst. The thunder (`:782`) already takes a distance and a pan.
+- **Calendar.** `DayNight.state.day` (`05-sky.js:554`) counts days.
+
+#### Decision
+
+- **Buy at the counter, pay from the slots wallet.** A box with a short price list comes up at Karen's counter (an `E`
+  use, typed like 12f's keypad box: arrows and Enter, Esc to leave). It reuses `SLOTS.credits`, so the arcade, the slots
+  and the poker machine feed it, and it is one economy rather than a second currency. When you are broke, Karen gives you
+  a box of sparklers free.
+- **Carry, set down, light.** What you buy goes in `FW.bag`, with a counted list on the HUD while you carry any. `V`
+  sets the next item down at your feet. It is refused except at night (`dark > 0.55`), out of doors, and either on a
+  dock rect or on ground within 8 m of the water (`lakeSD` between −0.5 and 8) with no roof over it. `E` on the item
+  lights its fuse (`LIGHT THE FUSE`), after a 4 s fuse with a spark. Stand back: inside 2 m when it fires, you are
+  pushed back and toasted "TOO CLOSE".
+- **One particle system, worked out on the card.** One `THREE.Points` holds the stars (4,096). Each star carries its
+  start point, velocity, start time, life, colour and kind. The vertex shader works out its position from `uTime` with
+  gravity and drag, its size from distance (clamped to 1–6 px), and its fade, so a frame uploads nothing but the stars
+  of a new burst (a `updateRange` slice of a ring buffer). A second `Points` (512) is the smoke and the rising trails.
+  That is two draws while anything is in the air. The material is additive, depth-tested, with no depth write, and it
+  is faded by the haze as additive things must be: opacity × (1 − the fog factor), not `fog:true`, which would add the
+  fog's colour. Both are built at load, `warmShow`, and `noCull` while live. Out of the air, `visible=false`. Neither
+  is a light.
+- **Bursts light the water through uniforms, not lights.**
+  - A new `FW_U` (03) holds four slots (position, colour, strength), the four brightest bursts of the last second, each
+    decaying over about 0.6 s.
+  - The lake's shader adds each slot's reflection as a glint along the line from the burst to the eye (a Blinn lobe on
+    the ripples' own normal) plus a broad tint. It costs four dot products a pixel. At SURFACE DETAIL 0 (`uFx` 0) it
+    is the broad tint only.
+  - `hemi` and `amb` take a small share of the strongest slot, scaled by `1/(1 + d/150)` and by `dark`. This uses the
+    same lines that `applyWeather` uses for lightning, so faces turned to the sky flash with it.
+  - Underground none of it applies (rule 2): 19 already holds the light at `UNDER_LIGHT`, and `FW_U` is zeroed while
+    `buriedVolAt` holds the camera.
+- **A ground flash when you are close.** Two `LAMPS` entries, `FW.lamp[0..1]`, registered at load like `BOOM`
+  (`fire:true`, `mod:{v:0}`, `noPool`). The launch site's lamp is lit at each lift-off, and the second is lit for a low
+  burst (a fountain, a candle, a cake's comets) at its height. They go into the pool only within 52 m, as any lamp does.
+- **The catalogue** (prices in credits):
+  - sparklers 0 (a held `prop`, lit with `E`, burns 40 s)
+  - fountain 10 (ground, 30 s)
+  - roman candle 15 (8 balls)
+  - rocket 3-pack 20
+  - 25-shot cake 60
+  - a 6-shell mortar rack 120 (chrysanthemum, peony, willow, crossette, palm, salute)
+
+  Each kind is a small table of stars, colours, spread and timing in one file.
+- **Sound** (20):
+  - `fwLaunch` (a thump and hiss)
+  - `fwBurst(d, pan, kind)` (a crack delayed by d/343 the way thunder is, low-passed with distance, the salute a
+    louder report)
+  - `fwCrackle` (a cluster of noise ticks)
+
+  All are on `AUDIO.ctx`, `master` and `outLP`, with nothing made per star.
+- **The town show.** On every seventh day (`day % 7 === 6`, a Saturday) and on the Fourth (a day of the year the
+  builder fixes), at 22:00 a show of about 8 minutes goes up from a barge moored off Lakeside Park (14n). It is a
+  `LAKESIDE.boats`-style hull with no `pont`, so it is not takeable, and its own collider. The show is a scripted
+  sequence of the same shells, through the same pool. It is skipped in rain or a storm (`WEATHER.rain > 0.3`). A
+  board at the store reads "TOWN SHOW SATURDAY 10 PM". Lakeside Park and the docks gain a few watchers (14q, `when`:
+  only on show nights after 21:30, decided while you are away).
+- **Zombie mode.**
+  - The store's catalogue still sells, and the set-down key is `Shift+V` (V stays melee).
+  - Every lift-off and burst pushes a lure into a new `LURES` list that `lureFor` reads alongside `BOMBS`. A burst's
+    lure lasts 6 s, reaches 60 m and draws the dead to the launch point, not the sky. A cake keeps the lure alive for its
+    whole run, which makes it a distraction to buy.
+  - Fireworks do no damage, except that the salute knocks down (not kills) any of the dead within 2 m through
+    `blast(..., R 2, ...)` with `pr` 0.
+  - The town show does not run in zombie mode.
+- **Hooks.**
+  - `FW.key` goes in 17's keydown chain after `LDARTS`.
+  - `updateFireworks(dt)` is called from 18e's `updateGames`.
+  - `FW.on` goes in 21's `atGame` only while the buy box is open.
+  - 17b's body holds the bag and the sparkler (`levelHeld`).
+
+#### Items
+
+- **F1.** 03: `FW_U` (4 × vec4 position+strength, 4 × colour). 19 zeroes it underground.
+- **F2.** 14n: the water's `onBeforeCompile` reads `FW_U`. The full glint runs at `uFx ≥ 1` and the tint only at 0.
+- **F3.** New file `18z9-fireworks.js` (after 18z8; it needs 18e and 17's chain):
+  - `FW` holds the bag, the catalogue, the buy box and the placed items (a small pool of 6 meshes per kind, built at
+    load)
+  - the star and smoke `Points`
+  - the burst scheduler, the show sequence, and the lures
+- **F4.** 14m: the counter's `E` use ("BUY FIREWORKS"), the show board, and Karen's lines (14q `say`).
+- **F5.** 14n: the show barge (moored off the park, clear of every boat's way out: `tools/boats.js` must still pass),
+  and the show-night watchers.
+- **F6.** 20: `fwLaunch`, `fwBurst`, `fwCrackle`, and the sparkler's fizz.
+- **F7.** 21: `LURES` in `lureFor`, `Shift+V`, and the salute's knockdown.
+- **F8.** Warp: THE TOWN SHOW (Lakeside Park's dock, with the hour set to 22:05 on a show night) for testing. A test
+  hook, `FW.debug.show()`, starts the show now.
+
+#### Perf risk
+
+Low to moderate.
+
+- The draws are two Points while live, and zero otherwise.
+- The fill is the risk: 4,096 additive points up to 6 px, over a dark sky, are small. The smoke must not be big soft
+  sprites. Cap the smoke point size at 24 px and its count at 512.
+- The script cost is spawning only (no per-star CPU). msUpdate for a 25-shot cake must stay under +0.3 ms.
+- The water's extra per-pixel work: measure it at FX 0, 1 and 2 at Lakeside Park, HOUR=22, and state it. At FX 0 it
+  must be one vec3 add.
+
+#### Acceptance (in addition to the common list)
+
+- Measure perf at LAKE STREET, THE LAKESIDE DIVE and MAPLE COVE CABINS at `HOUR=22`, with `FW.debug.show()` running,
+  and again with it idle. Idle must equal the before numbers. Running may add at most 3 view draws, and shadow draws
+  must not change (the Points do not cast).
+- `tools/zfight.js` reports 0 over the store's counter (x 915..925, z `Z-64..Z-58`) and over the barge.
+- A headless check (`r68/fw.js`):
+  - buying takes the price from `SLOTS.credits` and saves it
+  - `V` is refused by day, indoors and inland
+  - a placed cake lifts off after its fuse
+  - in zombie mode one of the dead 40 m off walks to the cake (`ZOMBIE.spawnAt`)
+  - underground, `FW_U` is zero and `hemi` is unchanged during a burst
+- Shots: Lakeside Park's dock at 22:05 mid-show, the water lit under a peony; the Dive's dock with a cake; the store's
+  counter with the buy box.
+
+#### Open questions for the owner
+
+1. Prices: pay from the slots wallet as drafted, or make fireworks free?
+2. The town show: every Saturday at 10 pm as drafted, more often, or only on the Fourth?
+
+---
+
+### Phase 10: delivery runs
+
+#### Findings
+
+- **There is no van.** 14mc (the pretzel works) puts down only `parked` cars (`14mc-pretzel.js:74–75`: kinds 0, 2, 1
+  and 3) and a trailer at the dock. 04b's kinds are 0 sedan, 1 SUV, 2 pickup, 3 minivan (`slider`), 4 box truck, and
+  5–7 rigs (`04b-vehicles.js:17`, `VEH_SPEC` `:115`).
+  - Kinds 0–3 have a `CAR_DEF` loft (`:394`) and drive through `parkCar` (`10-cars.js:49`), which builds the near
+    shell, the far shell (`farShell`, one draw), the wheels and a `COL_DYN` box.
+  - Kind 4 is built by `truckParts` and is not drivable. CLAUDE.md: "trucks are not".
+- **Handling is shared.** `CARC` and `GRIP` (10) are the same for every kind. A `Vehicle` takes wheelbase, track and
+  hit points from its car's `spec`. CLAUDE.md forbids touching `mass`, `springK`, `restLength` or `wheelRadius` without
+  `CAR_SAG` / `CAR_RIDE`.
+- **drive.js drives `CARS[0]` only** (`tools/drive.js:36`), against one set of `LIMITS` (`:16`).
+- **The beer run's pickup already exists.** `14mb-beer.js:341` `updateBeer`: drive slowly through the aisle and the
+  kid "puts a thirty in your back seat" (`BEER.served`), in any car.
+- **The map has no markers.** 18y draws the surface, the names and you (`18y-map.js:143` `MAP.you`, `:168` the arrow).
+  A marker layer must be added to `MAP.draw`.
+- **Destinations and people there.**
+  - the Dive (`EAST.dive.site`, 14mf, its bar staff in 14q)
+  - the Saffron Lantern (`EAST.north.curry`, 14mk, its host and the `saffron lantern` crowd)
+  - Elk Creek Suites (14w3's front desk and the breakfast station of round 60, at z ≈ −3700 off exit 168, about 4 km
+    by road from the works)
+  - Hollow Road Bait & Tackle (`EAST.north.bait`, 14mk, its clerk)
+  - the Perky Loon on Lake Street (14u, its barista)
+
+  Each has a crowd person who can take a `when` / `say` and a small `job` change.
+- **Tips** go to `SLOTS.credits` (`18p-slots.js:24`).
+
+#### Decision
+
+- **A new drivable kind 8, a high-roof cargo van, in the pretzel works' livery.** It is built on the `CAR_DEF` loft like
+  kinds 0–3: a tall, square body 5.3 m long and 2.15 m high, sliding side door, two rear doors, no windows behind the
+  front seats, and a livery panel. So it goes through `parkCar` and is drivable like any car.
+  - Its `VEH_SPEC` gives its own wheelbase, track and hit points, and its far shell is one draw.
+  - `CARC` stays as it is. A van is heavier, but changing mass reopens the sag and ride, and the handling limits are a
+    whole round of work. Instead its `spec` carries `topSpeed` 0.85 and `accel` 0.8, which 11 reads as multipliers on
+    the drive force, so it is slower and pulls less but grips the same.
+  - Why not the box truck: making kind 4 drivable means duals, a cab-over hit outline and a second set of limits for
+    11's model.
+  - Why not a minivan in livery: the owner asked for "the van", and kind 3 already reads as a family car.
+- **Two kinds of run.**
+  1. **Pretzel runs.** These start at the works' shipping office (a clipboard `E` use on the dock wall, "TAKE A RUN").
+     The van is parked at the dock. The use picks the next order from a fixed rota, shown on a board: the Perky Loon,
+     the Dive, the Saffron Lantern, the hotel's breakfast or the bait shop. You can also choose from the board.
+  2. **Beer runs** start where the kid's case already goes in, in any car. While the kid loads you, a toast offers
+     "RUN THIS TO THE DIVE?" and `E` takes it. Destinations are the Dive, the bait shop and the hotel bar.
+- **Par time and tips.** Each destination has a par time measured once by the builder at a reasonable 45 mph on the
+  roads, plus 60 s. The clock starts when you drive off the pickup's zone.
+  - Tip = base × time factor (1.5 at half par, 1 at par, falling to 0.25 at twice par) × care.
+  - Care starts at 1 and loses 0.1 for each hard hit (`driving.veh.hit` over a threshold), shown as "PRETZELS: A BIT
+    BROKEN".
+  - Base is 15 credits, plus 10 for the hotel.
+  - Best times per route are kept in `localStorage` (`restarea.deliver.best`, one object, read and written in
+    try/catch).
+- **The drop.** Each destination has a drop zone (a rect by its back or side door). It is shown in the world by a soft
+  ring on the ground (a transparent decal in its own bucket, rule 1's ladder, shown only during a run) and a column of
+  faint light (an additive card, `noCull` only while it is the target).
+  - Stop in the zone and leave the car: `E` at the van's back takes the load as a held prop. That is trays for the van
+    and the case for beer, carried in both hands, so 17b's body poses a carry, like 14q's `carry` job.
+  - Walk it to the recipient and `E` hands it over.
+  - The recipient turns to you (`yaw` eased), plays a short reaction (a nod and a wave, from 14q's `_idle` hand), and
+    `say`s one of a few lines. The tip toasts and is added to `SLOTS.credits`.
+  - Running inside the doors with the load is allowed. Dropping it (`Q`) breaks it and costs half the tip.
+- **The HUD.** A small panel in 18's style: the destination, the clock against par, care, and the best time. An arrow at
+  the screen's edge points to the target when it is off screen (DOM, no draw).
+- **The map.** `MAP.marks` (a list of `{x, z, label, col}`) is drawn after the names in `MAP.draw`, with the target
+  pulsing. Pickups are shown always, faintly.
+- **Zombie mode.** Runs are off (the living are put away, round 53). The clipboard and the kid's offer say so.
+
+#### Items
+
+- **D1.** 04b: kind 8 (`VEH_SPEC[8]`, `CAR_DEF[8]`, livery panel on `FIN.panel` with its own texture cell). 10 and 11
+  take `spec.topSpeed` and `spec.accel` (default 1). 20's car voice gets kind 8's pitch.
+- **D2.** 14mc: the van parked at the dock (`parkCar(..., 8, ...)`), the shipping office's clipboard and rota board,
+  and the drop of the trays as a held prop.
+- **D3.** 14mb: the beer run's offer in `updateBeer`.
+- **D4.** New file `18z10-deliver.js`: `DELIVER` holds the routes (pickup, drop rect, recipient lookup by crowd name,
+  par, base), the run state, the HUD, the markers, the tips and the best times. `updateDeliver(dt)` is called from 18e's
+  `updateGames`, `DELIVER.key` goes in 17's chain, and the van's `E` uses are registered through 17's `nearestUse`.
+- **D5.** 14q: a `react` mini-job any crowd person can take for 3 s (turn to a point, nod, wave), run after `poseP` and
+  never moving the root off its spot. Each recipient is tagged `recipient:"dive"` and so on, so `DELIVER` can find them.
+  If a recipient is not shown at that hour (a `when`), the drop is at the door and the toast says "LEFT IT BY THE DOOR".
+- **D6.** 18y: `MAP.marks`.
+- **D7.** `tools/drive.js` takes `CAR=n`, or `KIND=8`, to drive the first car of that kind, with a second limit table
+  for the van: 0–60 9–14 s, top speed 80–95 mph, the rest as the car's. It is also run unchanged for `CARS[0]`.
+- **D8.** Warps: THE PRETZEL WORKS' DOCK (by the van) and the five drop zones.
+
+#### Perf risk
+
+Low.
+
+- One more parked vehicle at the works: six draws close to, one far.
+- Markers and the ring are 2 draws only during a run.
+- The HUD is DOM.
+- At the hotel, one extra decal at most.
+
+#### Acceptance (in addition to the common list)
+
+- `tools/drive.js` passes unchanged for `CARS[0]`, and with `KIND=8` passes the van's table.
+- A headless run (`r68/deliver.js`) drives each route with 17's sim keys along a recorded line, or teleports to the
+  drop when the line is not recorded, then checks: the tip is paid into `SLOTS.credits`, the best time is saved, and
+  the recipient's react job plays and returns to the old pose.
+- `tools/walk.js` routes from each drop zone to its recipient carrying the load.
+- `tools/zfight.js` reports 0 over the van's parking spot and each drop zone's ring.
+- Perf at EDINBORO BEER, THE LAKESIDE DIVE and ELK CREEK SUITES (at or under 1,200; the hotel is at 1,105) by day and
+  at `HOUR=22`, idle and mid-run.
+- Shots: the van at the dock; the van's far shell from 60 m; a drop at the Dive with the bartender reacting; the map
+  with the marker.
+
+#### Open questions for the owner
+
+1. The van: a high-roof cargo van as drafted, or a boxy bread-truck style step van, which needs the truck model made
+   drivable?
+2. The clock: should a run be timed against par with tips, as drafted, or be an untimed errand?
+
+---
+
+### Phase 11: a storm night
+
+#### Findings
+
+Most of it already exists.
+
+- **The storm weather.** `16b-weather.js:26–34` `WKINDS` has `storm` (cover 1, rain 1, storm 1, "T-STORMS"). `:46`
+  `WEATHER.set`, and `:56` `_nextWeather` picks it 7% of the time on summer afternoons and evenings, 2.5% otherwise.
+  `T` sets a thunderstorm and `P` a storm that cuts the power.
+- **The lightning.** `:386` `BOLT` is a sprite with four canvas bolts, hidden when not in use (a sprite, not a light).
+  `:409` `strike(close)` places the bolt at a random bearing and 220–3,600 m out, queues pulses that `:452–458` turn
+  into `W.flash`, and queues the thunder at `d/343` (`:424`). `:467` `applyWeather` adds the flash to `hemi`, `amb`, the
+  rain's colour and the deck's `uFlash`. Thunder delayed by distance is done (`20-audio.js:782`).
+- **The power.** `GRID` (`:79`) has the rest area's circuits only (`bldg`, `site`), a trip (`:81`) and a full outage
+  with the generator. Lamps and glows carry `circ` (09, 08, 12), and `16-lighting.js:40,57` and the night pools
+  (`:139`) read `GRID[circ]`. The hotel (14w3), the apartments (14mi), Lake Street (14n / 14o) and Hollow Road's heads
+  (14me) have no `circ`, so they stay lit through every storm.
+- **Nothing aims a bolt at a tall thing.** The radio mast is at `RADIO.tower` (100, −1522), 124 m tall
+  (`04-terrain.js:314`, 14s2 `:378`). The water tower is 14x's `WATERTOWER`.
+- **Crowds.** 14q's `when(p)` is decided only while you are away (`14q-townsfolk.js:320,324`), and 14mi's `home()`
+  (`:543`, `:716`) is the hourly version. Nobody reads `WEATHER`.
+- **Underground.** 19 holds sky, sun and ambient at `UNDER_LIGHT` while BURIED. Check that `applyWeather`'s
+  `+W.flash` runs before that hold, or zero it there (an F-item below).
+
+#### Decision
+
+- **"A storm night" is the existing storm made fuller, not a new weather kind.** A new kind would duplicate rain,
+  thunder, the deck and the power. The new work is what the storm does to the world.
+- **Bolts strike tall things.** Add a list `STRIKE_AT`: the radio mast's top, the water tower and, once built, the
+  lighthouse (phase 12).
+  - A close strike (`strike(true)`) with a target within 2.5 km and in front of you takes it one time in three: the
+    bolt's foot is put at the target's top, its height from the cloud deck (about 700 m) down to there, and the thunder
+    from that distance.
+  - The mast's beacons (14s2) flare for 0.15 s and then drop out for 2 s. A short corona sprite at the top takes the
+    flash. This uses `updateRadioStation`'s lamp mods, not lights.
+  - Struck from within 300 m, an extra sharp crack plays (20's `thunder` with `d` small already gives one; add the
+    "tearing" layer under 400 m).
+- **Lightning by turning lights' intensity.** Keep the existing route (`hemi`, `amb`, `uFlash`). Add the key light's
+  colour toward cool white for the pulse (`key.intensity` += flash × 0.6 at night, colour lerped and put back each
+  frame). No light is added.
+- **Power flicker beyond the rest area.** `GRID` gains area circuits `hotel`, `apts`, `lake` (Lake Street and its
+  houses' outside lamps), `hollow` (14me's heads and the places along Hollow Road) and `cove`, each 1 normally. The
+  builders tag their `LAMPS` and `GLOW` with `circ`, and the night pools follow with no more work, since they key their
+  materials by circuit.
+  - A close strike within 1.5 km of an area dips it: 0.2–0.6 for 0.2–1.2 s, a brownout flicker on `FLICKER`'s pattern.
+  - One time in eight it cuts the area for 20–60 s. The hotel then comes back on its own generator after 8 s, at 0.85
+    in the halls, and the apartments and Lake Street stay dark until the cut ends.
+  - Indoor lamps in houses with a TV `mod` go too. The radios in those areas (20's `nearRadio`) cut while their circuit
+    is under 0.3.
+  - None of this touches lamps with `under:true` (rule 2).
+- **People take cover.** A crowd person gets `cover`:
+  - `"in"` (goes indoors: hidden while it rains hard, `WEATHER.rain > 0.45`)
+  - `"roof"` (moves to a shelter point under an `addRoof` or porch named on the group)
+  - `"stay"` (anglers in rain gear, the smoker under the canopy)
+
+  The default for people out of doors is `"in"`. Whether they go is decided only while you are away, the way `when`
+  is, so nobody vanishes in front of you. Walkers in view whose path is out in the open finish their leg at 1.4 × pace
+  and are then hidden once out of view.
+  - A few groups gain rain-only people under cover: the bus shelter (14me), the porte-cochère (14w3), the Dive's
+    porch and the brewery pavilion. These are `when: WEATHER.rain > 0.45`.
+  - The dog park and the lawn games (lawn darts, cornhole, hoops) stop and their people go `"in"`.
+- **How often.** It stays random, as now, with a night weighting added. `_nextWeather` makes storm 0.06 between 21:00
+  and 03:00 in summer. A new menu row in 18c, STORMS: OFF / NOW AND THEN / OFTEN, scales the storm weight (0, 1×, 3×).
+  `T` still forces one. While zombie mode is on, `dread` holds and no storm comes. Underground, the thunder is
+  low-passed and quieter, and no flash reaches the light.
+- **The lake in a storm.** The water's shader takes `uStorm` (`WEATHER.storm`) for a choppier, darker surface: the
+  ripples' amplitude 1.8× and their speed 1.5×. Boats rock more (14p's bob amplitude × (1 + storm)).
+
+#### Items
+
+- **S1.** 16b: `STRIKE_AT` and target selection in `strike`. Area circuits in `GRID` and their dips and cuts
+  (`updateGridAreas`). The night weighting and the STORMS setting's scale.
+- **S2.** 14s2 and 14x: register their tops in `STRIKE_AT`, the beacon flare and dropout, and the corona sprite (one
+  sprite per target, built at load, `warmShow`, faded in `FADED`).
+- **S3.** Tag lamps and glows with `circ` in 14w3 (`hotel`), 14mi (`apts`), 14n / 14o (`lake`), 14me, 14mb, 14mc, 14md,
+  14mf, 14mh and 14mk (`hollow`), and 14mn (`cove`). The hotel's emergency comes back after 8 s.
+- **S4.** 14q: `cover`, the shelter points, and the rain-only people at the four shelters.
+- **S5.** 14n: `uStorm` in the water's shader (it reads `uFx`: at 0 only the darkening).
+- **S6.** 18c: the STORMS row, saved with GFX's other settings under its own key `restarea.storms`.
+- **S7.** 19: confirm or force `W.flash` off underground, and test it (below).
+- **S8.** 20: the near-strike crack layer, and radios cut by their circuit.
+
+#### Perf risk
+
+Low.
+
+- No new geometry except a corona sprite per target.
+- The flicker is per-frame numbers.
+- Rain already costs what it costs.
+- Hiding people lowers draws.
+
+Check that tagging `circ` does not split the night pools into many more materials. One material per circuit adds at
+most 5 draws in a place where two circuits meet. Measure at LAKE STREET, ELK CREEK SUITES and EDINBORO BEER at
+`HOUR=22` with `WEATHER=storm`, and again at `HOUR=22` with clear weather, which must equal the before numbers.
+
+#### Acceptance (in addition to the common list)
+
+- A headless check (`r68/storm.js`):
+  - forcing a close strike with the radio mast in view puts `BOLT`'s foot within 2 m of the mast's top
+  - the thunder is queued at that distance / 343
+  - a strike near the hotel dips `GRID.hotel` and its lamps' pool intensities
+  - with the camera in the velvet room (BURIED), `hemi`, `amb` and `key` are identical before and during a strike
+  - in zombie mode no storm can be set
+- `tools/walk.js` with `WEATHER=storm` (rain does not change colliders, but the shelter people must not stand in a
+  route). `tools/standers.js` with the rain-only people forced on.
+- Shots with `WEATHER=storm STILL=1` and a forced strike: the radio tower struck from Edinboro's fields at 23:00; Lake
+  Street in a cut; the hotel lot mid-flicker; the bus shelter with people under it.
+
+#### Open questions for the owner
+
+1. How often: random with a night weighting and a menu setting, as drafted, or only when you press `T`?
+2. Power cuts outside the rest area: a short flicker everywhere and an occasional real cut, as drafted, or flicker only?
+
+---
+
+### Phase 12: a lighthouse on a point
+
+#### Findings
+
+- **The lake.** `04-terrain.js:116–117`: water at `EAST.wy`, and the lake is a rounded oblong x 980..2260, z
+  −2090..−1296 (r 190). `lakeSD` (`:436`) wanders ±55 m away from the town, and is straight along Lake Street's back
+  lots. The water is one plane covering it (`14n-lakeside.js:755`).
+- **The far shore is shell only.** Round 64 took the cottage boxes away. East and north of the built places the ground
+  is `RING_FAR` (16 m, `:774`) under the 16 m canopy shell, with no real trees (07's far woods, `07-forest.js:1103`).
+  The nearest fine ground to the north shore is Maple Cove's `RING_COVE` (4 m, x 1056..1312, z −2224..−2064, `:793`),
+  with `EAST.ccan` over it.
+- **Maple Cove ends at x 1300.**
+  - Its site walls run up the east side (`14mn-cabins.js:397`).
+  - The natural shore past the wall's end is walled out to `V.site.x1` (`:314`).
+  - Its east tree row stops there (`:408`).
+- **Sight lines.** From a point just east of the cove (about x 1360, z −2080):
+  - Lakeside Park (x 1238..1372, z ≈ −1250) is about 830 m due north across open water.
+  - The Dive's dock (x ≈ 990, z −1890) is about 420 m.
+  - Maple Cove's walk is about 70 m.
+
+  An alternative, a point off the tunnel clearing's north side (x ≈ 1800, z −1300), is closer to Lake Street (about
+  550 m) but sits behind the library's lot, the cul-de-sac the owner is now rearranging.
+- **Reuse.**
+  - 06's `addLadder` (`:57`) and `roofLadder`.
+  - 14x's water tower, whose catwalk is an `addFlat` ring inside OB colliders for the tank and the rail: the gallery is
+    the same.
+  - 14mn's `cabin()` kit and `shed()` (14mk) for the keeper's cottage.
+  - 14mn's `deck` and `LAKESIDE.docks`, and 14p's `BOAT.moor`.
+  - 07's `FOREST.plant` / `tree()` with trunk colliders.
+  - The radio tower's lamp balls and far points (14s2) as the model for a landmark seen from far off.
+
+#### Decision
+
+- **The site is Loon Point, a headland just east of Maple Cove.** It is a capsule of land from the shore at about
+  (1340, −2100) out to a tip at about (1385, −2035), 24 m wide, its tip rounded.
+  - `lakeSD` becomes `max(lakeSD, −capsuleSD)` before anything reads it, so the shore walls, the dredging, the water's
+    edge band and the bank colliders all follow on their own. This is fixed at load, so "never change `heightAt` after
+    load" holds.
+  - The tip is graded to `EAST.wy + 2.4`, a low granite shelf with boulders (14mj's boulder kit), and the neck carries
+    a gravel path.
+  - It can be seen from the town's park, the Dive and the cove, it can be walked to from the cove, and it can be
+    reached by boat.
+- **Ground.** `RING_POINT` is a 4 m patch, x 1312..1440, z −2224..−2016, holed out of `RING_FAR` and stitched
+  (`grid(..., stitch, free)`) on its outer borders, with `free:{x0:true}` where it meets `RING_COVE` on the same
+  lattice. It needs no holes (no cellar). `EAST.lcan` is an 8 m canopy shell over x 1312..1472, with `canopyY` held low
+  over the point and its neck. Real trees grow several rows deep from the cove's east edge to x 1460, clear of the
+  path, the cottage and the light's sight lines (`FOREST.trail` registered first). `skykey.js` is run.
+- **Walls.** Maple Cove's east site wall (`14mn-cabins.js:397`) and the walled shore past its end (`:314`) open onto
+  the point. A new outer wall goes round the point's woods (north and east) with the edge message, and the point's shore
+  is a chain of bank colliders a step short of the water carrying the BANK message, open at the dock (round 50's rule:
+  walls round the outside only).
+- **The tower** is a 1870s-style conical tower of whitewashed brick (tinted, never plain white: `#cfc8b8`), on a
+  granite base.
+  - The focal plane is 21 m over the water.
+  - It is 5.4 m across at the base and 3.6 m at the gallery, with a black iron gallery and its rail, a ten-sided lantern
+    of glass panes (the `glass` bucket, so zombie mode can break them, `GLASS_PANES`), and a copper-green dome with a
+    ventilator ball.
+  - It is one plain mesh plus its glass, `userData.noCull`. The detail inside goes through `detailMesh`.
+  - Round walls seen from inside take 13c's `inward` (rule 1).
+  - Inside, a cast-iron spiral stair runs up the wall: 64 risers to the watch room, each an `addFlat` step with a
+    centre post collider, the same as a walk.js stair test. The watch room has a desk, a log book and a stove. An iron
+    ladder (`addLadder`) goes up through a hatch into the lantern room, where the lens stands (a Fresnel lens: a
+    faceted glass drum, `tint` bucket, its brass frame), and a door leads out to the gallery. The gallery is an `addFlat`
+    ring inside OB colliders, as on 14x.
+  - Zones: LOON POINT LIGHT, · THE WATCH ROOM, · THE LANTERN, and · THE GALLERY (open, out of doors).
+- **The beam is not a light.**
+  - Two long additive cones (open ends, 60 m long, 1.5° to 6° spread, a soft falloff baked into a vertex alpha), 180°
+    apart on one group turned by `updateLighthouse` once every 12 s.
+  - A flare card at the lens that faces the camera and brightens as either beam's bearing comes round to it, so from
+    across the lake the light reads as a flash every 6 s.
+  - Their opacity is `smoothstep(0.35, 0.65, dark)` times (1 − the haze's fog factor at that distance) times
+    (1 − 0.6 × `WEATHER.fog`), worked out in the vertex shader. Fog does not paint them.
+  - They are `noCull`, in `FADED` (not drawn by day), and `depthWrite:false`. That is two draws for the cones and one
+    for the flare, at night only.
+  - A `LAMPS` entry in the lantern room (`indoor`, with a `vol`) lights the room's inside only when you are in it.
+  - Struck in a storm, it is a `STRIKE_AT` target (phase 11).
+- **The keeper's cottage** is 14mn's `cabin()` grown to one and a half storeys, joined to the tower by a short covered
+  way. Its kitchen and parlour are now a small museum ("LOON POINT LIGHT · 1871"), with a guide by day (14q, `dayOnly`).
+  It needs routes, a radio (the ball game) in `LAKESIDE.radios`-style, and a bench facing the water (rule 4 and
+  `seats.js`).
+- **The dock.** A short timber dock on the point's lee (west) side is put in `LAKESIDE.docks`, so a boat ties up there.
+  The bank wall opens across it. One skiff is moored there by `BOAT.moor`, and `tools/boats.js` must pass.
+- **Warps:** LOON POINT, LOON POINT LIGHT · THE LANTERN, LOON POINT'S DOCK. All are on the map through the warp list.
+
+#### Items
+
+- **L1.** 04: `EAST.point` (the capsule, `site`, `level`, the path, the dock, the cottage pad), the `lakeSD` change,
+  grading and `siteDist`, `RING_POINT`, and its hole in `RING_FAR`.
+- **L2.** 07: `EAST.lcan`, `canopyY` over the point, and the point's trail registered with `FOREST.trail`.
+- **L3.** 14mn: open the east wall and the shore wall's east run, and stop the tree row.
+- **L4.** New file `14mp-lighthouse.js` (`LIGHTHOUSE`, after 14mo): the tower, stair, ladder, gallery, lantern, lens,
+  the beam group, the cottage and museum, the dock, the trees, the walls, the zones, routes, warps,
+  `updateLighthouse(dt, dark)` (from 14's `updateLife`), and its `STRIKE_AT` entry.
+- **L5.** 18l: warps. `LIGHTHOUSE.routes` and `.stairs` go to `tools/walk.js`.
+- **L6.** A guide (`dayOnly`) and a couple of anglers on the shelf (14q `fish`, `low` off).
+
+#### Perf risk
+
+Moderate. The point is seen from two places that are already over budget: Maple Cove at 1,524 and the fun park at
+1,986, which may only go down.
+
+- The new things in view are: the tower mesh and glass (2), the detail tiles (2–4), the beam and flare (3, at night),
+  the trees (one to three chunk or tier draws), the ground and shell tiles (one each, maybe merged into existing
+  squares), and the cottage.
+- The builder must offset every new view draw at Maple Cove and the fun park inside those places. Candidates: 14mn's
+  lamp glows merged into one basic mesh, and its benches and walk fittings into the cove's detail mesh. Report
+  `perf.js TOP=20` there before and after.
+- The beam's fill is two long translucent cones across the screen at night. Keep the cones' triangles low (24 sides)
+  and state the cost at Retina on LOW.
+- Shadows: the tower casts. Shadow draws at Maple Cove +2 at most.
+
+#### Acceptance (in addition to the common list)
+
+- `tools/skykey.js` over views from Lakeside Park, the Dive's dock, Maple Cove's walk, the point's tip and the drone
+  over the lake: no new sky below ground.
+- `tools/walk.js`: the cove to the tip, the cottage, the spiral stair up and down at walk, run and sprint, the ladder,
+  the gallery round, the dock. Warps hold.
+- `tools/zfight.js` reports 0 over x 1320..1440, z −2120..−2010, y `wy−3..wy+30` (the stair's steps and the inward
+  wall especially).
+- `tools/boats.js` passes with the new dock and skiff.
+- Perf: MAPLE COVE CABINS and LAKESHORE FUN PARK not up at all, by day or at `HOUR=22`. LAKE STREET and THE LAKESIDE
+  DIVE within tolerance. Add LOON POINT to `SPOTS`, at 1,200 view draws or under.
+- `tools/enclosed.js` passes for the new indoor zones, with the gallery marked `open`.
+- `tools/sitters.js` / `seats.js` pass for the bench, the watch room's chair and the anglers.
+- Shots: the point from Lakeside Park at 22:00 with the beam swept toward the camera (flash) and away; from the Dive's
+  dock by day; from Maple Cove's walk; inside the lantern; the spiral stair from below; in fog at night (the beam
+  fading); and in a storm with a strike on the tower.
+
+#### Open questions for the owner
+
+1. The site: Loon Point east of Maple Cove, seen across the whole lake from the park, as drafted, or a point off the
+   tunnel clearing, closer to Lake Street but by the library's new spot?
+2. The tower's look: a whitewashed brick cone with a black lantern, as drafted, or a Great Lakes style square tower
+   attached to its keeper's house?
+3. The cottage: a small museum with a guide by day, as drafted, or the keeper's home, lived in, with someone there at
+   night?
+
+### Owner's decisions (binding)
+- P9: fireworks are paid from `SLOTS.credits`; the town puts on a show over the lake every Saturday at 22:00.
+- P10: a new drivable high-roof cargo van at the pretzel works; timed runs against par with tips.
+- P11: storms come at random, weighted to night, with a menu setting; away from the rest area the lights flicker and an area sometimes goes dark for a while.
+- P12: Loon Point east of Maple Cove; a whitewashed brick cone tower with a keeper's cottage. Default (not asked): the cottage is a lived-in keeper's home.
+- Budget: the point is seen from Maple Cove and the fun park. No place's MEDIUM view count may rise; any place already over 1,200 in a view toward the point must not go up, and new draws there are offset.
+
+### Critique corrections (binding for each phase's builder)
+Build order after P7 and P8: **P11 → P12 → P9 → P10**.
+
+General
+- Budget: the 1,524 / 1,986 figures are stale. Current: Maple Cove 823, fun park 1,158, hotel 592, Dive 474. The view that sees Loon Point is LAKE STREET (about 621). Keep Lake Street within tolerance, add LOON POINT to perf.js `EXTRA` at 1,200 or under, and check shadow draws at the cove.
+
+P11, storm
+- Never raise `key.intensity` for a flash. Hemi and amb carry it, and 19's buried hold overrides it, so S7 is a test only.
+- 16b builds `STRIKE_AT` from `RADIO`, `WATERTOWER` and `LIGHTHOUSE` (if defined), each with a `strikeTop`. Those files load before 16b.
+- Keep the 220–500 m close strikes, and add the targeted strike separately.
+- Limit `GRID.trip` to strikes near the rest area.
+- Glows dim per shared material. Audit the `glowMat` / `basicGlowMat` `circ:"bldg"` defaults, and split materials across areas only where needed. Count the draws.
+- Storm water uses `normalScale`, `uFlow` and colour on the CPU. No shader change.
+- Leave for the later phases: the area circuits (including `cove`) and a crowd `cover` default.
+
+P12, lighthouse
+- Change the headland inside 04's own `lakeSD` body. `baseHeight` and `siteDist` use that closure. The tip's shelf at `wy` + 2.4 needs its own grading box.
+- No new `RING_POINT`. Grow `RING_COVE` to x1 1440 and z1 −2016, and `EAST.ccan` likewise.
+- The spiral stair uses `addFlatOB` treads that don't overlap, risers of 0.2 m or less, and at least 0.9 m of clear tread.
+- Expose `LIGHTHOUSE.strikeTop`. The dock goes in `LAKESIDE.docks`. The lamps take `circ:"cove"`. The people follow `LIVING_AWAY`. Limit the beams' fill on LOW.
+
+P9, fireworks
+- The star and smoke Points are `frustumCulled=false` with `userData.noCull` set at load. The cull list is fixed at the first frame.
+- Expose a global `FW_LURES`, which 21 reads under a typeof guard, and `SLOTS.add(n)`, which saves.
+- In zombie mode the counter serves itself, since Karen is put away.
+- Add `DayNight.weekday()` with day 0 a Thursday, so the Saturday 22:00 show comes within the first two in-game days.
+- At FX 0 the water's tint is one CPU-side uniform.
+
+P10, delivery van
+- Exclude kind 8 from `04b:886`'s `kind>=4` → `truckParts`.
+- The van's `E` use follows it: move the `addUse` object each frame.
+- Measure the van's drive.js figures first, then set its `LIMITS`. Leave `CARC` unchanged.
