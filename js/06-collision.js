@@ -423,15 +423,15 @@ function walkFreeze(){
     WALKS.map.set(k, pl ? (WALKS.flatCells++, pl) : L); }
   // (the frozen index: 16 m tiles over the cells' extent, each tile with walks 256 cells; a cell is 0 for none, -(n+1) for
   //  the n-th flat height, or 1 + where its count stands in one pool of triangle indices, the indices following it)
-  let i0=1e9, i1=-1e9, j0=1e9, j1=-1e9; const key=k=>{ const i=Math.round(k/100003); return [i, k-i*100003]; };
-  for(const k of WALKS.map.keys()){ const [i, j]=key(k); if(i<i0) i0=i; if(i>i1) i1=i; if(j<j0) j0=j; if(j>j1) j1=j; }
+  let i0=1e9, i1=-1e9, j0=1e9, j1=-1e9; const cellIJ=k=>{ const i=Math.round(k/100003); return [i, k-i*100003]; };
+  for(const k of WALKS.map.keys()){ const [i, j]=cellIJ(k); if(i<i0) i0=i; if(i>i1) i1=i; if(j<j0) j0=j; if(j>j1) j1=j; }
   if(i0>i1){ i0=i1=j0=j1=0; }
   WALKS.ti0=i0>>4; WALKS.tj0=j0>>4; WALKS.tni=(i1>>4)-WALKS.ti0+1; WALKS.tnj=(j1>>4)-WALKS.tj0+1;
   const tile=new Int32Array(WALKS.tni*WALKS.tnj).fill(-1); let nt=0, np=0, nf=0;
-  for(const [k, L] of WALKS.map){ const [i, j]=key(k), q=((i>>4)-WALKS.ti0)*WALKS.tnj+((j>>4)-WALKS.tj0); if(tile[q]<0) tile[q]=nt++;
+  for(const [k, L] of WALKS.map){ const [i, j]=cellIJ(k), q=((i>>4)-WALKS.ti0)*WALKS.tnj+((j>>4)-WALKS.tj0); if(tile[q]<0) tile[q]=nt++;
     if(L instanceof Float64Array) nf++; else np+=L.length+1; }
   const cell=new Int32Array(nt*256), pool=new Int32Array(np+1), fy=new Float32Array(nf*3); let pp=1, fp=0;
-  for(const [k, L] of WALKS.map){ const [i, j]=key(k), c=tile[((i>>4)-WALKS.ti0)*WALKS.tnj+((j>>4)-WALKS.tj0)]*256+(i&15)*16+(j&15);
+  for(const [k, L] of WALKS.map){ const [i, j]=cellIJ(k), c=tile[((i>>4)-WALKS.ti0)*WALKS.tnj+((j>>4)-WALKS.tj0)]*256+(i&15)*16+(j&15);
     if(L instanceof Float64Array){ fy[fp*3]=L[0]; fy[fp*3+1]=L[1]; fy[fp*3+2]=L[2]; cell[c]=-(++fp); }
     else { L.sort((a, b2)=>tb[b2*5+4]-tb[a*5+4]); pool[pp]=L.length; cell[c]=pp+1; for(let q=0;q<L.length;q++) pool[pp+1+q]=L[q]; pp+=L.length+1; } }
   WALKS.tile=tile; WALKS.cell=cell; WALKS.pool=pool; WALKS.fy=fy; WALKS.tb=tb; WALKS.tinv=tinv; WALKS.cells=WALKS.map.size; WALKS.map=null;
