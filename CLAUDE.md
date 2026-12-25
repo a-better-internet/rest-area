@@ -2064,8 +2064,10 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   the walls round `box`, and real trees over the ridge (07's `canopyY`
   holds the shell low there). A building in the clearing goes on its
   level ground; keep the road's line and the turnaround clear. (Round 67:
-  the clearing runs to x 1900, `box` to 1914, `RING_TUN` to 1936 and
-  `EAST.can` to 1952; the library is at its end, `EAST.tun.lib`.)
+  the clearing runs to x 1900, `box` to 1938 (five rows of real trees
+  behind the library, 07's `canopyY` holding the shell low to 1946),
+  `RING_TUN` to 1952 and `EAST.can` to 1984; the library is at its end,
+  `EAST.tun.lib`.)
 
 ## Round 62 notes
 
@@ -2413,7 +2415,9 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   world are not mapped twice. The wrappers never take a global's name. 14mo checks at load that nothing of it is left
   in the old box and records what it made (`LIBRARY.counts`); 18l's warps go through `LIBRARY.frame.at`.
 - The turnaround past the tunnel (14mm) has five parking spaces round its south-east rim at 60 degrees to the way
-  round (`TUNNEL.spaces`), painted at `WHITE_LINE`, one car in them; the library's walk runs to 12 cm under the rim,
+  round (`TUNNEL.spaces`), each a true parallelogram (its lines along its own axis, 2.7 m apart, one every 25 degrees
+  of the rim; spaces fanned about the bulb's middle narrow toward the tail), painted at `WHITE_LINE`, one car in them; the library's walk runs to 12 cm under the rim,
   cut along its arc. The old spot north of the street (x 1772..1826, z −1246..−1205) is a pocket park: a path, a
-  round of `walkflat`, two benches facing the library (their back rails clear of 0.72 m), a bin, trees, its zone and
-  route; warp THE POCKET PARK PAST THE TUNNEL.
+  round of `walkflat`, two benches facing the library (their back rails clear of 0.72 m), a bin, a bed of flowers
+  either side of the round, a low boxwood hedge along the street open at the path, a lamp at the path's mouth, trees,
+  its zone and route; warp THE POCKET PARK PAST THE TUNNEL.

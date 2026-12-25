@@ -52,6 +52,7 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
   const fXF=(x, z, ry)=>{ const p=at(x, z); return XF(p[0], p[1], ry+DY); };
   const fSign=(w, h, tex, x, y, z, ry, lit, rx)=>{ const p=at(x, z); return signPanel(w, h, tex, p[0], y, p[1], ry+DY, lit, rx); };
   const N0={COL:COL.length, SURF:SURF.length, ZONES:ZONES.length, SEATS:SEATS.length, LAMPS:LAMPS.length, DOORS:DOORS.length};
+  const N0B=new Map(); for(const [nm, b] of BUCKETS) N0B.set(nm, b.entries.length);          // (and every bucket, for the check at the end)
   const Y=EDIN.y, RZ=EDIN.z, q=_trng(6464);
   const X0=1786, X1=1814, ZB=-1240, ZF=-1218, WT=0.3, XH0=1796, XH1=1804, ZST=-1229;
   const FL=Y+0.9, C1=FL+4.2, F2=FL+4.5, C2=F2+3.4, EH=C2+0.25, RISE=8.2, ZM=(ZF+ZB)/2, RG=EH+RISE;
@@ -373,13 +374,15 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
     for(let k=0;k<P.count;k++) P.setY(k, gy(P.getX(k), P.getZ(k))-Y+0.042);
     fpush("walkflat", g, 0, Y, 0, 0, "#a8a498");
     const FZ=-1208.8;
-    for(const [a, b] of [[1772, 1798.6],[1801.4, 1819]]){ for(let x=a; x<=b+0.01; x+=0.14) C(0.012, 1.1, x, gy(x, FZ)+0.55, FZ, IRON, 5);
+    // (round 67, phase 8: no picket inside a post: the two stood on the ground in one plane, their feet z-fighting)
+    const inPost=(x, a, b)=>Math.min(x-a, b-x)<0.19 || Math.abs(x-a-Math.round((x-a)/2.6)*2.6)<0.055;
+    for(const [a, b] of [[1772, 1798.6],[1801.4, 1819]]){ for(let x=a; x<=b+0.01; x+=0.14) if(!inPost(x, a, b)) C(0.012, 1.1, x, gy(x, FZ)+0.55, FZ, IRON, 5);
       for(const y of [0.12, 1.0]) B(b-a, 0.04, 0.03, (a+b)/2, Y+y, FZ, IRON);
-      for(let x=a; x<=b+0.01; x+=2.6){ B(0.08, 1.3, 0.08, x, Y+0.65, FZ, IRON); S(0.06, x, Y+1.34, FZ, IRON); }
+      for(let x=a+2.6; x<b-0.3; x+=2.6){ B(0.08, 1.3, 0.08, x, Y+0.65, FZ, IRON); S(0.06, x, Y+1.34, FZ, IRON); }      // (none inside the end posts)
       for(const x of [a, b]){ B(0.34, 1.5, 0.34, x, Y+0.75, FZ, "#8a4a3a"); B(0.42, 0.08, 0.42, x, Y+1.54, FZ, STONE); }
       fCol(a, b, FZ-0.05, FZ+0.05, Y-0.5, Y+1.2); }
     for(const [x0, z0, x1, z1] of [[1772, FZ, 1772, -1246],[1826, -1216, 1826, -1246],[1772, -1246, 1826, -1246]]){ const Lf=Math.hypot(x1-x0, z1-z0), ax=x0===x1;
-      for(let t=0;t<=Lf;t+=0.14){ const x=ax ? x0 : x0+t, z=ax ? z0-t : z0; C(0.012, 1.1, x, gy(x, z)+0.55, z, IRON, 5); }
+      for(let t=(z0===FZ ? 0.28 : 0);t<=Lf;t+=0.14){ const x=ax ? x0 : x0+t, z=ax ? z0-t : z0; C(0.012, 1.1, x, gy(x, z)+0.55, z, IRON, 5); }
       for(const y of [0.12, 1.0]) B(ax ? 0.03 : Lf, 0.04, ax ? Lf : 0.03, (x0+x1)/2, gy((x0+x1)/2, (z0+z1)/2)+y, (z0+z1)/2, IRON);
       ax ? fCol(x0-0.05, x0+0.05, Math.min(z0, z1), Math.max(z0, z1), Y-0.5, Y+1.2) : fCol(x0, x1, z0-0.05, z0+0.05, Y-0.5, Y+1.2); }
     // the gate, standing open
@@ -885,6 +888,12 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
   /* ================================================================ the meshes, the routes ================================================================ */
   // (round 67, phase 8: the house's own detail lists through the frame, once, before they are merged; nothing reads them before)
   for(const Lst of [ME, PA, CH, BE]) for(const e of Lst) e.matrix.premultiply(FM);
+  // (none of it left where the house stood: each detail entry by the middle of its geometry as placed, checked here, before
+  //  the lists are merged; the buckets and registries are checked at the end)
+  { const bb=new T.Box3(), v=new T.Vector3(); let n=0;
+    for(const Lst of [ME, PA, CH, BE]) for(const e of Lst){ const g=e.geo; if(!g.boundingBox) g.computeBoundingBox(); bb.copy(g.boundingBox); bb.getCenter(v); v.applyMatrix4(e.matrix);
+      if(v.y<Y+30 && v.x>1770 && v.x<1828 && v.z>-1248 && v.z<-1206) n++; }
+    if(n) console.error("14mo: "+n+" detail entries left at the old site"); }
   detailMesh(ME, new T.MeshStandardMaterial({vertexColors:true, roughness:0.72, metalness:0.03}), "ainsworth-library", true);
   { const t=setSRGB(new T.CanvasTexture(PCV)); t.anisotropy=4; detailMesh(PA, new T.MeshStandardMaterial({vertexColors:true, map:t, roughness:0.6}), "ainsworth-library-pictures", true); }
   if(CH.length) detailMesh(CH, new T.MeshStandardMaterial({vertexColors:true, roughness:0.35, metalness:0.7}), "ainsworth-library-metal", true);
@@ -909,6 +918,11 @@ const LIBRARY={routes:{}, lamps:[], seats:[], FL:0};
     for(const [nm, Lst, n0] of [["COL", COL, N0.COL], ["SURF", SURF, N0.SURF], ["ZONES", ZONES, N0.ZONES]]) for(let i=n0;i<Lst.length;i++){ const r=Lst[i]; if(old((r.x0+r.x1)/2, (r.z0+r.z1)/2)) bad.push(nm); }
     for(let i=N0.SEATS;i<SEATS.length;i++) if(old(SEATS[i].x, SEATS[i].z)) bad.push("SEAT");
     for(const Lm of LIBRARY.lamps) if(old(Lm.x, Lm.z)) bad.push("LAMP");
+    // every bucket entry 14mo made, by the middle of its geometry as placed, below the old roofs' height
+    { const bb=new T.Box3(), v=new T.Vector3(), mid=(e)=>{ const g=e.geo; if(!g.boundingBox) g.computeBoundingBox(); bb.copy(g.boundingBox); bb.getCenter(v); return v.applyMatrix4(e.matrix); };
+      const oldE=(e)=>{ const m=mid(e); return m.y<Y+30 && old(m.x, m.z); };
+      for(const [nm, bk] of BUCKETS){ const n0=N0B.has(nm) ? N0B.get(nm) : 0; for(let i=n0;i<bk.entries.length;i++) if(oldE(bk.entries[i])){ bad.push("bucket "+nm); break; } }
+    }
     if(bad.length) console.error("14mo: left at the old site: "+bad.join(", "));
     if(XC+17+5>EAST.tun.clear.x1) console.error("14mo: the library's grounds run within 5 m of the clearing's east edge"); }
 })();

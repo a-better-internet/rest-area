@@ -105,13 +105,20 @@ const TUNNEL={routes:{}, lamps:[]};
   addZone(U.clear.x0, U.clear.x1, U.clear.z0, U.clear.z1, Y-2, Y+20, "THE CLEARING PAST THE TUNNEL");
 
   /* ---- (round 67, phase 8) parking at the turnaround: five spaces round its south-east rim, angled at 60 degrees to the
-     way you drive round it (in from the west, keeping right: east along the south side), so you pull in nose first,
-     the paint at WHITE_LINE a few millimetres over the asphalt; one car in them ---- */
-  { const CX=U.xr+12, R=14, PY=Y+PAVE_T+0.024, A=Math.PI/6, ax=(t)=>{ const rx=Math.cos(t), rz=Math.sin(t), tx=Math.sin(t), tz=-Math.cos(t);
-      return [rx*Math.cos(A)+tx*Math.sin(A), rz*Math.cos(A)+tz*Math.sin(A)]; };      // (a space's line, out toward the rim)
-    const th=(k)=>(24+12.8*k)*Math.PI/180, rim=(t, r)=>[CX+Math.cos(t)*r, Z+Math.sin(t)*r];
-    for(let k=0;k<=5;k++){ const t=th(k), p=rim(t, R-0.3), a=ax(t); stripe(p[0], p[1], p[0]-a[0]*5.5, p[1]-a[1]*5.5, 0.12, WHITE_LINE, PY); }
-    TUNNEL.spaces=[]; for(let k=0;k<5;k++){ const t=(th(k)+th(k+1))/2, p=rim(t, R-0.3), a=ax(t); TUNNEL.spaces.push({x:p[0]-a[0]*2.95, z:p[1]-a[1]*2.95, yaw:Math.atan2(a[0], a[1])}); }
+     way you drive round it (in from the west, keeping right: east along the south side), so you pull in nose first. Each
+     space is a true parallelogram: its two lines run along its own axis 2.7 m apart, from the rim's arc 5 m in, so it
+     never narrows toward its tail; round a 14 m bulb that wants a space every 25 degrees (half a metre between
+     neighbours at the tail), the rim between them left clear. The paint at WHITE_LINE a few millimetres over the asphalt; one car in the middle of the third ---- */
+  { const CX=U.xr+12, R=14, RL=R-0.3, DEP=5.0, HW2=1.35, PY=Y+PAVE_T+0.024, A=Math.PI/6;
+    const ax=(t)=>{ const rx=Math.cos(t), rz=Math.sin(t), tx=Math.sin(t), tz=-Math.cos(t);
+      return [rx*Math.cos(A)+tx*Math.sin(A), rz*Math.cos(A)+tz*Math.sin(A)]; };      // (a space's axis, out toward the rim)
+    TUNNEL.spaces=[];
+    for(let k=0;k<5;k++){ const t=(18+25*k)*Math.PI/180, p=[CX+Math.cos(t)*RL, Z+Math.sin(t)*RL], a=ax(t), n=[a[1], -a[0]], C4=[];
+      for(const o of [-HW2, HW2]){ const qx=p[0]+n[0]*o, qz=p[1]+n[1]*o, dx=qx-CX, dz=qz-Z, b=dx*a[0]+dz*a[1], c=dx*dx+dz*dz-RL*RL;
+        const sq=-b+Math.sqrt(Math.max(0, b*b-c)), x0=qx+a[0]*sq, z0=qz+a[1]*sq, x1=x0-a[0]*DEP, z1=z0-a[1]*DEP;   // (where the line meets the rim's arc, and 5 m in)
+        stripe(x0, z0, x1, z1, 0.12, WHITE_LINE, PY); C4.push(x0, z0, x1, z1); }
+      // the car's place: the middle of the parallelogram, its nose toward the rim
+      TUNNEL.spaces.push({x:(C4[0]+C4[2]+C4[4]+C4[6])/4, z:(C4[1]+C4[3]+C4[5]+C4[7])/4, yaw:Math.atan2(a[0], a[1])}); }
     if(typeof parked==="function"){ const S=TUNNEL.spaces[2]; parked(1, "#5a6a5e", S.x, S.z, S.yaw, Y+0.02); } }
 
   /* ---- (round 67, phase 8) the pocket park where the library stood: a mown lawn, a path in from the street to a round of
@@ -135,6 +142,20 @@ const TUNNEL={routes:{}, lamps:[]};
       push("metal", new T.CylinderGeometry(0.26, 0.26, 0.05, 16), x, gb+0.825, z, 0, "#26302a"); addCol(x-0.25, x+0.25, z-0.25, z+0.25, gb-0.5, gb+0.86); }
     for(const [sp, x, z, sc] of [["lawn", 1779.0, -1240.0, 1.1],["lawn", 1792.0, -1243.0, 0.95],["lawn", 1811.0, -1242.0, 1.05],["edge", 1822.0, -1234.0, 0.9],["lawn", 1781.0, -1218.0, 0.9]]){
       if(FOREST.plant(sp, x, z, {scale:sc})===false) continue; const r0=0.26*sc, g0=gyP(x, z); addCol(x-r0, x+r0, z-r0, z+r0, g0-0.5, g0+6); }
+    // (round 67, phase 8, after review) a bed of flowers either side of the round, each in a timber edging with two clipped
+    // boxwoods and a band of bloom; a low hedge of boxwood along the street, open at the path; a lamp at the path's mouth
+    for(const [bx0, bz0] of [[PX-6.6, PZ], [PX+6.6, PZ-0.6]]){ const W2=0.7, D2=1.5, gb=gyP(bx0, bz0);
+      push("mulchbed", planeGeo(2*W2, 2*D2, 0.5), bx0, gb+0.03, bz0, 0, "#ffffff", -Math.PI/2, 0);
+      for(const [a, b, c2, d] of [[bx0-W2, bx0+W2, bz0-D2-0.08, bz0-D2],[bx0-W2, bx0+W2, bz0+D2, bz0+D2+0.08],[bx0-W2-0.08, bx0-W2, bz0-D2-0.084, bz0+D2+0.084],[bx0+W2, bx0+W2+0.08, bz0-D2-0.084, bz0+D2+0.084]])
+        bx("wood", b-a, 0.14+(a<bx0-W2 || a>=bx0+W2 ? 0.006 : 0), d-c2, (a+b)/2, gb+0.06, (c2+d)/2, 0.5, 0, "#6a4a30");
+      for(const dz of [-0.75, 0.75]) FOREST.plant("bush", bx0, bz0+dz, {y:gb+0.03, scale:0.55, solid:false, lean:false});
+      for(let k=0;k<30;k++){ const fx=bx0+(hash2(k, bz0|0)-0.5)*(2*W2-0.3), fz=bz0+(hash2(bz0|0, k)-0.5)*(2*D2-0.3);
+        push("paintm", new T.SphereGeometry(0.065, 6, 4), fx, gb+0.07+hash2(k+7, 3)*0.02, fz, k*0.7, ["#c83a4a","#d8a83a","#8a4ab8","#d88aa8"][k%4]); }
+      addCol(bx0-W2-0.08, bx0+W2+0.08, bz0-D2-0.08, bz0+D2+0.08, gb-0.5, gb+0.5); }
+    { const HZ=Z-HW-1.9, gap0=PX-2.2, gap1=PX+3.6;
+      for(const [a, b] of [[1777.0, gap0], [gap1, 1821.0]]){ for(let x=a+0.5; x<b-0.3; x+=1.05) FOREST.plant("bush", x, HZ, {scale:0.62, solid:false, lean:false});
+        addCol(a, b, HZ-0.55, HZ+0.55, Y-0.5, Y+0.9); }
+      lampPost(PX+2.8, HZ+0.3, 4.6, gyP(PX+2.8, HZ+0.3)); delete LAMPS[LAMPS.length-1].circ; }      // (its own circuit is the street's, not the rest area's)
     addZone(1772, 1826, -1246, Z-HW, Y-2, Y+20, "THE CLEARING PAST THE TUNNEL · THE POCKET PARK");
     TUNNEL.routes["lake ridge: up the pocket park's path to its benches"]=[[1790, Z-2], [PX, Z-HW-0.6], [PX, PZ+3.4], [PX-1.0, PZ], [PX-2.6, PZ-1.2], [PX+0.5, PZ-2.4], [PX, PZ+3.4], [PX, Z-2]]; }
 
@@ -147,7 +168,7 @@ const TUNNEL={routes:{}, lamps:[]};
       if(Terrain.clearDist(tx, tz)<3) continue;
       if(tx<BOX.x0+14 && Math.abs(tz-Z)>12) continue;                                                  // (14n's rows at the street's end stand there)
       if(Math.abs(tz-Z)<16 && (Math.abs(tx-(P0-2))<9 || Math.abs(tx-(P1+2))<9)) continue;            // (clear of the headwalls)
-      if(Math.abs(tz-Z)<10 && (tx<P0 || tx>P1)) continue;                                              // (and of the road in its cuts)
+      if(Math.abs(tz-Z)<10 && (tx<P0 || (tx>P1 && tx<U.clear.x1))) continue;                         // (and of the road in its cuts; past the clearing's end, behind the library, the woods run across)
       const r=q(), cd=Terrain.clearDist(tx, tz);
       tree(cd<9 ? "edge" : r<0.3 ? "hemlock" : r<0.5 ? "pine" : "hard", tx, tz, 0.85+q()*0.4); } }
 

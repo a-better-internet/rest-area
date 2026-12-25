@@ -1315,3 +1315,51 @@ warps go through `LIBRARY.frame`.
   noise, but it is not proven to be.
 - Shots: `r67-shots/p11-before/` and `p11-after/` (STILL=1, WEATHER=clear), plus the pocket park, the parking and
   the back of the house after.
+
+### Phase 8, after review (round 67)
+
+The reviewer found no blocking bug; these were fixed and everything was run again.
+
+- **Parking (14mm).** Each space is a true parallelogram: its two lines run along its own axis 2.7 m apart, from where
+  they meet the rim's arc, 5 m in. Round a 14 m bulb that needs one space every 25 degrees (θ 18..118), or the tails of
+  neighbouring spaces cross: at 22 degrees two lines lapped and zfight found them (2 pairs). The car stands in the
+  middle of the third parallelogram; the bulb drive and walk.js pass.
+- **The woods behind the library.** `box.x1` 1914 → 1938, `RING_TUN` 1936 → 1952, `EAST.can` 1952 → 1984; 07's
+  `canopyY` holds the shell low to box+8 (1946). 14mm's woods loop also skipped every tree within 10 m of the street's
+  line east of the bore, which left a lane of bare shell behind the house; it now stops at `clear.x1`. Five columns of
+  real trees (from about 1906 to 1934) stand between the back walk at 1894 and the wall. Shot `j_backwalk_10`.
+- **Pocket park.** A bed of flowers either side of the round (`mulchbed` in a timber edging, two boxwoods and a band of
+  bloom, a low collider), a low boxwood hedge along the street open at the path (with its colliders), and a lamp post
+  at the path's mouth (08's `lampPost`, its own pool, off the rest area's circuit).
+- **zfight.** Mapped through the frame, the 66 pairs at the new site at eb77f09 are all in the 67 at the old site at
+  50e59fb (0 new; the base has one more, a pair of turret footings). The front fence's pickets inside its posts and the
+  inner posts inside the end posts are left out (their feet were in one plane): the join box is 0 pairs and the new site
+  56 (concrete 10 → the same footings back). What is left, and why it stays:
+  - 33 at y 6.42 (F2), brick, plaster and wood: where the ground storey's walls, liners and the upper floor's slabs meet
+    the upper storey, a slab or a liner run 1 cm into a wall's thickness, as built in round 64. They lie inside the wall
+    between the storeys. Fixing them means re-cutting every run's and slab's end across the house.
+  - 21 at y 0.61–0.72, facing down: the undersides of the turret's, the steps' and the chimneys' footings, 30–40 cm
+    under the ground (1.02). The tool does not test against the terrain.
+  - 3 at x 1859.3 facing in, y 10.02–10.07: the front wall's top band and the gable lap 5 cm, above the ceiling at C2
+    (9.82), in the roof space.
+- **Load check (14mo).** It also covers every bucket entry 14mo makes (each bucket's count is noted when the IIFE
+  starts, and every new entry is judged by the middle of its geometry as placed) and every `ME` / `PA` / `CH` / `BE`
+  detail entry (judged right after the frame is applied, before they are merged). Nothing fired.
+- **signaudit.** Two runs now and two at 50e59fb all give 9, with the same file and line set. The 18z6 caption at line
+  1275 varies by attract stage (THE GALLERY, THE CELLARS, THE CRYPT, THE GROUNDS), and the first base run's 8 was a short
+  one.
+- **Script time.** Runs alternated before / after, three pairs at each hour, on THE ARCADE, THE COSMIC OWL, INSIDE,
+  EDINBORO BEER, THE CAR LOT, THE LAKESIDE DIVE, I-79 CROSSOVER and THE CLEARING PAST THE TUNNEL. Medians of
+  msUpdate, before → after:
+  - By day: 6.2 → 5.6, 4.3 → 4.5, 5.0 → 4.4, 4.6 → 4.6, 6.0 → 5.9, 5.8 → 4.9, 4.3 → 4.1.
+  - At 22:00: 4.8 → 6.7, 3.8 → 4.2, 4.4 → 5.0, 4.4 → 4.8, 4.2 → 4.6, 4.4 → 5.0, 4.0 → 4.0.
+
+  It goes down by day and up at night in places the change does not touch. One run's spread in a place, 4.7 to 7.2 ms
+  at the arcade, is larger than either difference. It is noise.
+- **Draws.** THE CLEARING PAST THE TUNNEL 106 → 182 by day (the park's beds, hedge and lamp, and the woods behind the
+  house). Every other place is as before, and every view is under 1,200.
+- **Checks, all run again.** lint clean; ALL=1 shadows clean; walk.js 436 ok, none failed; sitters 0 faults;
+  standers 0 / 0; seats 0 back in front (90 table behind, all the hotel's, as before); drive.js all in limits; bulb drive
+  PASS; zfight join 0, pocket park 0, new site 56 (above); skykey 56 default views and 15 round the east edge, 0 crack px;
+  enclosed 0; ALL=1 grounded BOX new site (x 1830..1940) and BOX old site all clear. Shots retaken in
+  `r67-shots/p11-after/`, with `j_backwalk_10` and `d_bulb_22` added to `a_portal_22`.
