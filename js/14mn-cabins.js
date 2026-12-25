@@ -367,8 +367,8 @@ function cabinsBuild(K){
   /* ================================================================ the ground: the drive, the lot, the walks ================================================================ */
   const L=V.lane, DR=V.drive, LT=V.lot, TC={x:1284, z:-2168.5};
   push("lotpave", sdPaveGeo(sdUnion([SD_rect(969, L.s.x1, L.s.z0, L.s.z1), SD_rect(DR.x0, DR.x1, DR.z0, DR.z1), SD_rect(LT.x0, LT.x1, LT.z0, LT.z1), SD_ellipse(TC.x, TC.z, 8.5, 8.5)], 3),
-    969, 1294, -2194, -2158, 0.5, 3), 0, LY, 0, 0, "#9a9a96");
-  for(const b of [[L.w.x0, L.w.x1, L.w.z0, L.w.z1],[L.s.x0, L.s.x1, L.s.z0, L.s.z1],[DR.x0, DR.x1, DR.z0, DR.z1],[LT.x0, LT.x1, LT.z0, LT.z1],[TC.x-6, TC.x+6, TC.z-6, TC.z+6]]) addPaveRect(b[0], b[1], b[2], b[3], Y);
+    969, 1294, -2194, -2158, 0.5, 3), 0, LY, 0, 0, "#9a9a96"); walkOn("lotpave");      // (its rounded corners are past the rects: walkable as drawn, 06)
+  for(const b of [[L.w.x0, L.w.x1, L.w.z0, L.w.z1],[L.s.x0, L.s.x1, L.s.z0, L.s.z1],[DR.x0, DR.x1, DR.z0, DR.z1],[LT.x0, LT.x1, LT.z0, LT.z1],[TC.x-6, TC.x+6, TC.z-6, TC.z+6]]) addPaveRect(b[0], b[1], b[2], b[3], LY-PAVE_T);  // (round 67: at the lot's drawn top, LY, not 1.5 cm under it)
   for(let i=0;i<=14;i++){ const x=LT.x0+1.4+i*2.7; stripe(x, LT.z0+0.6, x, LT.z0+5.6, 0.1, WHITE_LINE, LY); }
   if(typeof parked==="function"){ for(const [k, c, i] of [[0, "#4a5a6a", 0],[2, "#7a3a2a", 2],[1, "#5a5a52", 3],[0, "#2a4a3a", 6],[2, "#a8a090", 9],[1, "#3a2a2a", 12]]) parked(k, c, LT.x0+2.75+i*2.7, LT.z0+3.1, Math.PI, Y);
     }
@@ -379,7 +379,7 @@ function cabinsBuild(K){
     const g=sdPaveGeo(sd, 1060, 1272, -2166, -2108, 0.25, 0.66), P=g.attributes.position;
     for(let k=0;k<P.count;k++) P.setY(k, gy(P.getX(k), P.getZ(k))-Y+0.042);
     push("walkflat", g, 0, Y, 0, 0, "#b4b0a4"); }
-  // (the walks follow the ground, so you stand on the ground there, a few centimetres under their face)
+  // (the walks follow the ground, 4.2 cm over it; you stand on their face as drawn, 06's walkTopAt)
 
   /* ================================================================ signs ================================================================ */
   const tsign=(w, h, x, z, ry, y0, draw)=>{ const fx=Math.sin(ry), fz=Math.cos(ry), g=gy(x, z);

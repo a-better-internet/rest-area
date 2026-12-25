@@ -169,7 +169,7 @@ const COFFEE={};
       for(let j=0;j<8;j++) for(let i=-1;i<5;i++){ const x=i*32+(j%2)*16+1, y=j*16+1, l=0.8+q()*0.3; c.fillStyle="rgb("+((170*l)|0)+","+((96*l)|0)+","+((72*l)|0)+")"; c.fillRect(x, y, 30, 14); } });
     t.wrapS=t.wrapT=T.RepeatWrapping; return new T.MeshStandardMaterial(Object.assign({map:t, roughness:0.9}, _po(-3))); });
   { const w=PX1-PX0, d=PZ-PZ0, g=new T.PlaneGeometry(w, d), U=g.attributes.uv; for(let i=0;i<U.count;i++) U.setXY(i, U.getX(i)*w*0.6, U.getY(i)*d*0.6);
-    push("cafe_brick", g, (PX0+PX1)/2, Y+0.04, (PZ0+PZ)/2, 0, "#ffffff", -Math.PI/2, 0); addPaveRect(PX0, PX1, PZ0, PZ, Y+0.04); }   // (round 67: you stand on the brick as laid, not 4 cm under it)
+    push("cafe_brick", g, (PX0+PX1)/2, Y+0.04, (PZ0+PZ)/2, 0, "#ffffff", -Math.PI/2, 0); addPaveRect(PX0, PX1, PZ0, PZ, Y+0.04-PAVE_T); }   // (round 67: you stand on the brick as laid, not 4 cm under it, nor 3 over: the rect adds PAVE_T)
   // the pickets: posts with caps, two rails, a picket every eleven centimetres, a third of a metre clear of the brick's edge
   const picket=(ax, az, bx, bz)=>{ const L=Math.hypot(bx-ax, bz-az), along=Math.abs(bx-ax)>0.01, n=Math.max(1, Math.round(L/1.8));
     for(let k=0;k<=n;k++){ const t=k/n, x=ax+(bx-ax)*t, z=az+(bz-az)*t; B(0.09, 1.0, 0.09, x, Y+0.48, z, TRIM); B(0.12, 0.03, 0.12, x, Y+1.0, z, TRIM); }

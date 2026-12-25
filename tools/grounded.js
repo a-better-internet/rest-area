@@ -1,5 +1,5 @@
 /* REST AREA · tools/grounded.js
-   Things floating, sunk or missing (round 67, phase 5). Five passes in one
+   Things floating, sunk or missing (round 67, phases 5 and 7). Six passes in one
    load of the world (with ?zdebug, so every baked and detail piece is known
    one by one), each a sweep of the whole world by kind of fault:
 
@@ -10,7 +10,8 @@
               under it, and for anyone seated the bottom of the seat of their
               trousers against the seat under it (five columns 4 cm apart).
               Fails a foot more than 4 cm over what is under it or sunk more
-              than 4.5 cm into it, a seat with nothing under it from 6 cm
+              than 4.5 cm into it (1.5 cm into a walk, a trail or gravel: the
+              buckets of 06's WALK_SRC, stood on as drawn), a seat with nothing under it from 6 cm
               below, or sunk more than 10 cm into the seat's top (everyone
               sinks a few centimetres: the median is printed). Moving people
               (a walk, a path, any speed) are judged by the planted foot only.
@@ -86,9 +87,24 @@
      bounds   every mesh three culls by its bounding sphere: the sphere must
               hold, within 3 cm, every vertex the mesh draws (not one parked
               under the world), or it vanishes as you turn.
+     walks    (phase 7) every paving bucket (any whose name reads as one: a
+              walk, a trail, gravel, a drive, a lot, a plaza, brick, a pad; the
+              interstate's road bucket left out), its up-facing triangles about
+              once a square metre: where feet are put there (surfaceY from 30 cm
+              over the top) is held to 1 cm of the top as drawn. A bucket people
+              walk on left out of 06's WALK_SRC, or a lot whose rect is off its
+              drawn top, shows as a run of points 1.5 to 4.5 cm sunk. Prints each
+              bucket's median. An entry with a side (a curb, a box) is no walk.
+              EXCUSED, counted, by kind: something else drawn over the point
+              within 95 cm (you stand on that); inside a collider; on the
+              interstate or a ramp (08's onPave, or an entry tagged road by
+              rampPave: a road for wheels, graded by 04); within 10 cm of the
+              edge of a step's flat (SURF) that holds the foot there, whose box
+              is drawn a few centimetres short of it: the walker is a square
+              68 cm across, on the step either way.
 
    Run:  NODE_PATH=/opt/node22/lib/node_modules node tools/grounded.js
-   ONLY=people|props|floors|dark|bounds   one pass (or a regex over the five)
+   ONLY=people|props|floors|dark|bounds|walks   one pass (or a regex over the six)
    BOX='{"x0":..,"x1":..,"z0":..,"z1":..}'   only what is in this box
    WHO=1                      (props) also prints each floating cluster's pieces (geometry,
                               colour, size, and with ?zsrc the file:line that built each,
@@ -102,7 +118,7 @@
    world's triangles answers every point at once.                           */
 const fs=require("fs"), path=require("path"), { chromium } = require("playwright");
 const ROOT=path.resolve(__dirname, "..");
-const ONLY=new RegExp(process.env.ONLY||"people|props|floors|dark|bounds"), BOX=process.env.BOX ? JSON.parse(process.env.BOX) : null;
+const ONLY=new RegExp(process.env.ONLY||"people|props|floors|dark|bounds|walks"), BOX=process.env.BOX ? JSON.parse(process.env.BOX) : null;
 const LIM=process.env.ALL ? 1e9 : 60;
 
 /* ---- in the page ---------------------------------------------------------------------------------------------- */
@@ -306,13 +322,15 @@ function judgePeople(recs, B){
     //  flat floor or paving counts, since a table's top or a shelf over a foot is not something it is sunk in)
     const gap=y-below, sunk=over>-1e9 ? over-y : 0; nf++;
     const deep=oid>=0 && /^ground|:flat|floor|SURF/i.test(A[oid].name||A[oid].type||"");
-    if(gap>0.04 || (sunk>0.045 && (sunk<0.3 || deep))){
+    // (phase 7: a foot under a walk's top is held to 1.5 cm: 06's walkTopAt puts feet on it as drawn)
+    const onWalk=oid>=0 && new RegExp("^bucket:("+WALK_SRC.join("|")+"):").test(A[oid].name||""), lim=onWalk ? 0.015 : 0.045;
+    if(gap>0.04 || (sunk>lim && (sunk<0.3 || deep))){
       // (excused, by kind, with the reason: at the wheel of a machine, the feet are on its pedals, which ride with the driver)
       if(r.job==="drive"){ excused.drive++; return; }
       // (in a recliner the feet are on its footrest, which is part of the chair)
       if(r.job==="recline"){ excused.drive++; return; }
       const b=row(r, "foot", q.x, q.z, y, {gap:below>-1e9 ? +gap.toFixed(3) : null, sunk:+sunk.toFixed(3),
-        under:bid>=0 ? (A[bid].name||A[bid].type) : "nothing", over:oid>=0 && sunk>0.045 ? (A[oid].name||"") : ""});
+        under:bid>=0 ? (A[bid].name||A[bid].type) : "nothing", over:oid>=0 && sunk>lim ? (A[oid].name||"") : ""});
       if(r.sit && gap>0.04){ b._i=i; b._fl=below; hang.push(b); } else bad.push(b); } });
   // a seat: the top of what is under the seat of their trousers, from 6 cm below it to 25 cm above (into it). Everyone sinks
   // a few centimetres into a seat (sitY is the seat's top and 5.5 cm, and the body's underside is lower than its hip bone);
@@ -619,6 +637,52 @@ function boundsPass(B){
   return {meshes:n, bad:bad};
 }
 
+/* ---- walks: is every walk walkable where it is drawn? (phase 7) ----------------------------------------------------
+   Every up-facing triangle of the paving buckets (any bucket whose name reads as paving: a walk, a trail, gravel, a
+   drive, a lot, a road, a plaza, brick; a box with sides, a curb, is not a walk) is sampled about once a square metre,
+   at most 400 times an entry, and where feet are put there (06's surfaceY from 30 cm over the top, which is what you,
+   the walkers, the standers and a car's wheels use) is held to within 1 cm of the top as drawn. Excused, and counted:
+   a point with anything else drawn over it within 95 cm (another paving laid over it, a floor, a step: you stand on
+   that), and a point inside a collider. Prints each bucket's median, and the faults by place. A walk bucket left out
+   of 06's WALK_SRC shows here as its whole run of samples 3 or 4 cm high. */
+function walksPass(B){
+  const T=THREE, G=window.__G, RE=/walk|trail|gravel|drive|pave|road|asphalt|brick|lot|pad/, NOT=/^(verge|paint|lotlid|drainlid|padlid|road)$/;
+  const ents=(window.ZDBG||[]).filter(e=>RE.test(e.bucket) && !NOT.test(e.bucket));
+  const Q=[], meta=[], rnd=(()=>{ let s=12345; return ()=>((s=(s*1103515245+12345)>>>0)/4294967296); })();
+  const a=new T.Vector3(), b=new T.Vector3(), c=new T.Vector3();
+  for(const e of ents){ const g=e.geo, P=g.attributes.position, I=g.index, n=I ? I.count : P.count; const pts=[]; let side=false, acc=0;
+    for(let k=0;k+2<n && !side;k+=3){
+      a.fromBufferAttribute(P, I ? I.getX(k) : k).applyMatrix4(e.matrix); b.fromBufferAttribute(P, I ? I.getX(k+1) : k+1).applyMatrix4(e.matrix); c.fromBufferAttribute(P, I ? I.getX(k+2) : k+2).applyMatrix4(e.matrix);
+      const ux=b.x-a.x, uy=b.y-a.y, uz=b.z-a.z, vx=c.x-a.x, vy=c.y-a.y, vz=c.z-a.z, nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx, nl=Math.hypot(nx, ny, nz);
+      if(nl<1e-10) continue; if(Math.abs(ny)/nl<0.7){ side=true; break; }
+      acc+=nl/2;
+      while(acc>=1 || (acc>0.25 && rnd()<0.02)){ acc=Math.max(0, acc-1); let r1=rnd(), r2=rnd(); if(r1+r2>1){ r1=1-r1; r2=1-r2; }
+        pts.push([a.x+ux*r1+vx*r2, a.y+uy*r1+vy*r2, a.z+uz*r1+vz*r2]); } }
+    if(side) continue;
+    for(let i=0;i<pts.length;i+=Math.max(1, Math.ceil(pts.length/400))){ const p=pts[i]; if(!G.inBox(p[0], p[2], B)) continue;
+      Q.push({x:p[0], z:p[2], lo:p[1]+0.004, hi:p[1]+0.95}); meta.push([e.bucket, p[1], e.src||"", e.gnd||""]); } }
+  // (what else is drawn over each point: everything in the scene, the people left out)
+  const S=[], objs=[]; G.markPeople();
+  scene.traverse(o=>{ if(!o.isMesh || G.skip(o) || !o.geometry || !o.geometry.attributes.position || G.onBone(o) || G.decal(o.material)) return;
+    if(/^bucket:verge|^bucket:paint|lid/.test(o.name||"")) return;
+    o.updateMatrixWorld(true); S.push({geo:o.geometry, m:o.matrixWorld, id:objs.length, side:Array.isArray(o.material) ? o.material[0].side : o.material.side}); objs.push(o); });
+  const H=G.columns(Q, S, 1), per={}, bad=[], ex={covered:0, inside:0, road:0, edge:0};
+  Q.forEach((q, k)=>{ const [bk, y, src, gnd]=meta[k], L=H[k];
+    let cov=false; for(let t=0;t<L.length;t+=3) if(L[t+2]>0.3 || L[t+2]===2){ cov=true; break; }
+    if(cov){ ex.covered++; return; }
+    if(hitsAny(colsNear(q.x, q.z), q.x, q.z, 0.05, y+0.12, y+1.6)){ ex.inside++; return; }
+    if(gnd==="road" || onPave(q.x, q.z, 0.3)){ ex.road++; return; }
+    const f=surfaceY(q.x, q.z, y+0.3), d=f-y;
+    // (a step's edge: the flat that holds the foot here ends within 10 cm of the point, past the step's drawn edge by a
+    //  few centimetres; the walker is a square 68 cm across, so it is on the step either way)
+    const edge=sf=>{ if(!sf.ob) return Math.min(q.x-sf.x0, sf.x1-q.x, q.z-sf.z0, sf.z1-q.z); const o=sf.ob, dx=q.x-o.cx, dz=q.z-o.cz; return Math.min(o.hx-Math.abs(dx*o.c-dz*o.s), o.hz-Math.abs(dx*o.s+dz*o.c)); };
+    if(d>0.01 && SURF.some(sf=>sf.flat && Math.abs(sf.y-f)<0.002 && q.x>sf.x0 && q.x<sf.x1 && q.z>sf.z0 && q.z<sf.z1 && (!sf.ob || obIn(sf.ob, q.x, q.z)) && edge(sf)<0.10)){ ex.edge++; return; }
+    (per[bk]=per[bk]||[]).push(d);
+    if(Math.abs(d)>0.01) bad.push({bucket:bk, x:+q.x.toFixed(2), z:+q.z.toFixed(2), y:+y.toFixed(3), d:+d.toFixed(3), src:src, place:G.place(q.x, q.z, y+0.5)}); });
+  const med={}; for(const k in per){ const s=per[k].sort((p, q)=>p-q); med[k]=[s.length, +(s[s.length>>1]*100).toFixed(2), +(s[0]*100).toFixed(1), +(s[s.length-1]*100).toFixed(1)]; }
+  return {entries:ents.length, samples:Q.length, med:med, ex:ex, bad:bad};
+}
+
 /* ---- the run --------------------------------------------------------------------------------------------------- */
 (async()=>{
   const b=await chromium.launch({args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
@@ -630,7 +694,7 @@ function boundsPass(B){
   await p.evaluate(()=>{ REST.start(); REST.pause(true); REST.hour(12); });
   await p.waitForTimeout(1500);
   await p.evaluate(`(${pageKit.toString()})()`);
-  for(const f of [peoplePass, sourcesA, judgePeople, propsPass, floorsPass, darkPass, boundsPass]) await p.evaluate(`window.${f.name}=${f.toString()}`);
+  for(const f of [peoplePass, sourcesA, judgePeople, propsPass, floorsPass, darkPass, boundsPass, walksPass]) await p.evaluate(`window.${f.name}=${f.toString()}`);
   let fail=0; const shots=[], exShots=[];
   const show=(rows, fmt)=>{ rows.slice(0, LIM).forEach(r=>console.log("  "+fmt(r))); if(rows.length>LIM) console.log("  ... and "+(rows.length-LIM)+" more (ALL=1)"); };
   const byPlace=(rows)=>{ const m=new Map(); for(const r of rows){ const k=r.place.replace(/ \(\d+ m\)$/, ""); m.set(k, (m.get(k)||0)+1); } return [...m].sort((a, b)=>b[1]-a[1]).map(a=>a[0]+" "+a[1]).join(" · "); };
@@ -679,6 +743,14 @@ function boundsPass(B){
     console.log("\n== BOUNDS: "+r.meshes+" meshes culled by their sphere · "+r.bad.length+" draw past it · "+((Date.now()-t0)/1000|0)+" s");
     show(r.bad, x=>"OUT  "+x.out.toFixed(3)+" m  "+x.name+"  (r "+x.r+", centre "+x.c+")  vertex at "+x.at+"  · "+x.place);
     fail+=r.bad.length; }
+  if(ONLY.test("walks")){ const t0=Date.now();
+    const r=await p.evaluate((B)=>walksPass(B), BOX); r.bad.sort((a, b)=>Math.abs(b.d)-Math.abs(a.d));
+    console.log("\n== WALKS: "+r.entries+" paving entries · "+r.samples+" points · "+r.bad.length+" where feet are put more than 1 cm off the top as drawn · "+((Date.now()-t0)/1000|0)+" s");
+    console.log("  excused: "+r.ex.covered+" points with something else drawn over them (you stand on that), "+r.ex.inside+" inside a collider, "+r.ex.road+" on the interstate or a ramp (08's onPave, or tagged road by rampPave: for wheels, graded by 04), "+r.ex.edge+" within 10 cm of the edge of a step's flat");
+    console.log("  feet minus top by bucket (n, median cm, lowest, highest): "+Object.entries(r.med).sort().map(([k, v])=>k+" "+v[0]+" "+v[1]+" ["+v[2]+", "+v[3]+"]").join(" · "));
+    if(r.bad.length) console.log("  by place: "+byPlace(r.bad));
+    show(r.bad, x=>(x.d<0 ? "SUNK  " : "OVER  ")+Math.abs(x.d).toFixed(3)+"  "+x.bucket+"  at "+x.x+", "+x.z+" y "+x.y+"  · "+x.place+(x.src ? "  ("+x.src+")" : ""));
+    fail+=r.bad.length; for(const x of r.bad.slice(0, 40)) shots.push({name:"wk_"+shots.length, at:[x.x, x.z, x.y]}); }
   // (SHOTS: the flagged first, then one view of each kind excused at each place, so every exception is looked at by eye)
   if(process.env.SHOTS){ fs.writeFileSync(process.env.SHOTS, JSON.stringify(shots.concat(exShots).map(s=>({name:s.name, hour:s.hour||13,
       eval:"REST.go("+(s.at[0]+2.2)+","+(s.at[1]+2.2)+","+(Math.PI/4)+","+(s.at[2]+0.3)+",-0.45)"})), null, 1)); console.log("\nshots: "+process.env.SHOTS); }

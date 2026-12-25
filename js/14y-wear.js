@@ -147,6 +147,7 @@ const WEAR={leaves:[], autumn:null};
     const place=(x,z,gy)=>{ let y=gy; const L=G.get(ky(Math.floor(x/2), Math.floor(z/2)))||[];
       for(const c of L) if(c.flat && x>c.x0 && x<c.x1 && z>c.z0 && z<c.z1 && c.y>y && c.y<=gy+0.4) y=c.y;
       const pv=pavedY(x,z); if(pv!==null && pv>y && pv<=gy+0.4) y=pv;
+      const wk=walkTopAt(x,z); if(wk!==null && wk>y && wk<=gy+0.4) y=wk;          // (on a walk as drawn, not under it: 06)
       if(y-gy>0.3) return null;
       for(const c of L) if(!c.flat && x>c.x0-0.05 && x<c.x1+0.05 && z>c.z0-0.05 && z<c.z1+0.05 && c.y1>y+0.02 && c.y0<y+0.3) return null;
       for(const q of INDOOR) if(x>q.x0 && x<q.x1 && z>q.z0 && z<q.z1 && y>=q.y0 && y<q.y1) return null;
@@ -163,10 +164,10 @@ const WEAR={leaves:[], autumn:null};
       for(let k=0;k<n;k++){ const a=r()*6.283, d=Math.pow(r(), lawn?0.7:0.5)*R, x=t.x+Math.cos(a)*d, z=t.z+Math.sin(a)*d;
         if(!open(x,z)) continue;
         const y=place(x, z, Terrain.groundAt(x,z)); if(y===null) continue;
-        LV[(r()*4)|0].push([x, y+0.010+r()*0.008, z, r()*6.283, (r()-0.5)*0.3, (r()-0.5)*0.3, 0.75+r()*0.6, cols[(r()*cols.length)|0], 0.75+r()*0.35]); total++; }
+        LV[(r()*4)|0].push([x, y+0.010+r()*0.008, z, r()*6.283, (r()-0.5)*0.3, (r()-0.5)*0.3, 0.75+r()*0.6, cols[(r()*cols.length)|0], 0.75+r()*0.35, y]); total++; }
       if(lawn) for(let k=0;k<Math.round(42*t.s);k++){ const a=r()*6.283, d=Math.pow(r(),0.7)*R*0.95, x=t.x+Math.cos(a)*d, z=t.z+Math.sin(a)*d;
         if(!open(x,z)) continue; const y=place(x, z, Terrain.groundAt(x,z)); if(y===null) continue;
-        PT[(r()*4)|0].push([x, y+0.008+(k%4)*0.0015, z, r()*6.283, 1.2+r()*1.4]); } }
+        PT[(r()*4)|0].push([x, y+0.008+(k%4)*0.0015, z, r()*6.283, 1.2+r()*1.4, y]); } }
     // the litter: a sheet of four drifts of small leaves, each fading out to its edge
     { const lt=signTex(512,512,(c,W,H)=>{ c.clearRect(0,0,W,H); const q2=_trng(626), gs=()=>Math.sqrt(-2*Math.log(q2()||1e-6))*Math.cos(6.2832*q2()), pal=["#c8641a","#b03018","#d8a020","#9a5a22","#c87a28","#8a3018","#d0b040","#7a5a3a"];
         for(let cell=0;cell<4;cell++){ const ox=(cell%2)*256+128, oy=((cell/2)|0)*256+128;
@@ -188,7 +189,7 @@ const WEAR={leaves:[], autumn:null};
         const im=new T.InstancedMesh(g, lmat, L.length);
         L.forEach((t,i)=>{ e.set(0, t[3], 0); q.setFromEuler(e); m4.compose(V3(t[0],t[1],t[2]), q, V3(t[4],1,t[4])); im.setMatrixAt(i, m4); });
         im.frustumCulled=false; im.receiveShadow=true; im.name="litter"; im.count=0; scene.add(im);
-        WEAR.leaves.push({m:im, n:L.length, litter:true}); }); }
+        WEAR.leaves.push({m:im, n:L.length, litter:true, base:Float32Array.from(L, t=>t[5])}); }); }
     const m4=new T.Matrix4(), q=new T.Quaternion(), e=new T.Euler(), col=new T.Color();
     LV.forEach((L, cell)=>{ if(!L.length) return;
       for(let i=L.length-1;i>0;i--){ const j=(r()*(i+1))|0, t=L[i]; L[i]=L[j]; L[j]=t; }            // (shuffled, so any first n are a fair few)
@@ -199,7 +200,7 @@ const WEAR={leaves:[], autumn:null};
       L.forEach((t,i)=>{ e.set(t[4], t[3], t[5], "YXZ"); q.setFromEuler(e); m4.compose(V3(t[0],t[1],t[2]), q, V3(t[6],1,t[6]*(0.8+((i*37)%10)*0.04))); im.setMatrixAt(i, m4);
         col.copy(i<L.length*0.12 ? dry[i%dry.length] : t[7]).multiplyScalar(t[8]); im.setColorAt(i, col); });     // (the ones down all year are last year's, dry)
       im.frustumCulled=false; im.receiveShadow=true; im.name="leaves"; scene.add(im);
-      WEAR.leaves.push({m:im, n:L.length}); });
+      WEAR.leaves.push({m:im, n:L.length, base:Float32Array.from(L, t=>t[9])}); });     // (base: what each lies on, for 15's settling)
     WEAR.count=total; }
 
   /* ---- along US 6N at Edinboro: the poles and the wires, a tap across the road and up the Weirs' lane ---- */

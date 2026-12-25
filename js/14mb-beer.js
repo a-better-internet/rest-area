@@ -49,8 +49,8 @@ const BEER={routes:{}, served:false, aisle:null};
   const PEND=-1338;
   { const road=SD_rect(RX-RW, RX+RW, PEND, Z-HW+0.6), mouth=SD_rect(RX-14, RX+14, Z-HW, Z-HW+0.6), lot=SD_rect(LX0, LX1, LZ0, LZ1), bld=SD_rect(BX0, BX1, BZ0, BZ1);
     const U=sdUnion([road, mouth, lot], 6), sd=(x, z)=>Math.max(U(x, z), -bld(x, z));
-    push("lotpave", sdPaveGeo(sd, RX-17, LX1+1, PEND, Z-HW+1, 0.25, 3), 0, LY, 0, 0, "#9a9a96");
-    addPaveRect(RX-RW, RX+RW, END, Z-HW, Y); addPaveRect(LX0, LX1, LZ0, LZ1, Y); addPaveRect(RX-11, RX+11, Z-HW-6, Z-HW, Y); }
+    push("lotpave", sdPaveGeo(sd, RX-17, LX1+1, PEND, Z-HW+1, 0.25, 3), 0, LY, 0, 0, "#9a9a96"); walkOn("lotpave");      // (stood on where its mouth laps over US 6N: 06)
+    addPaveRect(RX-RW, RX+RW, END, Z-HW, LY-PAVE_T); addPaveRect(LX0, LX1, LZ0, LZ1, LY-PAVE_T); addPaveRect(RX-11, RX+11, Z-HW-6, Z-HW, LY-PAVE_T); }  // (round 67: at the lot's drawn top, LY, not 1.5 cm under it)
   // its lines: the double yellow up the middle, the white edges (open across the lot's mouth), the stop bar for the way out
   for(const o of [-0.12, 0.12]) stripe(RX+o, Z-HW-1.2, RX+o, END+0.6, 0.1, YELLOW_LINE, LY);
   { const BM=EAST.books.mouth, LM=EAST.lane.mouth, AM2=EAST.apts2.mouth; stripe(RX-3.15, Z-HW-7.5, RX-3.15, AM2.z1+4.2, 0.12, WHITE_LINE, LY); stripe(RX-3.15, AM2.z0-4.2, RX-3.15, LM.z1+4.2, 0.12, WHITE_LINE, LY); stripe(RX-3.15, LM.z0-4.2, RX-3.15, BM.z1+4.2, 0.12, WHITE_LINE, LY); const AM=EAST.apts.mouth; stripe(RX-3.15, BM.z0-4.2, RX-3.15, AM.z1+4.2, 0.12, WHITE_LINE, LY); stripe(RX-3.15, AM.z0-4.2, RX-3.15, END+0.6, 0.12, WHITE_LINE, LY); }   // (broken across the bookshop's drive, 14mh, and the apartments', 14mi)

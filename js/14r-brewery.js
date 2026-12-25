@@ -418,7 +418,7 @@ const BREWERY={bulbs:null, fans:[], screens:null, scrT:0, fire:null};
       LAMPS.push({x:x, y:(z<DK.z1 ? D : gy(x,z))+3.4, z:z, color:0xffd8a8, intensity:0.55, dist:11, decay:1.5, mothy:true}); }
   // the paths: from the walk in front, round each end of the building and down the grass to the deck
   { const path=(pts, w)=>{ const P=smoothPath(pts.map(([x,z])=>({x:x, z:z})), 0.8); for(const p of P) p.y=gy(p.x,p.z);
-      layRibbon("asphalt", P, -w/2, w/2, 0.03, 0.5, "#b8b4ac"); addPaveRibbon(P, -w/2, w/2); };
+      layRibbon("asphalt", P, -w/2, w/2, 0.03, 0.5, "#b8b4ac"); walkOn("asphalt"); };      // (round 67: walkable as drawn, 06; a raster stood 3 to 4.5 cm under it)
     path([[BL.x0-1.0, LOTZ-2.4],[BL.x0-1.6, BL.z0-0.5],[BL.x0-0.6, -1252.0],[1432.0, -1262.0],[1433.0, DK.z1+0.2]], 1.8);
     path([[BL.x1+1.0, LOTZ-2.4],[BL.x1+1.8, BL.z0-0.5],[1462.6, -1252.0],[1460.5, -1262.0],[1459.0, DK.z1+0.2]], 1.8); }
 
@@ -616,7 +616,7 @@ const BREWERY={bulbs:null, fans:[], screens:null, scrT:0, fire:null};
   if(typeof crowdGroup!=="function" || !BREWERY.deck) return;
   const G=crowdGroup("the brewery", 1445, -1258, 175), D=BREWERY.D, FF=BREWERY.FF, DK=BREWERY.deck, q=_trng(7171);
   G.bounds={x0:DK.x0+0.3, x1:DK.x1-0.3, z0:DK.z0+0.3, z1:-1206};          // (its staff keep to its ground: the lot, the taproom, the garden, the deck)
-  const yAt=(x,z)=>(x>DK.x0 && x<DK.x1 && z>DK.z0 && z<DK.z1) ? D : (x>BREWERY.bl.x0 && x<BREWERY.bl.x1 && z>BREWERY.bl.z0 && z<BREWERY.bl.z1) ? FF : Terrain.groundAt(x,z);
+  const yAt=(x,z)=>(x>DK.x0 && x<DK.x1 && z>DK.z0 && z<DK.z1) ? D : (x>BREWERY.bl.x0 && x<BREWERY.bl.x1 && z>BREWERY.bl.z0 && z<BREWERY.bl.z1) ? FF : standY(x,z);      // (round 67: off the deck and the floor, on the paths as drawn, not the ground under them)
   const pickOf=a=>a[(q()*a.length)|0];
   const guest=(o)=>Object.assign({h:0.96+q()*0.1, skin:pickOf(SKINS), hair:pickOf(HAIRS), shirt:pickOf(["#2f5f8f","#b33a3a","#e8e4d8","#3d6e44","#1d1f22","#c99a2a","#7a4f8a","#5d6a73","#d77a3a","#2b3d63","#8aa8c8","#e8c8a0"]),
     pants:pickOf(PANTS), shoes:pickOf(["#f2f0ea","#1d1d1f","#6b4a2b"]), shorts:q()<0.35, cap:q()<0.25 ? pickOf(["#b3151b","#1f3b6e","#2f5a35","#c8b890"]) : null, shades:q()<0.2}, o);

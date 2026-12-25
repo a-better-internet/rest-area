@@ -39,9 +39,9 @@
   // (how much of the full width at z: the tapers to the ramps' own width over the end 18 m)
   const widen=z=>smoothstep(W.z1-3, W.z1+12, z)*(1-smoothstep(W.z0-15, W.z0+3, z));
   const west=z=>-(RW+(half-RW)*widen(z)), east=z=>(z>=AP.z0 && z<=AP.z1) ? AP.x1-lx : RW+(half-RW)*widen(z);
-  layRibbonVar("lotpave", P, (i,p)=>west(p.z), (i,p)=>east(p.z), LY, 0.40, "#9c9c9a");
+  layRibbonVar("lotpave", P, (i,p)=>west(p.z), (i,p)=>east(p.z), LY, 0.40, "#9c9c9a"); walkOn("lotpave");      // (round 67: stood on as drawn, 06, over the rasters' 1.5 cm under it)
   addPaveRibbon(P, -half, half);
-  addPaveRibbon([{x:lx, z:AP.z0, y:roadY(AP.z0)}, {x:lx, z:AP.z1, y:roadY(AP.z1)}], half, AP.x1-lx);
+  // (round 67: the apron's raster, straight between its ends, stood 11 cm over it as laid in the middle: walkOn has it)
 
   // the lines: white on the station's paving, a centimetre or so over it
   const line=(pts, w, col)=>{ const Q=pts.map(q=>({x:q[0], z:q[1], y:roadY(q[1])}));

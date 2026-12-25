@@ -194,6 +194,20 @@ const GROUND_KIND=(function(){
   return {at:(x, z)=>M.get(ky(Math.floor(x/CELL), Math.floor(z/CELL)))||0, cells:M.size, CELL:CELL,
           each:(fn)=>M.forEach((v, k)=>fn((Math.floor(k/16384)-8192)*CELL, ((k%16384)-8192)*CELL, v))};     // (every paved cell: 18y's map)
 })();
+/* EVERY WALK IS LAID (round 67, phase 7): 06's walk grid is frozen before the bake empties the buckets, and whatever
+   was set down before a walk under it was laid is set on the walk: the crowd's people whose height crowdAdd worked out
+   (yAuto), and 14y's leaves and litter (14z's and 14z2's walks come after them). */
+walkFreeze();
+(function settle(){ let np=0, nl=0;
+  if(typeof CROWD!=="undefined") for(const G of CROWD.groups) for(const p of G.people){ if(!p.yAuto || p.mode==="sit") continue;        // (a sitter goes with the seat it is on)
+    const y=standY(p.x, p.z); if(Math.abs(y-p.y)>0.001){ p.y=y; p.P.g.position.y=y; np++; } }
+  if(typeof WEAR!=="undefined") for(const W of WEAR.leaves){ if(!W.base) continue; const m=W.m, A=m.instanceMatrix.array; let ch=false;
+    for(let i=0;i<W.n;i++){ const x=A[i*16+12], z=A[i*16+14], b=W.base[i], w=walkTopAt(x, z);
+      if(w!==null && w>b+0.001 && w<=b+WALK_HOLD){ A[i*16+13]+=w-b; W.base[i]=w; ch=true; nl++; } }
+    if(ch) m.instanceMatrix.needsUpdate=true; }
+  WALKS.settled={people:np, leaves:nl};
+  console.log("[walks] settled "+np+" people and "+nl+" leaves onto walks laid after them");
+})();
 const BAKED=bakeBuckets(scene);
 buildColGrid();                     // everything solid is in place by now
 if(typeof _igBuild==="function") _igBuild();   // the building's floor grid for the people inside (14b), now, not at the first visitor

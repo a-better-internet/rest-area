@@ -2384,3 +2384,15 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   stands on an easel instead.
 - 14z's lot and common fire chairs, and their sitters, stand on the ground under the chair (`FIRECG`).
 - `sitFeet` brings the toe down as well as the heel: neither is under the surface.
+- **A walk is walkable where it is drawn** (phase 7): 06's `walkTopAt(x, z)` is the highest top of the walk
+  buckets (`WALK_SRC`: `walkflat`, `trailbed`, `gravelbed`, `wp_gravel`, `rn_drive`, `padflat`) at a point, read
+  triangle by triangle into a 1 m grid as the entries are pushed (synced by count from each bucket, frozen by 15
+  just before the bake), and `groundY` takes it within `WALK_HOLD` (25 cm) over the ground or paving there, so
+  `surfaceY`, `standY`, the walkers, the dogs, a car's wheels and 14y's leaves all stand on it. An entry with a face
+  that does not look up (a curb, a box, a slab) is no walk, and a triangle a paved rect already holds at its top is
+  left out. A new walk bucket goes in `WALK_SRC`; paving in another bucket that people walk on and no rect matches
+  (a path that follows the ground, a lot's rounded corners, a lot that laps onto a road) is put in with
+  `walkOn(bucket)` right after its push, not a raster (`addPaveRibbon`), which spills half a metre past the edge
+  and is straight where the paving is not. A lot's paved rect is at its drawn top (`LY-PAVE_T`). 15 settles onto
+  the walks whoever crowdAdd put down by itself (`p.yAuto`) and 14y's leaves, since some walks are laid after them.
+  `tools/grounded.js`'s `walks` pass holds feet to 1 cm of every paving bucket's drawn top.

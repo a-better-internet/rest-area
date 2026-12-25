@@ -397,7 +397,12 @@ function funParkBuild(K){
       { const [bx, bz]=W((H.poly[0][0]+H.poly[1][0])/2, 0.12); B(0.05, 0.62, 0.05, bx, Y+0.31, bz-0.06, "#5a4030"); addCol(bx-0.06, bx+0.06, bz-0.12, bz, Y-0.5, Y+0.62);
         sign(0.56, 0.3, (c, Wd, Hh)=>{ c.fillStyle="#1e4a2a"; c.fillRect(0, 0, Wd, Hh); c.strokeStyle="#d8c890"; c.lineWidth=Hh*0.06; c.strokeRect(Wd*0.05, Hh*0.08, Wd*0.9, Hh*0.84);
           say(c, "HOLE "+(k+1), Wd/2, Hh*0.4, Wd*0.7, Hh*0.3, "#d8c890"); say(c, "PAR "+H.par, Wd/2, Hh*0.7, Wd*0.5, Hh*0.2, "#e0d8c4", "700", "Arial"); }, bx, Y+0.55, bz-0.02, 0); }
-      addFlat(Math.min(...poly.map(p=>p[0])), Math.max(...poly.map(p=>p[0])), Math.min(...poly.map(p=>p[1])), Math.max(...poly.map(p=>p[1])), GT);
+      // (round 67: the felt is walkable where it is, in strips 10 cm deep across its outline; its box stood a step of air over
+      //  the walk round its corners)
+      { const zs=poly.map(p=>p[1]), za=Math.min(...zs), zb=Math.max(...zs);
+        for(let z=za; z<zb-1e-6; z+=0.1){ const zm=Math.min(z+0.05, zb), X=[];
+          for(let i=0;i<poly.length;i++){ const a=poly[i], b=poly[(i+1)%poly.length]; if((a[1]<=zm)!==(b[1]<=zm)) X.push(a[0]+(zm-a[1])/(b[1]-a[1])*(b[0]-a[0])); }
+          X.sort((p, q)=>p-q); for(let i=0;i+1<X.length;i+=2) if(X[i+1]-X[i]>0.02) addFlat(X[i], X[i+1], z, Math.min(z+0.1, zb), GT); } }
       FP.golf.holes.push(hole); });
     // the course's board on the walk, two posts beyond its ends; the rack of putters and the bucket of balls
     { const x=1021.0, z=-2112.6; for(const dx of [-1.25, 1.25]){ C(0.05, 2.5, x+dx, Y+1.25, z, "#3a3a3e", 10); addCol(x+dx-0.06, x+dx+0.06, z-0.06, z+0.06, Y-0.5, Y+2.5); }

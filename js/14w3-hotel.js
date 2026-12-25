@@ -84,7 +84,7 @@ const HOTELB={drums:[], routes:{}, doors:[], fire:null, flow:new T.Vector4(), po
     [BXc+3.3, BXc+8.8, ZS0, -3716.0], [BXc+3.3, BXc+8.8, -3687.0, ZS1], [AX-3.3, KX+3.3, -3643.3, -3636.7], [AX-3.3, KX+3.3, -3766.3, -3759.7],
     [KX-3.3, KX+3.3, -3766.3, -3636.7], [KX-8.8, KX-3.3, ZS0, ZS1], [KX+3.3, KX+8.8, ZS0, ZS1]];
   { const sd=sdUnion(LOTR.map(r=>SD_rect(r[0], r[1], r[2], r[3])), 1.4), bx0=AX-4, bx1=KX+10, bz0=-3786, bz1=-3628;
-    push("lotpave", sdPaveGeo(sd, bx0, bx1, bz0, bz1, 0.75, 3), 0, LOT, 0, 0, "#9a9a98");
+    push("lotpave", sdPaveGeo(sd, bx0, bx1, bz0, bz1, 0.75, 3), 0, LOT, 0, 0, "#9a9a98"); walkOn("lotpave");      // (round 67: stood on as drawn, 06: the pad's rect is 1.5 cm under it)
     addPaveRect(H.pad.x0, H.pad.x1, H.pad.z0, H.pad.z1, HY); }
   const PY=LOT+0.006, PAINT="#d4d0c2";
   const pl=(x0, x1, z0, z1, col)=>{ const g=new T.PlaneGeometry(x1-x0, z1-z0); g.rotateX(-Math.PI/2); push("paint", g, (x0+x1)/2, PY, (z0+z1)/2, 0, col||PAINT); };

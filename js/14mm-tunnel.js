@@ -91,8 +91,8 @@ const TUNNEL={routes:{}, lamps:[]};
       say(c, T2[0], w/2, h*0.3, w*0.78, h*0.22, "#d4c8a4", "800", "Georgia"); const s=sizeAll(c, T2.slice(1), w*0.78, h*0.13, "600", "Arial");
       say(c, T2[1], w/2, h*0.58, w*0.78, s, "#d4c8a4", "600", "Arial"); say(c, T2[2], w/2, h*0.76, w*0.78, s, "#d4c8a4", "600", "Arial"); }, 1852, Z-HW-6, 0, Y+1.6); }
   // the turnaround: one round of paving over the road's end
-  push("asphalt", sdPaveGeo(SD_ellipse(U.xr+12, Z, 14, 14), U.xr-4, U.xr+28, Z-16, Z+16, 0.25, 4), 0, Y+PAVE_T+0.02, 0, 0, "#7a7a78");
-  addPaveRect(U.xr, U.xr+24, Z-12, Z+12, Y);
+  push("asphalt", sdPaveGeo(SD_ellipse(U.xr+12, Z, 14, 14), U.xr-4, U.xr+28, Z-16, Z+16, 0.25, 4), 0, Y+PAVE_T+0.02, 0, 0, "#7a7a78"); walkOn("asphalt");     // (to its round edge: 06)
+  addPaveRect(U.xr, U.xr+24, Z-12, Z+12, Y+0.02);      // (round 67: at the turnaround's drawn top)
   // survey stakes, their tops flagged, round where the first lots will go
   for(const [x, z] of [[1856, -1236],[1776, -1168],[1816, -1168],[1856, -1168]]){      // (the north side west of 1840 is the library's, 14mo)
     bx("wood", 0.05, 0.9, 0.05, x, Y+0.4, z, 0.5, 0, "#a88a5a"); bx("wood", 0.07, 0.12, 0.012, x+0.04, Y+0.78, z, 0.5, 0, "#e86a2a"); }

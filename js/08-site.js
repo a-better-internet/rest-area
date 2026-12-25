@@ -146,7 +146,9 @@ function paintRun(x0, z0, x1, z1, w, color){
   for(let k=0;k<=n;k++) pts.push([lerp(x0,x1,k/n), lerp(z0,z1,k/n)]);
   paintLine(pts, w, color);
 }
-function rampPave(P0, RW, X, s, at, taper, color, stop){
+// (round 67, phase 7: a ramp's paving is a road, for wheels: tagged so tools/grounded.js's walks pass leaves it to the road's own grading)
+function rampPave(P0, RW, X, s, at, taper, color, stop){ let r; gndTag("road", [bucketOf("asphalt")], ()=>{ r=_rampPave(P0, RW, X, s, at, taper, color, stop); }); return r; }
+function _rampPave(P0, RW, X, s, at, taper, color, stop){
   const G=3.6, XL=X-s*HWY.shR, GL=G+HWY.shR;                               // XL: the through lane's edge
   const end=at==="start" ? P0[0] : P0[P0.length-1], nb=at==="start" ? P0[1] : P0[P0.length-2];
   const dir=Math.sign(end.z-nb.z)||1;                                      // along the road, out into the taper
@@ -330,7 +332,7 @@ function filletPave(xe, ze, sx, sz, r, color){
     pts.push(new T.Vector2(k===0 ? x-sx*o : x, -z)); }
   const sh=new T.Shape(sx*sz>0 ? pts.reverse() : pts), g=new T.ShapeGeometry(sh), U=g.attributes.uv;
   for(let i=0;i<U.count;i++) U.setXY(i, U.getX(i)*0.62, U.getY(i)*0.62);
-  push("lotpave", g, 0, PAVE_T, 0, 0, color, -Math.PI/2, 0);
+  push("lotpave", g, 0, PAVE_T, 0, 0, color, -Math.PI/2, 0); walkOn("lotpave");      // (round 67: the rounding is past the lot's rects: stood on as drawn, 06)
 }
 // the same where the road runs along x out of a lot's side along z (the lot's edge at x = xe): sz the way out from the
 // road along z; the lot lies to the west (smaller x)
@@ -340,7 +342,7 @@ function filletPaveX(xe, ze, sz, r, color){
     pts.push(new T.Vector2(x, -(k===0 ? z-sz*o : z))); }
   const sh=new T.Shape(sz>0 ? pts : pts.reverse()), g=new T.ShapeGeometry(sh), U=g.attributes.uv;
   for(let i=0;i<U.count;i++) U.setXY(i, U.getX(i)*0.62, U.getY(i)*0.62);
-  push("lotpave", g, 0, PAVE_T, 0, 0, color, -Math.PI/2, 0);
+  push("lotpave", g, 0, PAVE_T, 0, 0, color, -Math.PI/2, 0); walkOn("lotpave");      // (round 67: the rounding is past the lot's rects: stood on as drawn, 06)
 }
 // a painted line from (x0,z0) to (x1,z1) on flat paving
 function stripe(x0,z0,x1,z1,w,color,y){

@@ -107,7 +107,8 @@ function crowdAdd(G, o){
   //  of it (06's standY); on the ground alone the fuel stop's people stood 18 cm down in its concrete)
   const onGround=(x, z)=>standY(x, z);
   if(p.path){ const q=p.path[0]; p.x=q[0]; p.z=q[1]; p.y=p.yAt ? p.yAt(p.x, p.z) : q[2]!==undefined ? q[2] : onGround(q[0], q[1]); }
-  if(p.y===undefined) p.y=p.yAt ? p.yAt(p.x, p.z) : onGround(p.x, p.z);
+  // (yAuto: the height was worked out here, so 15 puts it through standY again once every walk is laid, phase 7)
+  if(p.y===undefined){ p.yAuto=!p.yAt && !p.path; p.y=p.yAt ? p.yAt(p.x, p.z) : onGround(p.x, p.z); }
   if(p.held) p.heldG=crowdHold(P, p.held, p.heldL ? false : true);
   if(p.dog){ p.D=buildDog(p.dog); p.dx=p.x; p.dz=p.z; }
   if(p.prop){ p.prop.position.set(0,0,0); P.g.add(p.prop); }
@@ -306,7 +307,7 @@ function _crowdDog(p, dt, moving){
   if(d>0.05){ const s=Math.min(d, Math.max(0.6, d*2.2)*dt), nx=p.dx+dx/d*s, nz=p.dz+dz/d*s;
     if(d>4 || !_hitAt(nx, nz, p.y, 0.25, null)){ p.dx=nx; p.dz=nz; }
     D.g.rotation.y=Math.atan2(dx,dz); }
-  D.g.position.set(p.dx, Terrain.groundAt(p.dx, p.dz), p.dz);
+  dogStand(D, p.dx, p.dz, D.g.rotation.y);          // (on a walk or a pad where there is one, its paws each on its own, round 67)
   const a=CROWD.t*9; D.legs.forEach((b,k)=>{ D.B[b].rotation.x=moving ? Math.sin(a+(k===0||k===3 ? 0 : Math.PI))*0.5 : 0; });
   D.B[D.tail].rotation.z=Math.sin(CROWD.t*(moving?10:4))*0.4; }
 function updateCrowd(dt, now, dark){

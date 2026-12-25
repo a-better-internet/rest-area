@@ -45,7 +45,7 @@ const DGOLF={on:false, hole:0, throws:0, card:[], state:"hand", lie:null, at:nul
              cam:{k:0, hold:0, seen:false, skip:false, init:false, dir:[0,-1], tgt:new T.Vector3(), pos:new T.Vector3()}, zoomHeld:false, zk:0};
 (function discGolf(){
   const Y=EDIN.y, gy=(x,z)=>Terrain.groundAt(x,z);
-  const ME=[];
+  const ME=[], PADS=[];
   const ent=(geo,x,y,z,c,rx,ry,rz)=>ME.push({geo:geo, matrix:new T.Matrix4().compose(V3(x,y,z),
     new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0,"YXZ")), V3(1,1,1)), color:new T.Color(c)});
   const B=(w,h,d,x,y,z,c,ry)=>ent(boxGeo(w,h,d),x,y,z,c,0,ry||0,0);
@@ -65,7 +65,9 @@ const DGOLF={on:false, hole:0, throws:0, card:[], state:"hand", lie:null, at:nul
     const [tx, tz]=h.t, [bxx, bzz]=h.b, dx=bxx-tx, dz=bzz-tz, L=Math.hypot(dx, dz), ry=Math.atan2(dx, dz), ty=gy(tx, tz), byy=gy(bxx, bzz);
     h.len=Math.round(L); h.ry=ry; h.ty=ty+0.06; h.by=byy; h.n=i+1;
     // the pad: concrete, its long side toward the basket, six centimetres up off the grass
-    bx("concrete", 1.4, 0.16, 3.0, tx, ty-0.02, tz, 0.5, ry, "#b8b4aa"); addFlatOB(tx, tz, ry, 0.7, 1.5, ty+0.06);
+    // (round 67: its own mesh, PADS: pushed into the concrete bucket this late, after 15's bake, it was never drawn)
+    PADS.push({geo:boxGeo(1.4, 0.16, 3.0, 0.5), matrix:new T.Matrix4().compose(V3(tx, ty-0.02, tz), new T.Quaternion().setFromEuler(new T.Euler(0, ry, 0)), V3(1, 1, 1)), color:new T.Color("#b8b4aa")});
+    addFlatOB(tx, tz, ry, 0.7, 1.5, ty+0.06);
     // its sign, off the front corner of the pad, facing you as you stand on it
     const fx=Math.sin(ry), fz=Math.cos(ry), sx=tx+Math.cos(ry)*(-1.1)+fx*1.75, sz=tz-Math.sin(ry)*(-1.1)+fz*1.75, sg=gy(sx, sz);
     B(0.08, 1.15, 0.08, sx, sg+0.575, sz, "#5a4430", ry); addCol(sx-0.08, sx+0.08, sz-0.08, sz+0.08, sg-0.5, sg+1.2);
@@ -127,6 +129,7 @@ const DGOLF={on:false, hole:0, throws:0, card:[], state:"hand", lie:null, at:nul
   addZone(1238, 1372, -1288, -1220, Y-4, Y+12, "LAKESIDE PARK DISC GOLF");
   const mesh=new T.Mesh(mergeEntries(ME), new T.MeshStandardMaterial({vertexColors:true, roughness:0.5, metalness:0.35}));
   mesh.castShadow=true; mesh.receiveShadow=true; scene.add(mesh);
+  { const pm=new T.Mesh(mergeEntries(PADS), new T.MeshStandardMaterial({vertexColors:true, map:TEX.concrete, roughness:0.95})); pm.name="discgolf-pads"; pm.castShadow=true; pm.receiveShadow=true; pm.matrixAutoUpdate=false; scene.add(pm); }
   // the disc: a lathe of the profile (the flat top, the rounded rim, the dished underside), orange; and one in your hand
   const prof=[[0,0.008],[0.06,0.010],[0.095,0.006],[0.105,-0.002],[0.104,-0.008],[0.095,-0.012],[0.088,-0.006],[0,-0.004]].map(([r,y])=>new T.Vector2(r,y));
   const dg=new T.LatheGeometry(prof, 24), dm=new T.MeshStandardMaterial({color:0xf2701a, roughness:0.45, side:T.DoubleSide});

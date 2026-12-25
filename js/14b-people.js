@@ -567,6 +567,11 @@ function updateCigarette(p, dt, now, dark){
 }
 
 /* ---- a dog: a yellow lab, on the same plan with seven bones ------------- */
+// (a dog stood where its paws are: the fore paws 22 cm ahead of its middle and the hind 24 behind, each on standY (06), so
+//  one crossing a walk's edge steps up onto it nose first and is never held up in the air over the grass; round 67)
+function dogStand(D, x, z, yaw){
+  const s=D.s||1, fx=Math.sin(yaw), fz=Math.cos(yaw), f=standY(x+fx*0.22*s, z+fz*0.22*s), b=standY(x-fx*0.24*s, z-fz*0.24*s);
+  D.g.rotation.order="YXZ"; D.g.position.set(x, (f*0.24+b*0.22)/0.46, z); D.g.rotation.y=yaw; D.g.rotation.x=-Math.asin(Math.max(-0.5, Math.min(0.5, (f-b)/(0.46*s)))); }
 function buildDog(coat){
   const B=[], parts=[];
   const bone=(par,x,y,z)=>{ const b=new T.Bone(); b.position.set(x,y,z); if(par>=0) B[par].add(b); B.push(b); return B.length-1; };
@@ -1030,13 +1035,13 @@ const PEOPLE_API=(function(){
     PEOPLE.push({kind:"custom", P:P, x:ps.x, z:ps.z, y:ps.y, yaw:yaw, seed:ps.seed, dayOnly:true,
       upd:(p, dt, now, dark, cd)=>{
         const on=dark<0.55; P.g.visible=on; if(!on) return;
-        p.y=Terrain.groundAt(p.x,p.z);
+        p.y=standY(p.x,p.z);
         if(cd<80) sitPose(p, now);
         P.g.position.set(p.x, p.y, p.z); P.g.rotation.y=p.yaw; }});
     KEEP_OFF.push({x0:ps.x-0.9, x1:ps.x+0.9, z0:ps.z-0.55, z1:ps.z+0.55}); }
   // and a dog being walked round the pet area
   // (south of the bag dispenser at 15.4, 67.2, not through it)
-  // (round 67: and east of the walk's round end at 12.6, 66.6, a flush disc 4 cm up that is drawn, not stood on)
+  // (round 67: and east of the walk's round end at 12.6, 66.6, a disc 4 cm up; it is stood on where it is drawn, 06's walkTopAt)
   const loopPts=[{x:14.6,z:65.2},{x:19,z:65.8},{x:25,z:73},{x:26,z:86},{x:20,z:93},{x:13,z:88},{x:11,z:78},{x:14.3,z:69.6}];
   const w={kind:"dogwalk", P:randomPerson(r), path:loopPts, pi:0, x:14.6, z:65.2, y:0, yaw:0, ph:0, seed:r()*10, dayOnly:true,
            dog:buildDog(r()<0.5?"#c9a066":"#2a2420"), pause:0, dx:14.6, dz:64.4, dyaw:0, dph:0, sniff:0};
@@ -1080,7 +1085,7 @@ function updatePeople(dt, now, dark){
       let sp=dd>0.5 ? Math.min(2.2, dd*1.6) : 0;
       if(sp>0){ let want=Math.atan2(ddx,ddz);
         // round a post or a bin, not through it
-        const gy=Terrain.groundAt(p.dx,p.dz), clear=a=>!_hitAt(p.dx+Math.sin(a)*0.55, p.dz+Math.cos(a)*0.55, gy, 0.26, p);
+        const gy=standY(p.dx,p.dz), clear=a=>!_hitAt(p.dx+Math.sin(a)*0.55, p.dz+Math.cos(a)*0.55, gy, 0.26, p);
         if(!clear(want)){ let ok=false; for(const k of [1,2,3,4,5]){ for(const s of [1,-1]) if(clear(want+s*k*0.35)){ want+=s*k*0.35; ok=true; break; } if(ok) break; }
           if(!ok) sp=0; }
         let dy=want-p.dyaw; while(dy>Math.PI) dy-=Math.PI*2; while(dy<-Math.PI) dy+=Math.PI*2;
@@ -1088,7 +1093,7 @@ function updatePeople(dt, now, dark){
       for(let k=0;k<4;k++) D.B[D.legs[k]].rotation.x=sp>0 ? Math.sin((p.dph+(k===0||k===3?0:0.5))*Math.PI*2)*0.55 : 0;
       D.B[D.tail].rotation.y=Math.sin(now*11)*0.45;
       D.B[D.head].rotation.x=(sp>0?0.05:0.55+Math.sin(now*3)*0.1);
-      D.g.position.set(p.dx, Terrain.groundAt(p.dx,p.dz), p.dz); D.g.rotation.y=p.dyaw;
+      dogStand(D, p.dx, p.dz, p.dyaw);       // (on the walk where it crosses one, round 67)
       // the leash, hand to collar
       P.mesh.updateMatrixWorld(true);
       _hand.setFromMatrixPosition(P.B[P.j.elL].matrixWorld); _hand.y-=0.24;

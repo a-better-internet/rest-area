@@ -49,7 +49,7 @@ const parked=(kind, paint, x, z, yaw, y)=>parkCar(x, z, yaw, kind, paint, y+PAVE
     for(let x=x0; x<x1-0.02; x+=TL) for(let z=z0; z<z1-0.02; z+=TL){ const w=Math.min(TL,x1-x), d=Math.min(TL,z1-z); if(w<0.06||d<0.06) continue;
       const g=new T.PlaneGeometry(w,d), U=g.attributes.uv, ou=r()*97, ov=r()*97;
       for(let i=0;i<U.count;i++) U.setXY(i, ou+U.getX(i)*w*0.62, ov+U.getY(i)*d*0.62);
-      push(bk, g, x+w/2, y, z+d/2, 0, color, -Math.PI/2, 0); } };
+      push(bk, g, x+w/2, y, z+d/2, 0, color, -Math.PI/2, 0); walkOn(bk); } };      // (round 67: stood on where it laps over US 6N's rect, 1.5 cm under it: 06)
 
   /* ======================================================================
      THE FUEL STOP
@@ -57,7 +57,7 @@ const parked=(kind, paint, x, z, yaw, y)=>parkCar(x, z, yaw, kind, paint, y+PAVE
   const L=E.station, BRZ="#3e332b", GRN="#1f6a4a", CRM="#f2efe6";
   const LY=Y+PAVE_T+0.015;                                         // (a centimetre and a half over US 6N, where it laps onto the road)
   pave("lotpave", L.x0, L.x1, L.z0, L.z1, LY, "#a6a6a3");
-  addPaveRect(L.x0, L.x1, L.z0, L.z1, Y);
+  addPaveRect(L.x0, L.x1, L.z0, L.z1, LY-PAVE_T);  // (round 67: at the lot's drawn top, LY, not 1.5 cm under it)
   addZone(L.x0, L.x1, L.z0, L.z1, Y-2, Y+8, "FRENCH CREEK FUEL");
   // parking lines along the store's front and its east side
   for(let x=-8; x<=L.x1-2; x+=2.8) bx("paint", 0.11, 0.004, 5.2, x, LY+0.008, Z-58.0, 0, 0, WHITE_LINE);
@@ -71,7 +71,7 @@ const parked=(kind, paint, x, z, yaw, y)=>parkCar(x, z, yaw, kind, paint, y+PAVE
   // the slab, the walk along the front with its curb
   bx("concrete", S.x1-S.x0+0.02, FLS-Y+0.3, S.z1-S.z0+0.02, (S.x0+S.x1)/2, (FLS+Y-0.3)/2, (S.z0+S.z1)/2, 0.5, 0, "#b3afa6");
   bx("concrete", S.x1-S.x0+4.0, FLS-Y+0.3, 2.6, (S.x0+S.x1)/2, (FLS+Y-0.3)/2-0.004, S.z1+1.3+0.01, 0.6, 0, "#c3c0b8");
-  addFlat(S.x0-2.0, S.x1+2.0, S.z0, S.z1+2.61, FLS);
+  addFlat(S.x0, S.x1, S.z0, S.z1, FLS); addFlat(S.x0-2.0, S.x1+2.0, S.z1, S.z1+2.61, FLS);      // (round 67: the slab and the walk, not 2 m of air beside the slab)
   for(let x=S.x0-1.5; x<S.x1+2; x+=1.5) bx("paint", 0.012, 0.004, 2.56, x, FLS+0.004, S.z1+1.31, 0, 0, "#9c9890");
   // the walls: brick outside, painted block inside; the front a storefront round the doors
   runX("brick", S.z1-WT/2, WT, S.x0, S.x1, Y-0.1, TOPW, front, "#9a5a44", 0.83);
@@ -1548,7 +1548,7 @@ const COW_MAT=new T.MeshStandardMaterial({map:COW_HIDE, vertexColors:true, rough
       slab("gravelbed", [V3(xa, Y+0.06, zm-w), V3(BX0, BF, zm-w), V3(BX0, BF, zm+w), V3(xa, Y+0.06, zm+w)], 0.30, "#a29d92");      // (it hangs under its top)
       for(const sd of [-1,1]){ const z=zm+sd*w, a=V3(xa-0.2, Y-0.05, z), b=V3(BX0-0.12, BF+0.22, z), c=V3(BX0-0.12, Y-0.05, z);
         push("rock", new FaceGeo().slab(sd<0?[a,c,b]:[a,b,c], 0.40, 0.6).geo(), 0,0,0, 0, "#8d877b"); }          // (each pushed outward from the ramp's edge)
-      addRamp(xa, BX0+0.01, zm-w, zm+w, "x", xa, BX0+0.01, Y+0.032, BF); }
+      addRamp(xa, BX0+0.01, zm-w, zm+w, "x", xa, BX0, Y+0.06, BF); }        // (round 67: at the slab's drawn top, end to end)
     // the walls stand round it; the doorway between the bank doors is open
     addZone(BX0, BX1, BZ0, BZ1, BF-0.5, BR, "THE BARN", true);
     // the hay mow to the north: square bales stacked to the eaves, stepped where they've been taken from, and an elevator up to them

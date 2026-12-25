@@ -53,8 +53,7 @@ function _liveLed(x,y,z,on,off,r){
 /* ---- the drive ----------------------------------------------------------- */
 let GATE_SIGN=null;          // where the drive gate's sign stands (set with the gate)
 (function drive(){
-  layRibbon("asphalt", DRIVE, -2.6, 2.6, PAVE_T, 0.40, "#8c8c88");
-  addPaveRibbon(DRIVE, -2.6, 2.6);
+  layRibbon("asphalt", DRIVE, -2.6, 2.6, PAVE_T, 0.40, "#8c8c88"); walkOn("asphalt");     // (round 67: walkable as drawn, 06; a raster ran 3 cm off it)
   // patched where the plough caught it, and the edges gone to gravel
   // (the gravel edges start where the asphalt stops, so neither lies over the other)
   layRibbon("gravelbed", DRIVE, -3.4, -2.6, PAVE_T-0.006, 0.6, "#9a968c");

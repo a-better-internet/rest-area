@@ -48,7 +48,7 @@ const FIREWORKS={};
     for(let x=x0; x<x1-0.02; x+=TL) for(let z=z0; z<z1-0.02; z+=TL){ const w=Math.min(TL,x1-x), d=Math.min(TL,z1-z); if(w<0.06||d<0.06) continue;
       const g=new T.PlaneGeometry(w,d), U=g.attributes.uv, ou=r()*97, ov=r()*97;
       for(let i=0;i<U.count;i++) U.setXY(i, ou+U.getX(i)*w*0.62, ov+U.getY(i)*d*0.62);
-      push(bk, g, x+w/2, y, z+d/2, 0, color, -Math.PI/2, 0); } };
+      push(bk, g, x+w/2, y, z+d/2, 0, color, -Math.PI/2, 0); walkOn(bk); } };      // (round 67: stood on where it laps over US 6N's rect: 06)
   const EASTW=-Math.PI/2, WESTW=Math.PI/2;                     // a face read by traffic heading east (+x), west (-x)
 
   /* ---- the woods either side of the road --------------------------------------------------------------------- */
@@ -114,7 +114,7 @@ const FIREWORKS={};
   const S=A.store, LY=Y+PAVE_T+0.015;
   // the lot, lapping a little onto the road's shoulder; its lines; a curb at its back corners
   pave("lotpave", S.x0+2, S.x1-2, Z-62, Z-HW+0.05, LY, "#a2a2a0");
-  addPaveRect(S.x0+2, S.x1-2, Z-62, Z-HW+0.05, Y);
+  addPaveRect(S.x0+2, S.x1-2, Z-62, Z-HW+0.05, LY-PAVE_T);  // (round 67: at the lot's drawn top, LY, not 1.5 cm under it)
   A.noPole.push([S.x0-4, S.x1+4]);
   const line=(x, z, w, d, y, col)=>push("paint", planeGeo(w, d, 0), x, y, z, 0, col, -Math.PI/2, 0);
   for(let x=931.4; x<=962; x+=2.8) line(x, Z-55.4, 0.11, 5.0, LY+0.008, WHITE_LINE);

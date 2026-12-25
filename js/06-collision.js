@@ -287,10 +287,162 @@ function pavedY(x,z){
   }
   return null;
 }
+/* WALKS ARE WALKABLE WHERE THEY ARE DRAWN (round 67, phase 7). A walk, a trail or a gravel path is a sheet laid a few
+   centimetres over the ground (and drawn with a polygon offset over that), and nothing walkable lay at its top: you,
+   the walkers, the standers, the dogs and a car's wheels all went 3 to 4.6 cm into it. Every up-facing triangle of
+   the walk buckets (WALK_SRC) is read into a 1 m grid, in world space through its entry's matrix, as the entries come
+   (synced from each bucket's list by count, the way _rgSync syncs its lists, so a walk laid by any file before a query
+   is seen), and walkTopAt(x, z) is the highest top there, or null. An entry with any face that does not look up (a
+   curb, a box, a slab: its top is a step, not a walk) is left out, and so is a triangle that already has paving
+   (pavedY) at or over its top at its middle (the fun park's walks have their rects). 15 freezes the grid just before
+   the bake empties the buckets: each cell is then a run of triangle indices in one typed pool, highest first, or,
+   where the walk covers the whole cell and its top is one plane to 3 mm, that plane alone. groundY takes a walk's top within WALK_HOLD over the ground or paving there, so a bed of
+   gravel up a planter's side is never a floor. */
+const WALK_SRC=["walkflat", "trailbed", "gravelbed", "wp_gravel", "rn_drive", "padflat"], WALK_HOLD=0.25;
+// (paving in another bucket that people walk on and no rect matches, a path that follows the ground or the rounded
+//  corners of a lot laid as one sdPaveGeo surface: walkOn(bucket) right after its push puts that entry in too. Its
+//  triangles that a paved rect already holds at their top are left out, as above)
+const WALK_ALSO=[];
+function walkOn(name){ const b=BUCKETS.get(name); if(b && b.entries.length) WALK_ALSO.push(b.entries[b.entries.length-1]); }
+const WALKS={tris:new Float64Array(9*8192), nt:0, map:new Map(), frozen:false, calls:0, ntri:0, entries:0, skipped:0, boxes:0, ms:0, longest:0, flatCells:0};
+function _walkEntry(e){
+  const g=e.geo, P=g.attributes.position, I=g.index ? g.index.array : null, n=I ? I.length : P.count, el=e.matrix.elements;
+  // (each vertex into the world once, then laid out by triangle)
+  const PA=P.isInterleavedBufferAttribute ? null : P.array, nv=P.count, V=new Float64Array(nv*3), W=new Float64Array(n*3);
+  for(let v=0;v<nv;v++){ const x=PA ? PA[v*3] : P.getX(v), y=PA ? PA[v*3+1] : P.getY(v), z=PA ? PA[v*3+2] : P.getZ(v);
+    V[v*3]=el[0]*x+el[4]*y+el[8]*z+el[12]; V[v*3+1]=el[1]*x+el[5]*y+el[9]*z+el[13]; V[v*3+2]=el[2]*x+el[6]*y+el[10]*z+el[14]; }
+  for(let k=0;k<n;k++){ const v=(I ? I[k] : k)*3; W[k*3]=V[v]; W[k*3+1]=V[v+1]; W[k*3+2]=V[v+2]; }
+  const keep=[]; let x0=1e9, x1=-1e9, z0=1e9, z1=-1e9;
+  for(let k=0;k<n;k++){ const x=W[k*3], z=W[k*3+2]; if(x<x0) x0=x; if(x>x1) x1=x; if(z<z0) z0=z; if(z>z1) z1=z; }
+  // (pavedY over this entry alone: the rects that meet its box, on a 4 m grid of them kept in their order, then the rasters)
+  const RS=PAVED_RECTS.filter(r=>r.x1>x0 && r.x0<x1 && r.z1>z0 && r.z0<z1), road=(x1>NB_X0-0.2 && x0<NB_X1+0.2) || (x1>SB_X0-0.2 && x0<SB_X1+0.2);
+  const gi0=Math.floor(x0/4), gj0=Math.floor(z0/4), gni=Math.floor(x1/4)-gi0+1, gnj=Math.floor(z1/4)-gj0+1, NONE=[];
+  const RG=new Array(gni*gnj), RLO=new Float64Array(gni*gnj).fill(1e9);      // (each cell's rects, and the lowest of them)
+  for(const r of RS){ for(let i=Math.floor(Math.max(r.x0, x0)/4); i<=Math.floor(Math.min(r.x1, x1)/4); i++) for(let j=Math.floor(Math.max(r.z0, z0)/4); j<=Math.floor(Math.min(r.z1, z1)/4); j++){
+    const k=(i-gi0)*gnj+(j-gj0); (RG[k]||(RG[k]=[])).push(r); if(r.y<RLO[k]) RLO[k]=r.y; } }
+  const RA=PRASTS.filter(R=>R.x0<x1 && R.x0+R.nx>x0 && R.z0<z1 && R.z0+R.nz>z0);
+  let pr=null;                                                              // (the rect pv last found)
+  const pv=(x, z)=>{ pr=null; if(road) return pavedY(x, z); const ci=Math.floor(x/4)-gi0, cj=Math.floor(z/4)-gj0, L=(ci>=0 && cj>=0 && ci<gni && cj<gnj && RG[ci*gnj+cj])||NONE;
+    for(let i=0;i<L.length;i++){ const r=L[i]; if(x>r.x0 && x<r.x1 && z>r.z0 && z<r.z1){ pr=r; return r.y; } }
+    for(let k=0;k<RA.length;k++){ const R=RA[k], i=Math.floor(x-R.x0), j=Math.floor(z-R.z0); if(i>=0 && j>=0 && i<R.nx && j<R.nz){ const v=R.a[j*R.nx+i]; if(v===v) return v; } }
+    return null; };
+  for(let t=0;t<n;t+=3){ const o=t*3, ux=W[o+3]-W[o], uy=W[o+4]-W[o+1], uz=W[o+5]-W[o+2], vx=W[o+6]-W[o], vy=W[o+7]-W[o+1], vz=W[o+8]-W[o+2];
+    const nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx, nl=Math.hypot(nx, ny, nz);
+    if(nl<1e-10) continue;
+    if(Math.abs(ny)/nl<0.7){ WALKS.boxes++; return; }                    // (a side: this is a box, a curb or a slab)
+    keep.push(o); }
+  WALKS.entries++;
+  for(const o of keep){ const cx=(W[o]+W[o+3]+W[o+6])/3, cy=(W[o+1]+W[o+4]+W[o+7])/3, cz=(W[o+2]+W[o+5]+W[o+8])/3;
+    // (held by paving at its middle and at each corner: a fan's triangles reach past a rect laid inside the disc)
+    const p0=pv(cx, cz);
+    if(p0!==null && p0>=cy-0.005){ const r=pr; let all=true;
+      for(let v=0;v<3 && all;v++){ const x=W[o+v*3], y=W[o+v*3+1], z=W[o+v*3+2];
+        if(r && x>r.x0 && x<r.x1 && z>r.z0 && z<r.z1){ if(r.y<y-0.005) all=false; continue; }       // (the same rect: no lookup)
+        const q=pv(x, z); if(q===null || q<y-0.005) all=false; }
+      // (and no lower rect meets the triangle anywhere: where two rects lap, pavedY takes the first, which may be the lower)
+      if(all && !road){ const ax=Math.min(W[o], W[o+3], W[o+6]), bx2=Math.max(W[o], W[o+3], W[o+6]), az=Math.min(W[o+2], W[o+5], W[o+8]), bz2=Math.max(W[o+2], W[o+5], W[o+8]), ty=Math.max(W[o+1], W[o+4], W[o+7]);
+        for(let i=Math.max(0, Math.floor(ax/4)-gi0); i<=Math.min(gni-1, Math.floor(bx2/4)-gi0) && all; i++) for(let j=Math.max(0, Math.floor(az/4)-gj0); j<=Math.min(gnj-1, Math.floor(bz2/4)-gj0) && all; j++){
+          const k=i*gnj+j; if(RLO[k]>=ty-0.005) continue; const L=RG[k];
+          for(const q of L) if(q.y<ty-0.005 && q.x1>ax && q.x0<bx2 && q.z1>az && q.z0<bz2){ all=false; break; } } }
+      if(all){ WALKS.skipped++; continue; } }
+    if(cy>(p0!==null ? Math.max(p0, Terrain.groundAt(cx, cz)) : Terrain.groundAt(cx, cz))+WALK_HOLD+0.3){ WALKS.skipped++; continue; }   // (a roof's, a deck's: never in reach)
+    const ti=WALKS.nt++; if(WALKS.nt*9>WALKS.tris.length){ const G2=new Float64Array(WALKS.tris.length*2); G2.set(WALKS.tris); WALKS.tris=G2; }
+    for(let k=0;k<9;k++) WALKS.tris[ti*9+k]=W[o+k];
+    const i0=Math.floor(Math.min(W[o], W[o+3], W[o+6])), i1=Math.floor(Math.max(W[o], W[o+3], W[o+6]));
+    const j0=Math.floor(Math.min(W[o+2], W[o+5], W[o+8])), j1=Math.floor(Math.max(W[o+2], W[o+5], W[o+8]));
+    for(let i=i0;i<=i1;i++) for(let j=j0;j<=j1;j++){ const k=i*100003+j; let L=WALKS.map.get(k); if(!L) WALKS.map.set(k, L=[]); L.push(ti); } }
+}
+function _walkSync(){
+  // (cheap when nothing is new, as it is for nearly every query at load: one count looked at a bucket)
+  if(!WALKS.bk){ WALKS.bk=WALK_SRC.map(()=>null); WALKS.nb=WALK_SRC.map(()=>0); }
+  let fresh=WALK_ALSO.length>(WALKS.na||0);
+  for(let s=0;s<WALK_SRC.length && !fresh;s++){ const b=WALKS.bk[s]||(WALKS.bk[s]=BUCKETS.get(WALK_SRC[s])||null); if(b && b.entries.length>WALKS.nb[s]) fresh=true; }
+  if(!fresh) return;
+  const t0=performance.now();
+  for(let s=0;s<WALK_SRC.length;s++){ const b=WALKS.bk[s]; if(!b) continue; let i=WALKS.nb[s];
+    for(; i<b.entries.length; i++) _walkEntry(b.entries[i]);
+    WALKS.nb[s]=i; }
+  for(let i=WALKS.na||0; i<WALK_ALSO.length; i++) _walkEntry(WALK_ALSO[i]);
+  WALKS.na=WALK_ALSO.length;
+  WALKS.ms+=performance.now()-t0;
+}
+// (the top of triangle ti at (x, z), or null when (x, z) is outside it)
+function _walkTri(T9, ti, x, z){ const o=ti*9, ax=T9[o], az=T9[o+2], d=(T9[o+3]-ax)*(T9[o+8]-az)-(T9[o+5]-az)*(T9[o+6]-ax);
+  if(d>-1e-12 && d<1e-12) return null;
+  const u=((x-ax)*(T9[o+8]-az)-(z-az)*(T9[o+6]-ax))/d, w=((T9[o+3]-ax)*(z-az)-(T9[o+5]-az)*(x-ax))/d;
+  if(u<-1e-6 || w<-1e-6 || u+w>1+1e-6) return null;
+  return T9[o+1]+u*(T9[o+4]-T9[o+1])+w*(T9[o+7]-T9[o+1]); }
+function walkTopAt(x, z){
+  WALKS.calls++;
+  if(WALKS.frozen){                                                       // (the typed index, below)
+    const ix=Math.floor(x), iz=Math.floor(z), ti=(ix>>4)-WALKS.ti0, tj=(iz>>4)-WALKS.tj0;
+    if(ti<0 || tj<0 || ti>=WALKS.tni || tj>=WALKS.tnj) return null;
+    const t=WALKS.tile[ti*WALKS.tnj+tj]; if(t<0) return null;
+    const c=WALKS.cell[t*256+(ix&15)*16+(iz&15)]; if(c===0) return null;
+    if(c<0){ const F=WALKS.fy, f=(-c-1)*3; return F[f]+F[f+1]*(x-ix)+F[f+2]*(z-iz); }                // (a plane over the whole cell)
+    // (each triangle's box first, then its corners' weights by the inverse of its area kept at freeze; a cell's list runs
+    //  highest triangle first, so once one holds the point nothing after it can be higher)
+    const P=WALKS.pool, T9=WALKS.tris, TB=WALKS.tb, n=P[c-1]; let best=-1e9;
+    for(let k=0;k<n;k++){ const t=P[c+k], b4=t*5;
+      if(TB[b4+4]<=best) break;
+      if(x<TB[b4] || x>TB[b4+1] || z<TB[b4+2] || z>TB[b4+3]) continue;
+      const o=t*9, ax=T9[o], az=T9[o+2], id=WALKS.tinv[t], ex=T9[o+6]-ax, ez=T9[o+8]-az, fx=T9[o+3]-ax, fz=T9[o+5]-az;
+      const u=((x-ax)*ez-(z-az)*ex)*id, w=(fx*(z-az)-fz*(x-ax))*id;
+      if(u<-1e-6 || w<-1e-6 || u+w>1+1e-6) continue;
+      const y=T9[o+1]+u*(T9[o+4]-T9[o+1])+w*(T9[o+7]-T9[o+1]); if(y>best) best=y; }
+    return best>-1e9 ? best : null; }
+  _walkSync();
+  const L=WALKS.map.get(Math.floor(x)*100003+Math.floor(z));
+  if(L===undefined) return null;
+  const T9=WALKS.tris; let best=null;
+  for(let k=0;k<L.length;k++){ const y=_walkTri(T9, L[k], x, z); if(y!==null && (best===null || y>best)) best=y; }
+  return best;
+}
+// (15, just before the bake: the last entries read, and the grid made typed)
+function walkFreeze(){
+  if(WALKS.frozen) return;
+  _walkSync();
+  const t0=performance.now(), T9=new Float32Array(WALKS.tris.subarray(0, WALKS.nt*9)); WALKS.tris=T9; WALKS.ntri=T9.length/9;
+  // (a cell wholly under the walk, whose top is one plane to 3 mm (at nine points across it and at every corner of a
+  //  triangle inside it), is kept as that plane: c at the cell's corner, a along x, b along z; flat when a and b are 0)
+  const NT=WALKS.ntri, tb=new Float32Array(NT*5), tinv=new Float32Array(NT);
+  for(let t=0;t<NT;t++){ const o=t*9; tb[t*5]=Math.min(T9[o], T9[o+3], T9[o+6])-1e-4; tb[t*5+1]=Math.max(T9[o], T9[o+3], T9[o+6])+1e-4;
+    tb[t*5+2]=Math.min(T9[o+2], T9[o+5], T9[o+8])-1e-4; tb[t*5+3]=Math.max(T9[o+2], T9[o+5], T9[o+8])+1e-4; tb[t*5+4]=Math.max(T9[o+1], T9[o+4], T9[o+7])+1e-4;
+    const d=(T9[o+3]-T9[o])*(T9[o+8]-T9[o+2])-(T9[o+5]-T9[o+2])*(T9[o+6]-T9[o]); tinv[t]=Math.abs(d)<1e-12 ? 0 : 1/d; if(!tinv[t]) tb[t*5+4]=-1e9; }      // (a sliver holds nothing: last in any list)
+  const S=[0.02, 0.5, 0.98];
+  for(const [k, L] of WALKS.map){ WALKS.longest=Math.max(WALKS.longest, L.length);
+    const i=Math.round(k/100003), j=k-i*100003, top=(x, z)=>{ let b2=null; for(let q=0;q<L.length;q++){ const t=L[q]*5; if(x<tb[t] || x>tb[t+1] || z<tb[t+2] || z>tb[t+3] || (b2!==null && tb[t+4]<=b2)) continue; const y=_walkTri(T9, L[q], x, z); if(y!==null && (b2===null || y>b2)) b2=y; } return b2; };
+    let ok=true, sy=0, sxy=0, szy=0; const Y=[];
+    for(const sx of S){ for(const sz of S){ const y=top(i+sx, j+sz); if(y===null){ ok=false; break; } Y.push(y); sy+=y; sxy+=(sx-0.5)*y; szy+=(sz-0.5)*y; } if(!ok) break; }
+    let pl=null;
+    if(ok){ const den=3*(2*0.48*0.48), A=sxy/den, Bz=szy/den, C=sy/9-A*0.5-Bz*0.5, f=(x, z)=>C+A*(x-i)+Bz*(z-j);
+      let n=0; for(const sx of S) for(const sz of S){ if(Math.abs(Y[n++]-f(i+sx, j+sz))>0.003) ok=false; }
+      for(let q=0;q<L.length && ok;q++){ const o=L[q]*9; for(let v=0;v<3 && ok;v++){ const x=T9[o+v*3], z=T9[o+v*3+2];
+        if(x>i && x<i+1 && z>j && z<j+1){ const y=top(x, z); if(y===null || Math.abs(y-f(x, z))>0.003) ok=false; } } }
+      if(ok) pl=Float64Array.from(Math.abs(A)<1e-4 && Math.abs(Bz)<1e-4 ? [sy/9, 0, 0] : [C, A, Bz]); }
+    WALKS.map.set(k, pl ? (WALKS.flatCells++, pl) : L); }
+  // (the frozen index: 16 m tiles over the cells' extent, each tile with walks 256 cells; a cell is 0 for none, -(n+1) for
+  //  the n-th flat height, or 1 + where its count stands in one pool of triangle indices, the indices following it)
+  let i0=1e9, i1=-1e9, j0=1e9, j1=-1e9; const key=k=>{ const i=Math.round(k/100003); return [i, k-i*100003]; };
+  for(const k of WALKS.map.keys()){ const [i, j]=key(k); if(i<i0) i0=i; if(i>i1) i1=i; if(j<j0) j0=j; if(j>j1) j1=j; }
+  if(i0>i1){ i0=i1=j0=j1=0; }
+  WALKS.ti0=i0>>4; WALKS.tj0=j0>>4; WALKS.tni=(i1>>4)-WALKS.ti0+1; WALKS.tnj=(j1>>4)-WALKS.tj0+1;
+  const tile=new Int32Array(WALKS.tni*WALKS.tnj).fill(-1); let nt=0, np=0, nf=0;
+  for(const [k, L] of WALKS.map){ const [i, j]=key(k), q=((i>>4)-WALKS.ti0)*WALKS.tnj+((j>>4)-WALKS.tj0); if(tile[q]<0) tile[q]=nt++;
+    if(L instanceof Float64Array) nf++; else np+=L.length+1; }
+  const cell=new Int32Array(nt*256), pool=new Int32Array(np+1), fy=new Float32Array(nf*3); let pp=1, fp=0;
+  for(const [k, L] of WALKS.map){ const [i, j]=key(k), c=tile[((i>>4)-WALKS.ti0)*WALKS.tnj+((j>>4)-WALKS.tj0)]*256+(i&15)*16+(j&15);
+    if(L instanceof Float64Array){ fy[fp*3]=L[0]; fy[fp*3+1]=L[1]; fy[fp*3+2]=L[2]; cell[c]=-(++fp); }
+    else { L.sort((a, b2)=>tb[b2*5+4]-tb[a*5+4]); pool[pp]=L.length; cell[c]=pp+1; for(let q=0;q<L.length;q++) pool[pp+1+q]=L[q]; pp+=L.length+1; } }
+  WALKS.tile=tile; WALKS.cell=cell; WALKS.pool=pool; WALKS.fy=fy; WALKS.tb=tb; WALKS.tinv=tinv; WALKS.cells=WALKS.map.size; WALKS.map=null;
+  WALKS.mb=(T9.byteLength+tb.byteLength+tinv.byteLength+tile.byteLength+cell.byteLength+pool.byteLength+fy.byteLength)/1048576;
+  WALKS.frozen=true; WALKS.msF=performance.now()-t0; WALKS.ms+=WALKS.msF;
+  console.log("[walks] "+WALKS.ntri+" triangles from "+WALKS.entries+" entries ("+WALKS.boxes+" boxes left out, "+WALKS.skipped+" triangles already paved or out of reach), "+
+    WALKS.cells+" cells ("+WALKS.flatCells+" of them one plane), longest list "+WALKS.longest+", "+WALKS.mb.toFixed(1)+" MB, "+WALKS.ms.toFixed(0)+" ms ("+WALKS.msF.toFixed(0)+" of them indexing)");
+}
 function groundY(x,z){
-  const p=pavedY(x,z);
-  if(p!==null) return p;
-  return Terrain.groundAt(x,z);
+  const p=pavedY(x,z), b=p!==null ? p : Terrain.groundAt(x,z), w=walkTopAt(x,z);
+  return w!==null && w>b && w<=b+WALK_HOLD ? w : b;
 }
 const STEP_UP=0.62;
 const VOIDS=[];

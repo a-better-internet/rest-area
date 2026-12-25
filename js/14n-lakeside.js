@@ -511,7 +511,7 @@ const YARD_HOOPS=[];
   // the path: down off the lot through the lawn, and along the shore the length of the park; asphalt, on the ground
   const PR=addPaveRaster(PK.x0-6, SH-4, PK.x1+6, Z-HW+2);
   const path=(pts, w)=>{ const P=smoothPath(pts.map(([x,z])=>({x:x, z:z})), 1.0); for(const p of P) p.y=gy(p.x,p.z);
-    layRibbon("asphalt", P, -w/2, w/2, 0.03, 0.4, "#9a9a96"); addPaveRibbon(P, -w/2, w/2); return P; };
+    layRibbon("asphalt", P, -w/2, w/2, 0.03, 0.4, "#9a9a96"); walkOn("asphalt"); return P; };      // (round 67: walkable as drawn, 06; the raster ran 3 to 6 cm off it on the slope)
   const SPZ=SH+5.5;                                                // the shore path's line
   path([[PK.x0+4, SPZ+0.4],[1270, SPZ],[1300, SPZ-0.3],[1330, SPZ],[PK.x1-4, SPZ+0.5]], 2.2);
   path([[1300, SZ0-0.3],[1300.5, SZ0-12],[1301, SZ0-30],[1300, SPZ+1.0]], 2.0);

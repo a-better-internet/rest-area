@@ -56,10 +56,9 @@ const WEIGHYARD={routes:{}};
   /* ---- the paving: the yard as one surface out to the apron's edge, the building cut out of it; the lot beside it gravel ---- */
   const LY=PAVE_T+0.015;
   { const sa=SD_rect(YD.x0, YD.x1, YD.z0, YD.z1), sg=SD_rect(G.x0+0.12, G.x1-0.12, G.z0+0.12, G.z1-0.12), sd=(x, z)=>Math.max(sa(x, z), -sg(x, z));
-    push("lotpave", flat(sdPaveGeo(sd, YD.x0, YD.x1, YD.z0, YD.z1, 0.5, 3), 0), 0, LY, 0, 0, "#9c9c9a");
-    addPaveRibbon([{x:YD.x0, z:YD.z0, y:roadY(YD.z0)}, {x:YD.x0, z:YD.z1, y:roadY(YD.z1)}], 0, YD.x1-YD.x0);
+    push("lotpave", flat(sdPaveGeo(sd, YD.x0, YD.x1, YD.z0, YD.z1, 0.5, 3), 0), 0, LY, 0, 0, "#9c9c9a"); walkOn("lotpave");      // (round 67: stood on as drawn, 06)
+    // (round 67: no raster under it: one between the yard's ends stood up to 17 cm off the yard as laid; 06's walkTopAt has it)
     push("gravelbed", flat(sdPaveGeo(SD_rect(OS.x0, OS.x1, OS.z0, OS.z1), OS.x0, OS.x1, OS.z0, OS.z1, 1.0, 3), 0), 0, PAVE_T+0.006, 0, 0, "#8e877a");
-    addPaveRibbon([{x:OS.x0, z:OS.z0, y:roadY(OS.z0)}, {x:OS.x0, z:OS.z1, y:roadY(OS.z1)}], 0, OS.x1-OS.x0);
     // the lines on the yard: a walkway along the garage's south face, yellow; a stop bar in front of each bay
     const PY=LY+0.006, pl=(x0, x1, z0, z1, col)=>{ const g=new T.PlaneGeometry(x1-x0, z1-z0, 1, Math.max(1, Math.round((z1-z0)/2)));
       g.rotateX(-Math.PI/2); g.translate((x0+x1)/2, 0, (z0+z1)/2); push("paint", flat(g, PY), 0, 0, 0, 0, col); };
@@ -430,7 +429,7 @@ const WEIGHYARD={routes:{}};
     { const S=WEIGHYARD.shelter; crowdAdd(Gp, {look:look({skin:SKINS[3], hair:HAIRS[0], shirt:"#3a5a2a", pants:"#3b4a66", cap:"#7a1a1a", beard:"#2a1a10"}), x:S.x, z:S.z, y:S.y, yaw:Math.PI/2, mode:"sit", sitY:0.515, held:"cup", drink:true, sway:0.25}); }
     { const Cz=WEIGHYARD.cruiser; crowdAdd(Gp, {look:look({h:1.04, skin:SKINS[1], hair:HAIRS[0], shirt:"#6d7277", pants:"#24272c", long:true}), x:Cz.x-Cz.hw-0.75, z:Cz.z+0.4, y:Cz.y, yaw:-Math.PI/2, mode:"stand", held:"cup", sway:0.3}); }
     // (round 67: on the gravel as drawn, a centimetre over the pad's surface; at the truck's height he stood in it)
-    crowdAdd(Gp, {look:look({skin:SKINS[2], hair:HAIRS[1], shirt:"#9a6a2a", pants:"#3b4a66", cap:"#2a5a3a"}), x:OOSR[1].x-OOSR[1].S.hw-1.1, z:OOSR[1].nz+4.0, y:standY(OOSR[1].x-OOSR[1].S.hw-1.1, OOSR[1].nz+4.0)+0.01, yaw:Math.PI/2, mode:"stand", held:"phone", sway:0.4});
+    crowdAdd(Gp, {look:look({skin:SKINS[2], hair:HAIRS[1], shirt:"#9a6a2a", pants:"#3b4a66", cap:"#2a5a3a"}), x:OOSR[1].x-OOSR[1].S.hw-1.1, z:OOSR[1].nz+4.0, y:standY(OOSR[1].x-OOSR[1].S.hw-1.1, OOSR[1].nz+4.0), yaw:Math.PI/2, mode:"stand", held:"phone", sway:0.4});
     Gp.bounds={x0:YD.x0, x1:YD.x1, z0:YD.z0, z1:OS.z1};
   }
 

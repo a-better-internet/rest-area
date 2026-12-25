@@ -159,14 +159,14 @@ function FIRECG(sx, sz, ry){ return Math.max(standY(sx, sz), standY(sx+Math.sin(
   use("site");
   const gravel=(x0, x1, z0, z1)=>{ const w=x1-x0, d=z1-z0, g=new T.PlaneGeometry(w, d), U=g.attributes.uv;
     for(let i=0;i<U.count;i++) U.setXY(i, U.getX(i)*w*0.25, U.getY(i)*d*0.25);
-    push("wp_road", g, (x0+x1)/2, Y+0.035, (z0+z1)/2, 0, "#ffffff", -Math.PI/2, 0); addFlat(x0, x1, z0, z1, Y+0.02); };
+    push("wp_road", g, (x0+x1)/2, Y+0.035, (z0+z1)/2, 0, "#ffffff", -Math.PI/2, 0); addFlat(x0, x1, z0, z1, Y+0.035); };      // (round 67, phase 7: at its drawn top, not 1.5 cm under)
   const LX0=P.x0+14, LX1=P.x1-14;
   gravel(LX0, LX1, LZ-2.8, LZ+2.8);                                              // the lane
   gravel(GX-2.6, GX+2.6, Z+HW-0.4, LZ-2.8);                                      // the drive in, from the road's edge
   for(const xe of [LX0, LX1]){ const g=new T.CircleGeometry(8, 28), U=g.attributes.uv; for(let i=0;i<U.count;i++) U.setXY(i, U.getX(i)*4, U.getY(i)*4);
-    push("wp_road", g, xe, Y+0.036, LZ, 0, "#ffffff", -Math.PI/2, 0);              // the turnarounds at the ends
+    push("wp_road", g, xe, Y+0.036, LZ, 0, "#ffffff", -Math.PI/2, 0); walkOn("wp_road");              // the turnarounds at the ends (walkable to their round edge, 06)
     // (round 67: walkable as laid, in strips a metre deep inside the circle; you and the dog walkers sank to the ground under them)
-    for(let zz=-8; zz<8; zz+=1){ const hw=Math.sqrt(64-Math.max(zz*zz, (zz+1)*(zz+1)))*0.99; if(hw>0.3) addFlat(xe-hw, xe+hw, LZ+zz, LZ+zz+1, Y+0.02); } }
+    for(let zz=-8; zz<8; zz+=1){ const hw=Math.sqrt(64-Math.max(zz*zz, (zz+1)*(zz+1)))*0.99; if(hw>0.3) addFlat(xe-hw, xe+hw, LZ+zz, LZ+zz+1, Y+0.036); } }
   gravel(-1140, -1104, Z+HW+0.2, -1186.2);                                       // the hall's lot, between it and the road
   addZone(P.x0, P.x1, P.z0-3, P.z1, Y-1, Y+12, "FRENCH CREEK PINES");
   // the sign at the way in: routed wood on two log posts, the pines cut out on it

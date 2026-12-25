@@ -948,3 +948,62 @@ None of this is a matter of taste: feet on the surface they are drawn on is a fa
 
 One choice is the owner's: whether W6 (lots and plazas 1.5–1.7 cm off, under what the eye can see) is done in this
 phase or left. The draft does it, since each fix is one constant.
+
+## Build log, phase 7 (round 67: walkways people sink into)
+
+### What was built
+
+- **W1/W2.** 06's `walkTopAt(x, z)`: the walk buckets in `WALK_SRC` (`walkflat`, `trailbed`, `gravelbed`, `wp_gravel`,
+  `rn_drive`, `padflat`) are read by count from `BUCKETS` (not by hooking `push`), plus entries handed over with
+  `walkOn(bucket)` (paving in another bucket people walk on that no rect matches: the brewery's and Lakeside Park's
+  asphalt paths, the substation's drive, 14md's union and lawn walk, 14mc, 14mn, the weigh apron and yard, the hotel
+  lot, the tunnel's turnaround, the Pines' circle, 08's lot fillets, the fuel stop, fireworks and beer lots where they
+  lap onto US 6N). An entry with any face that does not look up is left out (curbs, boxes). A triangle is left out
+  when a paved rect holds its middle and corners at its top and no lower rect meets it (where rects lap, `pavedY`
+  takes the first). `groundY` takes the walk within `WALK_HOLD` (0.25 m) over the ground or paving.
+  15 freezes it before the bake into typed arrays: 16 m tiles of 256 one-metre cells; a cell is a run of triangle
+  indices (highest first, box-rejected), or, where the walk covers it and its top is one plane to 3 mm, that plane.
+- **W3/W4.** `crowdAdd` marks `p.yAuto`; 15 settles those and 14y's leaves and litter onto walks laid after them
+  (0 and 0 needed it: every walk is laid before them). Dogs stand at `dogStand` (14b): each pair of paws on
+  `standY`, pitched between them, so one crossing a walk's edge steps up nose first. 14y's `place()` takes the walk.
+  The brewery's walkers' `yAt` takes `standY` off the deck; the inspection yard's stander lost a +1 cm.
+- **W5.** `tools/grounded.js` pass `walks` (header documents its excuses: covered, inside a collider, a road tagged
+  by `rampPave`'s `gndTag("road")` or `onPave`, within 10 cm of a step's flat edge). The people pass holds feet over a
+  walk bucket to 1.5 cm.
+- **W6.** Lot rects at their drawn top (`LY-PAVE_T`): 14k, 14m, 14mb, 14mc, 14md (and the plaza), 14mn; 14u's
+  `cafe_brick`; the tunnel's turnaround; the Pines' gravel flats. The hotel's pad rect stays (a lower rect raised the
+  substation lane), its lot is `walkOn`. The weigh apron's and yard's rasters, which stood 11 to 21 cm over the paving
+  between their ends, are gone; `walkOn` has them.
+- Other faults the pass found: Weir's bank ramp now meets its drawn top; the fuel stop's store flat no longer runs
+  2 m into the air beside the slab; the fun park's felt greens are walkable in 10 cm strips across each outline (the
+  box round the outline stood over the walk at its corners); the disc golf tee pads were pushed into `concrete` after
+  the bake and never drawn: they are their own mesh now (`discgolf-pads`).
+
+### Numbers (this machine, swiftshader)
+
+- Walks: 160,802 triangles from 302 entries, 519,888 left out as paved or out of reach, 54,034 cells (29,202 one
+  plane), longest list 73, 11.4 MB, built in 600 to 930 ms at load (about 270 of it the index). Over the 150 ms the
+  draft asked: most of it is the paving unions read through `walkOn` (230,000 triangles in the largest), and the cold
+  first pass. Left open.
+- Against a brute force over every triangle at 200,000 points: 26 over 3 mm (worst 4.6 mm), one sliver edge.
+- `surfaceY` at 20,000 walk points: base 1.07 µs, after 1.36 to 1.49 µs (+0.29 to +0.42); off a walk 1.07 → 1.00.
+  `walkTopAt` calls a frame: 25 to 31 at the fun park, Maple Cove, the overlook and the Pines, 122 to 136 at the car
+  lot (about 0.1 ms).
+- Survey: every walk bucket's median 0 cm; `grounded` walks pass 52,133 points, 0 over 1 cm.
+- perf.js, MEDIUM, both sets: view draws within ±9 everywhere (largest 1,142, the fun park at 22:00), shadow draws
+  and triangles unchanged. msUpdate was lower after at most places by day; at 22:00 it rose at five, but repeated runs
+  of the same build differ by up to 3 ms (the Pines 3.2/4.8/5.3 before, 3.9/6.2/7.6 after), so the noise swamps
+  0.3 ms; the walk lookups cost about 0.1 ms a frame at most.
+- walk.js all routes: pass. sitters, standers, seats: pass (the same 90 table-behind seats as base). drive.js: pass.
+  skykey: 56 views, 0. lint, ALL=1 shadows: clean. signaudit: the same lines as base (only animated text differs).
+- zfight: fun 1/1, cove 187/187, overlook 0/0 visible pairs before/after; the rest area 15 → 14, the difference being
+  which of 14y's seeded crack and oil decals (unchanged) the visibility rays call seen.
+- A car driven off the rest area's north walk: its rear wheels rode 3.5 cm up on the walk and came down off its edge.
+- Shots: `r67-shots/p10-before/` and `p10-after/` (WEATHER=clear STILL=1, same list), the K view on each walk.
+
+### Left open (phase 7)
+
+- The walk build is 4 to 6 times the 150 ms asked.
+- The Hollow Ridge Trail and fun park shots missed their walk (a trunk, the felt); the pretzel trail's was on grass.
+- In one of three full `ALL=1` runs, two posed feet away from any walk (a dog park sitter, Violet's lounge) came out
+  off by an idle pose; `ONLY=people` runs are clean.

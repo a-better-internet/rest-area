@@ -61,12 +61,12 @@ const PRETZ={routes:{}, lamps:[], bulbs:null, belt:null, lines:null};
   // (the road from here north, past the office park's mouth, is 14md's: one surface with that mouth's rounding)
   { const road=SD_rect(RX-RW, RX+RW, -1660, -1496), mouth=SD_rect(RX+RW-0.6, 750, M.z0, M.z1), lot=SD_rect(748, 764, -1600, -1506),
       walk=SD_rect(763, 768.2, -1592, -1568), court=SD_rect(763, 890, -1545, -1500);
-    push("lotpave", sdPaveGeo(sdUnion([road, mouth, lot, walk, court], 4), RX-RW-1, 891, -1660, -1496, 0.5, 3), 0, LY, 0, 0, "#9a9a96");
+    push("lotpave", sdPaveGeo(sdUnion([road, mouth, lot, walk, court], 4), RX-RW-1, 891, -1660, -1496, 0.5, 3), 0, LY, 0, 0, "#9a9a96"); walkOn("lotpave");      // (its rounded corners are past the rects: walkable as drawn, 06)
     // (and on south to the beer distributor; Hollow Run Marina's drive off it, its mouth rounded, and the marina's lot, one surface with it: 14mg)
     { const MA=EAST.marina, mz=(MA.mouth.z0+MA.mouth.z1)/2;
-      push("lotpave", sdPaveGeo(sdUnion([SD_rect(RX-RW, RX+RW, -1496, PEND), SD_rect(RX+RW-0.6, 864, mz-3.5, mz+3.5), SD_rect(862, 892, -1440, -1376)], 4), RX-RW-1, 893, -1496, PEND, 0.5, 3), 0, LY, 0, 0, "#9a9a96");
-      addPaveRect(RX+RW-0.6, 864, mz-3.5, mz+3.5, Y); addPaveRect(862, 892, -1440, -1376, Y); }
-    addPaveRect(RX+RW-0.6, 750, M.z0, M.z1, Y); addPaveRect(748, 764, -1600, -1506, Y); addPaveRect(763, 768.2, -1592, -1568, Y); addPaveRect(763, 890, -1545, -1500, Y); }
+      push("lotpave", sdPaveGeo(sdUnion([SD_rect(RX-RW, RX+RW, -1496, PEND), SD_rect(RX+RW-0.6, 864, mz-3.5, mz+3.5), SD_rect(862, 892, -1440, -1376)], 4), RX-RW-1, 893, -1496, PEND, 0.5, 3), 0, LY, 0, 0, "#9a9a96"); walkOn("lotpave");      // (its rounded corners are past the rects: walkable as drawn, 06)
+      addPaveRect(RX+RW-0.6, 864, mz-3.5, mz+3.5, LY-PAVE_T); addPaveRect(862, 892, -1440, -1376, LY-PAVE_T); }  // (round 67: at the lot's drawn top, LY, not 1.5 cm under it)
+    addPaveRect(RX+RW-0.6, 750, M.z0, M.z1, LY-PAVE_T); addPaveRect(748, 764, -1600, -1506, LY-PAVE_T); addPaveRect(763, 768.2, -1592, -1568, LY-PAVE_T); addPaveRect(763, 890, -1545, -1500, LY-PAVE_T); }
   // the lot's stalls, two rows, kept six metres clear of the way in
   for(const [xa, xb] of [[748.3, 753.5],[758.7, 763.7]]) for(const [z0, z1] of [[-1598.6, -1558.0],[-1530.0, -1507.0]])
     for(let z=z0; z<=z1+0.01; z+=2.7) stripe(xa, z, xb, z, 0.1, WHITE_LINE, LY);
