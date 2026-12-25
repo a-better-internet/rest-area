@@ -1659,8 +1659,10 @@ Low.
 
 ### Phase 11: a storm night
 
-Status: BUILT (round 67), awaiting review. See "Build log, phase 11" at the end. S4 (people take cover) and the
-rain-only shelter people were not built: see the log.
+Status: BUILT (round 67), reviewed, review fixes in. See "Build log, phase 11" at the end. **S4 is deferred**
+(people take cover, the rain-only shelter people, the lawn games stopping): the binding critique left "a crowd
+cover default" for the later phases, so it waits for one that sets that default; nothing here reads the weather
+for people.
 
 #### Findings
 
@@ -2009,3 +2011,18 @@ quieter (×0.3) and has no crack; a radio on an area's supply is silent while it
 
 **Left open.** S4 (cover and the shelter people). A dip only shows on glows through 19's soft knee, so a shallow dip
 reads little on emissive faces; the lamps and pools carry it.
+
+**After review (round 67, phase 11).**
+- Glows given `circ` null (Lake Street's `lk_win`, `lk_porch`, 14o's `lk_fixture`, 14me's cobra-head lenses on
+  `lk_porch`, 14u's and 14r's) are `pos` (15's `glowMat`): `gridAreas` puts them on the circuit of the area they stand
+  in, never the rest area's `bldg`. The brewery's candles are kept off with `glowKeep`. A clone of `lk_win` goes into
+  `ENV_OUT_MATS`, so it still goes dark with the sky. The Dive's halo bulbs are `circ:"hollow"`; the bookstore's
+  stove lamp is `fire:true`. Now 18 materials moved and 12 split.
+- Bake squares are not judged by their own sphere: each takes its tiles' material, and one whose tiles differ (1, at
+  load) is `split`, and 18c's `_bakeSupers` never shows it in their place.
+- STORMS set to OFF rolls a forecast storm (`WEATHER.after`) again.
+- 14n sets the lake's storm state before its far-off return, so seen from the west it is not left stale.
+- `tools/storm.js`: 28 checks, all pass, adding a Lake Street cut taking its window (0.719 → 0) and porch down with
+  Hollow Road's head and the hotel's and Hollow Road's pools unchanged, a Hollow Road cut taking its head down with
+  Lake Street's unchanged, every bake square's material, the windows' `ENV_OUT_MATS`, and STORMS OFF.
+

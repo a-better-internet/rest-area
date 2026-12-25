@@ -10,13 +10,15 @@
 // circ: which of the rest area's circuits it is on ("bldg" or "site"), so a
 // power cut can put it out (16b-weather); battery-backed ("always") are on none.
 // (round 67: one left to the default is `dflt`, and 16b's gridAreas puts it on the circuit of wherever its meshes stand:
-//  the rest area's building, an area's own, or none)
+//  the rest area's building, an area's own, or none. One given null is `pos`: it may go on an area's circuit where it
+//  stands, never the rest area's building; glowKeep(m) keeps a flame on none)
 function glowMat(opts, kind, circ){
   const m=new T.MeshStandardMaterial(Object.assign({roughness:0.5, metalness:0.0}, opts));
   GLOW.push({m:m, base:m.emissive?m.emissive.clone():new T.Color(0), kind:kind, baseInt:m.emissiveIntensity||1,
-             circ:circ!==undefined ? circ : (kind==="always" ? null : "bldg"), dflt:circ===undefined && kind!=="always"});
+             circ:circ!==undefined ? circ : (kind==="always" ? null : "bldg"), dflt:circ===undefined && kind!=="always", pos:circ===null && kind!=="always"});
   return m;
 }
+function glowKeep(m){ for(const g of GLOW) if(g.m===m){ g.dflt=false; g.pos=false; } return m; }
 /* A SURFACE THAT IS A LAMP: near-black diffuse, so the point light a few
    centimetres away cannot add its own light on top of the emissive and
    push the face past white. */

@@ -492,7 +492,7 @@ const BREWERY={bulbs:null, fans:[], screens:null, scrT:0, fire:null};
 
   /* ---- the little things ----------------------------------------------------------------------------------------- */
   // on every table a candle in a jar (lit at dusk); here and there a flight, a basket of fries, a pretzel on its board
-  bucketOf("brw_candle", ()=>emitMat(0xffa040, 1.1, "night", null));
+  bucketOf("brw_candle", ()=>glowKeep(emitMat(0xffa040, 1.1, "night", null)));
   { const q=_trng(6262), flame=new T.SphereGeometry(0.011, 8, 6).scale(1, 1.9, 1);
     const dress=(x, z, y, w, umb)=>{ const top=y+0.7575, cx=x+(umb ? 0.22 : 0);
       C(0.034, 0.075, cx, top+0.043, z, "#c8b48a", 12); C(0.03, 0.02, cx, top+0.068, z, "#f2ece0", 12); push("brw_candle", flame, cx, top+0.105, z, 0, "#ffffff");

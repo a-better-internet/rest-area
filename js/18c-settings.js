@@ -65,7 +65,7 @@ function _bakeSupers(){
   _bkM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _bkF.setFromProjectionMatrix(_bkM);
   if(!_bkS) _bkS=BAKED.filter(m=>m.userData.bakeSuper);
   for(let i=0;i<_bkS.length;i++){ const m=_bkS[i];
-    const F=m.userData.fines; let one=!!m.userData.far;
+    const F=m.userData.fines; let one=!!m.userData.far && !m.userData.split;
     if(one){ let tot=0, out=0;
       for(let k=0;k<F.length;k++){ const f=F[k]; if(!f.userData.on){ one=false; break; } const n=f.geometry.drawRange.count; tot+=n;
         if(!_bkF.intersectsSphere(f.geometry.boundingSphere)) out+=n; }
@@ -253,7 +253,7 @@ const GFX_ROWS=[
   {k:"storms", label:"STORMS",
    get:()=>WEATHER.storms, n:()=>3,
    show:i=>["OFF", "NOW AND THEN", "OFTEN"][i],
-   set:i=>{ WEATHER.storms=i; try{ localStorage.setItem("restarea.storms", String(i)); }catch(e){} },
+   set:i=>{ WEATHER.storms=i; if(!i && WEATHER.after==="storm") WEATHER.after=_nextWeather(WEATHER.kind); try{ localStorage.setItem("restarea.storms", String(i)); }catch(e){} },
    note:()=>"How often a thunderstorm comes on its own, likeliest on a summer night. Away from the rest area a stroke close by makes the lights flicker, and now and then puts a place out for a while. T still brings one at once. Costs nothing to change."},
   {k:"meter", label:"FRAME METER",
    get:()=>GFX.meter?1:0, n:()=>2,

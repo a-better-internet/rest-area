@@ -267,7 +267,7 @@ const DOCKZ=[-1906.2, -1903.8];                                   // (the Dive's
     // (the glow: one mesh of halos over the bulbs, its opacity up after dark, 19's GLOW)
     const hg=new T.SphereGeometry(0.06, 8, 6), list=bulbs.map(p=>({geo:hg, matrix:new T.Matrix4().makeTranslation(p.x, p.y-0.08, p.z), color:new T.Color("#ffd890")}));
     const gm=new T.MeshBasicMaterial({vertexColors:true, transparent:true, opacity:0, toneMapped:false, depthWrite:false});
-    const gmesh=new T.Mesh(mergeEntries(list), gm); gmesh.matrixAutoUpdate=false; gmesh.updateMatrix(); scene.add(gmesh); GLOW.push({m:gm, basic:true, max:1.0});
+    const gmesh=new T.Mesh(mergeEntries(list), gm); gmesh.matrixAutoUpdate=false; gmesh.updateMatrix(); scene.add(gmesh); GLOW.push({m:gm, basic:true, max:1.0, circ:"hollow"});
     const L1={x:944.5, y:gyAt(944.5, -1889)+2.8, z:-1889.0, color:0xffcf90, intensity:0, dist:14, decay:1.6, mothy:true}; LAMPS.push(L1); DIVE.lamps.push(L1); }
 
   /* ---- the food truck: a step van, its length along z, its nose to the south, its window on the curb side facing east ---- */

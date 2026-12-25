@@ -8,6 +8,10 @@
      - in zombie mode no storm can be set (the key, WEATHER.set and the scheduler), with the sound on and off, and
        zombie mode starts and stops in a storm without a page error
      - with clear weather, every area's circuit is 1
+     - a cut on Lake Street takes a window and a porch light there down, and Hollow Road's cobra head, the hotel's
+       and Hollow Road's pools stay; a cut on Hollow Road takes its cobra head down and leaves Lake Street's; every
+       bake square wears its tiles' material or is marked never to be shown for them; every Lake Street window's
+       material is in ENV_OUT_MATS; STORMS OFF rolls again a storm already forecast
      NODE_PATH=/opt/node22/lib/node_modules node tools/storm.js
    It fails on a page error or on any check that does not hold. */
 const path=require("path"), { chromium }=require("playwright"); const ROOT=path.resolve(__dirname, "..");
@@ -51,6 +55,36 @@ const path=require("path"), { chromium }=require("playwright"); const ROOT=path.
   ok(await p.evaluate(()=>GRID.hotel<0.65), "a cut puts the hotel out");
   await p.evaluate(()=>{ GRID_AREA.hotel.t=9; }); await frames(4);
   ok(await p.evaluate(()=>Math.abs(GRID.hotel-0.85)<0.05), "its own set takes it back at 0.85 after eight seconds");
+  await p.evaluate(()=>STORM.reset());
+  // a cut takes an area's glows down (a Lake Street window, a Hollow Road cobra head), and nothing outside the area
+  await p.evaluate(()=>{ WARP.go(WARP.places.findIndex(q=>q[0]==="THE CAR LOT")); REST.hour(22);
+    const V=new T.Vector3(), find=(bk, area)=>{ let m=null; scene.traverse(o=>{ if(m || !o.isMesh || o.userData.bakeSuper || !o.name.startsWith("bucket:"+bk+":")) return;
+      if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); V.copy(o.geometry.boundingSphere.center).applyMatrix4(o.matrixWorld);
+      if(gridAreaAt(V.x, V.z)===area) m=o.material; }); return m; };
+    window._gm={win:find("lk_win", "lake"), porchL:find("lk_porch", "lake"), porchH:find("lk_porch", "hollow")};
+    window._gv=()=>{ const v=(m)=>m ? m.emissive.r*m.emissiveIntensity : -1, pl=(k)=>LAMP_POOLS.mats.get(k) ? LAMP_POOLS.mats.get(k).opacity : -1;
+      return {win:v(_gm.win), porchL:v(_gm.porchL), porchH:v(_gm.porchH), poolHotel:pl("hotel"), poolLake:pl("lake"), poolHollow:pl("hollow")}; }; });
+  await frames(6);
+  const g0=await p.evaluate(()=>_gv()); console.log("     glows:", JSON.stringify(g0));
+  ok(g0.win>0 && g0.porchL>0 && g0.porchH>0, "a lit Lake Street window and porch, and a Hollow Road cobra head, found by where they stand");
+  await p.evaluate(()=>{ STORM.area("lake", true); GRID_AREA.lake.dur=30; }); await frames(6);
+  const g1=await p.evaluate(()=>_gv());
+  ok(g1.win<g0.win*0.7 && g1.porchL<g0.porchL*0.7, "a cut on Lake Street takes its window ("+g0.win.toFixed(3)+" to "+g1.win.toFixed(3)+") and its porch lights down");
+  ok(Math.abs(g1.porchH-g0.porchH)<1e-6 && Math.abs(g1.poolHotel-g0.poolHotel)<1e-6 && Math.abs(g1.poolHollow-g0.poolHollow)<1e-6,
+     "outside it the cobra head, the hotel's pools and Hollow Road's are unchanged");
+  await p.evaluate(()=>{ STORM.reset(); STORM.area("hollow", true); GRID_AREA.hollow.dur=30; }); await frames(6);
+  const g2=await p.evaluate(()=>_gv());
+  ok(g2.porchH<g0.porchH*0.7 && Math.abs(g2.porchL-g0.porchL)<1e-6 && Math.abs(g2.poolLake-g0.poolLake)<1e-6,
+     "a cut on Hollow Road takes its cobra head down ("+g0.porchH.toFixed(3)+" to "+g2.porchH.toFixed(3)+"), Lake Street's porch and pools unchanged");
+  ok(await p.evaluate(()=>BAKED.every(o=>!o.userData.bakeSuper || o.userData.split || o.userData.fines.every(f=>f.material===o.material))),
+     "every bake square wears its tiles' material, or is never shown for them");
+  ok(await p.evaluate(()=>{ const ws=new Set(ENV_OUT_MATS.map(e=>e.m)); let n=0, bad=0;
+      scene.traverse(o=>{ if(o.isMesh && o.name.startsWith("bucket:lk_win:")){ n++; if(!ws.has(o.material)) bad++; } }); return n>0 && !bad; }),
+     "every Lake Street window's material, split or not, sees the sky through ENV_OUT_MATS");
+  ok(await p.evaluate(()=>{ const row=GFX_ROWS.find(r=>r.k==="storms"), s0=WEATHER.storms, a0=WEATHER.after; let okk=true;
+      for(let i=0;i<20;i++){ WEATHER.after="storm"; row.set(0); if(WEATHER.after==="storm") okk=false; }
+      row.set(s0); WEATHER.after=a0; try{ localStorage.setItem("restarea.storms", String(s0)); }catch(e){} return okk; }),
+     "STORMS set to OFF rolls again a storm already forecast");
   await p.evaluate(()=>STORM.reset());
   // the velvet room: nothing of the stroke reaches it
   await p.evaluate(()=>{ WARP.go(WARP.places.findIndex(q=>q[0]==="THE VELVET ROOM")); }); await frames(10);

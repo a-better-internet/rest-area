@@ -179,7 +179,7 @@ const BOOKS={routes:{}, lamps:[], radios:[], FL:0};
       ME.push({geo:new T.CylinderGeometry(0.09, 0.09, Ld+0.1, 12), matrix:new T.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new T.Quaternion().setFromUnitVectors(V3(0,1,0), d.normalize()), V3(1,1,1)), color:new T.Color("#2a2a2c")}); }
     addCol(x-0.32, x+0.32, z-0.3, z+0.3, FL-0.05, FL+0.8);
     ent(new T.CylinderGeometry(0.22, 0.18, 0.3, 14, 1, true), x+0.2, FL+0.15, z+0.85, "#8a6a3a"); for(let k=0;k<4;k++) C(0.05, 0.5, x+0.12+k*0.06, FL+0.3, z+0.85+(k%2)*0.05, "#6a4a2e", 8, 0, 0, Math.PI/2);
-    const L={x:x+0.5, y:FL+0.4, z:z, color:0xff9a4a, intensity:0.55, dist:5, decay:1.6, indoor:true}; LAMPS.push(L); BOOKS.stove=L; }
+    const L={x:x+0.5, y:FL+0.4, z:z, color:0xff9a4a, intensity:0.55, dist:5, decay:1.6, indoor:true, fire:true}; LAMPS.push(L); BOOKS.stove=L; }
   // the rug, the armchairs drawn up to the stove, a side table with a lamp between them, the cat asleep on one
   { const rugT=signTex(256, 160, (c, W, H)=>{ c.fillStyle="#6a2a22"; c.fillRect(0, 0, W, H); c.strokeStyle="#c8a868"; c.lineWidth=6; c.strokeRect(10, 10, W-20, H-20); c.strokeStyle="#2a3a4a"; c.lineWidth=4; c.strokeRect(24, 24, W-48, H-48);
       c.fillStyle="#2a3a4a"; c.beginPath(); c.ellipse(W/2, H/2, W*0.22, H*0.22, 0, 0, 7); c.fill(); c.fillStyle="#c8a868"; c.beginPath(); c.ellipse(W/2, H/2, W*0.1, H*0.1, 0, 0, 7); c.fill(); });

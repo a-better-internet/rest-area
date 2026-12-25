@@ -2437,8 +2437,11 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   Nobody tags a lamp by hand: 19 calls `gridAreas()` before the night pools, which puts every lamp with no `circ`
   that stands in an area on it (never `under`, never a `fire`), and every glow left to `glowMat` / `basicGlowMat`'s
   default (`dflt`) on the circuit of where its meshes stand (`bldg` in the rest area, an area, or none), cloning the
-  material for a second place it is worn (no more draws; `GRID_TAGGED` lists them). A lamp or glow given a `circ`
-  keeps it. A radio (20's `nearRadio`) on an area's supply goes quiet while it is under 0.3. `STORM.hit(o)`,
+  material for a second place it is worn (no more draws; `GRID_TAGGED` lists them; a clone of an `envOut` material
+  goes into `ENV_OUT_MATS` too). A glow given `circ` null (`pos`) may go on an area's circuit where it stands, never
+  the rest area's; a flame's glow is kept off every circuit with 15's `glowKeep(m)`. A bake square takes its tiles'
+  material, and one whose tiles came to differ is marked `split` and never shown in their place (18c). A lamp or
+  glow given a named `circ` keeps it. A radio (20's `nearRadio`) on an area's supply goes quiet while it is under 0.3. `STORM.hit(o)`,
   `STORM.area(k, cut)` and `STORM.reset()` are for tests and shots.
 - Storms come at random, weighted to summer nights (21:00–03:00, 0.06), scaled by the menu's STORMS row
   (`WEATHER.storms`, 0 / 1 / 3 times, `localStorage` `restarea.storms`). `WEATHER.set("storm")` returns false in

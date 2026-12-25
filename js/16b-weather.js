@@ -495,10 +495,10 @@ function updateGridAreas(dt){
 }
 // what is on an area (once, when the world is built; 19 calls it before the night pools are laid)
 function gridAreas(){
-  let nl=0, ng=0, ns=0;
+  let nl=0, ng=0, ns=0, nx=0;
   for(const l of LAMPS){ if(l.under || l.fire || l.circ!==undefined || l.x===undefined) continue;
     const k=gridAreaAt(l.x, l.z); if(k){ l.circ=k; nl++; } }
-  const dflt=new Map(); for(const g of GLOW) if(g.dflt) dflt.set(g.m, g);
+  const dflt=new Map(); for(const g of GLOW) if(g.dflt || g.pos) dflt.set(g.m, g);
   if(!dflt.size) return;
   scene.updateMatrixWorld(true);
   const cls=(o)=>{ const g=o.geometry; let x=0, z=0;
@@ -508,22 +508,30 @@ function gridAreas(){
     if(_inB(GRID_REST, x, z)) return "bldg";
     return gridAreaAt(x, z) || ""; };
   const use=new Map();                                           // material: class -> [[object, slot]]
-  scene.traverse(o=>{ if(!o.material) return; const arr=Array.isArray(o.material), ms=arr ? o.material : [o.material];
+  // (a bake square, 01's bakeBuckets, is never judged by its own wide sphere: it takes its tiles' material below)
+  scene.traverse(o=>{ if(!o.material || o.userData.bakeSuper) return; const arr=Array.isArray(o.material), ms=arr ? o.material : [o.material];
     for(let i=0;i<ms.length;i++){ if(!dflt.has(ms[i])) continue;
-      let u=use.get(ms[i]); if(!u) use.set(ms[i], u=new Map()); const c=cls(o);
+      let u=use.get(ms[i]); if(!u) use.set(ms[i], u=new Map()); let c=cls(o);
+      if(c==="bldg" && !dflt.get(ms[i]).dflt) c="";
       let l=u.get(c); if(!l) u.set(c, l=[]); l.push([o, arr ? i : -1]); } });
   for(const [m, u] of use){ const g=dflt.get(m);
     // (the material stays with the rest area's building if it is worn there, else with wherever it is worn most)
     const ks=[...u.keys()].sort((a, b)=>(b==="bldg")-(a==="bldg") || u.get(b).length-u.get(a).length);
-    const c0=ks[0]; if(c0!=="bldg"){ g.circ=c0 || null; ng++; }
+    const c0=ks[0]; if(c0!=="bldg" && (g.circ||null)!==(c0||null)){ g.circ=c0 || null; ng++; }
+    const env=ENV_OUT_MATS.find(e=>e.m===m);
     GRID_TAGGED.list.push((m.name||m.type)+": "+ks.map(k=>(k||"none")+" "+u.get(k).length).join(", "));
     for(let j=1;j<ks.length;j++){ const m2=m.clone(); m2.onBeforeCompile=m.onBeforeCompile; m2.customProgramCacheKey=m.customProgramCacheKey;
       m2.name=(m.name||"glow")+"·"+(ks[j]||"none");
-      GLOW.push(Object.assign({}, g, {m:m2, circ:ks[j] || null, base:g.base ? g.base.clone() : g.base, dflt:false})); ns++;
+      if(env) ENV_OUT_MATS.push({m:m2, k:env.k});                // (lk_win sees the sky, and goes dark with it)
+      GLOW.push(Object.assign({}, g, {m:m2, circ:ks[j] || null, base:g.base ? g.base.clone() : g.base, dflt:false, pos:false})); ns++;
       for(const [o, i] of u.get(ks[j])){ if(i<0) o.material=m2; else o.material[i]=m2; } } }
-  GRID_TAGGED.lamps=nl; GRID_TAGGED.glows=ng; GRID_TAGGED.split=ns;
+  // each bake square wears its tiles' material; where its tiles came to differ it is never shown in their place
+  for(const o of BAKED){ if(!o.userData.bakeSuper) continue; const F=o.userData.fines;
+    if(!dflt.has(o.material)) continue;
+    const m0=F[0].material; if(F.every(f=>f.material===m0)) o.material=m0; else { o.userData.split=true; nx++; } }
+  GRID_TAGGED.lamps=nl; GRID_TAGGED.glows=ng; GRID_TAGGED.split=ns; GRID_TAGGED.supers=nx;
 }
-const _gaV=new T.Vector3(), GRID_TAGGED={lamps:0, glows:0, split:0, list:[]};
+const _gaV=new T.Vector3(), GRID_TAGGED={lamps:0, glows:0, split:0, supers:0, list:[]};
 
 // the tall things, and a corona sprite at each top (built here, at load: shown by its opacity, so 18c's FADED skips it
 // at nothing)
