@@ -82,9 +82,10 @@ addEventListener("keydown",e=>{
   // the weather, for testing: it comes on its own, now and then, otherwise
   if(e.code==="KeyR" && !held){ const on=WEATHER.kind!=="rainfog"; WEATHER.set(on?"rainfog":"clear", true);
     toast(on?"RAIN AND FOG":"CLEARING","#9fb8d8"); }
-  if(e.code==="KeyT" && !held){ const on=WEATHER.kind!=="storm"; WEATHER.set(on?"storm":"clear", true);
-    toast(on?"THUNDERSTORM":"CLEARING","#b9a8ff"); }
-  if(e.code==="KeyP" && !held){ if(GRID.phase==="normal"||GRID.phase==="cool"){ if(WEATHER.kind!=="storm") WEATHER.set("storm", true);
+  if(e.code==="KeyT" && !held){ const on=WEATHER.kind!=="storm", ok=WEATHER.set(on?"storm":"clear", true);
+    toast(!ok ? "NO STORM TONIGHT" : on?"THUNDERSTORM":"CLEARING","#b9a8ff"); }
+  if(e.code==="KeyP" && !held && typeof ZOMBIE!=="undefined" && ZOMBIE.on) toast("NO STORM TONIGHT","#b9a8ff");
+  else if(e.code==="KeyP" && !held){ if(GRID.phase==="normal"||GRID.phase==="cool"){ if(WEATHER.kind!=="storm") WEATHER.set("storm", true);
       WEATHER.cover=Math.max(WEATHER.cover,0.9); WEATHER.storm=Math.max(WEATHER.storm,0.8); WEATHER.rain=Math.max(WEATHER.rain,0.6); strike(true, true); }
     else toast("THE POWER IS ALREADY OUT","#ff8a6a"); }
   if(e.code==="KeyX" && !held){ CRASH.toggle(); toast(CRASH.on?"I-79 NORTH · CLEARED":"WRECK ON I-79 NORTH","#ff9a5a"); }

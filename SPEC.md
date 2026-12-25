@@ -1659,6 +1659,9 @@ Low.
 
 ### Phase 11: a storm night
 
+Status: BUILT (round 67), awaiting review. See "Build log, phase 11" at the end. S4 (people take cover) and the
+rain-only shelter people were not built: see the log.
+
 #### Findings
 
 Most of it already exists.
@@ -1948,3 +1951,61 @@ P10, delivery van
 - Exclude kind 8 from `04b:886`'s `kind>=4` → `truckParts`.
 - The van's `E` use follows it: move the `addUse` object each frame.
 - Measure the van's drive.js figures first, then set its `LIMITS`. Leave `CARC` unchanged.
+
+## Build log, phase 11 (round 67: a storm night)
+
+Built to the owner's choice (random storms weighted to night, a menu setting; away from the rest area flicker and
+occasional cuts) and the binding critique. Read "leave for the later phases: the area circuits (including `cove`) and
+a crowd `cover` default" as: the circuits are laid down now, `cove` with them, for phase 12's lamps to use; the crowd's
+cover is left. **Not built: S4** (people taking cover, the shelter people, the lawn games stopping). Nobody reads the
+weather yet.
+
+**S1 (16b).** `STRIKE_AT` from `RADIO`, `WATERTOWER`, `LIGHTHOUSE`, each under a typeof guard (`/* global LIGHTHOUSE */`
+keeps lint quiet until phase 12 defines it), whichever has a `strikeTop`. The scheduler's close strokes (12%) take a
+target within 2.5 km and in front of you one time in three (`strikePick`, `strikeTarget`); `strike()` and its
+220–500 m strokes are untouched. A target stroke: 3–4 pulses, one of `BOLT.aimed` (two textures drawn up from the
+bottom's middle, the glow eased in faint strokes) with its foot on the top, 300–700 m tall, the thunder at d/343, a
+corona sprite per target, `o.struck`. The flash is the existing hemi and amb; `key` is never raised. Area circuits
+`GRID.hotel/apts/lake/hollow/cove` over `GRID_AREAS` boxes, dipped (0.2–0.6, 0.2–1.2 s, on FLICKER's pattern, each
+on its own phase) or one in eight cut (20–60 s; the hotel back at 0.85 after 8 s) by a close stroke within 1.5 km.
+`GRID.trip` now only for a stroke within 900 m of the rest area (P still forces it). `gridAreas()` (19, before the
+night pools) tags 666 lamps and puts the default-circuit glows where their meshes stand: 18 materials worn, 10 moved
+off the rest area's `bldg` (to an area or to none: the Edinboro, west park and weigh station glows no longer go out
+with the rest area), 10 cloned for a second place. Night weighting 0.06 from 21:00 to 03:00 in summer; STORMS scale
+0 / 1 / 3. `WEATHER.set("storm")` refuses in zombie mode, the scheduler gives storm no weight there, T and P say NO
+STORM TONIGHT.
+**S2.** `RADIO.strikeTop` (the rod's tip, 14s2), `WATERTOWER.strikeTop` (14x); the mast's beacons flare 0.15 s, then
+are out 2 s (`updateRadioStation`). Coronas are sprites at load, shown by opacity, in `FADED`.
+**S3.** Done centrally by `gridAreas` instead of tagging in each file (no file of an area was touched).
+**S5.** 14n's lake on the CPU only: `normalScale` ×(1 + 0.8 storm) with SURFACE DETAIL, drift ×(1 + 0.5 storm), colour
+toward `#1c2b32`. Boats (14n moored, 14p's rig) rock ×(1 + storm).
+**S6.** 18c's STORMS row, `restarea.storms`.
+**S7.** Test only: in the velvet room hemi, amb and key are the same to 3e-17 through a flash of 0.29.
+**S8.** 20: under 400 m a tearing run of ticks before the crack; underground (`_buriedMix`) the thunder is muffled,
+quieter (×0.3) and has no crack; a radio on an area's supply is silent while it is under 0.3.
+`tools/perf.js` takes `WEATHER=` (strokes held off). `tools/storm.js` is the headless check.
+
+**Checks.**
+- `tools/storm.js`: all 20 checks pass (bolt's foot 0.00 m from both tops, thunder at d/343 to 0.02 s, coronas, the
+  beacons out, the hotel's dip lowering its pools 0.160 → 0.136 without tripping the rest area, the cut and the set,
+  the velvet room unchanged, zombie mode with the sound on and off, no page error).
+- lint clean, `ALL=1 shadows` clean. walk: 436 ok, none failed; `ONLY=warps` 106 ok. sitters 0 faults; standers 97,
+  0 in a seat, 0 in something; seats 2740, 0 back in front, 90 table behind (the hotel's, as before). zfight 0 over the
+  mast's top and the water tower's. signaudit 9, the same nine as before. `ALL=1 grounded`: 1 flagged, a gravelbed
+  point at Hollow Run Marina 10 cm over its top, the same at d03eaf7 (`ONLY=walks` on the base tree); not this phase's.
+  skykey and drive not run (no ground, sky or grip touched).
+- perf, MEDIUM, medians of 3 against d03eaf7: draws, shadow draws and triangles within tolerance everywhere by day and
+  at 22:00 (the largest change −10 at I-79 CROSSOVER at night; fun park 1,134 / 1,143). msUpdate medians move −1.8 to
+  +1.2 ms place by place, both ways; the storm code itself, timed in the page, is 0.2 µs (`updateGridAreas`), +0.5 µs
+  (`updateWeather`), +0.4 µs (night pools, 25 → 28 meshes) and +15 µs (`updateLights` reading 666 more circuits) a
+  frame, so the spread is this machine's noise (the storm runs, done last, came out 1–1.6 ms *under* the clear ones).
+- A storm (`WEATHER=storm`): +25–35 view draws a place (rain, deck, splashes; shadow draws 0 under the overcast); the
+  highest is LAKESHORE FUN PARK at 1,171 at night, under 1,200.
+- Shots: `r67-shots/storm-before/` (d03eaf7, clear), `storm-after/` (storm), `storm-after-clear/` (clear, the same list).
+  The mast and the water tower struck, Lake Street cut, the hotel's porte-cochère mid-brownout, the cove's choppy
+  water, the rest area cut, the velvet room through a stroke (the same picture). In clear weather the views with no
+  forced event are the same to a few pixels (s01, s07, s09–s15); s02–s06 and s08 force a stroke, a cut or a dip even
+  in clear weather, by the test hooks.
+
+**Left open.** S4 (cover and the shelter people). A dip only shows on glows through 19's soft knee, so a shallow dip
+reads little on emissive faces; the lamps and pools carry it.

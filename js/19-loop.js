@@ -45,6 +45,7 @@ function gfxWarm(sc, cam, draw){
   }
   return Date.now()-t0;
 }
+gridAreas();                                               // (16b: the areas' circuits, before the night pools are keyed by them)
 buildLampPools();
 buildWires();
 GFX.warmMs=gfxWarm(scene, camera, true);

@@ -324,7 +324,8 @@ function updateBoat(dt){
     let dyaw=Q.b.yaw-Q.y0; while(dyaw>Math.PI) dyaw-=Math.PI*2; while(dyaw<-Math.PI) dyaw+=Math.PI*2;
     B.x=lerp(Q.x0, Q.b.x, k); B.z=lerp(Q.z0, Q.b.z, k); B.yaw=Q.y0+dyaw*k; B.u=0; B.v=0; B.r=0; B.thr=0; B.rpm*=0.95;
     B.pitch*=0.9; B.roll*=0.9;
-    B.g.position.set(B.x, B.wy+Math.sin(B.t*1.1)*0.025, B.z); B.g.rotation.set(B.pitch, B.yaw, B.roll);
+    const bob=1+(typeof WEATHER!=="undefined" ? WEATHER.storm : 0);                       // (round 67: a storm rocks it more)
+    B.g.position.set(B.x, B.wy+Math.sin(B.t*1.1)*0.025*bob, B.z); B.g.rotation.set(B.pitch, B.yaw, B.roll);
     if(Q.t>=1.4){ B.tie=null; _tieRopes(B, B.x, B.z, B.yaw, Q.b, B.wy, B.H); B.stepOff(true); }
     return; }
   const on=B.on, K=keys;
@@ -354,8 +355,9 @@ function updateBoat(dt){
   B.pitch+=((-0.075*plane-0.02*Math.max(0,B.thr)*(1-plane)+0.02*Math.max(0,-B.thr))-B.pitch)*Math.min(1, dt*1.5);
   B.roll+=((B.r*B.u*0.018)-B.roll)*Math.min(1, dt*2.0);
   const g=B.g, t=B.t;
-  g.position.set(B.x, B.wy+Math.sin(t*1.1)*0.025+plane*0.06, B.z);
-  g.rotation.set(B.pitch+Math.sin(t*0.6)*0.008, B.yaw, B.roll+Math.sin(t*0.8)*0.012);
+  const bob=1+(typeof WEATHER!=="undefined" ? WEATHER.storm : 0);
+  g.position.set(B.x, B.wy+Math.sin(t*1.1)*0.025*bob+plane*0.06, B.z);
+  g.rotation.set(B.pitch+Math.sin(t*0.6)*0.008*bob, B.yaw, B.roll+Math.sin(t*0.8)*0.012*bob);
   B.motor.rotation.y=-B.steer*0.5; B.motor.rotation.x=0.05*plane;
   B.prop.rotation.z+=(B.running ? 4+B.rpm*60 : 0)*Math.sign(B.thr||1)*dt;
   // the wake: a point behind the stern every few metres of way made (or every half second slower), as strong as the speed

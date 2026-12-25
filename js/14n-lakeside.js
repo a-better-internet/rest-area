@@ -831,9 +831,14 @@ function updateLakeside(dt){
   const c=camera.position; if(c.x<900 || c.z>-1000) return;
   // the two layers of ripples drift two ways with the wind; the wake's clock, and where the boat is (past seventy metres
   // from it the water does not look for its wake at all)
-  { const W=L.wake, f=W.flow; f.x=(f.x+dt*0.11)%1; f.y=(f.y+dt*0.06)%1; f.z=(f.z-dt*0.012+1)%1; f.w=(f.w+dt*0.019)%1;
+  // (round 67: in a storm the water is choppier and darker, all of it set here and none in the shader: the ripples'
+  //  normals 1.8 times as strong (with SURFACE DETAIL), their drift half as fast again, the colour taken down)
+  const S=typeof WEATHER!=="undefined" ? WEATHER.storm : 0, sp=1+0.5*S, bob=1+S;
+  { const m=L.water.material; if(!L.wc0){ L.wc0=m.color.clone(); L.wn0=m.normalScale.x; L.wcS=new T.Color(0x1c2b32); }
+    m.normalScale.setScalar(L.wn0*(GFX.fx>0 ? 1+0.8*S : 1)); m.color.copy(L.wc0).lerp(L.wcS, 0.55*S); }
+  { const W=L.wake, f=W.flow; f.x=(f.x+dt*0.11*sp)%1; f.y=(f.y+dt*0.06*sp)%1; f.z=(f.z-dt*0.012*sp+1)%1; f.w=(f.w+dt*0.019*sp)%1;
     W.T.x=L.t; if(typeof BOAT!=="undefined" && BOAT.g){ W.T.y=BOAT.x; W.T.z=BOAT.z; } }
-  for(const b of L.boats){ if(!b.m) continue; b.m.position.y=b.y0+Math.sin(L.t*1.1+b.ph)*0.025; b.m.rotation.z=Math.sin(L.t*0.8+b.ph)*0.012; b.m.rotation.x=Math.sin(L.t*0.6+b.ph*1.3)*0.008;
+  for(const b of L.boats){ if(!b.m) continue; b.m.position.y=b.y0+Math.sin(L.t*1.1+b.ph)*0.025*bob; b.m.rotation.z=Math.sin(L.t*0.8+b.ph)*0.012*bob; b.m.rotation.x=Math.sin(L.t*0.6+b.ph*1.3)*0.008*bob;
     if(b.drift) b.m.rotation.y=b.ry+Math.sin(L.t*0.05+b.ph)*0.08; }
   for(const g of L.geese){
     if(g.swim){ g.m.position.x=g.x+Math.sin(L.t*0.05+g.ph)*3.0; g.m.position.z=g.z+Math.cos(L.t*0.04+g.ph)*1.5; g.m.rotation.y=g.ry+Math.sin(L.t*0.05+g.ph)*0.4; g.m.position.y=EAST.wy+Math.sin(L.t*1.3+g.ph)*0.01; }

@@ -63,6 +63,7 @@ const WATERTOWER=(function(){
   ent(new T.CylinderGeometry(0.28, 0.34, 0.5, 14), TX, TOP+2.55, TZ, DKSTEEL); ent(new T.SphereGeometry(0.22, 12, 8), TX, TOP+2.9, TZ, DKSTEEL);
   { const m=new T.MeshBasicMaterial({color:0xff2a18, transparent:true, opacity:0}); const s=new T.Mesh(new T.SphereGeometry(0.16, 12, 8), m);
     s.position.set(TX, TOP+3.16, TZ); scene.add(s); GLOW.push({m:m, basic:true, blink:1.7, duty:0.4, max:1}); }
+  W.strikeTop=V3(TX, TOP+3.32, TZ);                                       // (round 67: what a stroke takes, 16b's STRIKE_AT)
   /* ---- the catwalk: a ring of grating round the bowl's rim, its railing, its brackets under ---- */
   { const ring=new T.RingGeometry(TANK_R-0.05, RAIL_R+0.06, 64, 1); ring.rotateX(-Math.PI/2);             // (its inner edge into the bowl's rim)
     const grate=new T.Mesh(ring, new T.MeshStandardMaterial({color:0x6e7478, roughness:0.75, metalness:0.3, side:T.DoubleSide}));

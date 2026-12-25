@@ -8,11 +8,13 @@
    15 · GLOW, THEN BAKE
    ---------------------------------------------------------------------- */
 // circ: which of the rest area's circuits it is on ("bldg" or "site"), so a
-// power cut can put it out (16b-weather); battery-backed ("always") are on none
+// power cut can put it out (16b-weather); battery-backed ("always") are on none.
+// (round 67: one left to the default is `dflt`, and 16b's gridAreas puts it on the circuit of wherever its meshes stand:
+//  the rest area's building, an area's own, or none)
 function glowMat(opts, kind, circ){
   const m=new T.MeshStandardMaterial(Object.assign({roughness:0.5, metalness:0.0}, opts));
   GLOW.push({m:m, base:m.emissive?m.emissive.clone():new T.Color(0), kind:kind, baseInt:m.emissiveIntensity||1,
-             circ:circ!==undefined ? circ : (kind==="always" ? null : "bldg")});
+             circ:circ!==undefined ? circ : (kind==="always" ? null : "bldg"), dflt:circ===undefined && kind!=="always"});
   return m;
 }
 /* A SURFACE THAT IS A LAMP: near-black diffuse, so the point light a few
@@ -25,7 +27,7 @@ function emitMat(emissive, intensity, kind, circ){
 function basicGlowMat(color, kind, blend){
   const m=new T.MeshBasicMaterial({color:color, transparent:true, opacity:0.0, toneMapped:false,
     depthWrite:false, blending:blend||T.NormalBlending});
-  GLOW.push({m:m, kind:kind, basic:true, circ:kind==="always"?null:"bldg"});
+  GLOW.push({m:m, kind:kind, basic:true, circ:kind==="always"?null:"bldg", dflt:kind!=="always"});
   return m;
 }
 bucketOf("glass",  ()=>envOut(new T.MeshStandardMaterial({color:0xffffff, transparent:true, opacity:0.30,

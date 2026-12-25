@@ -44,21 +44,29 @@ WEATHER.temp=function(){
   return Math.round(lo+(hi-lo)*u - this.rain*5 - this.storm*4 - this.cover*2 - this.fog*1.5);
 };
 WEATHER.set=function(kind, fast){
+  if(kind==="storm" && typeof ZOMBIE!=="undefined" && ZOMBIE.on) return false;      // (zombie mode holds its dread: no storm comes)
   this.kind=kind; this.fast=fast?1:0;
   const durs={clear:[420,840], cloudy:[240,480], rain:[180,360], fog:[200,420], rainfog:[200,400], storm:[200,320], dread:[1e6,1e6]}[kind];
   this.next=durs[0]+Math.random()*(durs[1]-durs[0]);
   if(fast) this.hold=600;                              // a test key holds it a while
   if(kind==="storm") this.strikeT=fast?1.2:6;
   this.after=_nextWeather(kind);                       // what the forecast says comes next
+  return true;
 };
+// how often storms come (18c's STORMS: OFF, NOW AND THEN, OFTEN), a scale on their weight, kept under its own key
+WEATHER.storms=1;
+try{ const v=localStorage.getItem("restarea.storms"); if(v!==null && /^[012]$/.test(v)) WEATHER.storms=+v; }catch(e){}
+const STORM_SCALE=[0, 1, 3];
 // what comes next: fair most often; fog by the early morning and late at
 // night; thunderstorms on summer afternoons and evenings
 function _nextWeather(from){
   const h=DayNight.state.hour, aut=FOREST.isAutumn();
   const morn=(h>4.5 && h<9.5) || h>21.5, aft=h>12.5 && h<21;
   const was=from||WEATHER.kind;
+  // (round 67: and at night in summer, from nine till three, a storm night; none while zombie mode holds its dread)
+  const late=h>=21 || h<3, zb=typeof ZOMBIE!=="undefined" && ZOMBIE.on;
   const w={clear:was==="clear"?0.42:0.62, cloudy:0.20, rain:0.10+(aut?0.04:0), fog:morn?0.16:0.03,
-           rainfog:0.03, storm:(aft&&!aut)?0.07:0.025};
+           rainfog:0.03, storm:(zb ? 0 : ((late&&!aut) ? 0.06 : (aft&&!aut) ? 0.07 : 0.025)*STORM_SCALE[WEATHER.storms])};
   if(was!=="clear"){ w[was]*=0.35; }
   let tot=0; for(const k in w) tot+=w[k];
   let r=Math.random()*tot;
@@ -76,7 +84,7 @@ function _nextWeather(from){
    later. The site stays dark until the utility comes back; then the switch
    moves back, the poles' lamps restrike and warm up over half a minute, and
    the set runs unloaded to cool before it shuts down. */
-const GRID={bldg:1, site:1, emerg:0, garage:0, phase:"normal", t:0, rpm:0, rpm2:0, ats:"N", nAvail:1, run:false,
+const GRID={bldg:1, site:1, hotel:1, apts:1, lake:1, hollow:1, cove:1, emerg:0, garage:0, phase:"normal", t:0, rpm:0, rpm2:0, ats:"N", nAvail:1, run:false,
             dur:120, siteWarm:1, flick:1, cool:0, smoke:0};
 GRID.trip=function(test){
   if(this.phase!=="normal" && this.phase!=="cool") return false;
@@ -422,10 +430,163 @@ function strike(close, test){
   camera.getWorldDirection(_toCam); _camR.set(-_toCam.z, 0, _toCam.x).normalize();
   const pan=clamp(Math.sin(a)*_camR.x+Math.cos(a)*_camR.z, -0.9, 0.9);
   W.thunders.push({at:W.clock+d/343, d:d, pan:pan});
-  if(close && (test || (GRID.phase==="normal" && W.clock-W.lastOut>900 && Math.random()<0.15))){
-    W.lastOut=W.clock; setTimeout(()=>GRID.trip(test), 90);
+  // (round 67: the rest area's supply trips only for a stroke near it; one near another area dips or cuts that area's)
+  const sx=cam.x+Math.sin(a)*d, sz=cam.z+Math.cos(a)*d;
+  if(close) gridStrike(sx, sz, test);
+}
+
+/* ---- a storm night (round 67, phase 11) ------------------------------------------------------------------------
+   Close strokes take the tall things. STRIKE_AT is built from whatever stands up with a `strikeTop` (the radio
+   mast, RADIO, 14s2; the water tower, WATERTOWER, 14x; the lighthouse, LIGHTHOUSE, once it is built): a close stroke
+   with one of them within 2.5 km and in front of you takes it one time in three (strikeTarget), its bolt drawn from
+   the cloud deck down to the top, the thunder from there, a short corona at the top. The 220-500 m close strokes
+   are as they were; this is beside them.
+   Away from the rest area the power is the areas' own (GRID.hotel, apts, lake, hollow, cove; 1 normally): a close
+   stroke within 1.5 km of an area dips it (a brownout on FLICKER's pattern, 0.2-0.6 for 0.2-1.2 s) and one time in
+   eight cuts it for 20-60 s; the hotel's own set takes its halls back at 0.85 after eight seconds. What is on an area
+   is worked out once the world is built (gridAreas, from 19 before the night pools): every lamp without a circuit
+   that stands in an area (never an under lamp, never a fire), and every glow left to the building's default, by
+   where the meshes that wear it stand. A glow worn in two areas is split into a material for each (no more draws:
+   each mesh keeps its one material). The rest area's own supply (bldg, site) trips only for a stroke near it.
+   No light is added; nothing here touches an under lamp, and 19's buried hold takes the flash out underground. */
+const GRID_AREAS={
+  // (looked up in this order: the apartments and the cove before the road they are off)
+  apts:  [EAST.apts.site, EAST.apts2.site],
+  cove:  [EAST.north.cove.site],
+  hotel: [{x0:HOTEL.pad.x0-8, x1:135, z0:HOTEL.pad.z0-8, z1:HOTEL.pad.z1+8}],
+  lake:  [{x0:1040, x1:1840, z0:EAST.shore-12, z1:EAST.woods.z1}],
+  hollow:[{x0:640, x1:1062, z0:-2165, z1:-1290}, {x0:721, x1:812, z0:-1320, z1:-1240}]};
+const GRID_REST={x0:-170, x1:330, z0:-300, z1:200};             // (the rest area's own supply: its building and its site)
+const _inB=(b, x, z, m)=>x>b.x0-(m||0) && x<b.x1+(m||0) && z>b.z0-(m||0) && z<b.z1+(m||0);
+const _boxD=(b, x, z)=>Math.hypot(Math.max(b.x0-x, 0, x-b.x1), Math.max(b.z0-z, 0, z-b.z1));
+function gridAreaAt(x, z){ for(const k in GRID_AREAS) for(const b of GRID_AREAS[k]) if(_inB(b, x, z)) return k; return null; }
+const GRID_AREA={};
+for(const k in GRID_AREAS) GRID_AREA[k]={lvl:1, mode:null, t:0, dur:0, depth:1, ph:Math.random()*6, gen:k==="hotel"};
+// a stroke at (x, z): the areas within 1.5 km of it dip, now and then one is cut; the rest area's supply trips as before,
+// but only for a stroke within 900 m of it
+function gridStrike(x, z, test){
+  const W=WEATHER;
+  for(const k in GRID_AREAS){ let d=1e9; for(const b of GRID_AREAS[k]) d=Math.min(d, _boxD(b, x, z));
+    if(d<1500) gridArea(k, Math.random()<1/8); }
+  const near=_boxD(GRID_REST, x, z)<900;
+  if(test || (near && GRID.phase==="normal" && W.clock-W.lastOut>900 && Math.random()<0.15)){
+    W.lastOut=W.clock; setTimeout(()=>GRID.trip(test), 90); }
+}
+function gridArea(k, cut){
+  const A=GRID_AREA[k]; if(!A) return;
+  if(cut){ A.mode="cut"; A.t=0; A.dur=20+Math.random()*40; return; }
+  if(A.mode==="cut") return;                                     // (a dip in a cut is nothing)
+  A.mode="dip"; A.t=0; A.dur=0.2+Math.random()*1.0; A.depth=0.2+Math.random()*0.4;
+}
+function updateGridAreas(dt){
+  for(const k in GRID_AREA){ const A=GRID_AREA[k]; A.t+=dt;
+    if(A.mode==="dip"){
+      // (a brownout: FLICKER's pattern, each area on its own phase, held down to the dip's depth)
+      const t=A.t*1.3+A.ph, n=Math.sin(t*37.1)*Math.sin(t*11.3)*Math.sin(t*2.7);
+      A.lvl = n>0.08 ? A.depth : n>-0.15 ? lerp(A.depth, 1, 0.45) : lerp(A.depth, 1, 0.75);
+      if(A.t>A.dur){ A.mode=null; A.lvl=Math.max(A.lvl, 0.7); }
+    }else if(A.mode==="cut"){
+      // (the stutter, then nothing; the hotel's set takes the halls back at 0.85 after eight seconds)
+      A.lvl = A.t<0.5 ? (Math.random()<0.5 ? 0.15 : 0.6) : (A.gen && A.t>8 ? (A.t<8.25 ? 0.3 : 0.85+0.02*Math.sin(A.t*9)) : 0);
+      if(A.t>A.dur){ A.mode=null; A.lvl=A.gen ? 0.85 : 0.04; }
+    }else A.lvl=Math.min(1, A.lvl+dt/(A.lvl<0.6 ? 8 : 1.5));     // (back on: a lamp warms up again)
+    GRID[k]=A.lvl;
   }
 }
+// what is on an area (once, when the world is built; 19 calls it before the night pools are laid)
+function gridAreas(){
+  let nl=0, ng=0, ns=0;
+  for(const l of LAMPS){ if(l.under || l.fire || l.circ!==undefined || l.x===undefined) continue;
+    const k=gridAreaAt(l.x, l.z); if(k){ l.circ=k; nl++; } }
+  const dflt=new Map(); for(const g of GLOW) if(g.dflt) dflt.set(g.m, g);
+  if(!dflt.size) return;
+  scene.updateMatrixWorld(true);
+  const cls=(o)=>{ const g=o.geometry; let x=0, z=0;
+    if(g && g.attributes && g.attributes.position){ if(!g.boundingSphere) g.computeBoundingSphere(); _gaV.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld); }
+    else o.getWorldPosition(_gaV);
+    x=_gaV.x; z=_gaV.z;
+    if(_inB(GRID_REST, x, z)) return "bldg";
+    return gridAreaAt(x, z) || ""; };
+  const use=new Map();                                           // material: class -> [[object, slot]]
+  scene.traverse(o=>{ if(!o.material) return; const arr=Array.isArray(o.material), ms=arr ? o.material : [o.material];
+    for(let i=0;i<ms.length;i++){ if(!dflt.has(ms[i])) continue;
+      let u=use.get(ms[i]); if(!u) use.set(ms[i], u=new Map()); const c=cls(o);
+      let l=u.get(c); if(!l) u.set(c, l=[]); l.push([o, arr ? i : -1]); } });
+  for(const [m, u] of use){ const g=dflt.get(m);
+    // (the material stays with the rest area's building if it is worn there, else with wherever it is worn most)
+    const ks=[...u.keys()].sort((a, b)=>(b==="bldg")-(a==="bldg") || u.get(b).length-u.get(a).length);
+    const c0=ks[0]; if(c0!=="bldg"){ g.circ=c0 || null; ng++; }
+    GRID_TAGGED.list.push((m.name||m.type)+": "+ks.map(k=>(k||"none")+" "+u.get(k).length).join(", "));
+    for(let j=1;j<ks.length;j++){ const m2=m.clone(); m2.onBeforeCompile=m.onBeforeCompile; m2.customProgramCacheKey=m.customProgramCacheKey;
+      m2.name=(m.name||"glow")+"·"+(ks[j]||"none");
+      GLOW.push(Object.assign({}, g, {m:m2, circ:ks[j] || null, base:g.base ? g.base.clone() : g.base, dflt:false})); ns++;
+      for(const [o, i] of u.get(ks[j])){ if(i<0) o.material=m2; else o.material[i]=m2; } } }
+  GRID_TAGGED.lamps=nl; GRID_TAGGED.glows=ng; GRID_TAGGED.split=ns;
+}
+const _gaV=new T.Vector3(), GRID_TAGGED={lamps:0, glows:0, split:0, list:[]};
+
+// the tall things, and a corona sprite at each top (built here, at load: shown by its opacity, so 18c's FADED skips it
+// at nothing)
+/* global LIGHTHOUSE */
+const STRIKE_AT=[];
+(function strikeTargets(){
+  const cands=[typeof RADIO!=="undefined" ? RADIO : null, typeof WATERTOWER!=="undefined" ? WATERTOWER : null,
+               typeof LIGHTHOUSE!=="undefined" ? LIGHTHOUSE : null];
+  for(const o of cands){ if(!o || !o.strikeTop) continue;
+    const sp=new T.Sprite(new T.SpriteMaterial({map:GLOW_TEX, color:0xcfd8ff, transparent:true, opacity:0, depthWrite:false, fog:false,
+                                                blending:T.AdditiveBlending, toneMapped:false}));
+    sp.position.copy(o.strikeTop); sp.scale.set(9, 9, 1); sp.renderOrder=3; sp.name="strike-corona"; scene.add(sp);
+    STRIKE_AT.push({o:o, top:o.strikeTop, corona:sp, at:-1e9}); }
+})();
+// two bolts drawn from the bottom's middle up, so the stroke's foot is exactly where the sprite stands
+(function aimedBolts(){
+  BOLT.aimed=[];
+  for(let k=0;k<2;k++){
+    const W=256, H=512, c=cvs(W,H), x=c.getContext("2d");
+    const branch=(x0, y0, ang, len, w, depth)=>{
+      let px=x0, py=y0; const n=Math.max(4, len/14|0); x.lineCap="round"; x.lineJoin="round"; const pts=[[px,py]];
+      for(let i=0;i<n;i++){ ang+=(Math.random()-0.5)*0.8*(i<2 ? 0.2 : 1); ang=clamp(ang, Math.PI-0.5, Math.PI+0.5);
+        px=clamp(px+Math.sin(ang)*len/n, 8, W-8); py+=Math.cos(ang)*len/n; pts.push([px,py]);
+        if(depth<2 && i>2 && Math.random()<0.14) branch(px, py, ang+(Math.random()<0.5?-1:1)*(0.5+Math.random()*0.6), len*(0.25+Math.random()*0.3), w*0.5, depth+1); }
+      // (its glow eased out in many faint strokes: seen from a hundred metres one wide flat stroke read as a pale box)
+      for(const [lw,col] of [[w*9,"rgba(150,160,255,0.025)"],[w*7,"rgba(150,160,255,0.03)"],[w*5,"rgba(160,170,255,0.045)"],
+                             [w*3.4,"rgba(185,195,255,0.08)"],[w*2.2,"rgba(205,215,255,0.22)"],[w*1.5,"rgba(230,235,255,0.5)"],[w,"rgba(255,255,255,1)"]]){
+        x.strokeStyle=col; x.lineWidth=lw; x.beginPath(); x.moveTo(pts[0][0],pts[0][1]); for(const p of pts) x.lineTo(p[0],p[1]); x.stroke(); }
+    };
+    branch(W/2, H, Math.PI, H*0.99, 2.0, 0);
+    BOLT.aimed.push(setSRGB(new T.CanvasTexture(c)));
+  }
+})();
+// a close stroke onto one of them: the bolt's foot on its top, from the deck (about 700 m up), the thunder from there
+function strikeTarget(tg){
+  const W=WEATHER, cam=camera.position, p=tg.top, d=Math.max(1, cam.distanceTo(p));
+  const br=Math.min(1, Math.max(0.2, 1.25/(1+d/1300)));
+  const n=3+((Math.random()*2)|0); let t=0;
+  for(let i=0;i<n;i++){ W.pulses.push({t:t, a:br*(i===0?1:0.6+Math.random()*0.4)}); t+=0.05+Math.random()*0.11; }
+  const B=BOLT, H=Math.max(300, 700-(p.y-Terrain.groundAt(p.x, p.z)));
+  B.s.material.map=B.aimed[(Math.random()*B.aimed.length)|0];
+  B.s.position.copy(p); B.s.scale.set(H*0.42, H, 1); B.life=t+0.14; B.s.visible=true; B.br=1;
+  tg.at=W.clock; tg.o.struck=W.clock;
+  camera.getWorldDirection(_toCam); _camR.set(-_toCam.z, 0, _toCam.x).normalize();
+  const dx=p.x-cam.x, dz=p.z-cam.z, h=Math.hypot(dx, dz)||1;
+  const pan=clamp((dx*_camR.x+dz*_camR.z)/h, -0.9, 0.9);
+  W.thunders.push({at:W.clock+d/343, d:d, pan:pan});
+  gridStrike(p.x, p.z, false);
+}
+// which of them a close stroke may take: within 2.5 km and in front of you
+function strikePick(){
+  const cam=camera.position; camera.getWorldDirection(_toCam);
+  const ok=[];
+  for(const tg of STRIKE_AT){ const dx=tg.top.x-cam.x, dz=tg.top.z-cam.z, h=Math.hypot(dx, dz);
+    if(h<2500 && (dx*_toCam.x+dz*_toCam.z)/Math.max(h, 1)/Math.max(0.2, Math.hypot(_toCam.x, _toCam.z))>0.35) ok.push(tg); }
+  return ok.length ? ok[(Math.random()*ok.length)|0] : null;
+}
+// (for tests and the shots: STORM.hit(RADIO) strikes the mast now; STORM.hit(null) a plain close stroke;
+//  STORM.area("lake", true) cuts an area, false dips it; STORM.reset() puts every area back on)
+const STORM={
+  hit(o){ if(!o) return strike(true, false); const tg=STRIKE_AT.find(q=>q.o===o); if(tg) strikeTarget(tg); return !!tg; },
+  area(k, cut){ gridArea(k, cut); },
+  reset(){ for(const k in GRID_AREA){ const A=GRID_AREA[k]; A.mode=null; A.lvl=1; GRID[k]=1; } }};
 
 /* ---- every frame: before the sky is painted ----------------------------- */
 const _deckLo=new T.Color(), _deckHi=new T.Color(), _wc=new T.Color();
@@ -447,7 +608,9 @@ function updateWeather(dt, now, dn){
   // lightning
   if(W.storm>0.5){
     W.strikeT-=dt;
-    if(W.strikeT<=0){ W.strikeT=(5+Math.random()*16)/W.storm; strike(Math.random()<0.12, false); }
+    if(W.strikeT<=0){ W.strikeT=(5+Math.random()*16)/W.storm;
+      const close=Math.random()<0.12, tg=close && Math.random()<1/3 ? strikePick() : null;
+      if(tg) strikeTarget(tg); else strike(close, false); }
   }
   let fl=0;
   for(let i=W.pulses.length-1;i>=0;i--){
@@ -461,7 +624,11 @@ function updateWeather(dt, now, dn){
     const th=W.thunders[i];
     if(W.clock>=th.at){ W.thunders.splice(i,1); if(typeof AUDIO!=="undefined" && AUDIO.thunder) AUDIO.thunder(th.d, th.pan); }
   }
+  // the tops struck: a corona that takes the flash for a moment
+  for(const tg of STRIKE_AT){ const age=W.clock-tg.at, m=tg.corona.material;
+    m.opacity = age<0.7 ? Math.min(1, fl*2.2+0.15)*(1-age/0.7) : 0; }
   updateGrid(dt);
+  updateGridAreas(dt);
 }
 /* ---- every frame: after the loop has set the lights and the haze ------- */
 function applyWeather(dt, now, dn, dark){

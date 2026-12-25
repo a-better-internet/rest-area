@@ -420,8 +420,11 @@ const AUDIO=(function(){
       else { const inG=cam.x>GARAGE.x0 && cam.x<GARAGE.x1 && cam.z>GARAGE.z0 && cam.z<GARAGE.z1 && cam.y<(GARAGE.EV||4)+1.5;
         const open=!GARAGE_RT.doors.length || GARAGE_RT.doors[0].h<1.2;
         wall=inG ? 1 : (open ? 0.6 : 0.2); lp=inG ? 6000 : (open ? 1900 : 650); }
-      // (a kitchen radio is turned down low, and one that is off is off)
-      radio.g.gain.setTargetAtTime(R.station<0 ? 0 : (R.low?0.4:1)*(R.vol || (R.house ? 0.45 : 1))*0.075*wall/(1+d*d/(R.reach||22)), t, 0.3);
+      // (a kitchen radio is turned down low, and one that is off is off; round 67: one on an area's supply cuts out
+      //  while that area's power is under 0.3, 16b's GRID_AREAS)
+      if(R._circ===undefined) R._circ=typeof gridAreaAt==="function" ? gridAreaAt(R.x, R.z) : null;
+      const dead=R._circ && GRID[R._circ]<0.3;
+      radio.g.gain.setTargetAtTime(R.station<0 || dead ? 0 : (R.low?0.4:1)*(R.vol || (R.house ? 0.45 : 1))*0.075*wall/(1+d*d/(R.reach||22)), t, 0.3);
       radio.wall.frequency.setTargetAtTime(lp, t, 0.3);
       if(radio.pan.pan) radio.pan.pan.setTargetAtTime(clamp((dx*rx+dz*rz)/Math.max(d,1), -0.7, 0.7)*smoothstep(1,4,d), t, 0.2);
       radio.crowd.gain.setTargetAtTime(R.station===2 ? 0.10 : 0, t, 0.6);
@@ -782,8 +785,17 @@ const AUDIO=(function(){
   function thunder(d, pan){
     if(!ctx || !enabled) return;
     const t0=ctx.currentTime+0.02, near=1/(1+d/900), inside=indoorsAt(camera.position.x, camera.position.z, camera.position.y);
+    // (round 67: under the ground it comes through the rock, low and quiet, with no crack)
+    const deep=typeof _buriedMix!=="undefined" ? _buriedMix : 0, mute=1-0.7*deep;
     const pn=(g)=>{ if(ctx.createStereoPanner){ const p=ctx.createStereoPanner(); p.pan.value=pan*0.7; g.connect(p); return p; } return g; };
-    if(d<900){
+    if(d<400 && deep<0.5){
+      // (struck close by: the tearing, a run of hard ticks of bright noise over the first quarter second, before the crack)
+      for(let i=0;i<7;i++){ const s=ctx.createBufferSource(); s.buffer=_nb || (_nb=noise(0.5,"white"));
+        const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=2400+Math.random()*3200; bp.Q.value=0.9;
+        const g=ctx.createGain(), at=t0+i*0.028+Math.random()*0.012; env(g, at, 0.001, 0.42*(1-d/400)*(1-i/9), 0.006, 0.03);
+        s.connect(bp); bp.connect(g); pn(g).connect(inside?outLP:master); s.start(at, Math.random()*0.3); s.stop(at+0.06); }
+    }
+    if(d<900 && deep<0.5){
       const s=ctx.createBufferSource(); s.buffer=_nb || (_nb=noise(0.5,"white"));
       const hp=ctx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=900;
       const g=ctx.createGain(); env(g, t0, 0.003, 0.55*near, 0.05, 0.6);
@@ -792,9 +804,9 @@ const AUDIO=(function(){
     const dur=2.5+Math.min(6, d/600)+Math.random()*2;
     const s=ctx.createBufferSource(); s.buffer=noise(Math.min(9, dur+1), "brown");
     const lp=ctx.createBiquadFilter(); lp.type="lowpass";
-    lp.frequency.setValueAtTime(d<900?900:420, t0); lp.frequency.exponentialRampToValueAtTime(90, t0+dur);
+    lp.frequency.setValueAtTime((d<900?900:420)*(1-0.6*deep), t0); lp.frequency.exponentialRampToValueAtTime(90*(1-0.4*deep), t0+dur);
     const g=ctx.createGain(); g.gain.setValueAtTime(0, t0);
-    const pk=0.75*near+0.06;
+    const pk=(0.75*near+0.06)*mute;
     // the roll: two or three swells as the sound comes in from along the stroke
     g.gain.linearRampToValueAtTime(pk, t0+0.15+Math.random()*0.3);
     g.gain.linearRampToValueAtTime(pk*0.45, t0+dur*0.35);

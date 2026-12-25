@@ -9,7 +9,8 @@
    By default it measures both lists (round 67's budget holds both): the first eight (BASE, SET=base, to compare
    with the rounds before) and the places added since round 59 (EXTRA, SET=extra, the ones that went over).
    HOUR=22 measures at that hour (13 by default); PRESET=low is the menu's LOW (no shadows, the short draw distance,
-   six lights, SURFACE DETAIL off) at resolution 1, as GFX would be; PRESET=high is HIGH (SURFACE DETAIL FINE) at 1. TOP=40 also lists, for each place, the 40
+   six lights, SURFACE DETAIL off) at resolution 1, as GFX would be; WEATHER=storm (or any 16b kind) holds that weather at
+   its full strength from the start, its strokes held off so every run counts the same frames (round 67); PRESET=high is HIGH (SURFACE DETAIL FINE) at 1. TOP=40 also lists, for each place, the 40
    objects with the most draws in the view (by name, its parents' names and its material's type). */
 const path=require("path"), { chromium }=require("playwright"); const ROOT=path.resolve(__dirname, "..");
 const BASE="THE CAR LOT|LAKE STREET|HOLLOW ROAD CORPORATE PARK|FRENCH CREEK PINES|HOLLOW RIDGE TRAILHEAD|THE ARCADE|I-79 CROSSOVER|EDINBORO BEER";
@@ -20,7 +21,7 @@ const PRESETS={low:'{"res":1,"fps":60,"shadows":0,"draw":0,"lights":6,"aa":false
                high:'{"res":1,"fps":60,"shadows":3,"draw":2,"lights":12,"aa":false,"fx":2}'};
 const GFXS=process.env.GFX||PRESETS[process.env.PRESET]||'{"res":1,"fps":60,"shadows":1,"draw":1,"lights":8,"aa":false,"fx":1}';
 const HOUR=process.env.HOUR!==undefined ? +process.env.HOUR : 13, TOP=+(process.env.TOP||0);
-console.log("spots: "+SET+" · hour "+HOUR+" · gfx "+GFXS);
+console.log("spots: "+SET+" · hour "+HOUR+" · gfx "+GFXS+(process.env.WEATHER ? " · weather "+process.env.WEATHER : ""));
 (async()=>{ const b=await chromium.launch({args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
   const p=await b.newPage({viewport:{width:640,height:360}}); const errs=[]; p.on("pageerror", e=>{ errs.push(e.message); });
   p.on("console", m=>{ if(m.type()==="error"||m.type()==="warning") console.log("[console."+m.type()+"]", m.text().slice(0,200)); });
@@ -30,6 +31,8 @@ console.log("spots: "+SET+" · hour "+HOUR+" · gfx "+GFXS);
   await p.goto("file://"+path.join(ROOT,"index.html"), {timeout:400000}); await p.waitForFunction(()=>window.REST,null,{timeout:400000});
   console.log("built in", ((Date.now()-t0)/1000).toFixed(0)+"s");
   // (the map is finished first, so its slices are out of the numbers; every draw is counted as it goes to the card)
+  await p.evaluate((wx)=>{ if(!wx || !WKINDS[wx]) return; WEATHER.set(wx, false); WEATHER.hold=1e9; WEATHER.next=1e9; const K=WKINDS[wx];
+    WEATHER.cover=K.cover; WEATHER.rain=K.rain; WEATHER.fog=K.fog; WEATHER.storm=K.storm; WEATHER.strikeT=1e9; WEATHER.wet=K.rain ? 1 : 0; }, process.env.WEATHER||"");
   await p.evaluate((h)=>{ begin(); REST.hour(h); REST.pause(true); let n=0; while(!MAP.ready && n<100000){ MAP.pump(); n++; }
     const gl=renderer.getContext(); window._P={noop:false, main:0, sh:0, tri:0, inSh:false, on:false};
     const wrap=(o, n)=>{ const f=o[n]; if(!f) return; o[n]=function(){ if(_P.noop) return; return f.apply(this, arguments); }; };

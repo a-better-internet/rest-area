@@ -250,6 +250,11 @@ const GFX_ROWS=[
    set:i=>{ GFX.aa=!!i; },
    note:()=>"Smooths edges by keeping four samples of every pixel. The canvas is made with it or without it, so a change takes effect "+
      "when the page is reloaded. On a chip built into the processor, at a Retina resolution, it costs nearly as much as the resolution does."},
+  {k:"storms", label:"STORMS",
+   get:()=>WEATHER.storms, n:()=>3,
+   show:i=>["OFF", "NOW AND THEN", "OFTEN"][i],
+   set:i=>{ WEATHER.storms=i; try{ localStorage.setItem("restarea.storms", String(i)); }catch(e){} },
+   note:()=>"How often a thunderstorm comes on its own, likeliest on a summer night. Away from the rest area a stroke close by makes the lights flicker, and now and then puts a place out for a while. T still brings one at once. Costs nothing to change."},
   {k:"meter", label:"FRAME METER",
    get:()=>GFX.meter?1:0, n:()=>2,
    show:i=>i ? "ON" : "OFF",

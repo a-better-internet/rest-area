@@ -2421,3 +2421,27 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   round of `walkflat`, two benches facing the library (their back rails clear of 0.72 m), a bin, a bed of flowers
   either side of the round, a low boxwood hedge along the street open at the path, a lamp at the path's mouth, trees,
   its zone and route; warp THE POCKET PARK PAST THE TUNNEL.
+- **A storm night** (phase 11, 16b). Close strokes take the tall things: `STRIKE_AT` is built at load from `RADIO`,
+  `WATERTOWER` and `LIGHTHOUSE` (each under a typeof guard), whichever has a `strikeTop` (a `V3` at its very top).
+  A close stroke takes one within 2.5 km and in front of you one time in three (`strikePick`, `strikeTarget`): the
+  bolt is one of `BOLT.aimed` (drawn up from the bottom's middle, so its foot is exactly at the top), from the deck
+  700 m up, the thunder from there at d/343, a corona sprite at the top (shown by its opacity, in 18c's `FADED`) and
+  `o.struck` set to `WEATHER.clock` (14s2's beacons flare 0.15 s, then are out for 2 s). The 220–500 m strokes of
+  `strike()` are unchanged. The flash is hemi and amb only; never raise `key.intensity`, and 19's buried hold takes
+  it out underground (`tools/storm.js` checks it in the velvet room). Thunder underground (`_buriedMix`) is muffled
+  and has no crack; under 400 m a stroke tears before it cracks (20).
+- **The areas' power** (16b): `GRID.hotel`, `apts`, `lake`, `hollow`, `cove`, each 1 normally, over `GRID_AREAS`'
+  boxes (`gridAreaAt(x, z)`). A close stroke within 1.5 km of an area dips it (`gridArea`, a brownout 0.2–0.6 for
+  0.2–1.2 s on FLICKER's pattern) and one in eight cuts it for 20–60 s; the hotel's own set has it back at 0.85 after
+  8 s. The rest area's supply (`bldg`, `site`, `GRID.trip`) trips only for a stroke within 900 m of `GRID_REST`.
+  Nobody tags a lamp by hand: 19 calls `gridAreas()` before the night pools, which puts every lamp with no `circ`
+  that stands in an area on it (never `under`, never a `fire`), and every glow left to `glowMat` / `basicGlowMat`'s
+  default (`dflt`) on the circuit of where its meshes stand (`bldg` in the rest area, an area, or none), cloning the
+  material for a second place it is worn (no more draws; `GRID_TAGGED` lists them). A lamp or glow given a `circ`
+  keeps it. A radio (20's `nearRadio`) on an area's supply goes quiet while it is under 0.3. `STORM.hit(o)`,
+  `STORM.area(k, cut)` and `STORM.reset()` are for tests and shots.
+- Storms come at random, weighted to summer nights (21:00–03:00, 0.06), scaled by the menu's STORMS row
+  (`WEATHER.storms`, 0 / 1 / 3 times, `localStorage` `restarea.storms`). `WEATHER.set("storm")` returns false in
+  zombie mode, `_nextWeather` gives it no weight there, and T and P say NO STORM TONIGHT. In a storm 14n's lake
+  water is set on the CPU (normals 1.8× with SURFACE DETAIL, drift 1.5×, colour down) and the boats rock (1 +
+  storm) times as much. `tools/perf.js` takes `WEATHER=storm` (strokes held off).

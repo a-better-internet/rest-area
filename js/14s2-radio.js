@@ -430,6 +430,7 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
       i%2 ? tubeSeg(leg(k, ya), leg(k2, yb), 0.024, col, 4, TL) : tubeSeg(leg(k2, ya), leg(k, yb), 0.024, col, 4, TL); } }   // (the zig-zag)
   const yTop=BASE+NP*PAN;
   tubeSeg(V3(x, y0+yTop, z), V3(x, y0+yTop+3.4, z), 0.03, "#2a2a2c", 6, TL);           // (the lightning rod, over the beacon)
+  RADIO.strikeTop=V3(x, y0+yTop+3.4, z);                                                  // (round 67: what a stroke takes, 16b's STRIKE_AT)
   for(let k=0;k<3;k++) tubeSeg(leg(k, yTop), V3(x, y0+yTop+0.6, z), 0.03, band(H-1), 4, TL);
   { const c=leg(0, BASE), d=leg(0, yTop); c.x+=0.09; d.x+=0.09; tubeSeg(c, d, 0.022, "#8a8d90", 4, TL); }     // (the lights' conduit, up one leg)
   // the far sheets: one to a face and a band, a hair inside the lattice
@@ -505,7 +506,9 @@ const RADIO_ST={beacons:[], glow:null, glowIn:null, lamp:null, t:0, radios:[], d
 function updateRadioStation(dt, dark){
   const R=RADIO_ST; if(!R.bmat) return; R.t+=dt;
   // (the beacons flash thirty times a minute, on a little longer than off; the side lights burn steady; all out by day)
-  const night=dark>0.3, on=night && R.t%2<1.1;
+  // (round 67: struck, the beacons flare for 0.15 s and then are out for two: 16b's strikeTarget sets RADIO.struck)
+  const sa=(typeof WEATHER!=="undefined" && RADIO.struck!==undefined) ? WEATHER.clock-RADIO.struck : 1e9;
+  const night=dark>0.3, on=sa<0.15 ? true : sa<2.15 ? false : night && R.t%2<1.1;
   R.bmat.color.setHex(on ? 0xff2a1a : 0x3a0806);
   R.pmat.color.setHex(on ? 0xff3a22 : 0x000000); R.pmat.opacity=on ? 0.95 : 0;
   R.smat.color.setHex(night ? 0xe02416 : 0x3a0806);
