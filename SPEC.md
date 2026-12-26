@@ -378,6 +378,12 @@ Each item is checked by a tool or a pair of screenshots.
 
 ## The working loop
 
+**Owner's standing rule (from phases 9-12 on): no screenshot verification.** Builders take no
+before/after shots and make no comparison sheets; the owner looks at the changes in the game. Keep the
+cheap code checks (lint, shadows, walk over the new place, sitters/standers/seats where seats or people
+are added, zfight over the new box, perf on the nearest place). Spend tokens on getting the change
+built, and keep reports short. Any shot requirement below is waived by this rule.
+
 1. **Draft** (this file): the spec drafter questions the idea, looks at the world, and writes
    SPEC.md.
 2. **Critique**: a second agent reads SPEC.md against CLAUDE.md and the shots and lists gaps,
