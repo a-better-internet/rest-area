@@ -19,6 +19,8 @@ const LIMITS={
   "70 mph: slip angle (deg)":[0, 14], "lane change: heading left over (deg)":[0, 6], "lane change: yaw settles (s)":[0, 1.6],
   "handbrake: swung round (deg)":[35, 400], "reverse: top speed (mph)":[14, 26], "grass: top speed in 200 m (mph)":[45, 80],
   "grass: lateral g":[0.38, 0.72], "wall: free again (m backed off)":[1.5, 99], "wet road: lateral g":[0.52, 0.86]};
+// KIND=8 drives the first car of that kind; the van (round 67) pulls less and tops out lower, the rest as the car's
+if(process.env.KIND==="8"){ LIMITS["0-60 mph (s)"]=[9, 14]; LIMITS["top speed (mph)"]=[80, 95]; }
 (async()=>{
   const browser=await chromium.launch({args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]});
   const page=await browser.newPage({viewport:{width:320,height:180}});
@@ -29,11 +31,11 @@ const LIMITS={
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r=>r.fulfill({status:200, contentType:"text/css", body:""}));
   await page.goto("file://"+path.join(ROOT,"index.html"), {timeout:400000});
   await page.waitForFunction(()=>window.REST, null, {timeout:400000});
-  const out=await page.evaluate(()=>{
+  const out=await page.evaluate((kd)=>{
     REST.renderer.render=()=>{};                            // (nothing here needs a picture)
     REST.start(); REST.pause(true);
     TRAFFIC.length=0; COL_TRAF.length=0;                    // an empty road
-    const K=REST.keys, car=CARS[0], R={}, MPH=2.237, G=9.81;
+    const K=REST.keys, car=(kd ? CARS.find(c=>c.kind===+kd) : null)||CARS[0], R={}, MPH=2.237, G=9.81;
     const keys=(o)=>{ for(const k of ["KeyW","KeyS","KeyA","KeyD","Space"]) K[k]=!!o[k]; };
     // put the car down at (x, z), its nose toward `yaw` (0 is north, -z), at rest
     const put=(x, z, yaw)=>{
@@ -100,7 +102,7 @@ const LIMITS={
       R["wall: hit at (m/s)"]=hit; R["wall: free again (m backed off)"]=B().position.distanceTo(p0); keys({}); }
     exitCar();
     return R;
-  });
+  }, process.env.KIND||"");
   let bad=0;
   console.log("what is underfoot:", JSON.stringify(out.kinds));
   if(out.kinds.interstate!==1 || out.kinds.lot!==1 || out.kinds.lawn!==0){ console.log("  FAIL: paving or lawn not told apart"); bad++; }

@@ -121,6 +121,9 @@ const VEH_SPEC={
   5:{len:23.5, nose:10.96,tail:-12.6, hw:1.30, ht:4.08, wr:0.52, axles:[9.35,5.0,3.72,-10.3,-11.6], track:1.02, tw:0.28, duals:[1,2,3,4]},
   6:{len:23.5, nose:10.96,tail:-12.6, hw:1.30, ht:4.08, wr:0.52, axles:[9.35,5.0,3.72,-10.3,-11.6], track:1.02, tw:0.28, duals:[1,2,3,4]},
   7:{len:21.7, nose:10.96,tail:-10.8, hw:1.30, ht:3.30, wr:0.52, axles:[9.35,5.0,3.72,-8.6,-9.9],   track:1.02, tw:0.28, duals:[1,2,3,4]},
+  // (round 67, phase 10) the pretzel works' high-roof cargo van: a car's loft, drivable; it pulls less and tops out lower
+  // (11 reads accel and topSpeed), and nothing of CARC changes
+  8:{len:5.30, nose:2.62, tail:-2.68, hw:1.00, ht:2.15, wr:0.36, axles:[1.72,-1.72], track:0.86, tw:0.24, accel:0.8, topSpeed:0.85},
 };
 // where each wheel of a kind sits: [x, z, dual]; duals are two tyres a side
 function wheelSlots(S){
@@ -424,6 +427,15 @@ const CAR_DEF={
           pillars:[[-0.20,-0.11,0x16171a],[-1.42,-1.32,0x16171a],[-2.47,-2.20,"paint"]]},
       seams:[1.28,-0.15,-1.36], handles:[0.55,-0.30], grille:[0.52,0.12], intake:[0.36,0.10], headY:0.72, tailY:0.95, plateY:0.60,
       slider:true, hatch:true, rows:[[0.06,2],[-0.92,2],[-1.82,3]] },
+  // the van: square and tall, its glass the windshield and the cab's doors; behind the B pillar it is all paint
+  8:{ top:[[-2.68,1.12],[-2.62,1.15],[-2.4,1.16],[1.30,1.16],[1.90,1.09],[2.38,0.93],[2.62,0.80]],
+      bot:[[-2.68,0.40],[-2.4,0.33],[2.3,0.32],[2.62,0.36]],
+      wid:[[-2.68,0.97],[-2.3,1.00],[2.0,1.00],[2.62,0.94]],
+      n:5.0, tum:0.03, rN:[0.26,0.12,0.05], rT:[0.06,0.04,0.03], arch:0.46,
+      gh:{belt:1.15, zA:1.42, zRF:0.78, zRR:-2.56, zB:-2.64, roof:2.15, wb:0.95, tum:0.10, crown:0.03,
+          pillars:[[0.02,0.12,0x16171a],[-2.64,0.02,"paint"]]},
+      seams:[1.36,0.06,-1.40], handles:[0.36,-0.30], grille:[0.62,0.14], intake:[0.38,0.10], headY:0.80, tailY:1.02, plateY:0.62,
+      slider:true, hatch:true, rows:[[0.30,2]] },
 };
 function carParts(kind, paintHex, coarse){
   const S=VEH_SPEC[kind], D=Object.assign({nose:S.nose, tail:S.tail, archY:S.wr-0.06}, CAR_DEF[kind]);
@@ -883,7 +895,7 @@ function truckParts(kind, paintHex, trailerHex, livery, coarse, opts){
   return truckOut(OP, GL, LV, S, LMP, coarse);
 }
 function vehicleParts(kind, paintHex, trailerHex, livery, coarse, opts){
-  if(kind>=4) return truckParts(kind, paintHex, trailerHex, livery, coarse, opts);
+  if(kind>=4 && kind!==8) return truckParts(kind, paintHex, trailerHex, livery, coarse, opts);
   const p=carParts(kind, paintHex, coarse); p.LV=[]; return p;
 }
 

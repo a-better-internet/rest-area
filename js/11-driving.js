@@ -145,6 +145,8 @@ class Vehicle{
                   new CarWheel(this.body,_cv(-FX,CAR_WHEEL_Y, ZR),false),
                   new CarWheel(this.body,_cv( FX,CAR_WHEEL_Y, ZR),false) ];
     this.b=ZF; this.c=-ZR; this.wr=S.wr||CARC.wheelRadius;
+    // (round 67) a heavier kind pulls less (accel, on the drive force) and tops out lower (topSpeed, through the drag), CARC unchanged
+    this.pw=S.accel||1; this.dragK=(S.accel||1)/Math.pow(S.topSpeed||1, 3);
     // the shell, as points round it: ten rather than six, so a post cannot slip between two of them
     const hw=S.hw+0.02, n=S.nose-0.25, t=S.tail+0.25;
     this.pts=[[0,n],[0,t],[-hw,n-0.25],[hw,n-0.25],[-hw,t+0.25],[hw,t+0.25],
@@ -191,7 +193,7 @@ class Vehicle{
     // ---- along the car: engine, brakes, drag ----
     const av=Math.abs(vf), share=n/4;
     let drive=0;
-    if(this.throttle>0) drive=Math.min(C.driveForce, C.power/Math.max(av, 1))*this.throttle*(vf<-0.5 ? 0.6 : 1);
+    if(this.throttle>0) drive=Math.min(C.driveForce, C.power/Math.max(av, 1))*this.throttle*(vf<-0.5 ? 0.6 : 1)*this.pw;
     else if(this.throttle<0) drive=C.revForce*this.throttle*clamp(1+vf/C.revSpeed, 0, 1);
     drive=clamp(drive, -mu*m*g*0.6, mu*m*g*0.6)*share;                   // (no more than the tyres can put down)
     let stop=0;
@@ -201,7 +203,7 @@ class Vehicle{
       if(this.throttle===0 && !this.brake) stop+=(C.engineBrake+4*av)*share;
       stop+=(C.roll*roll+(C.rollK+kdrag)*av)*share;
     }
-    const air=C.drag*vf*av;
+    const air=C.drag*vf*av*this.dragK;
     let dvf=(drive-air)/m*dt;
     // (what only ever slows it brings it to rest and no further)
     const ds=stop/m*dt; if(ds>0){ const v1=vf+dvf; dvf+= Math.abs(v1)<=ds ? -v1 : -Math.sign(v1)*ds; }

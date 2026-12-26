@@ -72,6 +72,7 @@ const WARP=(function(){
     ["EDINBORO BEER",         741.0, -1283.0,  -Math.PI/2,   x=>g(x[1], x[2])],
     ["HOLLOW ROAD",           733.5, -1220.0,   0,           x=>g(x[1], x[2])],
     ["THE PRETZEL WORKS",     757.0, -1580.0,  -Math.PI/2,   x=>g(x[1], x[2])],
+    ["THE PRETZEL WORKS' VAN", 756.6, -1578.35, -Math.PI/2, x=>g(x[1], x[2])],
     ["THE PRETZEL WORKS' FLOOR", 782.5, -1576.0, -Math.PI/2, x=>surfaceY(x[1], x[2], PRETZ.FLS+0.1)],
     ["THE PRETZEL WORKS' WAREHOUSE", 838.6, -1560.5, -Math.PI/2, x=>surfaceY(x[1], x[2], PRETZ.FLS+0.1)],
     ["THE LAKE BEHIND THE PRETZEL WORKS", 945.0, -1600.0, -Math.PI/2, x=>g(x[1], x[2])],

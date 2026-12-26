@@ -2463,3 +2463,8 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   (19), to hemi and amb, never underground. The town's show is Saturday 22:00 (`DayNight.weekday()`, day 0 a
   Thursday) from `FW.barge`; `FW.debug.show()` starts it, and perf.js's `FW=1` starts it at each spot. A lure for the
   dead is a `FW_LURES` entry (`x, y, z, left, r`), read by 21's `lureFor`.
+- **Delivery runs** (round 67, phase 10) are 18z10's `DELIVER`, in 04b's kind 8 van (a car's loft, drivable, kept out of
+  `truckParts`). A kind's spec may carry `accel` and `topSpeed` (11 reads them as `pw` and `dragK`); never change
+  `CARC` for one kind. `tools/drive.js` takes `KIND=n` with its own limits. A use that must ride on a vehicle is moved
+  every frame and marked `pri`, so E at it beats the driver's door. `DELIVER.routes` holds each run's drop zone,
+  counter, par and base.

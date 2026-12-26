@@ -1549,6 +1549,8 @@ Low to moderate.
 
 ### Phase 10: delivery runs
 
+Status: BUILT (round 67), core. See "Build log, phase 10" at the end.
+
 #### Findings
 
 - **There is no van.** 14mc (the pretzel works) puts down only `parked` cars (`14mc-pretzel.js:74–75`: kinds 0, 2, 1
@@ -2096,3 +2098,29 @@ reads little on emissive faces; the lamps and pools carry it.
 - Deferred: the show-night watchers (14q `when`), four light slots, the body holding the bag and sparkler (17b; the
   sparkler burns at your right hand's place), the zombie-mode test of the dead walking to a cake (`ZOMBIE.spawnAt`),
   the Fourth of July show.
+
+## Build log, phase 10 (round 67: delivery runs)
+
+- 04b: kind 8, a high-roof cargo van on the car loft (`VEH_SPEC[8]` 5.3 m by 2.15 m, `CAR_DEF[8]`: glass only in the
+  windshield and the cab doors, all paint behind the B pillar, a sliding door's rails, hatch seams), kept out of
+  `truckParts`. Its spec's `accel` 0.8 and `topSpeed` 0.85 are read by 11 (`pw` on the drive force, `dragK` =
+  accel / topSpeed³ on the air drag); `CARC` is unchanged. `tools/drive.js` takes `KIND=8` with the van's own 0-60
+  (9–14 s) and top speed (80–95 mph): measured 9.5 s and 87.6 mph, every other figure within the car's limits; the
+  car (`CARS[0]`) still passes unchanged.
+- 18z10 (new, after 18z9): `DELIVER`. The van is parked in the works' lot (761.2, −1578.35, buff paint). E at its back
+  doors (a `pri` use moved with the van every frame) takes the next run on a rota of five: the Perky Loon, the Dive,
+  the Saffron Lantern, Elk Creek Suites and the bait shop. The clock starts 25 m out of the lot; park in the drop zone
+  (a column of light), get out, E at the back takes the trays, E at the counter (the column again, narrower) hands
+  them over. Tip = base (15, the hotel 25) × time factor (1.5 at half par, 1 at par, 0.25 at twice par) × care (−0.1 a
+  knock over 4 m/s, shown as PRETZELS: A BIT BROKEN), paid by `SLOTS.add`; best times in `restarea.deliver.best`. Par is
+  1.5 × the straight line at 20 m/s plus a minute (worked out, not driven). A HUD line and an edge arrow (DOM). Off in
+  zombie mode. Warp THE PRETZEL WORKS' VAN.
+- Checks: lint and `ALL=1` shadows clean; drive.js both ways as above; warps (111) ok; a headless run (scratch): the
+  van builds with no NaN (5.39 × 2.12 m), the back use is the nearest at its doors, a run taken, dropped, carried and
+  handed over paid 23 credits at 30 s against 1:58 and saved the best. Perf (MEDIUM, 13:00): THE PRETZEL WORKS 615,
+  EDINBORO BEER 700, THE LAKESIDE DIVE 470, ELK CREEK SUITES 552. zfight not run over the van: it is one hand-merged
+  vehicle, which the tool cannot see into.
+- Deferred: the beer runs from Edinboro Beer (D3), the recipients' react job (D5; the line is a toast), `MAP.marks`
+  (D6), the ground ring at the drop, the carry pose and Q to drop the load, the livery panel's texture cell, the
+  car voice's pitch for kind 8, warps to each drop zone, a committed `r68/deliver.js` and walk routes from each drop to
+  its counter, pars driven rather than worked out.
