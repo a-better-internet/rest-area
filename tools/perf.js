@@ -46,7 +46,8 @@ console.log("spots: "+SET+" · hour "+HOUR+" · gfx "+GFXS+(process.env.WEATHER 
       return rbd(cam, sc, geo, mat, obj, grp); }; }, HOUR);
   const rows=[];
   for(const name of SPOTS){
-    const ok=await p.evaluate((name)=>{ const i=WARP.places.findIndex(q=>q[0]===name); if(i<0) return false; WARP.go(i); cullBaked(camera.position, 1, true); return true; }, name);
+    const ok=await p.evaluate(([name, fw])=>{ const i=WARP.places.findIndex(q=>q[0]===name); if(i<0) return false; WARP.go(i); cullBaked(camera.position, 1, true);
+      if(fw && typeof FW!=="undefined") FW.debug.show(); return true; }, [name, !!process.env.FW]);      // (FW=1: the town's fireworks show going up, 18z9)
     if(!ok){ console.log("no warp place called", name); continue; }
     await p.waitForTimeout(2000);
     // (a room under the ground eases its light in over a second or two of frames, more than a slow headless card

@@ -25,6 +25,7 @@ const SLOTS={credits:200, key:"restarea.slots.credits", sim:null};
 (function slots(){
   try{ const v=parseInt(localStorage.getItem(SLOTS.key), 10); if(isFinite(v) && v>=0) SLOTS.credits=v; }catch(e){}
   const save=()=>{ try{ localStorage.setItem(SLOTS.key, String(SLOTS.credits)); }catch(e){} };
+  SLOTS.add=(n)=>{ SLOTS.credits=Math.max(0, SLOTS.credits+n); save(); return SLOTS.credits; };          // (round 67: 18z9's fireworks pay from it)
   const W=_CB.W, H=_CB.H;
   // the symbols: weight on the strip, and the pay for 3, 4 and 5 alike (times the bet per line)
   const SYM=[

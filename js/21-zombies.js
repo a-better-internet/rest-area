@@ -283,7 +283,9 @@ const ZOMBIE=(function(){
     if(!zHit(nx, nz, zb.y, 0.28)){ zb.x=nx; zb.z=nz; } const f=Math.max(0, 1-dt*6); zb.kx*=f; zb.kz*=f;
   }
   // a pipe bomb beeping within thirty metres: they go to it, and leave you be
-  function lureFor(zb){ for(const b of BOMBS) if(b.live && Math.abs(b.y-zb.y)<5 && Math.hypot(b.x-zb.x, b.z-zb.z)<30) return b; return null; }
+  function lureFor(zb){ for(const b of BOMBS) if(b.live && Math.abs(b.y-zb.y)<5 && Math.hypot(b.x-zb.x, b.z-zb.z)<30) return b;
+    if(typeof FW_LURES!=="undefined") for(const L of FW_LURES) if(L.left>0 && Math.abs(L.y-zb.y)<5 && Math.hypot(L.x-zb.x, L.z-zb.z)<L.r) return L;      // (round 67: a firework's lift-off or burst, 18z9)
+    return null; }
   /* THE SWARM (looks only: none of it makes them faster, keener or more of them). Once a frame each of them notes its
      neighbours: a push away from any closer than a metre and a half, the heading of those within five, where those
      within six stand, whether one in front is in its way, and the nearest that has seen you. stepZombie then steers
@@ -615,6 +617,7 @@ const ZOMBIE=(function(){
   const BOOM={x:0, y:0, z:0, color:0xffa040, intensity:9, dist:45, decay:1.2, fire:true, mod:{v:0}, under:false};
   LAMPS.push(BOOM);
   function explode(b){ b.live=false; blast(b.x, b.y, b.z, 7.5, 40, 320, 6.5, 75); }
+  Z.knock=(x, y, z)=>blast(x, y, z, 2, 0, 0, 0, 0);                     // (round 67: a salute bursting low knocks the near ones flat, 18z9)
   /* ---- a blast (a pipe bomb's, a rocket's): R its reach, d0 + d1 the damage at its edge and the more at its heart; anyone
      within pr of it takes up to pd. Everything in reach is thrown or knocked flat, the glass round it goes, and every one
      of them for ninety metres comes to see. ---- */
@@ -998,7 +1001,7 @@ const ZOMBIE=(function(){
   const atGame=()=>[typeof CABS!=="undefined" && CABS, typeof RAIDERS!=="undefined" && RAIDERS, typeof HOCKEY!=="undefined" && HOCKEY,
     typeof HOOPS!=="undefined" && HOOPS, typeof DOZER!=="undefined" && DOZER, typeof DARTS!=="undefined" && DARTS, typeof DGOLF!=="undefined" && DGOLF,
     typeof CORN!=="undefined" && CORN, typeof YARDHOOP!=="undefined" && YARDHOOP, typeof LDARTS!=="undefined" && LDARTS, typeof FUN!=="undefined" && FUN,
-    typeof WHACK!=="undefined" && WHACK, typeof SKEE!=="undefined" && SKEE].some(g=>g && g.on) || (typeof DOGBALL!=="undefined" && DOGBALL.held);
+    typeof WHACK!=="undefined" && WHACK, typeof SKEE!=="undefined" && SKEE, typeof FW!=="undefined" && FW].some(g=>g && g.on) || (typeof DOGBALL!=="undefined" && DOGBALL.held);
   Z.stowed=atGame;
   function spreadNow(){
     const g=G(), mv=player.moving ? (keys.KeyQ ? 0.06 : (keys.ShiftLeft||keys.ShiftRight) ? 0.025 : 0.01) : 0;

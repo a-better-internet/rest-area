@@ -555,6 +555,8 @@ const DayNight=(function(){
   return {
     DUR:DUR, P:P, state:s,
     setHour(h){ s.t=hourToT(h); s.hour=h; }, sunTimes:sunTimes,
+    // (round 67) the day of the week, 0 Sunday: the first day is a Thursday, so Saturday is the third (s.day counts from sunrise)
+    weekday(){ return (s.day+4)%7; },
     nudge(d){ s.t=(s.t+d+1)%1; },
     tick(dt){
       if(!s.paused){ const t0=s.t; s.t=(s.t+dt/DUR)%1; if(s.t<t0) s.day++; }   // a new day at sunrise

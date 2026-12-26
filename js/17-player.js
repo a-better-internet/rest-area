@@ -47,6 +47,8 @@ addEventListener("keydown",e=>{
   if(typeof DGOLF!=="undefined" && DGOLF.key(e)){ e.preventDefault(); keys[e.code]=false; return; }
   if(typeof CORN!=="undefined" && CORN.key(e)){ e.preventDefault(); keys[e.code]=false; return; }
   if(typeof LDARTS!=="undefined" && LDARTS.key(e)){ e.preventDefault(); keys[e.code]=false; return; }
+  // fireworks (18z9): the box at the counter takes every key while it is open; V sets one down (Shift+V in zombie mode)
+  if(typeof FW!=="undefined" && FW.key(e)){ e.preventDefault(); keys[e.code]=false; return; }
   // on a ride at the fun park (18z8): E, Space and the keys it keeps; the pedals and the wheel fall through to keys
   if(typeof FUN!=="undefined" && FUN.key(e)){ e.preventDefault(); keys[e.code]=false; return; }
   if(typeof DOGBALL!=="undefined" && DOGBALL.key(e)){ e.preventDefault(); keys[e.code]=false; return; }

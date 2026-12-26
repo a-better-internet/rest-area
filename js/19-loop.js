@@ -297,6 +297,7 @@ function frame(){
   scene.fog.far =1150+dn.nightAmount*400;
   scene.background=skyImg.hz;
   applyWeather(delta, now, dn, dark);
+  if(typeof FW!=="undefined") FW.light(_bv);                              // (round 67: a firework's flash on the sky and the water; never underground)
   // (the dome's colour level with the eye: half way down 05's gradient, between its 0.42 and 0.58 stops; in fog the
   //  fog's own, and at night darkened as the haze is. 03's SKY_EDGE: the world's edge goes into it)
   _skyEdgeC.copy(skyImg.mid).lerp(skyImg.low, 0.17).lerp(NIGHT_HAZE, dn.nightAmount*0.72).lerp(scene.fog.color, clamp(WEATHER.fog*1.2, 0, 1));

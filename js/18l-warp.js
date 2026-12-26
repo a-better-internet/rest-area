@@ -122,6 +122,7 @@ const WARP=(function(){
     ["THE LIBRARY'S GALLERY", ...LIBRARY.frame.at(1787.2, -1230.0), LIBRARY.frame.yaw(-Math.PI/2), x=>LIBRARY.F2+0.02],
     ["THE LIBRARY'S QUIET ROOM", ...LIBRARY.frame.at(1806.4, -1229.0), LIBRARY.frame.yaw(-Math.PI/2), x=>LIBRARY.F2+0.02],
     // (round 67, phase 12: Loon Point, its light and its dock, 14mp)
+    ["THE TOWN SHOW · LAKESIDE PARK'S DOCK", 1289.8, -1312.0, Math.PI, x=>LAKESIDE.docks[0].y+0.02],
     ["LOON POINT", 1350.0, -2098.0, 2.6, x=>g(x[1], x[2])+0.05],
     ["LOON POINT LIGHT · THE LANTERN", ...LIGHTHOUSE.at(0.95), 0, x=>LIGHTHOUSE.y.lantern+0.02],
     ["LOON POINT'S DOCK", 1345.0, -2068.1, -Math.PI/2, x=>LIGHTHOUSE.dock.y+0.02],

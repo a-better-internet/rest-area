@@ -2456,3 +2456,10 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   light. `LIGHTHOUSE.at(r)` gives a point in the lantern by the ladder's side; `LIGHTHOUSE.y` its floors.
 - `tools/boats.js` gives the camera a place before it boards: until a frame is drawn the camera's position is NaN and
   20's sounds throw.
+- **Fireworks** (round 67, phase 9) are 18z9's `FW`: bought at the fireworks store's counter from `SLOTS.credits`
+  (`SLOTS.add(n)` saves), set down with V (Shift+V in zombie mode) at night by the water and lit with E. The stars are
+  one `Points` worked out on the card (`put` writes a star; a frame uploads only the new slice), the smoke another;
+  hidden while nothing is in the air. 03's `FW_U` carries the brightest burst to 14n's water and, through `FW.light`
+  (19), to hemi and amb, never underground. The town's show is Saturday 22:00 (`DayNight.weekday()`, day 0 a
+  Thursday) from `FW.barge`; `FW.debug.show()` starts it, and perf.js's `FW=1` starts it at each spot. A lure for the
+  dead is a `FW_LURES` entry (`x, y, z, left, r`), read by 21's `lureFor`.

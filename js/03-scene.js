@@ -79,6 +79,9 @@ if(!GFX.saved && GFX.tier==="integrated"){ GFX.res=-1; GFX.auto=1; GFX.shadows=1
    A uniform, so switching it compiles nothing. */
 GFX.fx=Math.max(0, Math.min(2, GFX.fx|0));
 const FX_U={value:GFX.fx};
+// (round 67, phase 9) the brightest firework of the last second: where and how strong (w), its colour, and the broad tint the
+// water takes from it, worked out on the CPU (18z9's FW.light); read by 14n's water
+const FW_U={uFwP:{value:new T.Vector4(0, -1e4, 0, 0)}, uFwC:{value:new T.Vector3()}, uFwT:{value:new T.Vector3()}};
 /* (FINE, SURFACE DETAIL 2, set by HIGH and ULTRA, adds what a faster card can afford and MEDIUM never pays for; a shader
     tests uFx > 1.5 for it. The crowns' smoothed edge is alpha to coverage, which needs the canvas's own multisampling:
     CROWN_A2C is 1 only with FINE and antialiasing on (GFX.aa0, fixed when the canvas was made), and `mats` are the

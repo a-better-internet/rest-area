@@ -1398,6 +1398,8 @@ Common acceptance for every phase (the per-phase lists add to it):
 
 ### Phase 9: fireworks over the lake
 
+Status: BUILT (round 67), core. See "Build log, phase 9" at the end.
+
 #### Findings
 
 - **The store exists and has staff.** `14m-fireworks.js:126` sets out the building (x 893..925, z `Z-74..Z-58`,
@@ -2062,3 +2064,35 @@ reads little on emissive faces; the lamps and pools carry it.
   618 (was 621).
 - Deferred: the covered way from the cottage to the tower; a walkable half storey in the cottage's roof; the struck
   beacon's flare on the light itself (the strike's corona does show at its top).
+
+## Build log, phase 9 (round 67: fireworks over the lake)
+
+- 18z9 (new, after 18z8): `FW`. The counter's `BUY FIREWORKS` use opens a box (arrows, Enter, Esc); prices as drafted,
+  paid with 18p's new `SLOTS.add(n)` (saves). Sparklers are free; broke, Karen hands you a box. In zombie mode the box
+  says nobody is at the register and you leave the credits by it. A board on the counter: TOWN SHOW SATURDAY 10 PM.
+- V sets the next thing down 1.1 m ahead (Shift+V in zombie mode), refused by day, indoors, under a roof and away from
+  the water (a dock rect, or `lakeSD` −0.5..8); E lights it (a 4 s fuse; inside 2 m you are pushed back, TOO CLOSE).
+  With only sparklers, V lights one in your hand (40 s). Kinds: fountain, roman candle, rockets, 25-shot cake, mortar
+  rack (chrysanthemum, peony, willow, crossette, palm, salute); bursts also ring, crackle and small.
+- One `Points` of 4,096 stars and one of 512 smoke puffs, worked out on the card from each star's start, velocity,
+  drag and time (only a new burst's slice is uploaded), additive, faded by the haze, `noCull`, `warmShow`, hidden while
+  nothing is in the air. 03's `FW_U` holds one slot (the brightest burst of the last second, fading over 0.6 s), not
+  four: 14n's water adds its CPU tint (one vec3 add at FX 0) and, with SURFACE DETAIL, a glint along the line to the
+  burst; `FW.light` (19, after the weather) adds a share to hemi and amb by distance and dark, and zeroes it all in a
+  BURIED volume. Two `fire` LAMPS (`FW.lamp`) flash the ground at a lift-off and a low burst. Sounds on 20's context
+  (a thump and hiss, a crack delayed d/343 and low-passed with distance, crackle).
+- The show: `DayNight.weekday()` (05; day 0 a Thursday), Saturday 22:00, eight minutes from a barge (`FW.barge`, with
+  an OB collider) 75 m off Lakeside Park's dock; skipped in rain or zombie mode. `FW.debug.show()` starts it now.
+  Warp THE TOWN SHOW · LAKESIDE PARK'S DOCK.
+- Zombie mode: every lift-off and burst pushes a lure into `FW_LURES` (6 s, 60 m), which 21's `lureFor` reads after
+  `BOMBS`; a salute bursting within 6 m of the ground knocks the near dead down (`ZOMBIE.knock`, `blast` with no
+  damage). `FW` is in 21's `atGame` while the box is open.
+- Checks: lint, `ALL=1` shadows clean; warps (110) ok; a headless run (scratch, not committed): buying 60 + 20 took 200
+  to 120 and saved it, V refused by day and inland, set down on the dock at night, the cake lifted off after its fuse and
+  lit `FW_U`, `FW.light` underground left hemi unchanged and `FW_U` zero, the show fired its shells. zfight: 0 at the
+  barge; at the counter only 14m's cart corral (older). Perf at HOUR=22 (MEDIUM): LAKE STREET 636, THE LAKESIDE DIVE 485,
+  MAPLE COVE 801, the show's dock 450, shadow 0; with `FW=1` (perf.js now starts the show at each spot) the same, the
+  first shells not yet up in its 2 s; the Points are at most two draws.
+- Deferred: the show-night watchers (14q `when`), four light slots, the body holding the bag and sparkler (17b; the
+  sparkler burns at your right hand's place), the zombie-mode test of the dead walking to a cake (`ZOMBIE.spawnAt`),
+  the Fourth of July show.
