@@ -1785,6 +1785,8 @@ most 5 draws in a place where two circuits meet. Measure at LAKE STREET, ELK CRE
 
 ### Phase 12: a lighthouse on a point
 
+Status: BUILT (round 67). See "Build log, phase 12" at the end.
+
 #### Findings
 
 - **The lake.** `04-terrain.js:116–117`: water at `EAST.wy`, and the lake is a rounded oblong x 980..2260, z
@@ -2032,3 +2034,31 @@ reads little on emissive faces; the lamps and pools carry it.
   Hollow Road's head and the hotel's and Hollow Road's pools unchanged, a Hollow Road cut taking its head down with
   Lake Street's unchanged, every bake square's material, the windows' `ENV_OUT_MATS`, and STORMS OFF.
 
+
+## Build log, phase 12 (round 67: Loon Point light)
+
+- 04: `EAST.point` is the headland (a capsule `a`..`b`, radius `r`, its shelf at `wy` + 2.4), cut into `lakeSD`'s own
+  body so `baseHeight` and `siteDist` follow it; `pad` grades the cottage's ground; `meadow` and `woods` are the clearing
+  and the woods behind. `RING_COVE` and `EAST.ccan` reach x 1472, z −2016 (the critique's 1440 did not cover the tip).
+  07's `canopyY` holds the shell low over `EAST.point.woods`. 14mn's east wall now runs on to the point's woods, and its
+  east tree row is gone (the point's woods replace it).
+- 14mp (new, after 14mo, before 15/16b): `LIGHTHOUSE`. The tower (brick texture, cream paint, 14 m to the watch room)
+  with a granite plinth, the door toward the cottage and the gallery door opposite, a 64-tread spiral (`addFlatOB`,
+  0.2 m risers, a brass hand line), the watch room's half floor with its desk, log and stove, a ladder up to the lantern,
+  the gallery and its rail, the ten-sided lantern (glass panes in `GLASS_PANES`), the lens, the copper dome and rod
+  (`LIGHTHOUSE.strikeTop`; 16b's `STRIKE_AT` includes it). The beam is one additive shader mesh of two cones turned once
+  in 12 s after dark, faded by the fog and shortened on LOW; a flare sprite shows when the beam faces you. The cottage
+  (parlour, kitchen, bedroom, porch with `addRoof`) is furnished and lived in; the keeper is in his armchair in the
+  evening and on the bench by day, two anglers on the rocks by day (crowd `loon point`). A short dock (in
+  `LAKESIDE.docks`) with a skiff moored by `BOAT.moor`; the bank is walled a step short of the water (`.msg` BANK), the
+  woods walled north and east. Its radio (station 2) joins 20's `nearRadio`; its area is `cove` in 16b's `GRID_AREAS`.
+- Warps LOON POINT, LOON POINT LIGHT · THE LANTERN, LOON POINT'S DOCK; routes `LIGHTHOUSE.routes` in `tools/walk.js`;
+  LOON POINT is in perf.js's `EXTRA`.
+- Checks: lint and `ALL=1` shadows clean; walk (`ONLY=loon|warps`) all ok, 109 warps ok; zfight over x 1290..1440,
+  z −2130..−2030: the cottage's own pairs fixed, one left (a verge strip on the cove's ground, 15's, not this phase's);
+  sitters, standers clean for the point (the rest of their lists are older); enclosed 0; storm all pass; boats ok for
+  the point's skiff (boats.js now gives the camera a place before boarding: with none, its sounds threw on every run).
+  Perf (MEDIUM, 13:00): LOON POINT 813 view / 93 shadow, the lantern 179 / 54, MAPLE COVE 799 (was 823), LAKE STREET
+  618 (was 621).
+- Deferred: the covered way from the cottage to the tower; a walkable half storey in the cottage's roof; the struck
+  beacon's flare on the light itself (the strike's corona does show at its top).

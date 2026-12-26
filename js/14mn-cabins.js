@@ -394,7 +394,7 @@ function cabinsBuild(K){
   tsign(2.4, 1.0, 1049.5, -2162.0, -Math.PI/2, 1.2, (c, w, h)=>face(c, w, h, "OFFICE · GUEST PARKING"));
 
   /* ================================================================ the walls of the world, the trees ================================================================ */
-  WL(1046, -2176, 1046, V.site.z0); WL(1046, V.site.z0, V.site.x1, V.site.z0); WL(V.site.x1, V.site.z0, V.site.x1, WZ-0.3);
+  WL(1046, -2176, 1046, V.site.z0); WL(1046, V.site.z0, V.site.x1, V.site.z0); WL(V.site.x1, V.site.z0, V.site.x1, EAST.point.woods.z0);      // (round 67: open south of that onto Loon Point's woods, 14mp)
   addZone(V.site.x0, V.site.x1, V.site.z0, -2100, Y-6, Y+30, "MAPLE COVE CABINS");
   addZone(FX0, FX1, WZ-4.2, WZ+0.1, WY-1, WY+6, "MAPLE COVE CABINS · THE SHORE WALK");
   addZone(L.w.x0, L.w.x1, L.w.z0, L.w.z1-4, Y-4, Y+20, "THE LANE TO MAPLE COVE"); addZone(L.s.x0, L.s.x1, L.s.z0, L.s.z1, Y-4, Y+20, "THE LANE TO MAPLE COVE");
@@ -405,7 +405,7 @@ function cabinsBuild(K){
         const t=(k+rq()*0.6)/n, x=x0+(x1-x0)*t+nx*(dep+rq()*2.2), z=z0+(z1-z0)*t+nz*(dep+rq()*2.2);
         tree(sp || (rq()<0.35 ? "hemlock" : rq()<0.45 ? "pine" : "hard"), x, z, 0.85+rq()*0.4); } };
     const D4=[[1.8, "edge"],[6.5, null],[11.5, null],[16.5, null]];
-    row(1046, V.site.z0, V.site.x1, V.site.z0, 0, -1, D4); row(1046, -2176, 1046, V.site.z0, -1, 0, D4.slice(0, 3)); row(V.site.x1, V.site.z0, V.site.x1, -2108, 1, 0, D4.slice(0, 2));
+    row(1046, V.site.z0, V.site.x1, V.site.z0, 0, -1, D4); row(1046, -2176, 1046, V.site.z0, -1, 0, D4.slice(0, 3));   // (round 67: no east row, Loon Point's woods carry on from it, 14mp)
     // shade on the lawns between the rows and by the lot; hemlocks behind the lodges
     for(const [x, z] of [[1102.0, -2136.0],[1160.0, -2136.4],[1218.0, -2136.2],[1276.0, -2136.0],[1098.0, -2182.0],[1050.5, -2186.0],[1280.0, -2186.0]]) tree(rq()<0.6 ? "lawn" : "edge", x, z, 0.9+rq()*0.25);
     for(const x of [1112, 1150, 1170, 1208, 1229, 1266]) tree("hemlock", x+rq()*2, -2158.6+rq()*1.2, 0.8+rq()*0.3); }

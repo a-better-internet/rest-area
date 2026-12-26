@@ -934,6 +934,9 @@ const FOREST=(function(){
     // and round the radio station and its tower, which 14s2 rings with real trees the same way
     if(typeof RADIO!=="undefined"){ const ex=Math.max(0, x-185, -70-x), ez=Math.max(0, z-(-1455), (-1625)-z);
       const w=1-smoothstep(0, 16, Math.hypot(ex, ez)); if(w>0) m=m+(smoothstep(3, 44, cd)-m)*w; }
+    // and over Loon Point's woods (round 67, phase 12), which 14mp fills with real trees out to their walls
+    if(typeof EAST!=="undefined" && EAST.point){ const P=EAST.point.woods, ex=Math.max(0, x-(P.x1+8), (P.x0-8)-x), ez=Math.max(0, z-(P.z1+8), (P.z0-8)-z);
+      const w=1-smoothstep(0, 16, Math.hypot(ex, ez)); if(w>0) m=m+(smoothstep(3, 52, cd)-m)*w; }
     // in Hollow Ridge Trail's woods, which 14mj fills with real trees from wall to wall, the shell is down out of the way,
     // and it comes up only past their walls, behind several rows more
     if(typeof EAST!=="undefined" && EAST.lane){ const W=EAST.lane.woods, ex=Math.max(0, x-W.x1, W.x0-x), ez=Math.max(0, z-W.z1, W.z0-z);

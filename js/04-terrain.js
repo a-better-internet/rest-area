@@ -147,7 +147,7 @@ const EAST=(function(){
     // meets the lane along its south side, the road along its east
     apts2:{site:{x0:668, x1:721, z0:-1792, z1:-1754}, mouth:{z0:-1776, z1:-1768}},
     pcan:{x0:640, x1:1056, z0:-2224, z1:-1504},
-    ccan:{x0:1056, x1:1312, z0:-2224, z1:-2064},                     // (round 63: the 8 m canopy over Maple Cove's woods)
+    ccan:{x0:1056, x1:1472, z0:-2224, z1:-2016},                     // (round 63: the 8 m canopy over Maple Cove's woods)
     // Ridge Lane (14mj): in off Hollow Road south of the bookstore, west along its south side (ew), then north behind the
     // bookstore and the apartments (ns) to the trailhead lot; Hollow Ridge Trail from the lot's west edge (head) up through
     // its woods (woods, walled round) to the overlook (look). The trail itself is laid out below, once the ground's grading is
@@ -196,6 +196,15 @@ const EAST=(function(){
           lane:{c:{x0:909, x1:915, z0:-2072, z1:-2064}, w:{x0:909, x1:915, z0:-2172, z1:-2064}, s:{x0:909, x1:1060, z0:-2172, z1:-2165}},
           drive:{x0:1052, x1:1290, z0:-2172, z1:-2165}, lot:{x0:1054, x1:1094, z0:-2192, z1:-2172}};
 }
+/* (round 67, phase 12) Loon Point, east of Maple Cove: a capsule of land from the shore out to a rounded tip, its ground held at
+   `y` (a low granite shelf over the water). lakeSD takes it out of the lake (`sd`, negative on the point), so the bed, the
+   shore band and the bank all follow it. The keeper's cottage stands on `pad` at the root, the meadow round it and the point is
+   clear (siteDist), and the woods behind (`woods`) are real trees (14mp), the shell held low over them (07) */
+EAST.point={a:{x:1347, z:-2098}, b:{x:1382, z:-2043}, r:11, y:EAST.wy+2.4,
+  pad:{x0:1336, x1:1356, z0:-2124, z1:-2104}, meadow:{x0:1294, x1:1370, z0:-2130, z1:-2090}, woods:{x0:1294, x1:1462, z0:-2192, z1:-2088},
+  tower:{x:1378.5, z:-2049.0}};
+EAST.point.sd=(x, z)=>{ const P=EAST.point, ax=P.b.x-P.a.x, az=P.b.z-P.a.z, t=Math.max(0, Math.min(1, ((x-P.a.x)*ax+(z-P.a.z)*az)/(ax*ax+az*az)));
+  return Math.hypot(x-P.a.x-ax*t, z-P.a.z-az*t)-P.r; };
 // the bumper boats' basin, let into the 4 m ground (14ml's coping covers the hole's edges)
 const FUN_HOLES=[Object.assign({bare:true}, EAST.north.fun.pool)];
 // (round 61) Lake Street on east past its old end at x 1470: through a cut, under a ridge in a tunnel (the bore p0..p1,
@@ -444,7 +453,7 @@ const Terrain=(function(){
     const cx=(L.x0+L.x1)/2, cz=(L.z0+L.z1)/2, hx=(L.x1-L.x0)/2-L.r, hz=(L.z1-L.z0)/2-L.r;
     const qx=Math.abs(x-cx)-hx, qz=Math.abs(z-cz)-hz;
     const d=Math.hypot(Math.max(qx,0), Math.max(qz,0))+Math.min(Math.max(qx,qz),0)-L.r;
-    return d+(fbm(x*0.005+21, z*0.005+4, 3)-0.5)*110*smoothstep(20, 140, boxDist(EAST.town,x,z));
+    return Math.max(d+(fbm(x*0.005+21, z*0.005+4, 3)-0.5)*110*smoothstep(20, 140, boxDist(EAST.town,x,z)), -EAST.point.sd(x,z));   // (and Loon Point out of it, round 67)
   }
 
   function baseHeight(x,z){
@@ -484,6 +493,10 @@ const Terrain=(function(){
         // (the bed is dredged out to the open lake, and eased back into the natural shore past each end of the wall)
         if(z>V.wz && z<V.wz+34 && x>V.front.x0-16 && x<V.front.x1+16){ const wx=smoothstep(V.front.x0-16, V.front.x0, x)*(1-smoothstep(V.front.x1, V.front.x1+16, x));
           const bed=EAST.wy-0.9-Math.min(1.6, (z-V.wz)*0.25), fz=1-smoothstep(V.wz+24, V.wz+34, z); h=h+(Math.min(h, bed)-h)*wx*fz; } }
+      // (round 67, phase 12) Loon Point: the point's ground brought up to its shelf from the bank over its outer 4.5 m, and the
+      // cottage's pad level with it, eased into the ground round it over 9 m but never out over the water
+      { const P=EAST.point, cs=P.sd(x,z); if(cs<0) h=h+(P.y-h)*smoothstep(0, 4.5, -cs);
+        const pd=boxDist(P.pad,x,z); if(pd<9) h=h+(P.y-h)*(1-smoothstep(0, 9, pd))*smoothstep(1.5, 5, ls); }
       // (round 61) east of Lake Street's old end: a ridge over the tunnel, cut down to the road at each portal, and the
       // clearing past it level with the road. The bore's band between the portals is held a good three metres over its roof
       { const U=EAST.tun; if(x>U.box.x0-60 && x<U.box.x1+60 && z>U.box.z0-60 && z<U.box.z1+60){ const Y=EDIN.y;
@@ -730,7 +743,7 @@ const Terrain=(function(){
     d=Math.min(d, boxSD(EAST.corr,x,z), boxSD(EAST.store,x,z), boxSD(EAST.town,x,z), lakeSD(x,z)+3, boxSD(EAST.beer.road,x,z), boxSD(EAST.beer.lot,x,z), boxSD(EAST.pretz.site,x,z),
       boxSD(EAST.pretz.lake,x,z), boxSD(EAST.office.site,x,z), boxSD(EAST.dive.site,x,z), boxSD(EAST.marina.site,x,z), boxSD(EAST.marina.drive,x,z), boxSD(EAST.books.site,x,z), boxSD(EAST.apts.site,x,z), boxSD(EAST.apts2.site,x,z), boxSD(EAST.lane.ew,x,z), boxSD(EAST.lane.ns,x,z), boxSD(EAST.north.run,x,z), boxSD(EAST.north.bait.site,x,z), boxSD(EAST.north.head.site,x,z), boxSD(EAST.north.curry.road,x,z), boxSD(EAST.north.curry.site,x,z), boxSD(EAST.north.fun.road[0],x,z), boxSD(EAST.north.fun.road[1],x,z), boxSD(EAST.north.fun.site,x,z),
       boxSD(EAST.north.cove.lane.w,x,z), boxSD(EAST.north.cove.lane.s,x,z), boxSD(EAST.north.cove.site,x,z),
-      boxSD(EAST.tun.appW,x,z)+1, boxSD(EAST.tun.appE,x,z)+1, boxSD(EAST.tun.clear,x,z));
+      boxSD(EAST.tun.appW,x,z)+1, boxSD(EAST.tun.appE,x,z)+1, boxSD(EAST.tun.clear,x,z), EAST.point.sd(x,z)+1, boxSD(EAST.point.meadow,x,z));
     { const W=EAST.pretz.woods; if(x>W.x0-12 && x<W.x1+12 && z>W.z0-12 && z<W.z1+12) d=Math.min(d, distToPath(EAST.pretz.trail,x,z).d-1.6); }   // (the trail: a clearing a path wide)
     { const L=EAST.lane, W=L.woods; if(L.trail && x>W.x0-12 && x<W.x1+12 && z>W.z0-12 && z<W.z1+12){
         d=Math.min(d, Math.hypot(x-L.look.x, z-L.look.z)-9.5, Math.hypot(x-L.summit.x, z-L.summit.z)-15); } }   // (Hollow Ridge Overlook's shelf and the summit's bald top: the trail itself is in pathDist, woods floor either side of it)
@@ -795,7 +808,7 @@ const RING_EAST={x0:640, x1:1472, z0:-1344, z1:-1056};
 // and one at 4 m north of it up Hollow Road, round the pretzel works (EAST.pretz, 14mc)
 const RING_PRETZ={x0:640, x1:1056, z0:-2224, z1:-1344};      // (and the office park up the road, out to the shore)
 // (round 63) and Maple Cove Cabins' ground east of it along the shore, 4 m, its outer sides stitched to the 16 m ground
-const RING_COVE={x0:1056, x1:1312, z0:-2224, z1:-2064};
+const RING_COVE={x0:1056, x1:1472, z0:-2224, z1:-2016};      // (round 67: on east over Loon Point and its woods, 14mp)
 // and one at 4 m west of that, over the hillside behind the bookstore and the apartments: Hollow Ridge Trail's woods (14mj)
 const RING_TRAIL={x0:288, x1:640, z0:-2208, z1:-1760};      // (the whole of the mountain's walkable woods, to the summit, round 50)
 // and one at 4 m west along US 6N past the west fields: the road through the woods and French Creek Pines (WEST), holed

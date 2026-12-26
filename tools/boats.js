@@ -10,7 +10,7 @@ const path=require("path"), { chromium } = require("playwright"); const ROOT=pat
   p.on("pageerror", e=>console.log("[pageerror]", e.message));
   await p.route("**/three.min.js", r=>r.fulfill({path:path.join(ROOT,"tools","three.min.js")})); await p.route(/fonts\./, r=>r.fulfill({status:200, body:""}));
   await p.goto("file://"+path.join(ROOT,"index.html"), {timeout:400000}); await p.waitForFunction(()=>window.REST,null,{timeout:400000});
-  const out=await p.evaluate((only)=>{ REST.renderer.render=()=>{}; REST.start(); REST.pause(true);
+  const out=await p.evaluate((only)=>{ REST.renderer.render=()=>{}; REST.start(); REST.pause(true); if(!isFinite(camera.position.x)) camera.position.set(0, 2, 0);       // (the camera has no place until a frame is drawn, and the sounds need one)
     const K=REST.keys, res=[], B=BOAT, keys=(o)=>{ for(const k of ["KeyW","KeyS","KeyA","KeyD"]) K[k]=!!o[k]; };
     const list=[null].concat(LAKESIDE.boats.filter(S=>S.pont));
     for(let i=0;i<list.length;i++){ const S=list[i];

@@ -2448,3 +2448,11 @@ Run them with `NODE_PATH` pointing at a global Playwright, for example
   zombie mode, `_nextWeather` gives it no weight there, and T and P say NO STORM TONIGHT. In a storm 14n's lake
   water is set on the CPU (normals 1.8× with SURFACE DETAIL, drift 1.5×, colour down) and the boats rock (1 +
   storm) times as much. `tools/perf.js` takes `WEATHER=storm` (strokes held off).
+- **Loon Point** (round 67, phase 12) is 14mp's `LIGHTHOUSE`, on `EAST.point` (04: a capsule cut into `lakeSD`'s own
+  body, its shelf at `wy` + 2.4, `pad` the cottage's grading, `woods` walled and planted behind). It loads after 14mo
+  and before 15 and 16b, so `LIGHTHOUSE.strikeTop` is in `STRIKE_AT`. Its stair is 64 `addFlatOB` treads of 0.2 m;
+  the tower's wall colliders stop at each storey and leave the doors open (keep the stair's line clear of the jambs'
+  colliders). The beam is a hidden-by-day shader mesh turned by `updateLighthouse` (from 14's `updateLife`); it is no
+  light. `LIGHTHOUSE.at(r)` gives a point in the lantern by the ladder's side; `LIGHTHOUSE.y` its floors.
+- `tools/boats.js` gives the camera a place before it boards: until a frame is drawn the camera's position is NaN and
+  20's sounds throw.

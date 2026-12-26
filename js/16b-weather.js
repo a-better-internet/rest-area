@@ -452,7 +452,7 @@ function strike(close, test){
 const GRID_AREAS={
   // (looked up in this order: the apartments and the cove before the road they are off)
   apts:  [EAST.apts.site, EAST.apts2.site],
-  cove:  [EAST.north.cove.site],
+  cove:  [EAST.north.cove.site, EAST.point.woods],
   hotel: [{x0:HOTEL.pad.x0-8, x1:135, z0:HOTEL.pad.z0-8, z1:HOTEL.pad.z1+8}],
   lake:  [{x0:1040, x1:1840, z0:EAST.shore-12, z1:EAST.woods.z1}],
   hollow:[{x0:640, x1:1062, z0:-2165, z1:-1290}, {x0:721, x1:812, z0:-1320, z1:-1240}]};

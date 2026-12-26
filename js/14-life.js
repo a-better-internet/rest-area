@@ -590,6 +590,7 @@ function updateLife(dt, now, dark, dn){
   if(typeof updateCabins==="function") updateCabins(dt, dark);
   if(typeof updateHotelSub==="function") updateHotelSub(dark);
   if(typeof updateLibrary==="function") updateLibrary(dt, dark);
+  if(typeof updateLighthouse==="function") updateLighthouse(dt, dark);
   if(typeof updateMarina==="function") updateMarina(dt, dark);
   if(typeof updateBooks==="function") updateBooks(dt, dark);
   if(typeof updateApts==="function") updateApts(dt, dark);
